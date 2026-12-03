@@ -39,8 +39,6 @@ body[data-hp="low"] .bar i{background:var(--danger)}
 .st.ok{color:#bcd6e6;border-color:rgba(188,214,230,.4)}
 .mini{border-radius:3px}
 .ev.best b{color:var(--accent)}
-/* piastrina nell'identità */
-.tag{display:block;width:100%;max-width:300px;margin:2px auto 16px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.55))}
 .hero.scene{border:1px solid rgba(232,241,246,.25);box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
 #view .pic{border-radius:6px;box-shadow:0 0 0 3px #0a0e12,0 0 0 4px rgba(232,241,246,.45)}
 /* esito dei tiri */
@@ -56,3 +54,4 @@ body.fear #vig{opacity:1;background:radial-gradient(ellipse at 50% 45%,transpare
 @keyframes tunnel{0%,100%{opacity:.98}50%{opacity:.5}}
 body.fear main{filter:saturate(.3)}
 @media (max-width:380px){.who h1{font-size:18px;letter-spacing:.1em}}
+header,nav{z-index:58}

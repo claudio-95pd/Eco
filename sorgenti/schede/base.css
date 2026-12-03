@@ -57,6 +57,10 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;oversc
 section{display:none;flex-direction:column;gap:14px;max-width:640px;margin:0 auto}
 section.on{display:flex;animation:tin .2s ease-out}
 section.on.fr{animation-name:tr}section.on.fl{animation-name:tl}
+section.on.noanim{animation:none}
+section.peek{display:flex;position:absolute;left:14px;right:14px;margin:0 auto;will-change:transform;pointer-events:none}
+section.on{will-change:auto}
+main{position:relative;overflow-x:hidden}
 @keyframes tin{from{opacity:.35}to{opacity:1}}
 @keyframes tr{from{opacity:.35;transform:translateX(16px)}to{opacity:1;transform:none}}
 @keyframes tl{from{opacity:.35;transform:translateX(-16px)}to{opacity:1;transform:none}}

@@ -15,7 +15,7 @@ async def main():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         for k in ['johan', 'shamat', 'coco', 'nerian']:
             print('==', k)
-            ctx = await b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True)
+            ctx = await b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, reduced_motion='reduce')
             pg = await ctx.new_page()
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))

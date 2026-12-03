@@ -50,8 +50,8 @@ if(E&&E.id){
     return E.card('Cronache',l.map((x,i)=>'<details'+(i?'':' open')+'><summary>'+esc(x.titolo||('Sessione '+x.n))+'</summary><div class="ct">'+esc(x.riassunto.trim())+'</div></details>').join(''),{id:'cron'})}
   const postoHTML=()=>E.card('Il tavolo','<button class="btn" data-a="posto">Cambia posto</button>',{id:'posto'});
   const newest=()=>Math.max(0,...pub().map(x=>x.at||0));
-  function badge(){const b=document.querySelector('nav [data-v="storia"]');if(!b)return;
-    if(E.S().tab==='storia'){LS.s(TK,String(newest()));b.classList.remove('dot')}else b.classList.toggle('dot',newest()>(+LS.g(TK)||0))}
+  function badge(here){const b=document.querySelector('nav [data-v="storia"]');if(!b)return;
+    if(here||E.S().tab==='storia'){LS.s(TK,String(newest()));b.classList.remove('dot')}else b.classList.toggle('dot',newest()>(+LS.g(TK)||0))}
   function place(id,html,sec,where){const el=document.getElementById(id);
     if(el){if(html)el.outerHTML=html;else el.remove();return}
     if(!html||!sec)return;
@@ -60,7 +60,7 @@ if(E&&E.id){
   window.__ecoExtra=(t,sec)=>{
     if(t==='scontro')place('grp',grpHTML(),sec,'second');
     if(t==='storia'){place('cron',cronHTML(),sec,'top');place('posto',postoHTML(),sec,'end')}
-    badge()};
+    badge(t==='storia')};
   E.refresh();
   try{if(sessionStorage.getItem('eco-scelto')===E.id){sessionStorage.removeItem('eco-scelto');
     setTimeout(()=>E.say({rows:[{big:'',l:esc(metaOf(E.id).name||E.id),s:'il tuo posto al tavolo'}],btns:[{t:'Cambia posto',a:'posto'}],ms:7000}),500)}}catch(e){}

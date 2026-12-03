@@ -1,0 +1,21 @@
+<div id="splash" aria-hidden="true"><div class="sp-img"><img src="dorea.jpg" alt="" decoding="async"></div><div class="sp-fog"></div><div class="sp-t"><b>I segreti di Dorea</b><i>Un’avventura nel mondo di Eco</i></div></div>
+<style>
+#splash{position:fixed;left:0;top:0;right:0;bottom:0;z-index:300;background:#07090c;overflow:hidden;transition:opacity .7s ease;cursor:pointer}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sp-img{position:absolute;left:0;right:0;top:6%;height:68%;-webkit-mask:linear-gradient(transparent,#000 20%,#000 72%,transparent);mask:linear-gradient(transparent,#000 20%,#000 72%,transparent)}
+#splash img{width:100%;height:100%;object-fit:cover;object-position:60% 45%;opacity:0;transform:scale(1.09);transition:opacity 1.3s ease,transform 4s cubic-bezier(.2,.6,.2,1)}
+#splash.go img{opacity:1;transform:scale(1)}
+#splash .sp-fog{position:absolute;left:-10%;right:-10%;top:0;bottom:0;background:radial-gradient(55% 12% at 30% 58%,rgba(196,204,214,.12),transparent 70%),radial-gradient(45% 10% at 72% 54%,rgba(196,204,214,.09),transparent 70%);animation:spfog 7s ease-in-out infinite alternate}
+@keyframes spfog{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+#splash .sp-t{position:absolute;left:16px;right:16px;bottom:13%;text-align:center}
+#splash .sp-t b{display:block;font:700 clamp(25px,6.3vw,58px)/1.15 "Alegreya SC",Georgia,serif;letter-spacing:.1em;color:#e3c77a;text-shadow:0 0 22px rgba(227,199,122,.4),0 2px 0 #000;opacity:0;transform:scale(1.06);filter:blur(4px);transition:opacity 1.3s ease .5s,transform 2.2s cubic-bezier(.2,.7,.2,1) .5s,filter 1.3s ease .5s;text-wrap:balance}
+#splash.go .sp-t b{opacity:1;transform:none;filter:none}
+#splash .sp-t i{display:block;margin-top:10px;font:italic 16px/1.3 Georgia,serif;color:#cfc6b3;opacity:0;transition:opacity 1s ease 1.4s}
+#splash.go .sp-t i{opacity:.85}
+@media (min-aspect-ratio:1/1){#splash .sp-img{top:0;height:100%;-webkit-mask:linear-gradient(#000 55%,transparent 92%);mask:linear-gradient(#000 55%,transparent 92%)}#splash .sp-t{bottom:9%}}
+@media (prefers-reduced-motion:reduce){#splash img,#splash .sp-t b,#splash .sp-t i{transition:opacity .4s}#splash .sp-fog{animation:none}}
+</style>
+<script>(function(){var s=document.getElementById('splash');try{if(sessionStorage.getItem('eco-splash')){s.remove();return}sessionStorage.setItem('eco-splash','1')}catch(e){}
+var t=0,done=function(){clearTimeout(t);if(!s.isConnected||s.classList.contains('out'))return;s.classList.add('out');setTimeout(function(){s.remove()},750)};
+s.addEventListener('click',done);var im=s.querySelector('img'),go=function(){if(s.classList.contains('go'))return;requestAnimationFrame(function(){s.classList.add('go')});t=setTimeout(done,3200)};
+if(im.complete)go();else{im.onload=go;im.onerror=go;setTimeout(go,1200)}})();</script>

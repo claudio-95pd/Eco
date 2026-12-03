@@ -1,17 +1,6 @@
 C.stress={kind:'tunnel',glyphs:'stutter',words:['solo','respira','uscita','branco','vicino','troppo vicino'],whispers:['Non restare solo con nessuno.','Trova l’uscita. Tienila d’occhio.','Ti stanno lasciando indietro.','Siediti con le spalle al muro.','Chi ti sta più vicino? Perché?','Il branco ha già scelto chi lasciare indietro.']};
 C.crest='<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M11.5 4 C12 13.5 14.8 22.5 20.5 30.5 C22.6 22 23.2 12.5 22.4 4 Z"/><path d="M14.2 9.2 L19.6 8.6 M14.9 14.4 L20.6 13.9 M16.3 19.6 L20.9 19.2"/></svg>';
 C.fear={n:'Attacco di panico',note:'quando resta solo con qualcuno o la situazione precipita',on:'Crisi',off:'Respira'};
-C.identTop=(function(){
- let a=7;const R=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- let sc='';for(let i=0;i<70;i++){const x=40+R()*230,y=26+R()*108,l=8+R()*46,an=(R()-.5)*.7;sc+='<path d="M'+x.toFixed(1)+' '+y.toFixed(1)+' l'+(Math.cos(an)*l).toFixed(1)+' '+(Math.sin(an)*l).toFixed(1)+'" stroke="rgba(255,255,255,'+(.08+R()*.22).toFixed(2)+')" stroke-width="'+(.4+R()*.8).toFixed(2)+'"/>'}
- let wear='';for(let i=0;i<3;i++){const y=96+i*20;let x=78;while(x<262){const w=4+R()*13;wear+='<rect x="'+x.toFixed(1)+'" y="'+(y-8)+'" width="'+w.toFixed(1)+'" height="'+(5+R()*6).toFixed(1)+'" rx="2" fill="rgba(40,48,54,'+(.18+R()*.32).toFixed(2)+')"/>';x+=w+3+R()*9}}
- const L=(t,x,y,f)=>'<text x="'+x+'" y="'+(y+1)+'" fill="rgba(255,255,255,.35)">'+t+'</text><text x="'+x+'" y="'+y+'" fill="#3b444b"'+(f?' opacity="'+f+'"':'')+'>'+t+'</text>';
- return '<svg class="tag" viewBox="0 0 300 168" role="img" aria-label="La piastrina, quasi illeggibile"><defs><linearGradient id="tgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c3ccd2"/><stop offset=".45" stop-color="#8b969e"/><stop offset=".7" stop-color="#aab4bb"/><stop offset="1" stop-color="#78838b"/></linearGradient></defs>'+
-  '<path d="M30 10 H270 Q292 10 292 32 V136 Q292 158 270 158 H30 Q8 158 8 136 V32 Q8 10 30 10 Z" fill="url(#tgm)" stroke="#4d575e" stroke-width="2"/>'+
-  '<path d="M30 15 H270 Q287 15 287 32 V136 Q287 153 270 153 H30 Q13 153 13 136 V32 Q13 15 30 15 Z" fill="none" stroke="rgba(255,255,255,.28)"/>'+
-  '<circle cx="42" cy="84" r="11" fill="#0a0e12" stroke="#4d575e" stroke-width="2"/>'+
-  '<g font-family="\'Courier New\',Courier,monospace" font-weight="700" font-size="21" letter-spacing="3">'+L('V·LTAN·A',78,58,'.85')+L('▒▒▒ ▒▒▒▒',78,96,'.35')+L('▒▒▒▒▒▒',78,116,'.25')+L('▒▒ ▒▒▒',78,136,'.2')+'</g>'+wear+sc+'</svg>';
-})();
 C.theme={
  v:['«Portala via, proteggi il nostro futuro.»','Un vagito.','Una mano tesa.','Una zanna di lupo.','Poi il buio.'],i:0,surge:0,eyes:0,ex:.5,ey:.4,fc:-1,
  motto(S){const t=S.fear?'Inspira. Espira.':this.v[this.i];return '<span class="'+(S.fear?'br':'dr')+'">'+Array.from(t).map((ch,k)=>'<i style="animation-delay:'+(k*32)+'ms">'+ch+'</i>').join('')+'</span>'},

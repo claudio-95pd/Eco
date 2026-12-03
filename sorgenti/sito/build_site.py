@@ -24,13 +24,17 @@ def small(uri):
     im=Image.open(io.BytesIO(base64.b64decode(uri.split(',',1)[1]))).convert('RGB');im.thumbnail((72,90),Image.LANCZOS)
     bb=io.BytesIO();im.save(bb,'JPEG',quality=80,optimize=True);return 'data:image/jpeg;base64,'+base64.b64encode(bb.getvalue()).decode()
 mini=json.dumps([dict(id=p['id'],short=p['short'],name=p['name'],thumb=small(p['thumb'])) for p in PG],ensure_ascii=False).replace('<','\\u003c')
+SPL=open(os.path.join(SRC,'splash.html')).read()
+shutil.copy(os.path.join(SRC,'dorea.jpg'),os.path.join(DST,'dorea.jpg'))
 for k,h in SHEETS.items():
     h=re.sub(r'<link rel="icon" href="data:[^"]+">','<link rel="icon" href="icon-192.png">',h,1)
     h=re.sub(r'<link rel="apple-touch-icon" href="data:[^"]+">','<link rel="apple-touch-icon" href="apple-touch-icon.png">',h,1)
-    h=h.replace('</head>','<link rel="manifest" href="manifest.webmanifest">\n<script>window.ECO_PG='+mini+';</script>\n</head>',1).replace('</body>','<script type="module" src="sync.js"></script>\n</body>',1)
+    h=h.replace('</head>','<link rel="manifest" href="manifest.webmanifest">\n<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&display=swap" rel="stylesheet">\n<script>window.ECO_PG='+mini+';</script>\n</head>',1).replace('</body>','<script type="module" src="sync.js"></script>\n</body>',1)
+    h=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,h,1)
     open(f'{DST}/{k}.html','w').write(h)
 for page in ['index.html','master.html']:
     t=open(f'{SRC}/{page}').read()
+    t=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,t,1)
     t=t.replace('__FONTS__','&'.join(fonts)).replace('__PG__',json.dumps(pj,ensure_ascii=False).replace('<','\\u003c'))
     open(f'{DST}/{page}','w').write(t)
 for f in ['sync.js','sw.js','config.js']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
