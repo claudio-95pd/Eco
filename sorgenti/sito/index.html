@@ -11,7 +11,7 @@
 <title>I segreti di Dorea</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>
 // chi ha già scelto il suo posto va dritto alla sua scheda
 (function(){try{
@@ -56,7 +56,7 @@ h1{margin:0;font:700 clamp(30px,6vw,46px)/1.05 "Alegreya SC",Georgia,serif;text-
 const PG=__PG__;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('pgs').innerHTML=PG.map(p=>'<a class="pg" href="'+p.id+'.html" data-r="'+p.id+'" style="--a:'+p.accent+';--sf:'+p.surface+';--s2:'+p.s2+';--ln:'+p.line+';--mu:'+p.muted+';--f:'+p.font+'"><div class="pic" style="background-image:url('+p.thumb+')"></div><div class="nm"><b>'+esc(p.name)+'</b><small>'+esc(p.role)+'</small></div></a>').join('');
-document.addEventListener('click',e=>{const a=e.target.closest('[data-r]');if(a){try{localStorage.setItem('eco-ruolo',a.dataset.r)}catch(x){}}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-r]');if(a){try{localStorage.setItem('eco-ruolo',a.dataset.r);sessionStorage.setItem('eco-scelto',a.dataset.r)}catch(x){}}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

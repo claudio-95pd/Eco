@@ -19,7 +19,9 @@ for k,p in P.items():
     if (not p['src'] or not os.path.exists(p['src'])) and old:
         # le immagini originali non sono più fra i caricamenti: si riprendono dalla scheda già costruita
         icon=re.search(r'rel="icon" href="([^"]+)"',old).group(1)
+        if not icon.startswith('data:'):icon=None
         th=re.search(r'--thumb:(url\(data:[^)]+\)|none);',old).group(1)
+        if icon is None:icon=th[4:-1] if th!='none' else 'data:,'
         po=re.search(r'--portrait:(url\(data:[^)]+\)|none);',old).group(1)
         img[k]={'p':po[4:-1] if po!='none' else 'none','t':th[4:-1] if th!='none' else 'none'}
         noP='' if po!='none' else '\nC.noPortrait=1;'

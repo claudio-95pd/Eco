@@ -3,7 +3,7 @@ import re,json,base64,io,os,shutil
 from PIL import Image,ImageDraw
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=HERE;OUT=os.path.join(HERE,'..','schede','out');DST=os.path.join(HERE,'..','..')
 os.makedirs(DST,exist_ok=True)
-ORDER=['johan','shamat','coco','nerian'];PG=[];fonts=[]
+ORDER=['johan','shamat','coco','nerian'];PG=[];fonts=[];SHEETS={}
 for k in ORDER:
     h=open(f'{OUT}/{k}.html').read()
     tok=lambda n:re.search(r'--'+n+r':([^;]+);',h).group(1)
@@ -13,13 +13,22 @@ for k in ORDER:
     th=re.search(r'--thumb:url\((data:[^)]+)\);',h)
     PG.append(dict(id=k,name=name,short=re.search(r'<meta name="apple-mobile-web-app-title" content="([^"]+)"',h).group(1),line=line,
         font="'"+fam.split(':')[0].replace('+',' ')+"'",accent=tok('accent'),surface=tok('surface'),s2=tok('s2'),line_c=tok('line'),muted=tok('muted'),thumb=th.group(1) if th else 'none'))
-    s=h.replace('</head>','<link rel="manifest" href="manifest.webmanifest">\n</head>',1).replace('</body>','<script type="module" src="sync.js"></script>\n</body>',1)
-    open(f'{DST}/{k}.html','w').write(s)
+    SHEETS[k]=h
 for p in PG:p['line_t']=p.pop('line');p['line']=p.pop('line_c')
 pj=json.dumps([dict(id=p['id'],name=p['name'],short=p['short'],line=p['line_t'],font=p['font'],accent=p['accent'],surface=p['surface'],s2=p['s2'],muted=p['muted'],thumb=p['thumb']) for p in PG],ensure_ascii=False).replace('<','\\u003c')
 # nelle pagine la chiave "line" serve per il colore dei bordi: la passo a parte
 pj=json.loads(pj)
 for q,p in zip(pj,PG):q['line']=p['line'];q['role']=p['line_t']
+def small(uri):
+    if uri=='none':return 'none'
+    im=Image.open(io.BytesIO(base64.b64decode(uri.split(',',1)[1]))).convert('RGB');im.thumbnail((72,90),Image.LANCZOS)
+    bb=io.BytesIO();im.save(bb,'JPEG',quality=80,optimize=True);return 'data:image/jpeg;base64,'+base64.b64encode(bb.getvalue()).decode()
+mini=json.dumps([dict(id=p['id'],short=p['short'],name=p['name'],thumb=small(p['thumb'])) for p in PG],ensure_ascii=False).replace('<','\\u003c')
+for k,h in SHEETS.items():
+    h=re.sub(r'<link rel="icon" href="data:[^"]+">','<link rel="icon" href="icon-192.png">',h,1)
+    h=re.sub(r'<link rel="apple-touch-icon" href="data:[^"]+">','<link rel="apple-touch-icon" href="apple-touch-icon.png">',h,1)
+    h=h.replace('</head>','<link rel="manifest" href="manifest.webmanifest">\n<script>window.ECO_PG='+mini+';</script>\n</head>',1).replace('</body>','<script type="module" src="sync.js"></script>\n</body>',1)
+    open(f'{DST}/{k}.html','w').write(h)
 for page in ['index.html','master.html']:
     t=open(f'{SRC}/{page}').read()
     t=t.replace('__FONTS__','&'.join(fonts)).replace('__PG__',json.dumps(pj,ensure_ascii=False).replace('<','\\u003c'))
@@ -27,12 +36,20 @@ for page in ['index.html','master.html']:
 for f in ['sync.js','sw.js','config.js']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
 open(f'{DST}/.nojekyll','w').write('')
 json.dump({'name':'I segreti di Dorea','short_name':'Dorea','start_url':'./','scope':'./','display':'standalone','background_color':'#0b0d10','theme_color':'#0b0d10',
-  'icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png'}]},open(f'{DST}/manifest.webmanifest','w'),ensure_ascii=False)
-# icona: i quattro volti del gruppo
-S=512;ic=Image.new('RGB',(S,S),(11,13,16));g=10;c=(S-3*g)//2
-for i,p in enumerate(PG):
-    if p['thumb']=='none':continue
-    im=Image.open(io.BytesIO(base64.b64decode(p['thumb'].split(',',1)[1]))).convert('RGB');w,hh=im.size;im=im.crop((0,0,w,w)).resize((c,c),Image.LANCZOS)
-    ic.paste(im,(g+(i%2)*(c+g),g+(i//2)*(c+g)))
-ic.save(f'{DST}/icon-512.png');ic.resize((192,192),Image.LANCZOS).save(f'{DST}/icon-192.png')
+  'icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'},{'src':'icon-maskable-192.png','sizes':'192x192','type':'image/png','purpose':'maskable'},{'src':'icon-maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open(f'{DST}/manifest.webmanifest','w'),ensure_ascii=False)
+# icona: l'immagine scelta dal master; per Android una versione con lo stemma dentro la zona sicura
+from PIL import ImageFilter,ImageStat
+src=Image.open(os.path.join(SRC,'icona.png')).convert('RGB')
+full=src.resize((1024,1024),Image.LANCZOS)
+w=src.size[0];bw=max(8,w//30)
+strips=[src.crop((0,0,w,bw)),src.crop((0,w-bw,w,w)),src.crop((0,0,bw,w)),src.crop((w-bw,0,w,w))]
+c=tuple(int(sum(ImageStat.Stat(x).median[i] for x in strips)/4) for i in range(3))
+mk=Image.new('RGB',(1024,1024),c)
+noise=Image.effect_noise((1024,1024),22).convert('L').filter(ImageFilter.GaussianBlur(1.2))
+mk=Image.composite(Image.new('RGB',(1024,1024),tuple(min(255,x+14) for x in c)),mk,noise.point(lambda v:int(max(0,v-118)*1.6)))
+f=int(1024*.9);fg=src.resize((f,f),Image.LANCZOS);m=Image.new('L',(f,f),0)
+ImageDraw.Draw(m).rectangle((int(f*.04),int(f*.04),int(f*.96),int(f*.96)),fill=255);m=m.filter(ImageFilter.GaussianBlur(f*.03))
+mk.paste(fg,((1024-f)//2,(1024-f)//2),m)
+for n,im,sz in [('icon-512.png',full,512),('icon-192.png',full,192),('apple-touch-icon.png',full,180),('icon-maskable-512.png',mk,512),('icon-maskable-192.png',mk,192)]:
+    im.resize((sz,sz),Image.LANCZOS).save(os.path.join(DST,n),optimize=True)
 print('ok')

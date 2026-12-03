@@ -7,7 +7,7 @@
 <title>Il tavolo · I segreti di Dorea</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&__FONTS__&display=swap" rel="stylesheet">
@@ -63,11 +63,36 @@ button{font:inherit;color:inherit}
 .last b{font:600 19px var(--f),Georgia,serif;color:var(--ink);margin-right:6px}
 .none{color:var(--mu);font-size:15px;margin:0}
 .miss{padding:30px max(2.4vw,14px);color:var(--muted)}
+.ses{padding:8px max(2.4vw,14px) 48px;max-width:1500px}
+.sh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.sh h2{margin:0;font:700 24px "Alegreya SC",Georgia,serif;margin-right:auto}
+.sh input{font:inherit;font-size:16px;background:#0e1217;color:var(--ink);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:9px 12px;width:210px}
+.bt{font:inherit;font-size:15px;color:var(--ink);background:#1a2029;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:9px 14px;cursor:pointer}
+.bt:hover,.bt:focus-visible{border-color:#e3c77a;outline:none}.bt.gold{background:#e3c77a;color:#15120a;border-color:#e3c77a;font-weight:700}
+.bt.ghost{background:none;color:var(--muted)}
+.ss{background:#12161b;border:1px solid rgba(255,255,255,.09);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.sr{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.sr .tg2{width:34px;height:34px;flex:none;border-radius:8px;border:0;background:none;color:#e3c77a;font-size:16px;cursor:pointer}
+.sr .tt{flex:1;font:700 20px "Alegreya SC",Georgia,serif;color:var(--ink);background:none;border:1px solid transparent;border-radius:6px;padding:4px 6px}
+.sr .tt:focus{border-color:rgba(255,255,255,.2);outline:none;background:#0e1217}
+.sr .sv{font-size:13px;color:var(--muted);min-width:64px;text-align:right}
+.sr .del{font-size:13px;padding:6px 10px}.sr .del.armed{border-color:var(--danger);color:var(--danger)}
+.sb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 14px 14px}
+.ss.closed .sb{display:none}
+@media(max-width:900px){.sb{grid-template-columns:minmax(0,1fr)}}
+.fl{display:flex;flex-direction:column;gap:6px}
+.fl span{font-size:14px;font-weight:700}.fl small{font-weight:400;color:var(--muted);margin-left:6px}
+.pw{display:flex;flex-direction:column}.fl textarea{width:100%;box-sizing:border-box;font:16px/1.55 "Alegreya Sans",sans-serif;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:10px 12px;min-height:150px;resize:vertical}
+.fl textarea:focus{outline:none;border-color:#e3c77a}
+.fl.prv textarea{border-color:rgba(224,118,107,.35)}
+.lockd{display:flex;align-items:center;justify-content:center;min-height:150px;border:1px dashed rgba(224,118,107,.35);border-radius:9px;color:var(--muted);font-size:14px;text-align:center;padding:10px}
+
 </style>
 </head>
 <body>
 <div class="top"><h1>I segreti di Dorea</h1><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><a href="index.html#scegli">Cambia posto</a></div>
 <main class="grid" id="grid"></main>
+<section class="ses" id="ses"><div class="sh"><h2>Sessioni</h2><span id="lock"></span><button class="bt gold" id="nuova" type="button">Nuova sessione</button></div><div id="slist"></div></section>
 <script>window.PG=__PG__;</script>
 <script type="module">
 import {ready,table} from './sync.js';
@@ -119,10 +144,65 @@ document.addEventListener('click',e=>{const b=e.target.closest('.st button');if(
   const id=b.dataset.id,cur=stressOf({id}).n,n=Math.max(0,cur+(+b.dataset.v));if(n===cur)return;
   const o={stress:n,at:Date.now(),k:Math.random().toString(36).slice(2,10)};cmds[id]=o;render();
   F.setDoc(F.doc(db,'tavoli',table,'cmd',id),o).catch(()=>{})});
+
+/* sessioni: titolo, preparazione (protetta dalla parola del master) e riassunto per i giocatori */
+const SES={},PREP={},open_=new Set(),dirty={},timers={};let word=null,qkey=null,unPrep=null;
+try{word=localStorage.getItem('eco-parola')}catch(e){}
+async function keyOf(w){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(table+':'+w));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
+function lockUI(){const l=$('#lock');
+  l.innerHTML=qkey?'<button class="bt ghost" id="blocca" type="button">Blocca le preparazioni</button>':'<input id="parola" type="password" placeholder="Parola del master" autocomplete="current-password"> <button class="bt" id="apri" type="button">Apri</button>'}
+function ordered(){return Object.values(SES).sort((a,b)=>(b.n||0)-(a.n||0))}
+function grow(t){t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight+2)+'px'}
+function art(x){const a=document.createElement('article');a.className='ss';a.dataset.id=x.id;
+  a.innerHTML='<div class="sr"><button class="tg2" type="button" aria-label="Apri o chiudi">▾</button><input class="tt" aria-label="Titolo della sessione"><span class="sv"></span><button class="bt del" type="button">Elimina</button></div><div class="sb"><label class="fl prv"><span>Preparazione<small>solo per il master</small></span><div class="pw"></div></label><label class="fl"><span>Riassunto<small>lo leggono i giocatori</small></span><textarea class="rs" placeholder="Com’è andata, cosa ricordano i personaggi"></textarea></label></div>';
+  return a}
+function fill(a,x){
+  const tt=a.querySelector('.tt'),rs=a.querySelector('.rs'),pw=a.querySelector('.pw');
+  if(document.activeElement!==tt&&!dirty[x.id+':s'])tt.value=x.titolo||'';
+  if(document.activeElement!==rs&&!dirty[x.id+':s']&&rs.value!==(x.riassunto||'')){rs.value=x.riassunto||'';grow(rs)}
+  if(!qkey){pw.innerHTML='<div class="lockd">Inserisci la parola del master per vedere e scrivere la preparazione.</div>'}
+  else{let pr=pw.querySelector('textarea');if(!pr){pw.innerHTML='<textarea class="pr" placeholder="Cosa può succedere, chi incontreranno, cosa tenere a mente"></textarea>';pr=pw.querySelector('textarea')}
+    const v=(PREP[x.id]&&PREP[x.id].testo)||'';if(document.activeElement!==pr&&!dirty[x.id+':p']&&pr.value!==v){pr.value=v;grow(pr)}}
+  a.classList.toggle('closed',!open_.has(x.id));a.querySelector('.tg2').textContent=open_.has(x.id)?'▾':'▸'}
+function renderS(){const L=$('#slist'),list=ordered();
+  if(!open_.size&&list.length)open_.add(list[0].id);
+  [...L.children].forEach(a=>{if(!SES[a.dataset.id])a.remove()});
+  list.forEach((x,i)=>{let a=L.querySelector('[data-id="'+CSS.escape(x.id)+'"]');if(!a)a=art(x);
+    if(L.children[i]!==a)L.insertBefore(a,L.children[i]||null);fill(a,x)})}
+function mark(id,t){const a=$('#slist [data-id="'+CSS.escape(id)+'"]');if(a)a.querySelector('.sv').textContent=t}
+function saveS(id,kind){clearTimeout(timers[id+kind]);mark(id,'…');timers[id+kind]=setTimeout(()=>{
+  const a=$('#slist [data-id="'+CSS.escape(id)+'"]');if(!a||!F)return;const x=SES[id]||{};
+  if(kind==='s'){const o={n:x.n||1,titolo:a.querySelector('.tt').value.trim()||('Sessione '+(x.n||1)),riassunto:a.querySelector('.rs').value,at:Date.now()};SES[id]=Object.assign({id},o);
+    F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(()=>{dirty[id+':s']=0;mark(id,'salvato')}).catch(()=>mark(id,'non salvato'))}
+  else if(qkey){const pr=a.querySelector('.pr');const o={testo:pr.value,at:Date.now()};PREP[id]=o;
+    F.setDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id),o).then(()=>{dirty[id+':p']=0;mark(id,'salvato')}).catch(()=>mark(id,'non salvato'))}
+ },700)}
+document.addEventListener('input',e=>{const a=e.target.closest('.ss');if(!a)return;const id=a.dataset.id;
+  if(e.target.matches('textarea'))grow(e.target);
+  if(e.target.matches('.pr')){dirty[id+':p']=1;saveS(id,'p')}else{dirty[id+':s']=1;saveS(id,'s')}});
+document.addEventListener('click',async e=>{
+  const t=e.target;
+  if(t.closest('.tg2')){const id=t.closest('.ss').dataset.id;open_.has(id)?open_.delete(id):open_.add(id);renderS();return}
+  if(t.closest('.del')){const b=t.closest('.del'),id=b.closest('.ss').dataset.id;
+    if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Elimina'},3500);return}
+    delete SES[id];renderS();if(F){F.deleteDoc(F.doc(db,'tavoli',table,'sessioni',id)).catch(()=>{});if(qkey)F.deleteDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id)).catch(()=>{})}return}
+  if(t.id==='nuova'){if(!F)return;const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36);
+    const o={n,titolo:'Sessione '+n,riassunto:'',at:Date.now()};SES[id]=Object.assign({id},o);open_.clear();open_.add(id);renderS();
+    dirty[id+':s']=1;F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(()=>{dirty[id+':s']=0}).catch(()=>{});
+    const a=$('#slist [data-id="'+id+'"]');const f=a&&(a.querySelector('.pr')||a.querySelector('.rs'));if(f)f.focus();return}
+  if(t.id==='apri'){const v=$('#parola').value.trim();if(!v)return;word=v;try{localStorage.setItem('eco-parola',v)}catch(x){}await openPrep();return}
+  if(t.id==='blocca'){word=null;try{localStorage.removeItem('eco-parola')}catch(x){}if(unPrep)unPrep();unPrep=null;qkey=null;for(const k in PREP)delete PREP[k];lockUI();renderS()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='parola')$('#apri').click()});
+async function openPrep(){if(!F||!word||!crypto.subtle)return;qkey=await keyOf(word);lockUI();
+  if(unPrep)unPrep();unPrep=F.onSnapshot(F.collection(db,'tavoli',table,'quaderni',qkey,'prep'),q=>{q.docs.forEach(d=>{PREP[d.id]=d.data()});renderS()},()=>{});renderS()}
+lockUI();
 render();setInterval(render,30000);
 ready.then(x=>{if(!x)return;F=x.F;db=x.db;
   F.onSnapshot(F.collection(db,'tavoli',table,'pg'),q=>{live=!q.metadata.fromCache;q.docs.forEach(d=>{docs[d.id]=d.data()});render()},()=>{live=false;render()});
   F.onSnapshot(F.collection(db,'tavoli',table,'cmd'),q=>{q.docs.forEach(d=>{cmds[d.id]=d.data()});render()},()=>{});
+  F.onSnapshot(F.collection(db,'tavoli',table,'sessioni'),q=>{const seen=new Set();q.docs.forEach(d=>{seen.add(d.id);SES[d.id]=Object.assign({id:d.id},d.data())});for(const k in SES)if(!seen.has(k)&&!dirty[k+':s'])delete SES[k];renderS()},()=>{});
+  if(word)openPrep();
 });
 </script>
 </body>

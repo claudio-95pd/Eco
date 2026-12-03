@@ -661,6 +661,7 @@ function rStoria(){
  $('#s-storia').innerHTML=h;
 }
 const R={scheda:rScheda,scontro:rScontro,magia:rMagia,doti:rDoti,storia:rStoria};
+Object.keys(R).forEach(k=>{const f=R[k];R[k]=function(){f();try{if(window.__ecoExtra)window.__ecoExtra(k,$('#s-'+k))}catch(e){}}});
 function show(dir){$$('main section').forEach(x=>{const o=x.id==='s-'+S.tab;x.classList.remove('fr','fl');x.classList.toggle('on',o);if(o&&dir)x.classList.add(dir)});$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.tab))}
 function tab(t,dir){if(!R[t])return;S.tab=t;R[t]();show(dir);$('#main').scrollTop=0;slimOff();save();emit('tab',{t:t})}
 function soft(){
@@ -723,5 +724,5 @@ function syncSum(){derive();const ini=S.log.find(e=>/^Iniziativa/.test(e.l));
   sl:D.slots.map(sl=>({n:sl.n,l:sl.max-usedSlot(sl),m:sl.max})),res:D.res.map(r=>({n:r.n,l:r.max-usedRes(r),m:r.max})),hd:D.L-Math.min(S.hd,D.L),
   last:S.log[0]||null,ini:ini?{v:ini.v,t:ini.t}:null}}
 function syncStress(n){n=Math.max(0,Math.floor(+n||0));if(n===(S.stress||0))return;commit();S.stress=n;soft();say({rows:[{big:n,cls:n?'lo':'',l:'Punti Stress'}],ms:3200})}
-window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress};
+window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft};
 })();
