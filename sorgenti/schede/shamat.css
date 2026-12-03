@@ -1,0 +1,25 @@
+:root{--display:"IM Fell English","Hoefler Text",Georgia,serif;--r:14px}
+body{background:radial-gradient(120% 80% at 50% 0%,#231910,#120d09 70%)}
+.who h1{font-size:22px;letter-spacing:0}
+.card{padding:16px 16px 14px;outline:1px dashed rgba(224,164,88,.34);outline-offset:-6px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.ch{position:relative;justify-content:center}
+.ch>:not(h2){position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.ch h2{font-family:var(--display);font-style:italic;text-transform:none;letter-spacing:.01em;font-size:19px;font-weight:400;color:var(--accent);text-align:center}
+.ch h2::before,.ch h2::after{content:"·";margin:0 10px;color:var(--muted)}
+.feat h3{font-size:19px;font-style:italic}
+.ab b,.vital b,.hpbig b,.die,.pool b,.row .v{font-family:var(--display)}
+#motto{font-size:15px;color:#e8c99a}
+.pp{box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}
+.prose p:first-child::first-letter{font-family:var(--display);font-size:2.9em;float:left;line-height:.85;padding:4px 6px 0 0;color:var(--accent)}
+body.fear main{animation:tremor .16s linear infinite}
+body.fear #motto{animation:tremor .11s linear infinite}
+@keyframes tremor{0%{transform:translate(0,0)}25%{transform:translate(.8px,-.6px)}50%{transform:translate(-.7px,.5px)}75%{transform:translate(.5px,.7px)}100%{transform:translate(0,0)}}
+body.fear #vig{opacity:1;box-shadow:inset 0 0 120px 50px rgba(0,0,0,.75)}
+#thumb{width:54px;height:70px;border-radius:27px 27px 5px 5px;box-shadow:0 0 18px rgba(232,150,66,.35)}
+header.slim #thumb{width:34px;height:44px;border-radius:17px 17px 4px 4px}
+.hero{border-radius:50% 50% 14px 14px/22% 22% 14px 14px;height:460px;outline:1px dashed rgba(224,164,88,.34);outline-offset:-7px}
+.hero b{font-style:italic}
+#view .pic{border-radius:50% 50% 10px 10px/20% 20% 10px 10px;box-shadow:0 0 70px rgba(232,150,66,.3)}
+#view .cap{font-style:italic}
+#toast{background:#2b2018;outline:1px dashed rgba(224,164,88,.3);outline-offset:-5px}
+#toast .tr>b,#toast .rt b{font-style:italic}

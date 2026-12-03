@@ -1,0 +1,39 @@
+:root{--display:"Caveat","Segoe Print","Bradley Hand",cursive}
+body{background:radial-gradient(90% 60% at 50% 100%,#131a33,#080a14 75%)}
+.who h1{font-size:30px;font-weight:700;letter-spacing:0;line-height:1}
+.lv{font-size:19px}
+.card{border-width:1.5px;border-radius:16px 5px 18px 6px/6px 17px 5px 15px}
+.card:nth-child(even){border-radius:5px 17px 6px 16px/16px 5px 18px 6px}
+.ch h2{font-family:var(--display);text-transform:none;letter-spacing:0;font-size:25px;font-weight:700;color:var(--accent);line-height:1}
+.ab b{font-size:30px;font-weight:700;line-height:1}
+.vital b{font-size:26px;font-weight:700;line-height:1}
+.vital b small{font-size:17px}.vital b i{font-size:16px}
+.hpbig b{font-size:62px;font-weight:700}.hpbig span{font-size:24px}
+.row .v,.die,.pool b{font-size:22px;font-weight:700}
+.die small{font-weight:400}
+.die.cast{font-family:var(--display);font-size:22px}
+.feat h3{font-size:25px;font-weight:700;line-height:1.1}
+.seg .btn{font-size:28px;font-weight:700;padding:4px}
+.ab,.vital,.die,.btn,.coin{border-radius:12px 5px 11px 6px/6px 11px 5px 12px}
+.chip,.mini{border-radius:14px 6px 13px 7px/7px 13px 6px 14px}
+.coin input{font-weight:700;font-size:24px}
+.pp{border-radius:46% 54% 50% 50%/55% 46% 54% 45%}
+.pp.f{box-shadow:0 0 10px rgba(143,224,207,.55)}
+#motto{font-size:19px;font-style:normal;margin-top:2px}
+#motto .wh{animation:wh 7s ease-in-out infinite;display:inline-block;will-change:opacity}
+@keyframes wh{0%,100%{opacity:.12}50%{opacity:.8}}
+#dark{--lx:50%;--ly:40%}
+body.fear #dark{opacity:1;background:radial-gradient(circle at var(--lx) var(--ly),transparent 0,transparent 70px,rgba(2,3,8,.93) 170px,rgba(2,3,8,.985) 260px)}
+#thumb{width:56px;height:68px;border:2px solid var(--ink);border-radius:9px 4px 10px 5px/5px 10px 4px 9px;transform:rotate(-4deg);box-shadow:0 0 16px rgba(143,224,207,.5);transition:box-shadow 1s,filter .6s}
+header.slim #thumb{width:36px;height:44px}
+header.slim .who h1{font-size:24px}
+header.slim .lv{font-size:16px}
+.hero{transform:rotate(-.8deg);border:2px solid rgba(228,232,245,.7);border-radius:14px 5px 16px 6px/6px 15px 5px 14px;margin:4px 2px 0;width:auto}
+.hero b{font-size:32px;font-weight:700}
+#view .pic{border:2px solid var(--ink);transform:rotate(1deg);animation:lamp 1.6s ease-out}
+#view .cap{font-size:30px;font-weight:700}
+@keyframes lamp{0%{filter:brightness(.08)}35%{filter:brightness(.3)}45%{filter:brightness(.18)}100%{filter:brightness(1)}}
+#toast{border-radius:16px 6px 18px 7px/7px 17px 6px 16px}
+#toast.on{transform:rotate(-.5deg)}
+#toast .tr>b{font-size:46px;font-weight:700}
+#toast .rt b{font-size:34px;font-weight:700}

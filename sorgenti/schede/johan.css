@@ -1,0 +1,25 @@
+:root{--display:"Cinzel","Trajan Pro","Times New Roman",serif;--r:3px}
+body{background:linear-gradient(180deg,#131c2c,#0b111b)}
+.who h1{font-size:19px;letter-spacing:.07em;transition:color .3s,letter-spacing .3s}
+.who h1.true{color:#fff;letter-spacing:.03em;text-shadow:0 0 14px var(--accent)}
+header{border-bottom:1px solid var(--accentL);overflow:hidden}
+header::after{content:"";position:absolute;left:0;bottom:-1px;width:45%;height:3px;background:linear-gradient(90deg,transparent,#fff8e0,transparent);animation:blade 4.5s linear infinite;will-change:transform;pointer-events:none}
+@keyframes blade{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
+.card{border-top:2px solid var(--accentL);position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 6px 16px rgba(0,0,0,.25)}
+.card::before,.card::after{content:"";position:absolute;left:5px;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d5deea,#48566c);pointer-events:none}
+.card::before{top:5px}.card::after{bottom:5px}
+.chip,.mini,.st,.cnt,summary .tg,#toast .tb button{border-radius:3px}
+.pp{border-radius:3px;transform:rotate(45deg) scale(.78)}
+.pp.sq{transform:none}
+.feat h3{font-size:15px;letter-spacing:.05em}
+.ab b,.vital b,.hpbig b{letter-spacing:.02em}
+#motto{font-style:normal;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+#thumb{width:54px;height:68px;border:0;border-radius:0;clip-path:polygon(0 0,100% 0,100% 66%,50% 100%,0 66%)}
+header.slim #thumb{width:34px;height:43px}
+header.slim .who h1{font-size:16px}
+#view .pic{border-radius:2px;box-shadow:0 0 0 4px #0b111b,0 0 0 5px var(--accentL),0 0 60px rgba(227,199,122,.25)}
+.hero{border-top:2px solid var(--accentL)}
+#toast{background:linear-gradient(180deg,#22314a,#172131);border-color:var(--accentL);border-top:2px solid var(--accent)}
+body.fear #vig{opacity:1;box-shadow:inset 0 0 90px 34px rgba(160,24,24,.6);animation:beat 1.05s infinite}
+@keyframes beat{0%{opacity:.3}10%{opacity:1}22%{opacity:.45}34%{opacity:.95}100%{opacity:.3}}
+body.fear header::after{animation-duration:1.05s;opacity:.4}

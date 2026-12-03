@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="__BG__">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="__SHORT__">
+<title>__TITLE__</title>
+<link rel="icon" href="__ICON__">
+<link rel="apple-touch-icon" href="__ICON__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=__FONT__&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* una colonna: intestazione con i numeri vitali e lo stato, cinque sezioni scorrevoli, esito dei tiri sopra la navigazione */
+:root{
+  __TOKENS__
+  --thumb:url(__THUMB__);--portrait:url(__PORTRAIT__);--scene:__SCENE__;
+  --display:Georgia,serif;
+  --body:"Alegreya Sans","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:10px;
+  color-scheme:dark;
+}
+__BASE__
+__CSS__
+</style>
+</head>
+<body>
+<canvas id="amb" aria-hidden="true"></canvas>
+<header id="hd">
+  <div class="top">
+    <button id="thumb" data-a="view" data-v="1" aria-label="Ritratto"></button>
+    <div class="idb">
+      <div class="who"><h1 id="h-name"></h1><span class="lv" id="h-lv"></span></div>
+      <div class="sub" id="h-sub"></div>
+      <button id="motto" data-a="motto" aria-label="Motto"></button>
+    </div>
+  </div>
+  <div class="vitals">
+    <button class="vital hp" id="v-hp" data-a="vital" data-v="hp"><b></b><span>PF</span></button>
+    <button class="vital" id="v-ac" data-a="vital" data-v="ac"><b></b><span>CA</span></button>
+    <button class="vital" id="v-ini" data-a="init"><b></b><span>Iniz.</span></button>
+    <button class="vital" id="v-spd" data-a="vital" data-v="spd"><b></b><span>Vel.</span></button>
+    <button class="vital" id="v-dc" data-a="vital" data-v="dc"><b></b><span>CD</span></button>
+  </div>
+  <div id="status"></div>
+</header>
+<main id="main">
+  <section id="s-scheda"></section>
+  <section id="s-scontro"></section>
+  <section id="s-magia"></section>
+  <section id="s-doti"></section>
+  <section id="s-storia"></section>
+</main>
+<nav id="nav">
+  <button data-a="tab" data-v="scheda">Scheda</button><button data-a="tab" data-v="scontro">Scontro</button><button data-a="tab" data-v="magia">Magia</button><button data-a="tab" data-v="doti">Privilegi</button><button data-a="tab" data-v="storia">Storia</button>
+</nav>
+<div id="view" data-a="view" data-v="0"><div class="pic"></div><div class="cap"></div></div>
+<div id="vig"></div><div id="fxl"></div><div id="dark"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+__DATA__
+__THEME__
+</script>
+<script>
+__ENGINE__
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d10">
+<title>Il tavolo · I segreti di Dorea</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&__FONTS__&display=swap" rel="stylesheet">
+<style>
+/* il tavolo del master: le quattro schede posate una accanto all'altra, ognuna con i suoi colori */
+:root{--bg:#0b0d10;--ink:#e8ecef;--muted:#8d97a3;--line:rgba(255,255,255,.09);--danger:#e0766b;--good:#8fcf9a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Alegreya Sans","Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+.top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:18px max(2.4vw,14px) 10px}
+.top h1{font:700 26px/1.1 "Alegreya SC",Georgia,serif;margin:0;letter-spacing:.02em}
+.top .rd{font:700 15px "Alegreya SC",Georgia,serif;color:#e3c77a;border:1px solid rgba(227,199,122,.45);border-radius:20px;padding:3px 12px}
+.top .net{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.top .net i{width:8px;height:8px;border-radius:50%;background:#55606b}.top .net.ok i{background:var(--good)}
+.top a{font-size:13px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:6px max(2.4vw,14px) 24px}
+@media(max-width:1180px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.top h1{font-size:22px}}
+.pg{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.pg.down{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger) inset}
+.pg.idle .th{filter:grayscale(1) brightness(.6)}
+.hd{display:flex;gap:12px;align-items:center}
+.th{width:54px;height:66px;flex:none;border-radius:9px;border:1.5px solid var(--a);background:var(--s2) center top/cover}
+.hd h2{padding-right:58px;margin:0;font:600 23px/1.05 var(--f),Georgia,serif;color:var(--a)}
+.hd p{margin:3px 0 0;font-size:13px;color:var(--mu);line-height:1.25}
+.dot{position:absolute;top:14px;right:14px;font-size:12px;color:var(--mu);display:flex;align-items:center;gap:6px}
+.dot i{width:8px;height:8px;border-radius:50%;background:#55606b}.dot.on i{background:var(--good);box-shadow:0 0 8px var(--good)}
+.hp{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:4px 12px}
+.hp b{font:600 44px/1 var(--f),Georgia,serif}.hp b span{font-size:20px;color:var(--mu);font-weight:400}
+.hp em{font-style:normal;font-size:14px;color:var(--a);justify-self:end}
+.bar{grid-column:1/-1;height:8px;border-radius:5px;background:rgba(0,0,0,.35);position:relative;overflow:hidden}
+.bar i,.bar u{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.bar i{background:var(--hc)}.bar u{background:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 4px,rgba(255,255,255,.2) 4px 8px);mix-blend-mode:screen}
+.ko{display:flex;align-items:center;gap:14px;font:600 26px var(--f),Georgia,serif;color:var(--danger)}
+.ko small{font:14px "Alegreya Sans",sans-serif;color:var(--mu);display:flex;gap:4px;align-items:center}
+.vit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0}
+.vit div{background:var(--s2);border-radius:8px;padding:6px 2px;text-align:center}
+.vit dt{font-size:11px;color:var(--mu);letter-spacing:.04em}.vit dd{margin:0;font:600 19px var(--f),Georgia,serif}
+.vit .hi dd{color:var(--a)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}.tags:empty{display:none}
+.tg{font-size:13px;line-height:1;padding:5px 9px;border-radius:20px;border:1px solid var(--ln);color:var(--mu);background:var(--s2)}
+.tg.bad{color:var(--danger);border-color:rgba(224,118,107,.5)}.tg.c{color:var(--a);border-color:var(--a)}.tg.ok{color:var(--good);border-color:rgba(143,207,154,.45)}
+.st{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:rgba(120,10,20,.16);border:1px solid rgba(224,118,107,.25)}
+.st span{flex:1;font-size:14px}.st b{font:600 22px var(--f),Georgia,serif;min-width:36px;text-align:center}
+.st button{width:40px;height:36px;border-radius:8px;border:1px solid var(--ln);background:var(--s2);cursor:pointer;font-size:18px}
+.st button:hover{border-color:var(--a)}.st button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.st.wait b{opacity:.55}
+.pools{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.pool{display:flex;align-items:center;gap:10px}.pool span{flex:1;color:var(--mu);line-height:1.25}
+.pp{display:flex;gap:4px;flex:none}.pp i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--a);opacity:.9}.pp i.f{background:var(--a)}
+.pp i.sq{border-radius:2px}.pp b{font-weight:500;color:var(--ink)}
+.last{margin:0;font-size:14px;color:var(--mu);border-top:1px solid var(--ln);padding-top:9px}
+.last b{font:600 19px var(--f),Georgia,serif;color:var(--ink);margin-right:6px}
+.none{color:var(--mu);font-size:15px;margin:0}
+.miss{padding:30px max(2.4vw,14px);color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="top"><h1>I segreti di Dorea</h1><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><a href="index.html#scegli">Cambia posto</a></div>
+<main class="grid" id="grid"></main>
+<script>window.PG=__PG__;</script>
+<script type="module">
+import {ready,table} from './sync.js';
+const PG=window.PG,$=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const docs={},cmds={};let F=null,db=null,live=false;
+const ago=t=>{if(!t)return '';const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
+const pips=(l,m,sq)=>{let h='';for(let i=0;i<m;i++)h+='<i class="'+(i<l?'f':'')+(sq?' sq':'')+'"></i>';return h};
+function stressOf(p){const d=docs[p.id],c=cmds[p.id];const s=d&&d.sum?d.sum.st||0:0;
+  if(c&&c.k&&(!d||d.ck!==c.k))return {n:c.stress,wait:true};return {n:s,wait:false}}
+function card(p){
+  const d=docs[p.id],s=d&&d.sum,st=stressOf(p);
+  const vars='--a:'+p.accent+';--sf:'+p.surface+';--s2:'+p.s2+';--ln:'+p.line+';--mu:'+p.muted+';--f:'+p.font;
+  const on=d&&d.seen&&Date.now()-d.seen<150000;
+  let h='<div class="hd"><div class="th" style="background-image:url('+p.thumb+')"></div><div><h2>'+esc(p.name)+'</h2><p>'+esc(p.role)+(s?' · '+s.L+'° livello':'')+'</p></div></div>';
+  h+='<span class="dot'+(on?' on':'')+'"><i></i>'+(on?'al tavolo':d&&d.seen?ago(d.seen):'')+'</span>';
+  if(!s){h+='<p class="none">Non ancora al tavolo.</p>'}
+  else{
+    const hp=Math.max(0,s.hp|0),pct=Math.max(0,Math.min(100,100*hp/s.hpM)),hc=pct>50?'var(--good)':pct>25?'#e3c77a':'var(--danger)';
+    if(s.hp<=0)h+='<div class="ko">'+(s.ds&&s.ds[1]>=3?'Morto':s.stable?'Stabile':'A terra')+'<small>successi <span class="pp">'+pips(s.ds?s.ds[0]:0,3,1)+'</span> fallimenti <span class="pp">'+pips(s.ds?s.ds[1]:0,3,1)+'</span></small></div>';
+    else h+='<div class="hp" style="--hc:'+hc+'"><b>'+hp+'<span> / '+s.hpM+'</span></b>'+(s.thp?'<em>+'+s.thp+' temporanei</em>':'<em></em>')+'<div class="bar"><i style="width:'+pct+'%"></i>'+(s.thp?'<u style="width:'+Math.min(100,100*s.thp/s.hpM)+'%"></u>':'')+'</div></div>';
+    const iniOk=s.ini&&Date.now()-s.ini.t<3*3600e3;
+    h+='<dl class="vit"><div><dt>CA</dt><dd>'+s.ac+'</dd></div><div class="'+(iniOk?'hi':'')+'"><dt>Iniz.</dt><dd>'+(iniOk?esc(s.ini.v):'—')+'</dd></div><div><dt>Perc.</dt><dd>'+s.pp+'</dd></div><div><dt>CD</dt><dd>'+(s.dc||'—')+'</dd></div><div><dt>Vel.</dt><dd>'+s.spd+' m</dd></div></dl>';
+    let t='';(s.cond||[]).forEach(c=>t+='<span class="tg bad">'+esc(c)+'</span>');
+    if(s.exh)t+='<span class="tg bad">Indebolimento '+s.exh+'</span>';
+    if(s.fear)t+='<span class="tg bad">'+esc(s.fearN)+'</span>';
+    if(s.conc)t+='<span class="tg c">◆ '+esc(s.conc)+'</span>';
+    (s.fx||[]).forEach(f=>t+='<span class="tg ok">'+esc(f)+'</span>');
+    if(s.insp)t+='<span class="tg c">Ispirazione</span>';
+    h+='<div class="tags">'+t+'</div>';
+    let pl='';(s.sl||[]).forEach(x=>pl+='<div class="pool"><span>Slot di '+esc(x.n)+'</span><span class="pp">'+pips(x.l,x.m)+'</span></div>');
+    (s.res||[]).forEach(x=>pl+='<div class="pool"><span>'+esc(x.n)+'</span><span class="pp">'+(x.m>6?'<b>'+x.l+' / '+x.m+'</b>':pips(x.l,x.m))+'</span></div>');
+    pl+='<div class="pool"><span>Dadi Vita</span><span class="pp">'+pips(s.hd,s.L,1)+'</span></div>';
+    h+='<div class="pools">'+pl+'</div>';
+  }
+  h+='<div class="st'+(st.wait?' wait':'')+'"><span>Punti Stress</span><button data-id="'+p.id+'" data-v="-1" aria-label="Meno stress a '+esc(p.short)+'"'+(st.n?'':' disabled')+'>−</button><b>'+st.n+'</b><button data-id="'+p.id+'" data-v="1" aria-label="Più stress a '+esc(p.short)+'">+</button></div>';
+  if(s&&s.last)h+='<p class="last"><b>'+esc(s.last.v)+'</b>'+esc(s.last.l)+' · '+ago(s.last.t)+'</p>';
+  return '<article class="pg'+(s&&s.hp<=0?' down':'')+(s?'':' idle')+'" style="'+vars+'">'+h+'</article>';
+}
+function render(){
+  const ss=PG.map(p=>docs[p.id]&&docs[p.id].sum).filter(Boolean),fight=ss.some(s=>s.round>0);
+  const rd=$('#rd');const r=Math.max(0,...ss.map(s=>s.round||0));rd.hidden=!r;rd.textContent='Round '+r;
+  let order=PG.slice();
+  if(fight)order.sort((a,b)=>{const x=docs[a.id]&&docs[a.id].sum&&docs[a.id].sum.ini,y=docs[b.id]&&docs[b.id].sum&&docs[b.id].sum.ini;return (y?parseInt(y.v,10):-99)-(x?parseInt(x.v,10):-99)});
+  $('#grid').innerHTML=order.map(card).join('');
+  const n=$('#net');n.classList.toggle('ok',live);n.lastChild.textContent=!table?'manca il codice del tavolo':live?'in linea':'in attesa';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.st button');if(!b||!F)return;
+  const id=b.dataset.id,cur=stressOf({id}).n,n=Math.max(0,cur+(+b.dataset.v));if(n===cur)return;
+  const o={stress:n,at:Date.now(),k:Math.random().toString(36).slice(2,10)};cmds[id]=o;render();
+  F.setDoc(F.doc(db,'tavoli',table,'cmd',id),o).catch(()=>{})});
+render();setInterval(render,30000);
+ready.then(x=>{if(!x)return;F=x.F;db=x.db;
+  F.onSnapshot(F.collection(db,'tavoli',table,'pg'),q=>{live=!q.metadata.fromCache;q.docs.forEach(d=>{docs[d.id]=d.data()});render()},()=>{live=false;render()});
+  F.onSnapshot(F.collection(db,'tavoli',table,'cmd'),q=>{q.docs.forEach(d=>{cmds[d.id]=d.data()});render()},()=>{});
+});
+</script>
+</body>
+</html>
