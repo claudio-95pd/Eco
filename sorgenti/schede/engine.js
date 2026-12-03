@@ -710,7 +710,7 @@ derive();head();R[S.tab]();show();
 try{if(T.init)T.init(API)}catch(x){}
 if(T.draw){
  const cv=$('#amb'),ctx2=cv.getContext('2d');let w=0,h=0,lt=0,run=!document.hidden;
- const size=()=>{w=innerWidth;h=innerHeight;cv.width=w;cv.height=h};size();addEventListener('resize',size);
+ const size=()=>{w=innerWidth;h=innerHeight;const d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx2.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
  document.addEventListener('visibilitychange',()=>{run=!document.hidden});
  const loop=t=>{if(run&&t-lt>=31){const dt=Math.min(80,lt?t-lt:33);lt=t;try{T.draw(ctx2,w,h,t,API,dt)}catch(x){}}if(!still)requestAnimationFrame(loop)};
  requestAnimationFrame(loop);
