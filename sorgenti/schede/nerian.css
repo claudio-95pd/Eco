@@ -27,7 +27,7 @@ header.slim .who h1{font-size:16px}
 .feat h3{font-weight:600;font-size:19px;color:var(--frost);letter-spacing:.02em}
 .feat .src{color:var(--accent)}
 .ab b,.vital b,.hpbig b{font-weight:600}
-.hpbig b{color:var(--frost);text-shadow:0 0 18px rgba(200,225,240,.25)}
+.hpbig b{color:var(--frost);text-shadow:0 2px 0 rgba(0,0,0,.8)}
 .bar i{background:linear-gradient(90deg,#8fa7b6,var(--frost))}
 body[data-hp="low"] .bar i{background:var(--danger)}
 .pp{border:0;border-radius:0;background:#26313a;clip-path:path('M2 0 H20 C19 10 15.5 19 11 28 C6.5 19 3 10 2 0 Z');width:22px;height:28px}
@@ -35,13 +35,13 @@ body[data-hp="low"] .bar i{background:var(--danger)}
 .pp.sq{clip-path:none;border-radius:3px;border:2px solid #56636e;background:transparent;width:26px;height:26px}
 .pp.sq.f{background:var(--accent);border-color:var(--accent)}
 .chip{border-radius:3px}
-.chip.on[data-v="prey"]{box-shadow:0 0 14px rgba(212,80,63,.55)}
+.chip.on[data-v="prey"]{box-shadow:inset 0 0 0 1px var(--accent)}
 .st.ok{color:#bcd6e6;border-color:rgba(188,214,230,.4)}
 .mini{border-radius:3px}
 .ev.best b{color:var(--accent)}
 /* piastrina nell'identità */
 .tag{display:block;width:100%;max-width:300px;margin:2px auto 16px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.55))}
-.hero.scene{border:1px solid rgba(232,241,246,.35);box-shadow:inset 0 0 40px rgba(200,225,240,.25)}
+.hero.scene{border:1px solid rgba(232,241,246,.25);box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
 #view .pic{border-radius:6px;box-shadow:0 0 0 3px #0a0e12,0 0 0 4px rgba(232,241,246,.45)}
 /* esito dei tiri */
 #toast{background:linear-gradient(180deg,#1f2932,#141b21);border-color:#33414c;border-top:2px solid var(--accent)}
