@@ -158,17 +158,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('.st button');if(
   F.setDoc(F.doc(db,'tavoli',table,'cmd',id),o).catch(()=>{})});
 
 /* sessioni: titolo, preparazione (protetta dalla parola del master) e riassunto per i giocatori */
-const SES={},PREP={},open_=new Set(),dirty={},timers={},keyCbs=[];let word=null,qkey=null,unPrep=null;
+const SES={},PREP={};window.__ecoPrep=PREP;const open_=new Set(),dirty={},timers={},keyCbs=[];let word=null,qkey=null,unPrep=null;
 try{word=localStorage.getItem('eco-parola')}catch(e){}
 async function keyOf(w){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(table+':'+w));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
 function lockUI(){const l=$('#lock');
   l.innerHTML=qkey?'<span class="ok">Parola del master inserita</span><button class="bt ghost" id="blocca" type="button" title="Toglie la parola da questo dispositivo">Blocca</button>':'<input id="parola" type="password" placeholder="Parola del master" autocomplete="current-password" aria-label="Parola del master"><button class="bt" id="apri" type="button">Apri</button>'}
 function ordered(){return Object.values(SES).sort((a,b)=>(b.n||0)-(a.n||0))}
 function grow(t){if(!t.offsetParent)return;t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight+2)+'px'}
-addEventListener('resize',()=>document.querySelectorAll('#slist .ss:not(.closed) .sb textarea').forEach(grow));
-addEventListener('eco-pane',e=>{if(e.detail&&e.detail.p==='sessioni')setTimeout(()=>document.querySelectorAll('#slist .ss:not(.closed) .sb textarea').forEach(grow),0)});
+addEventListener('resize',()=>document.querySelectorAll('#slist .ss:not(.closed) .sb > label textarea, #slist .ss:not(.closed) .prv textarea').forEach(grow));
+addEventListener('eco-pane',e=>{if(e.detail&&e.detail.p==='sessioni')setTimeout(()=>document.querySelectorAll('#slist .ss:not(.closed) .sb > label textarea, #slist .ss:not(.closed) .prv textarea').forEach(grow),0)});
 function art(x){const a=document.createElement('article');a.className='ss';a.dataset.id=x.id;
-  a.innerHTML='<div class="sr"><button class="tg2" type="button" aria-label="Apri o chiudi">▾</button><input class="tt" aria-label="Titolo della sessione"><label class="dl">nel mondo<input class="dm" placeholder="es. 12 Floris, 100 DfI" autocomplete="off"></label><label class="dl">al tavolo<input class="dt" type="date"></label><span class="sv"></span><button class="bt del" type="button">Elimina</button></div><div class="sb"><label class="fl prv"><span>Preparazione<small>solo per il master</small></span><div class="pw"></div></label><label class="fl"><span>Riassunto<small>lo leggono i giocatori</small></span><textarea class="rs" placeholder="Com’è andata, cosa ricordano i personaggi"></textarea></label></div>';
+  a.innerHTML='<div class="sr"><button class="tg2" type="button" aria-label="Apri o chiudi">▾</button><input class="tt" aria-label="Titolo della sessione"><label class="dl">nel mondo<input class="dm" placeholder="es. 12 Floris, 100 DfI" autocomplete="off"></label><label class="dl">al tavolo<input class="dt" type="date"></label><span class="sv"></span><button class="bt del" type="button">Elimina</button></div><div class="sb"><div class="pcol"><label class="fl prv"><span>Preparazione<small>solo per il master</small></span><div class="pw"></div></label></div><label class="fl"><span>Riassunto<small>lo leggono i giocatori</small></span><textarea class="rs" placeholder="Com’è andata, cosa ricordano i personaggi"></textarea></label></div>';
   return a}
 function fill(a,x){
   const tt=a.querySelector('.tt'),rs=a.querySelector('.rs'),pw=a.querySelector('.pw');
@@ -179,7 +179,8 @@ function fill(a,x){
   else{let pr=pw.querySelector('textarea');if(!pr){pw.innerHTML='<textarea class="pr" placeholder="Cosa può succedere, chi incontreranno, cosa tenere a mente"></textarea>';pr=pw.querySelector('textarea')}
     const v=(PREP[x.id]&&PREP[x.id].testo)||'';if(document.activeElement!==pr&&!dirty[x.id+':p']&&pr.value!==v){pr.value=v;grow(pr)}}
   a.classList.toggle('closed',!open_.has(x.id));a.querySelector('.tg2').textContent=open_.has(x.id)?'▾':'▸';
-  if(open_.has(x.id))a.querySelectorAll('.sb textarea').forEach(t=>{if(document.activeElement!==t)grow(t)})}
+  if(window.__mods)window.__mods.fill(a,x.id);
+  if(open_.has(x.id))a.querySelectorAll('.sb > label textarea, .sb .prv textarea').forEach(t=>{if(document.activeElement!==t)grow(t)})}
 function renderS(){const L=$('#slist'),list=ordered();
   if(!open_.size&&list.length)open_.add(list[0].id);
   [...L.children].forEach(a=>{if(!SES[a.dataset.id])a.remove()});
@@ -190,10 +191,10 @@ function saveS(id,kind){clearTimeout(timers[id+kind]);mark(id,'…');timers[id+k
   const a=$('#slist [data-id="'+CSS.escape(id)+'"]');if(!a||!F)return;const x=SES[id]||{};
   if(kind==='s'){const o={n:x.n||1,titolo:a.querySelector('.tt').value.trim()||('Sessione '+(x.n||1)),riassunto:a.querySelector('.rs').value,dm:a.querySelector('.dm').value.trim(),dt:a.querySelector('.dt').value,at:Date.now()};SES[id]=Object.assign({id},o);
     F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(()=>{dirty[id+':s']=0;mark(id,'salvato')}).catch(()=>mark(id,'non salvato'))}
-  else if(qkey){const pr=a.querySelector('.pr');const o={testo:pr.value,at:Date.now()};PREP[id]=o;
-    F.setDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id),o).then(()=>{dirty[id+':p']=0;mark(id,'salvato')}).catch(()=>mark(id,'non salvato'))}
+  else if(qkey){const pr=a.querySelector('.pr');const o={testo:pr.value,at:Date.now()};PREP[id]=Object.assign({},PREP[id],o);
+    F.setDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id),o,{merge:true}).then(()=>{dirty[id+':p']=0;mark(id,'salvato')}).catch(()=>mark(id,'non salvato'))}
  },700)}
-document.addEventListener('input',e=>{const a=e.target.closest('.ss');if(!a)return;const id=a.dataset.id;
+document.addEventListener('input',e=>{const a=e.target.closest('.ss');if(!a||e.target.closest('.mods'))return;const id=a.dataset.id;
   if(e.target.matches('textarea'))grow(e.target);
   if(e.target.matches('.pr')){dirty[id+':p']=1;saveS(id,'p')}else{dirty[id+':s']=1;saveS(id,'s')}});
 document.addEventListener('click',async e=>{
@@ -221,6 +222,8 @@ addEventListener('hashchange',route);route();
 lockUI();
 render();setInterval(render,30000);
 ready.then(x=>{if(!x)return;F=x.F;db=x.db;
+  import('./penna.js').then(m=>m.start()).catch(e=>console.warn('penna',e));
+  import('./moduli.js').then(m=>{m.start({F,db,table,getKey:()=>qkey,PREP});renderS()}).catch(e=>console.warn('moduli',e));
   import('./regia.js').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regia',e));
   import('./inventario.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('inventario',e));
   import('./codex.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-codex')});route()}).catch(e=>console.warn('codex',e));

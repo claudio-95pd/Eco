@@ -32,22 +32,51 @@ export function index(list){const map=new Map(),all=[];
   all.sort((a,b)=>b.length-a.length);
   let re=null;try{if(all.length)re=new RegExp('(^|[^\\p{L}\\p{N}])('+all.map(pat).join('|')+')(?![\\p{L}\\p{N}])','gu')}catch(x){re=null}
   return {re,map}}
-export function link(txt,ix,skip){txt=String(txt==null?'':txt);if(!ix||!ix.re)return esc(txt);
-  const out=[],used=new Set();let last=0,m;ix.re.lastIndex=0;
+export function link(txt,ix,skip,used){txt=String(txt==null?'':txt);if(!ix||!ix.re)return esc(txt);
+  used=used||new Set();const out=[];let last=0,m;ix.re.lastIndex=0;
   while((m=ix.re.exec(txt))){const w=m[2],s=m.index+m[1].length,id=ix.map.get(norm(w));
     if(!id||id===skip||used.has(id))continue;used.add(id);
     out.push(esc(txt.slice(last,s)),'<a class="cxl" data-a="cx" data-v="'+esc(id)+'" role="link" tabindex="0">'+esc(w)+'</a>');last=s+w.length}
   out.push(esc(txt.slice(last)));return out.join('')}
+// ---- formattazione rapida, la stessa per master e giocatori:
+// **grassetto**  _corsivo_  *oro*  #rosso#  +verde+  ~azzurro~  [[Voce]]  [[Voce|testo da mostrare]]
+const MK={'*':'o','#':'r','+':'v','~':'a','_':'i'};
+const isW=c=>!!c&&/[\p{L}\p{N}]/u.test(c);
+export function tokens(s){s=String(s==null?'':s);const out=[];let buf='',i=0;const flush=()=>{if(buf){out.push({k:'t',v:buf});buf=''}};
+  while(i<s.length){const c=s[i],eol=(x=>x<0?s.length:x)(s.indexOf('\n',i));
+    if(c==='['&&s[i+1]==='['){const j=s.indexOf(']]',i+2);if(j>i+2&&j<eol){const body=s.slice(i+2,j);if(body.indexOf('[')<0&&body.trim()){const p=body.split('|');flush();out.push({k:'l',t:p[0].trim(),v:(p[1]||p[0]).trim()});i=j+2;continue}}}
+    if(c==='*'&&s[i+1]==='*'){const j=s.indexOf('**',i+2);if(j>i+2&&j<eol&&!/\s/.test(s[i+2])&&!/\s/.test(s[j-1])){flush();out.push({k:'B',v:s.slice(i+2,j)});i=j+2;continue}}
+    if(MK[c]&&!isW(s[i-1])&&s[i-1]!==c&&s[i+1]&&!/\s/.test(s[i+1])&&s[i+1]!==c){let j=i+1;
+      while(j<eol){if(s[j]===c&&!/\s/.test(s[j-1])&&!isW(s[j+1])&&s[j+1]!==c)break;j++}
+      if(j<eol&&j>i+1){flush();out.push({k:MK[c],v:s.slice(i+1,j)});i=j+1;continue}}
+    buf+=c;i++}
+  flush();return out}
+export function plain(s){return tokens(s).map(t=>t.k==='t'?t.v:t.k==='l'?t.v:plain(t.v)).join('')}
+export function refs(s){const out=[];(function walk(x){tokens(x).forEach(t=>{if(t.k==='l')out.push(t);else if(t.k!=='t')walk(t.v)})})(s);return out}
+export const lookup=(ix,name)=>ix&&(ix.map.get(norm(name))||ix.map.get(norm(String(name||'').replace(ART,''))));
+const FXC={o:'fx-o',r:'fx-r',v:'fx-v',a:'fx-a'};
+// o.skip: la voce che si sta leggendo · o.all: tutte le voci, anche le bozze (per il master: in rosso quelle da creare)
+export function rich(s,ix,o){o=o||{};const used=o.used||new Set(),oo=Object.assign({},o,{used});
+  return tokens(s).map(t=>{
+    if(t.k==='t')return link(t.v,ix,o.skip,used);
+    if(t.k==='l'){const id=lookup(ix,t.t);
+      if(id&&id!==o.skip){used.add(id);return '<a class="cxl" data-a="cx" data-v="'+esc(id)+'" role="link" tabindex="0">'+esc(t.v)+'</a>'}
+      if(!id&&o.all){const d=lookup(o.all,t.t);return '<span class="'+(d?'fx-d':'fx-m')+'" title="'+(d?'Voce ancora da svelare':'Voce ancora da creare')+'">'+esc(t.v)+'</span>'}
+      return '<span class="fx-n">'+esc(t.v)+'</span>'}
+    const inner=rich(t.v,ix,oo);
+    return t.k==='B'?'<strong>'+inner+'</strong>':t.k==='i'?'<em>'+inner+'</em>':'<span class="'+FXC[t.k]+'">'+inner+'</span>'}).join('')}
+export const FXCSS='.fx-o{color:#e8c76a;font-weight:600}.fx-r{color:#ef7d6c;font-weight:600}.fx-v{color:#86d394;font-weight:600}.fx-a{color:#82c4f2;font-weight:600}.fx-n{font-weight:700}.fx-m{color:#ef7d6c;font-weight:700;text-decoration:underline wavy rgba(239,125,108,.6);text-underline-offset:3px}.fx-d{color:#e8c76a;font-weight:700;text-decoration:underline dashed rgba(232,199,106,.6);text-underline-offset:3px}';
 export const sentences=t=>(String(t||'').match(/[^.!?…\n]+[.!?…]*["»”)]*/g)||[]).map(x=>x.trim()).filter(x=>x.length>2);
 export const hits=(re,t)=>{if(!re)return false;re.lastIndex=0;return re.test(t)};
 export function mentions(e,ses){const re=index([e]).re,out=[];if(!re)return out;
   ses.forEach(s=>sentences(s.riassunto).forEach(q=>{if(hits(re,q))out.push({s,q})}));return out}
 export const paras=(t,f)=>String(t||'').trim().split(/\n\s*\n/).filter(p=>p.trim()).map(p=>'<p>'+f(p.trim()).replace(/\n/g,'<br>')+'</p>').join('');
-export const first=t=>{const s=sentences(t)[0]||'';return s.length>110?s.slice(0,107).replace(/\s+\S*$/,'')+'…':s};
+export const first=t=>{const s=sentences(plain(t))[0]||'';return s.length>110?s.slice(0,107).replace(/\s+\S*$/,'')+'…':s};
 export const sesName=s=>(s.titolo||('Sessione '+(s.n||''))).trim();
 // le voci citate in un testo, nell'ordine in cui compaiono
-export function cited(txt,ix){const out=[];if(!ix||!ix.re)return out;let m;ix.re.lastIndex=0;
-  while((m=ix.re.exec(String(txt||'')))){const id=ix.map.get(norm(m[2]));if(id&&out.indexOf(id)<0)out.push(id)}return out}
+export function cited(txt,ix){const out=[];if(!ix)return out;const add=id=>{if(id&&out.indexOf(id)<0)out.push(id)};
+  refs(txt).forEach(r=>add(lookup(ix,r.t)));
+  if(ix.re){let m;const p=plain(txt);ix.re.lastIndex=0;while((m=ix.re.exec(p)))add(ix.map.get(norm(m[2])))}return out}
 export const byTitle=(a,b)=>String(a.t||'').localeCompare(String(b.t||''),'it');
 // la data di una sessione: quella nel mondo e quella al tavolo
 export const fmtDate=d=>{if(!d)return '';const t=new Date(d+'T12:00:00');return isNaN(t)?'':t.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})};
@@ -67,7 +96,7 @@ export const stamp=e=>Math.max(e.rv||0,...liveNotes(e).map(n=>n.c||0));
 export function master({F,db,table,getKey,onKey,root}){
   const $=s=>root.querySelector(s);
   const D=(...p)=>F.doc(db,'tavoli',table,...p),Cl=(...p)=>F.collection(db,'tavoli',table,...p);
-  let pub={},drafts={},seeds=[],via=new Set(),ses=[],sel=null,want=null,cat='',st='',q='',dirty=0,timer=0,timerId=null,unD=null,unM=null,mode='g',pendNote=null;
+  let pub={},drafts={},seeds=[],via=new Set(),ses=[],sel=null,want=null,cat='',st='',q='',dirty=0,timer=0,timerId=null,unD=null,unM=null,mode='g',pendNote=null,ign=new Set(),fdOpen=false,pvOpen=new Set();
   try{mode=localStorage.getItem('eco-cxm-mode')==='s'?'s':'g'}catch(x){}
   // finché una scrittura locale non torna indietro dal server, vale la versione locale
   const hold={},held=id=>hold[id]&&Date.now()-hold[id]<4000,touch=id=>{hold[id]=Date.now()};
@@ -87,7 +116,20 @@ export function master({F,db,table,getKey,onKey,root}){
 .cxcats button span{flex:1}.cxcats button small{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .cxcats .emp{opacity:.55}
 .ci{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.cxorf h3{font-size:13px;color:var(--muted);font-weight:700;margin:4px 0 8px}
+.cxorf h3{font-size:13px;color:var(--muted);font-weight:700;margin:4px 0 8px}.cxorf h3 small{display:block;font-weight:400;font-size:12px}
+.orow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;padding:4px 0;border-top:1px solid rgba(255,255,255,.06)}
+.orow .ow{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.cxorf .orow .on{border-style:dashed}.cxorf .orow.ex .on{border:1px solid rgba(239,125,108,.6);color:#ef7d6c}
+.cxorf .oj,.cxh .oj{font-size:12px!important;padding:1px 7px!important;border-radius:6px!important;border:1px solid rgba(255,255,255,.14)!important;color:var(--muted)!important}
+.cxorf .ox{border:0!important;padding:2px 6px!important;color:var(--muted)!important;font-size:16px!important}
+.cxorf details summary{font-size:13px;color:var(--muted);cursor:pointer;padding:8px 0 4px}
+.cxorf .ore{border:0!important;padding:6px 0!important;font-size:12.5px!important;color:var(--muted)!important;text-decoration:underline}
+.cxh button.ex{border:1px solid rgba(239,125,108,.6);color:#ef7d6c}
+.cxh .pvb{border:0;text-decoration:underline;color:var(--muted);padding:4px 2px;margin-left:auto}
+.cxpvs{grid-column:2;background:#0f1318;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:12px 14px;line-height:1.55}.cxpvs p{margin:0 0 10px}
+.cxpvs a,.cxpv a{color:#e3c77a}
+@media(max-width:900px){.cxpvs{grid-column:auto}}
+textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-color .3s}
 .cxorf div{display:flex;flex-wrap:wrap;gap:6px}
 .cxorf button,.cxh button{font:inherit;font-size:14px;color:var(--ink);background:none;border:1px dashed rgba(227,199,122,.5);border-radius:20px;padding:4px 11px;cursor:pointer}
 .cxorf button small{color:var(--muted);margin-left:5px}
@@ -149,7 +191,7 @@ export function master({F,db,table,getKey,onKey,root}){
 @media(max-width:1280px){#cxm{grid-template-columns:220px minmax(0,1fr)}.cxe,.cxe0{grid-column:2;position:static;max-height:none}}
 @media(max-width:900px){.cxh{grid-column:auto}}
 @media(max-width:780px){#cxm{grid-template-columns:minmax(0,1fr)}.cxe,.cxe0{grid-column:auto}.cxs{position:static;max-height:none}.cxrw3{grid-template-columns:minmax(0,1fr)}}`;
-  document.head.appendChild(css);
+  css.textContent+=FXCSS;document.head.appendChild(css);
   const opts=CATS.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join('');
   root.innerHTML='<div id="cxm"><aside class="cxs"><input id="cxq" type="search" placeholder="Cerca in tutto il Codex" aria-label="Cerca nel Codex" autocomplete="off">'+
     '<div class="cxst" role="group" aria-label="Quali voci"><button type="button" data-st="" class="on">Tutte</button><button type="button" data-st="pub">Svelate</button><button type="button" data-st="draft">Bozze</button></div>'+
@@ -179,22 +221,47 @@ export function master({F,db,table,getKey,onKey,root}){
   const STOP=new Set('Sessione Sessioni PF PG PNG CA CD DM GM Master Round Tiro Turno Dopo Poi Ma Il La Lo Le Gli Un Una Uno Quando Mentre In Con Per Da Di Del Della Dei Nel Nella Al Alla Sul Sulla Non Che Chi Come Dove Se Così Anche Infine Allora Intanto Nessuno Tutti Tutto Questo Questa Quello Quella Ci Si Vi Ne Lì Là Qui Qua Ora Oggi Ieri Domani Mai Già Eppure Però Quindi Inoltre Arrivati Giunti'.split(' '));
   // i personaggi giocanti non sono «nomi senza voce»
   const PGN=new Set();(window.PG||[]).forEach(p=>[p.name,p.short].forEach(n=>{n=String(n||'').replace(/[«»"]/g,' ').replace(/\s+/g,' ').trim();if(!n)return;PGN.add(norm(n));n.split(' ').forEach(w=>{if(w.length>=3)PGN.add(norm(w))})}));
-  function orphans(list,all){const known=new Set(PGN);all.forEach(it=>names(it.e).forEach(n=>known.add(norm(n))));
+  // distanza tra due parole: serve a non proporre «Faren» quando esiste già «Farren»
+  function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=Array.from({length:n+1},(_,j)=>j);
+    for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+  const near=(a,b)=>{const L=Math.min(a.length,b.length);return L>=5&&lev(a,b)<=(L>=8?2:1)};
+  // i testi in cui cercare: riassunti, preparazioni e moduli (con la parola), voci e appunti del Codex
+  function sources(all){const out=[],P=window.__ecoPrep||{};
+    ses.forEach(x=>{if(x.riassunto)out.push({k:'s',sid:x.id,n:x.n||0,f:'rs',t:x.riassunto});
+      const pr=getKey()&&P[x.id];if(pr){if(pr.testo)out.push({k:'s',sid:x.id,n:x.n||0,f:'pr',t:pr.testo});(pr.mod||[]).forEach(m=>Object.values(m.f||{}).forEach(v=>{if(v)out.push({k:'s',sid:x.id,n:x.n||0,f:'md',t:String(v)})}))}});
+    all.forEach(it=>{const e=it.e;[e.x].concat((e.nt||[]).map(n=>n.x)).forEach(t=>{if(t)out.push({k:'e',id:it.id,tt:e.t,t:String(t)})})});
+    return out}
+  function findNames(all,only){const known=new Set(PGN),kn=[];all.forEach(it=>names(it.e).forEach(n=>{known.add(norm(n));kn.push(norm(n))}));PGN.forEach(k=>kn.push(k));
     const parts=new Set();known.forEach(k=>{if(k.indexOf(' ')>0)k.split(' ').forEach(w=>{if(w.length>=4)parts.add(w)})});
-    const cnt=new Map(),add=w=>{w=w.replace(ART,'').trim();if(w.length<3||STOP.has(w))return;const k=norm(w);if(known.has(k)||parts.has(k))return;cnt.set(w,(cnt.get(w)||0)+1)};
-    list.forEach(s=>sentences(s.riassunto).forEach(t=>{
-      // un nome tra virgolette vale intero: «Quartiere delle torri», non solo «Quartiere»
-      t=t.replace(/["“«]([^"”»\n]{2,60})["”»]/g,(m0,inner)=>{inner=inner.trim();if(/^\p{Lu}/u.test(inner)&&inner.split(/\s+/).length<=6)add(inner);return ' '.repeat(m0.length)});
-      const start=t.search(/\p{L}/u);
-      const re=/(^|[^\p{L}\p{N}])(\p{Lu}[\p{L}'’-]*(?:\s+(?:(?:di|de|del|della|dei|degli|delle|da|dal|dalla)\s+)?\p{Lu}[\p{L}'’-]*)*)/gu;let m;
-      while((m=re.exec(t))){const at=m.index+m[1].length;let w=m[2].replace(/['’-]+$/,'');const multi=/\s/.test(w);
-        if(at===start&&!multi)continue;
-        w=w.replace(ART,'').trim();const ws=w.split(/\s+/);while(ws.length&&STOP.has(ws[0]))ws.shift();w=ws.join(' ');
-        if(w.length<3||STOP.has(w)||/^\p{Lu}+$/u.test(w))continue;
-        add(w)}}));
-    // «Adalbert» da solo conta per «Adalbert Ariel»
-    [...cnt.keys()].filter(w=>!/\s/.test(w)).forEach(w=>{const m=[...cnt.keys()].find(x=>/\s/.test(x)&&(x.split(/\s+/)[0]===w||x.split(/\s+/).slice(-1)[0]===w));if(m){cnt.set(m,cnt.get(m)+cnt.get(w));cnt.delete(w)}});
-    return [...cnt].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'it'))}
+    const src=only||sources(all),EX=new Map(),FD=new Map();
+    const srcOf=(x,i,len)=>x.k==='s'?{k:'s',sid:x.sid,n:x.n,f:x.f,i,len}:{k:'e',id:x.id,tt:x.tt};
+    const push=(M,w,x,i,len)=>{const k=norm(w);if(!M.has(k))M.set(k,{w,n:0,src:[]});const o=M.get(k);o.n++;if(!o.src.some(z=>z.k===x.k&&(z.sid||z.id)===(x.sid||x.id)&&z.f===x.f))o.src.push(srcOf(x,i,len))};
+    // segnati dal master: [[Marta]]
+    src.forEach(x=>{const re=/\[\[([^\[\]\n|]{1,80})(?:\|[^\[\]\n]{1,80})?\]\]/g;let m;while((m=re.exec(x.t))){const w=m[1].trim(),k=norm(w);
+      if(!w||known.has(k)||known.has(norm(w.replace(ART,''))))continue;push(EX,w,x,m.index,m[0].length)}});
+    // trovati nei riassunti: nomi con la maiuscola, esclusi quelli noti, simili a quelli noti, ignorati o già segnati
+    src.filter(x=>x.k==='s'&&x.f==='rs').forEach(x=>{const raw=x.t,pl=plain(raw);
+      const add=w=>{w=w.replace(ART,'').trim();if(w.length<3||STOP.has(w))return;const k=norm(w);
+        if(known.has(k)||parts.has(k)||ign.has(k)||EX.has(k)||kn.some(z=>near(z,k)))return;const i=raw.indexOf(w);push(FD,w,x,i<0?0:i,w.length)};
+      sentences(pl).forEach(t=>{
+        // un nome tra virgolette vale intero: «Quartiere delle torri», non solo «Quartiere»
+        t=t.replace(/["“«]([^"”»\n]{2,60})["”»]/g,(m0,inner)=>{inner=inner.trim();if(/^\p{Lu}/u.test(inner)&&inner.split(/\s+/).length<=6)add(inner);return ' '.repeat(m0.length)});
+        const start=t.search(/\p{L}/u);
+        const re=/(^|[^\p{L}\p{N}])(\p{Lu}[\p{L}'’-]*(?:\s+(?:(?:di|de|del|della|dei|degli|delle|da|dal|dalla)\s+)?\p{Lu}[\p{L}'’-]*)*)/gu;let m;
+        while((m=re.exec(t))){const at=m.index+m[1].length;let w=m[2].replace(/['’-]+$/,'');const multi=/\s/.test(w);
+          if(at===start&&!multi)continue;
+          w=w.replace(ART,'').trim();const ws=w.split(/\s+/);while(ws.length&&STOP.has(ws[0]))ws.shift();w=ws.join(' ');
+          if(w.length<3||STOP.has(w)||/^\p{Lu}+$/u.test(w))continue;add(w)}})});
+    // «Adalbert» da solo conta per «Adalbert Ariel»; due grafie quasi uguali sono lo stesso nome
+    const L=[...FD.values()].sort((a,b)=>b.n-a.n),keep=[];
+    L.forEach(o=>{const k=norm(o.w),ws=o.w.split(/\s+/);
+      const host=keep.find(h=>{const hw=h.w.split(/\s+/);return near(norm(h.w),k)||(ws.length===1&&hw.length>1&&(hw[0]===o.w||hw[hw.length-1]===o.w))});
+      if(host){host.n+=o.n;o.src.forEach(z=>{if(!host.src.some(y=>y.sid===z.sid&&y.f===z.f))host.src.push(z)})}else keep.push(o)});
+    keep.forEach(o=>{if(!/\s/.test(o.w)){const h=keep.find(x=>x!==o&&/\s/.test(x.w)&&(x.w.split(/\s+/)[0]===o.w||x.w.split(/\s+/).slice(-1)[0]===o.w));if(h){h.n+=o.n;o.n=0}}});
+    const by=(a,b)=>b.n-a.n||a.w.localeCompare(b.w,'it');
+    return {ex:[...EX.values()].sort(by),fd:keep.filter(o=>o.n>0).sort(by)}}
+  const srcBtn=z=>'<button type="button" class="oj" data-jump="'+(z.k==='s'?'s|'+esc(z.sid)+'|'+z.f+'|'+z.i+'|'+z.len:'e|'+esc(z.id))+'" title="Vai al punto in cui compare">'+(z.k==='s'?'S'+esc(z.n)+(z.f==='rs'?'':' prep'):esc(z.tt||'voce'))+'</button>';
+  const nameRow=(o,ex)=>'<div class="orow'+(ex?' ex':'')+'"><button type="button" class="on" data-orf="'+esc(o.w)+'" title="Crea una bozza con questo nome">'+esc(o.w)+(o.n>1?'<small>'+o.n+'</small>':'')+'</button><span class="ow">'+o.src.slice(0,4).map(srcBtn).join('')+'</span>'+(ex?'':'<button type="button" class="ox" data-ign="'+esc(o.w)+'" title="Non è un nome da Codex: non mostrarlo più" aria-label="Ignora '+esc(o.w)+'">×</button>')+'</div>';
   const matchQ=(it,qq)=>!qq||norm([it.e.t].concat(it.e.al||[]).join(' ')+' '+(it.e.g||'')+' '+(it.e.x||'')).includes(qq);
   const matchSt=it=>!st||(st==='pub'?it.st==='pub':it.st!=='pub');
 
@@ -203,8 +270,11 @@ export function master({F,db,table,getKey,onKey,root}){
     const vis=all.filter(matchSt);
     $('#cxcats').innerHTML=[['','Tutto il Codex']].concat(CATS).map(c=>{const n=c[0]?vis.filter(it=>(CN[it.e.c]?it.e.c:'altro')===c[0]).length:vis.length;
       return '<button type="button" data-c="'+c[0]+'" class="'+(cat===c[0]&&!q?'on':'')+(n?'':' emp')+'">'+icon(c[0]||'tutto')+'<span>'+c[1]+'</span><small>'+n+'</small></button>'}).join('');
-    const orf=k?orphans(pubSes(),all).slice(0,16):[];
-    $('#cxorf').innerHTML=orf.length?'<h3>Nomi nelle cronache senza voce</h3><div>'+orf.map(o=>'<button type="button" data-orf="'+esc(o[0])+'" title="Crea una bozza con questo nome">'+esc(o[0])+(o[1]>1?'<small>'+o[1]+'</small>':'')+'</button>').join('')+'</div>':''}
+    if(!k){$('#cxorf').innerHTML='';return}
+    const f=findNames(all),op=$('#cxorf details');const wasOpen=op?op.open:fdOpen;
+    $('#cxorf').innerHTML=(f.ex.length?'<h3>Da creare<small>li hai segnati con [[ ]]</small></h3>'+f.ex.map(o=>nameRow(o,1)).join(''):'')+
+      (f.fd.length?'<details'+(wasOpen?' open':'')+'><summary>Altri nomi trovati nelle cronache · '+f.fd.length+'</summary>'+f.fd.slice(0,30).map(o=>nameRow(o,0)).join('')+'</details>':'')+
+      (ign.size?'<button type="button" class="ore" data-unign="1">'+(ign.size===1?'Mostra di nuovo il nome ignorato':'Mostra di nuovo i '+ign.size+' nomi ignorati')+'</button>':'')}
   function renderList(all){const k=getKey(),qq=norm(q);
     const np=all.filter(x=>x.st==='pub').length;
     $('#cxct').innerHTML=q?'Risultati per «'+esc(q)+'»':cat?icon(cat)+esc(CN[cat]):icon('tutto')+'Tutto il Codex';
@@ -226,11 +296,11 @@ export function master({F,db,table,getKey,onKey,root}){
   function byTitleE(a,b){return String(a.e.t||'').localeCompare(String(b.e.t||''),'it')}
   function preview(){const it=items().get(sel);if(!it)return;
     const e=Object.assign(collect(it),{id:sel}),ix=pubIx();
-    ED.querySelector('.pvt').innerHTML=paras(e.x,p=>link(p,ix,sel));
+    const ax=index([...items().values()].map(asE));ED.querySelector('.pvt').innerHTML=paras(e.x,p=>rich(p,ix,{skip:sel,all:ax}));
     const tl=timeline(e,it.st==='pub'?ses:ses.map(x=>Object.assign({},x,{riassunto:''}))),back=Object.keys(pub).filter(id=>id!==sel&&hits(index([e]).re,pub[id].x)).map(id=>pub[id]);
     ED.querySelector('.pvc').innerHTML=(tl.length?'<h3>Diario della voce</h3>'+tl.map(b=>{const sl=b.s?esc(sesName(b.s)):b.key==='_'?'Altri appunti':'Sessione '+esc(b.n||''),w=b.s?sesWhen(b.s):'';
-        return '<div class="tlb"><div class="tlh"><b>'+sl+'</b>'+(w?'<span>'+esc(w)+'</span>':'')+'</div>'+b.notes.map(n=>'<div class="tln">'+paras(n.x,p=>link(p,ix,sel))+'</div>').join('')+
-          (b.quotes.length?'<div class="tlq"><small>dalle cronache</small>'+b.quotes.slice(0,4).map(q=>'<blockquote>'+link(q,ix,sel)+'</blockquote>').join('')+'</div>':'')+'</div>'}).join(''):'')+
+        return '<div class="tlb"><div class="tlh"><b>'+sl+'</b>'+(w?'<span>'+esc(w)+'</span>':'')+'</div>'+b.notes.map(n=>'<div class="tln">'+paras(n.x,p=>rich(p,ix,{skip:sel,all:ax}))+'</div>').join('')+
+          (b.quotes.length?'<div class="tlq"><small>dalle cronache</small>'+b.quotes.slice(0,4).map(q=>'<blockquote>'+rich(q,ix,{skip:sel,all:ax})+'</blockquote>').join('')+'</div>':'')+'</div>'}).join(''):'')+
       (back.length?'<h3>Se ne parla anche in</h3><p>'+back.map(o=>esc(o.t)).join(', ')+'</p>':'')+
       (it.st!=='pub'?'<p class="cxmsg">Le frasi delle cronache compariranno qui quando sveli la voce.</p>':'')}
   const sesOpts=()=>'<option value="">Senza sessione</option>'+ses.slice().sort((a,b)=>(b.n||0)-(a.n||0)).map(x=>'<option value="'+esc(x.id)+'">'+esc(sesName(x))+(x.dm?' · '+esc(x.dm):'')+'</option>').join('');
@@ -283,6 +353,8 @@ export function master({F,db,table,getKey,onKey,root}){
     const nt=(it.e.nt||[]).concat(n).sort((a,b)=>((ses.find(z=>z.id===a.s)||{}).n||a.sn||1e9)-((ses.find(z=>z.id===b.s)||{}).n||b.sn||1e9));
     write(it,clean(Object.assign({},it.e,{nt}))).then(()=>{mark('salvato');render()}).catch(()=>mark('non salvato: serve la parola del master'));render();
     const f=ED.querySelector('.nts [data-k="'+k+'"] .nx');if(f){f.focus();f.scrollIntoView({block:'center',behavior:'smooth'})}}
+  window.__cxDraft=o=>{const k=getKey();if(!k)return null;const id='v'+rid(),d=clean(Object.assign({al:[],x:''},o));touch(id);drafts[id]=d;F.setDoc(D('quaderni',k,'codex',id),d).catch(()=>{});render();return id};
+  window.__cxFind=t=>{const id=lookup(index([...items().values()].map(asE)),t);return id||null};
   async function shrink(f){const b=await createImageBitmap(f);let m=1000,qq=.74,out='';
     for(let i=0;i<5;i++){const s=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',qq);if(out.length<300000)break;m*=.82;qq-=.05}
     return out}
@@ -305,6 +377,9 @@ export function master({F,db,table,getKey,onKey,root}){
     const rw=t.closest('.cxrow');if(rw){select(rw.dataset.id);return}
     if(t.closest('#cxnew')){newEntry('');return}
     const ob=t.closest('[data-orf]');if(ob){newEntry(ob.dataset.orf);return}
+    const ig=t.closest('[data-ign]');if(ig&&k){ign.add(norm(ig.dataset.ign));F.setDoc(D('quaderni',k,'meta','codex'),{ign:[...ign]},{merge:true}).catch(()=>{});render();return}
+    if(t.closest('[data-unign]')&&k){ign=new Set();F.setDoc(D('quaderni',k,'meta','codex'),{ign:[]},{merge:true}).catch(()=>{});render();return}
+    const dt=t.closest('#cxorf details > summary');if(dt){fdOpen=!dt.parentNode.open;return}
     const pa=t.closest('.cxpv a[data-v]');if(pa){e.preventDefault();select(pa.dataset.v);return}
     if(!sel)return;const id=sel,it=items().get(id);if(!it)return;
     if(t.closest('.ntadd')){addNote();return}
@@ -320,24 +395,45 @@ export function master({F,db,table,getKey,onKey,root}){
     if(t.closest('.cxdel')){const b=t.closest('.cxdel');
       if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Elimina'},3500);return}
       b.classList.remove('armed');clearTimeout(timer);timer=0;touch(id);delete pub[id];delete drafts[id];sel=null;F.deleteDoc(D('codex',id)).catch(()=>{});
-      if(k){F.deleteDoc(D('quaderni',k,'codex',id)).catch(()=>{});if(seeds.some(s=>s.id===id)){via.add(id);F.setDoc(D('quaderni',k,'meta','codex'),{via:[...via]}).catch(()=>{})}}
+      if(k){F.deleteDoc(D('quaderni',k,'codex',id)).catch(()=>{});if(seeds.some(s=>s.id===id)){via.add(id);F.setDoc(D('quaderni',k,'meta','codex'),{via:[...via]},{merge:true}).catch(()=>{})}}
       try{history.replaceState(null,'','#codex')}catch(x){}render()}});
 
   // sotto ogni riassunto: quali nomi diventano link, quali sono ancora bozze, quali non hanno voce
   let hintT=0;
-  function sesHints(){document.querySelectorAll('#slist .ss').forEach(a=>{const rs=a.querySelector('.rs'),sb=a.querySelector('.sb');if(!rs||!sb)return;
+  function sesHints(){const all=[...items().values()],aix=index(all.map(asE)),k=getKey(),pix=pubIx();
+    document.querySelectorAll('#slist .ss').forEach(a=>{const rs=a.querySelector('.rs'),sb=a.querySelector('.sb');if(!rs||!sb)return;const sid=a.dataset.id;
     let h=a.querySelector('.cxh');if(!h){h=document.createElement('div');h.className='cxh';sb.appendChild(h)}
-    const all=[...items().values()],ids=cited(rs.value,index(all.map(asE))),k=getKey();
-    const pb=ids.filter(id=>pub[id]),dr=ids.filter(id=>!pub[id]),orf=k?orphans([{riassunto:rs.value}],all).map(o=>o[0]):[];
+    let pv=a.querySelector('.cxpvs');if(!pv){pv=document.createElement('div');pv.className='cxpvs';sb.appendChild(pv)}
+    const ids=cited(rs.value,aix),x0=(ses.find(z=>z.id===sid)||{}).n||0;
+    const pb=ids.filter(id=>pub[id]),dr=ids.filter(id=>!pub[id]),f=k?findNames(all,[{k:'s',sid,n:x0,f:'rs',t:rs.value}]):{ex:[],fd:[]};
     let x='';
-    const hb=(id,cl,t)=>'<span class="hb"><button type="button" class="'+cl+'" data-cxgo="'+esc(id)+'">'+esc(t)+'</button>'+(k||cl==='pub'?'<button type="button" class="'+cl+'" data-cxnote="'+esc(id)+'|'+esc(a.dataset.id)+'" title="Aggiungi a questa voce un appunto per questa sessione">+</button>':'')+'</span>';
+    const hb=(id,cl,t)=>'<span class="hb"><button type="button" class="'+cl+'" data-cxgo="'+esc(id)+'">'+esc(t)+'</button>'+(k||cl==='pub'?'<button type="button" class="'+cl+'" data-cxnote="'+esc(id)+'|'+esc(sid)+'" title="Aggiungi a questa voce un appunto per questa sessione">+</button>':'')+'</span>';
     if(pb.length)x+='<span>Link per i giocatori:</span>'+pb.map(id=>hb(id,'pub',pub[id].t)).join('');
     if(dr.length)x+='<span>Ancora bozze:</span>'+dr.map(id=>hb(id,'dr',items().get(id).e.t)).join('');
-    if(orf.length)x+='<span>Senza voce:</span>'+orf.map(n=>'<button type="button" data-cxnew="'+esc(n)+'">'+esc(n)+'</button>').join('');
-    if(h.innerHTML!==x)h.innerHTML=x;h.hidden=!x})}
+    if(f.ex.length)x+='<span>Da creare:</span>'+f.ex.map(o=>'<button type="button" class="ex" data-cxnew="'+esc(o.w)+'">'+esc(o.w)+'</button>').join('');
+    if(f.fd.length)x+='<span>Senza voce:</span>'+f.fd.map(o=>'<span class="hb"><button type="button" data-cxnew="'+esc(o.w)+'">'+esc(o.w)+'</button><button type="button" data-ign="'+esc(o.w)+'" title="Non è un nome da Codex">×</button></span>').join('');
+    const op=pvOpen.has(sid);x+='<button type="button" class="pvb" data-pvs="'+esc(sid)+'" aria-expanded="'+op+'">'+(op?'Chiudi l’anteprima':'Come lo leggono i giocatori')+'</button>';
+    if(h.innerHTML!==x)h.innerHTML=x;h.hidden=false;
+    pv.hidden=!op;if(op){const y=paras(rs.value,p=>rich(p,pix,{all:aix}));if(pv.innerHTML!==y)pv.innerHTML=y||'<p class="cxmsg">Ancora nessun testo.</p>'}})}
   window.__cxSesHint=sesHints;
   document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('#slist .rs')){clearTimeout(hintT);hintT=setTimeout(sesHints,400)}});
-  document.addEventListener('click',e=>{const g=e.target.closest('[data-cxgo]'),n=e.target.closest('[data-cxnew]'),an=e.target.closest('[data-cxnote]');
+  // dal nome al punto esatto del testo in cui è scritto
+  function caretY(ta,pos){const cs=getComputedStyle(ta),d=document.createElement('div');
+    ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingLeft','paddingRight','borderTopWidth','borderLeftWidth','boxSizing'].forEach(k=>{d.style[k]=cs[k]});
+    Object.assign(d.style,{position:'absolute',visibility:'hidden',whiteSpace:'pre-wrap',wordWrap:'break-word',width:ta.offsetWidth+'px',left:'-9999px',top:'0'});
+    d.textContent=ta.value.slice(0,pos);const sp=document.createElement('span');sp.textContent='\u200b';d.appendChild(sp);document.body.appendChild(d);const y=sp.offsetTop;d.remove();return y}
+  function jump(v){const p=v.split('|');if(p[0]==='e'){location.hash='codex/'+encodeURIComponent(p[1]);return}
+    const sid=p[1],f=p[2],i=+p[3]||0,len=+p[4]||0;location.hash='sessioni';
+    setTimeout(()=>{const a=document.querySelector('#slist .ss[data-id="'+CSS.escape(sid)+'"]');if(!a)return;
+      if(a.classList.contains('closed'))a.querySelector('.tg2').click();
+      setTimeout(()=>{const ta=a.querySelector(f==='pr'?'.pr':f==='md'?'.mods textarea, .mods input':'.rs');if(!ta){a.scrollIntoView({block:'start',behavior:'smooth'});return}
+        ta.focus({preventScroll:true});if(f!=='md')ta.setSelectionRange(i,i+len);
+        const y=f==='md'?0:caretY(ta,i);window.scrollTo({top:ta.getBoundingClientRect().top+scrollY+y-170,behavior:'smooth'});
+        ta.classList.add('flash');setTimeout(()=>ta.classList.remove('flash'),1800)},80)},60)}
+  document.addEventListener('click',e=>{const g=e.target.closest('[data-cxgo]'),n=e.target.closest('[data-cxnew]'),an=e.target.closest('[data-cxnote]'),jp=e.target.closest('[data-jump]'),pvb=e.target.closest('[data-pvs]'),ig=e.target.closest('#slist [data-ign]');
+    if(jp){jump(jp.dataset.jump);return}
+    if(pvb){const id=pvb.dataset.pvs;pvOpen.has(id)?pvOpen.delete(id):pvOpen.add(id);sesHints();return}
+    if(ig){const k=getKey();if(k){ign.add(norm(ig.dataset.ign));F.setDoc(D('quaderni',k,'meta','codex'),{ign:[...ign]},{merge:true}).catch(()=>{});render()}return}
     if(an){const [id,sid]=an.dataset.cxnote.split('|');pendNote=sid;if(location.hash==='#codex/'+encodeURIComponent(id)){select(id);addNote(pendNote);pendNote=null}else location.hash='codex/'+encodeURIComponent(id);return}
     if(g){location.hash='codex/'+encodeURIComponent(g.dataset.cxgo);return}
     if(n){const id=newEntry(n.dataset.cxnew);if(id)location.hash='codex/'+encodeURIComponent(id)}});
@@ -351,7 +447,7 @@ export function master({F,db,table,getKey,onKey,root}){
   F.onSnapshot(Cl('sessioni'),qs=>{ses=qs.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
   function keyed(){const k=getKey();if(unD)unD();if(unM)unM();unD=unM=null;drafts={};via=new Set();
     if(k){unD=F.onSnapshot(Cl('quaderni',k,'codex'),qs=>{const n={};qs.docs.forEach(d=>{n[d.id]=d.data()});drafts=merge(n,drafts);tryWant();render()},()=>{});
-      unM=F.onSnapshot(D('quaderni',k,'meta','codex'),s=>{via=new Set(s.exists()&&s.data().via||[]);render()},()=>{})}
+      unM=F.onSnapshot(D('quaderni',k,'meta','codex'),s=>{via=new Set(s.exists()&&s.data().via||[]);ign=new Set(s.exists()&&s.data().ign||[]);render()},()=>{})}
     render()}
   onKey(keyed);keyed();
   const h=location.hash.slice(1).split('/');if(h[0]==='codex'&&h[1])want=decodeURIComponent(h[1]);

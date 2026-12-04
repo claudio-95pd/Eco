@@ -1,5 +1,5 @@
 // il diario della campagna, sulla scheda di ogni giocatore: cronache, Codex e messaggi del master in uno spazio a sé
-import {CATS,CN,icon,esc,norm,index,link,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen} from './codex.js';
+import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS} from './codex.js';
 const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi',inv:'Inventario'};
 const secOf=v=>v==='inv'?'inv':v==='codex'||/^(e|cat):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^m:/.test(v||'')?'msg':null;
 const AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+(s<172800?' giorno fa':' giorni fa')};
@@ -130,7 +130,8 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 #dia .dcl{font-size:13px;color:var(--muted);margin:12px 0 7px}
 #diav{position:fixed;left:0;top:0;right:0;bottom:0;z-index:95;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:14px}
 #diav img{max-width:100%;max-height:100%;border-radius:6px}`;
-  document.head.appendChild(st);
+  st.textContent+=FXCSS;document.head.appendChild(st);
+  window.__cxRich=t=>paras(t,p=>rich(p,ix));
 
   // il pulsante nell'intestazione della scheda
   const hb=document.createElement('button');hb.id='diar';hb.type='button';hb.dataset.a='diario';hb.dataset.v='';hb.setAttribute('aria-label','Diario della campagna');
@@ -153,7 +154,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 
   // ---- Codex
   const row=(e,wc)=>'<button class="dr'+(cxNew(e)?' nw':'')+'" data-a="dv" data-v="e:'+esc(e.id)+'"><b>'+esc(e.t)+'</b><small>'+(upd8(e)?'<em>nuovo appunto</em> ':'')+(wc?esc(CN[catOf(e)])+(e.g?' · '+esc(e.g):'')+' — ':'')+esc(first(e.x)||first((liveNotes(e).slice(-1)[0]||{}).x))+'</small></button>';
-  const hay=e=>norm([e.t].concat(e.al||[]).join(' ')+' '+(e.g||'')+' '+e.x+' '+liveNotes(e).map(n=>n.x).join(' '));
+  const hay=e=>norm(plain([e.t].concat(e.al||[]).join(' ')+' '+(e.g||'')+' '+e.x+' '+liveNotes(e).map(n=>n.x).join(' ')));
   const seg=(a,cur,o)=>'<div class="dseg" role="group">'+o.map(x=>'<button data-a="'+a+'" data-v="'+x[0]+'" aria-pressed="'+(cur===x[0])+'"'+(cur===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>';
   const chip=e=>'<button data-a="dv" data-v="e:'+esc(e.id)+'">'+icon(catOf(e))+esc(e.t)+'</button>';
   function cxBody(){const qq=norm(q);
@@ -189,14 +190,14 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
   // una tappa del diario della voce: gli appunti del master e le frasi della cronaca di quella sessione
   function tlBlock(b,prev,self){const s=b.s,lab=s?esc(sesName(s)):b.key==='_'?'Altri appunti':'Sessione '+esc(b.n||''),w=s?sesWhen(s):'',nw=prev>0&&b.notes.some(n=>(n.c||0)>prev);
     return '<div class="tlb'+(nw?' nw':'')+'"><div class="tlh">'+(s&&(s.riassunto||'').trim()?'<button data-a="dv" data-v="s:'+esc(s.id)+'">'+lab+'</button>':'<b>'+lab+'</b>')+(nw?'<em>nuovo</em>':'')+(w?'<span>'+esc(w)+'</span>':'')+'</div>'+
-      b.notes.map(n=>'<div class="tln">'+paras(n.x,p=>link(p,ix,self))+'</div>').join('')+
-      (b.quotes.length?'<div class="tlq"><small>dalla cronaca</small>'+b.quotes.slice(0,4).map(q=>'<blockquote>'+link(q,ix,self)+'</blockquote>').join('')+'</div>':'')+'</div>'}
+      b.notes.map(n=>'<div class="tln">'+paras(n.x,p=>rich(p,ix,{skip:self}))+'</div>').join('')+
+      (b.quotes.length?'<div class="tlq"><small>dalla cronaca</small>'+b.quotes.slice(0,4).map(q=>'<blockquote>'+rich(q,ix,{skip:self})+'</blockquote>').join('')+'</div>':'')+'</div>'}
   function cxEntry(e){const prev=seenCx[e.id]||0;if(cxNew(e)){seenCx[e.id]=Date.now();keepCx()}
     const c=catOf(e),tl=timeline(e,ses),re=index([e]).re,back=L.filter(o=>o.id!==e.id&&(hits(re,o.x)||liveNotes(o).some(n=>hits(re,n.x))));
     let h='<article class="dent"><p class="dk"><button data-a="dv" data-v="cat:'+c+'">'+icon(c)+esc(CN[c])+'</button>'+(e.g?'<span>'+esc(e.g)+'</span>':'')+'</p><h1>'+esc(e.t)+'</h1>';
     if((e.al||[]).length)h+='<p class="dal">Altri nomi: '+esc(e.al.join(', '))+'</p>';
     if(e.img&&/^data:image\//.test(e.img))h+='<img class="dim" alt="" data-img="e:'+esc(e.id)+'">';
-    if(String(e.x||'').trim())h+='<div class="dtx">'+paras(e.x,p=>link(p,ix,e.id))+'</div>';
+    if(String(e.x||'').trim())h+='<div class="dtx">'+paras(e.x,p=>rich(p,ix,{skip:e.id}))+'</div>';
     if(tl.length)h+='<div class="dtl"><div class="dtlh"><h3>Diario</h3>'+(tl.length>1?'<button data-a="dord">'+(ordNew?'Dal primo incontro':'Prima i più recenti')+'</button>':'')+'</div>'+(ordNew?tl.slice().reverse():tl).map(b=>tlBlock(b,prev,e.id)).join('')+'</div>';
     if(back.length)h+='<div class="dx"><h3>Se ne parla anche in</h3><div class="dj">'+back.map(chip).join('')+'</div></div>';
     return h+'</article>'}
@@ -204,21 +205,21 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
   const sesTitle=s=>{const n=sesName(s);return DEF.test(n)?n:n.replace(STRIP,'')};
   function crList(){const l=pubSes();if(!l.length)return '<p class="d0">Qui arriveranno i riassunti delle sessioni.</p>';
     return '<div class="dses">'+l.map(s=>{const def=DEF.test(sesName(s));
-      return '<button class="dsc'+(crNew(s)?' nw':'')+'" data-a="dv" data-v="s:'+esc(s.id)+'">'+(def?'':'<small>Sessione '+esc(s.n||'')+'</small>')+'<b>'+esc(sesTitle(s))+'</b>'+(sesWhen(s)?'<em>'+esc(sesWhen(s))+'</em>':'')+'<span>'+esc(clip(s.riassunto,220))+'</span></button>'}).join('')+'</div>'}
+      return '<button class="dsc'+(crNew(s)?' nw':'')+'" data-a="dv" data-v="s:'+esc(s.id)+'">'+(def?'':'<small>Sessione '+esc(s.n||'')+'</small>')+'<b>'+esc(sesTitle(s))+'</b>'+(sesWhen(s)?'<em>'+esc(sesWhen(s))+'</em>':'')+'<span>'+esc(clip(plain(s.riassunto),220))+'</span></button>'}).join('')+'</div>'}
   function crRead(s){if(crNew(s)){seenCr[s.id]=s.at||Date.now();keepCr()}
     const l=pubSes(),i=l.findIndex(x=>x.id===s.id),newer=l[i-1],older=l[i+1],ids=cited(s.riassunto,ix).filter(id=>by[id]),w=sesWhen(s);
     L.forEach(e=>{if(ids.indexOf(e.id)<0&&liveNotes(e).some(n=>n.s===s.id))ids.push(e.id)});
-    let h='<article class="dread">'+(DEF.test(sesName(s))&&!w?'':'<p class="dk">'+(DEF.test(sesName(s))?'':'<span>Sessione '+esc(s.n||'')+'</span>')+(w?'<span>'+esc(w)+'</span>':'')+'</p>')+'<h1>'+esc(sesTitle(s))+'</h1><div class="dtx">'+paras(s.riassunto,p=>link(p,ix))+'</div>';
+    let h='<article class="dread">'+(DEF.test(sesName(s))&&!w?'':'<p class="dk">'+(DEF.test(sesName(s))?'':'<span>Sessione '+esc(s.n||'')+'</span>')+(w?'<span>'+esc(w)+'</span>':'')+'</p>')+'<h1>'+esc(sesTitle(s))+'</h1><div class="dtx">'+paras(s.riassunto,p=>rich(p,ix))+'</div>';
     if(ids.length)h+='<div class="dx"><h3>In questa sessione</h3><div class="dj">'+ids.map(id=>'<button data-a="dv" data-v="e:'+esc(id)+'">'+icon(catOf(by[id]))+esc(by[id].t)+'</button>').join('')+'</div></div>';
     if(older||newer)h+='<div class="dpn">'+(older?'<button data-a="dgo" data-v="s:'+esc(older.id)+'">‹ '+esc(sesName(older))+'</button>':'<span></span>')+(newer?'<button data-a="dgo" data-v="s:'+esc(newer.id)+'">'+esc(sesName(newer))+' ›</button>':'<span></span>')+'</div>';
     return h+'</article>'}
   // ---- Messaggi
   function msList(){const l=msgs();if(!l.length)return '<p class="d0">Nessun messaggio dal master, per ora.</p>';
     return l.map(m=>'<button class="dms'+(msgNew(m)?' nw':'')+'" data-a="dv" data-v="m:'+esc(m.id)+'"><span class="mh"><b>'+esc(m.titolo||'Messaggio')+'</b><small>'+AGO(m.at)+'</small></span>'+(m.priv?'<em>solo per te</em>':'')+
-      ((m.testo||m.img)?'<span class="mx">'+esc(clip(m.testo,160))+(m.img?(m.testo?' ':'')+'<i>con immagine</i>':'')+'</span>':'')+'</button>').join('')}
+      ((m.testo||m.img)?'<span class="mx">'+esc(clip(plain(m.testo),160))+(m.img?(m.testo?' ':'')+'<i>con immagine</i>':'')+'</span>':'')+'</button>').join('')}
   function msRead(m){if(msgNew(m)&&Mx())Mx().read(m.id);
     let h='<article class="dread"><p class="dk"><span>'+(m.priv?'Solo per te':'A tutto il gruppo')+'</span><span>'+AGO(m.at)+'</span></p><h1>'+esc(m.titolo||'Messaggio')+'</h1>';
-    if(m.testo)h+='<div class="dtx">'+paras(m.testo,p=>link(p,ix))+'</div>';
+    if(m.testo)h+='<div class="dtx">'+paras(m.testo,p=>rich(p,ix))+'</div>';
     if(m.img&&/^data:image\//.test(m.img))h+='<img class="dim" alt="" data-img="m:'+esc(m.id)+'">';
     return h+'</article>'}
 

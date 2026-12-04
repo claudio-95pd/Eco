@@ -6,8 +6,15 @@ import {esc} from './codex.js';
 export const COINS=[['Rame','M.R.'],['Argento','M.A.'],['Oro','M.O.'],['Imperio','M.I.']];
 export const purseTxt=p=>{p=p||[];const t=COINS.map((c,i)=>(+p[i]||0)?(+p[i])+' '+c[1]:'').filter(Boolean);return t.join(' · ')};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// le illustrazioni degli oggetti: rimpicciolite prima di salvarle, così l'inventario resta leggero
+export async function shrink(f,max=900,lim=220000){const b=await createImageBitmap(f);let m=max,q=.74,out='';
+  for(let i=0;i<6;i++){const s=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<lim)break;m*=.82;q-=.05}
+  return out}
+const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+function zoom(src){const v=document.createElement('div');v.className='ivzoom';v.innerHTML='<img alt="">';v.querySelector('img').src=src;v.addEventListener('click',()=>v.remove());document.body.appendChild(v)}
+document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img[data-zoom]');if(im){e.preventDefault();e.stopPropagation();zoom(im.src)}},true);
 const ord=(a,b)=>(b.ev?1:0)-(a.ev?1:0)||(b.qs?1:0)-(a.qs?1:0)||String(a.n||'').localeCompare(String(b.n||''),'it');
-const paras=t=>String(t||'').trim().split(/\n\s*\n/).filter(Boolean).map(p=>'<p>'+esc(p.trim()).replace(/\n/g,'<br>')+'</p>').join('');
+const paras=t=>window.__cxRich?window.__cxRich(t):String(t||'').trim().split(/\n\s*\n/).filter(Boolean).map(p=>'<p>'+esc(p.trim()).replace(/\n/g,'<br>')+'</p>').join('');
 // «Cotta di maglia, 5 giavellotti, scudo (simbolo sacro)» → un oggetto per voce, con la quantità davanti
 export function parseGear(txt){const out=[];let d=0,cur='';
   for(const ch of String(txt||'').replace(/\s+/g,' ').trim().replace(/\.$/,'')){if(ch==='(')d++;if(ch===')')d--;if(ch===','&&d<=0){out.push(cur);cur=''}else cur+=ch}
@@ -50,6 +57,11 @@ export function giocatore({E,LS,code,ready}){
 .zaino .zcoin{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:4px 0 8px;border:1px dashed var(--accent);border-radius:var(--r)}
 .zaino .zcoin span{flex:1;font-size:15px}.zaino .zcoin button{color:var(--accent);font-weight:700;font-size:14px}
 .zlink{display:block;width:100%;margin-top:12px}
+.zaino .zth{width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex:none;align-self:center}
+.zaino .zim{display:block;width:100%;max-height:260px;object-fit:contain;background:var(--s2);border-radius:var(--r);border:1px solid var(--line);margin:2px 0 10px;cursor:zoom-in}
+.zaino .za .zpic{font-size:13.5px;padding:7px 10px;border-radius:var(--r);border:1px dashed var(--line);color:var(--muted);cursor:pointer}
+.ivzoom{position:fixed;left:0;top:0;right:0;bottom:0;z-index:96;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}
+.ivzoom img{max-width:100%;max-height:100%;border-radius:6px}
 #dia .ivk{padding:13px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);margin-top:12px}
 #dia .ivk h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-family:var(--display);font-weight:400;font-size:20px;margin-bottom:6px}
 #dia .ivk h3 small{font-family:var(--body);font-size:13px;color:var(--muted)}
@@ -73,14 +85,15 @@ export function giocatore({E,LS,code,ready}){
   function rowHTML(i,ctx){
     if(i.k==='monete'){return i.o===me?'<div class="zcoin"><span>Il master ti ha dato '+esc(purseTxt(i.p))+'</span><button data-a="zcoin" data-v="'+esc(i.id)+'">Mettile nella borsa</button></div>':''}
     const op=open===i.id&&ctx!=='altri',mine=i.by!=='m';
-    let h='<div class="zi'+(i.ev?' zev':'')+'" data-id="'+esc(i.id)+'"><button class="zr" data-a="zt" data-v="'+esc(i.id)+'"'+(ctx==='altri'?' disabled':'')+' aria-expanded="'+op+'"><span class="zn">'+(i.ev?'★ ':'')+esc(i.n||'Oggetto')+'</span>'+((+i.q||1)>1?'<span class="zq">×'+(+i.q)+'</span>':'')+'</button>'+badges(i,ctx);
-    if(ctx==='altri'&&i.d)h+='<div class="zx">'+paras(i.d)+'</div>';
-    if(op){h+='<div class="zx">'+(i.d&&!mine?paras(i.d):'')+(i.ms?'<p class="zms">Le sue proprietà sono ancora da scoprire.</p>':'')+'<div class="za">'+
+    let h='<div class="zi'+(i.ev?' zev':'')+'" data-id="'+esc(i.id)+'"><button class="zr" data-a="zt" data-v="'+esc(i.id)+'"'+(ctx==='altri'?' disabled':'')+' aria-expanded="'+op+'">'+(okImg(i.img)?'<img class="zth" alt="" src="'+i.img+'">':'')+'<span class="zn">'+(i.ev?'★ ':'')+esc(i.n||'Oggetto')+'</span>'+((+i.q||1)>1?'<span class="zq">×'+(+i.q)+'</span>':'')+'</button>'+badges(i,ctx);
+    if(ctx==='altri'&&(i.d||okImg(i.img)))h+='<div class="zx">'+(okImg(i.img)?'<img class="zim" alt="" data-zoom="1" src="'+i.img+'">':'')+(i.d?paras(i.d):'')+'</div>';
+    if(op){h+='<div class="zx">'+(okImg(i.img)?'<img class="zim" alt="" data-zoom="1" src="'+i.img+'">':'')+(i.d&&!mine?paras(i.d):'')+(i.ms?'<p class="zms">Le sue proprietà sono ancora da scoprire.</p>':'')+'<div class="za">'+
       '<span class="zqn"><button data-a="zq" data-v="'+esc(i.id)+'|-1" aria-label="Uno in meno">−</button><b>'+(+i.q||1)+'</b><button data-a="zq" data-v="'+esc(i.id)+'|1" aria-label="Uno in più">+</button></span>'+
       (ctx==='mine'?(mine?'<button data-a="zvis" data-v="'+esc(i.id)+'">'+(i.vis==='g'?'Tienilo per te':'Mostralo al gruppo')+'</button>':'')+'<button data-a="zmove" data-v="'+esc(i.id)+'|comune">Metti in comune</button>'+
         '<select class="zgive" data-id="'+esc(i.id)+'" aria-label="Dallo a un compagno"><option value="">Dallo a…</option>'+META.filter(p=>p.id!==me).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.short||p.name)+'</option>').join('')+'</select>'
         :'<button class="zgo" data-a="zmove" data-v="'+esc(i.id)+'|'+esc(me)+'">Lo prendo io</button>')+
       '<button data-a="zvia" data-v="'+esc(i.id)+'">Non c’è più</button>'+
+      (mine?(okImg(i.img)?'<button data-a="znoimg" data-v="'+esc(i.id)+'">Togli l’immagine</button>':'<label class="zpic">Aggiungi un’immagine<input type="file" accept="image/*" data-zimg="'+esc(i.id)+'" hidden></label>'):'')+
       (mine?'<input class="zren" data-id="'+esc(i.id)+'" value="'+esc(i.n||'')+'" aria-label="Nome dell’oggetto"><input class="znote" data-id="'+esc(i.id)+'" value="'+esc(i.d||'')+'" placeholder="Una nota, se serve" aria-label="Nota">':'')+
       '</div></div>'}
     return h+'</div>'}
@@ -135,12 +148,14 @@ export function giocatore({E,LS,code,ready}){
   E.ACT.zmove=v=>{const [id,o]=v.split('|');put(id,{o,at:Date.now()});if(o!==me)open=null;
     E.say({rows:[{big:'✓',cls:'acc',l:esc((IT[id]||{}).n||''),s:o==='comune'?'ora è in comune':'ora è nel tuo zaino'}],ms:3500})};
   E.ACT.zvia=id=>{put(id,{via:true,at:Date.now()});open=null};
+  E.ACT.znoimg=id=>put(id,{img:'',at:Date.now()});
   E.ACT.zback=id=>put(id,{via:false,at:Date.now()});
   E.ACT.zadd=(ctx,t)=>{const w=t.closest('.zadd'),n=w.querySelector('.zan').value.trim();if(!n)return;const q=Math.max(1,parseInt(w.querySelector('.zaq').value,10)||1);
     w.querySelector('.zan').value='';w.querySelector('.zaq').value=1;const at=Date.now();put(me+'-'+rid(),{o:ctx==='comune'?'comune':me,n,q,vis:'m',by:me,at,c:at})};
   E.ACT.zcoin=id=>{const i=IT[id];if(!i||i.via)return;const S=E.S();S.purse=S.purse||[0,0,0,0];(i.p||[]).forEach((x,k)=>{S.purse[k]=(+S.purse[k]||0)+(+x||0)});
     put(id,{via:true,at:Date.now()});E.refresh();E.say({rows:[{big:'✓',cls:'acc',l:esc(purseTxt(i.p)),s:'nella tua borsa'}],ms:3500})};
-  document.addEventListener('change',e=>{const t=e.target;
+  document.addEventListener('change',async e=>{const t=e.target;
+    if(t.dataset&&t.dataset.zimg&&t.files&&t.files[0]){try{const img=await shrink(t.files[0]);put(t.dataset.zimg,{img,at:Date.now()})}catch(x){E.say({rows:[{big:'',l:'Immagine non valida'}],ms:3000})}return}
     if(t.classList.contains('zgive')&&t.value){const o=t.value,id=t.dataset.id;put(id,{o,at:Date.now()});open=null;
       E.say({rows:[{big:'✓',cls:'acc',l:esc((IT[id]||{}).n||''),s:'l’hai dato a '+esc(nameOf(o))}],ms:3500});return}
     if(t.classList.contains('zren')){const n=t.value.trim();if(n)put(t.dataset.id,{n,at:Date.now()});return}
@@ -166,7 +181,7 @@ export function giocatore({E,LS,code,ready}){
 export function master({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s),D=(...p)=>F.doc(db,'tavoli',table,...p),Cl=(...p)=>F.collection(db,'tavoli',table,...p);
   const nameOf=id=>id==='comune'?'In comune':((PG.find(p=>p.id===id)||{}).short||id);
-  let IT={},cassa=[0,0,0,0],purse={},SEC={},sel=null,q='',unS=null,dirty=0,tm=0,pend=false;
+  let IT={},cassa=[0,0,0,0],purse={},SEC={},sel=null,q='',unS=null,dirty=0,tm=0,pend=false,gImg='';
   const css=document.createElement('style');css.textContent=`
 #inv{padding:6px max(2.4vw,14px) 18px}
 #inv[hidden]{display:none}
@@ -185,6 +200,9 @@ export function master({F,db,table,PG,getKey,onKey}){
 .ivp .row{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ivp .row .note{flex:1;font-size:13.5px;color:var(--muted)}
 .ivp .coins{display:flex;gap:8px}.ivp .coins label{flex:1}
+.ivpic{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ivpic .ivpv img{display:block;max-height:120px;max-width:220px;border-radius:8px;border:1px solid rgba(255,255,255,.12);cursor:zoom-in}.ivpic .ivpv:empty{display:none}
+.ivr .th{width:30px;height:30px;object-fit:cover;border-radius:5px;float:left;margin:0 8px 0 0;border:1px solid rgba(255,255,255,.12)}
+.ivzoom{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}.ivzoom img{max-width:100%;max-height:100%;border-radius:6px}
 .ivg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
 .ivc{background:#12161b;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 12px 12px}
 .ivch b{display:block;font:700 18px "Alegreya SC",Georgia,serif}
@@ -216,6 +234,7 @@ export function master({F,db,table,PG,getKey,onKey}){
     '<div class="ivp" id="ivf" hidden><label class="w2">Oggetto<input id="gn" autocomplete="off" placeholder="es. Anello d’ossidiana"></label><label>Quantità<input id="gq" type="number" min="1" value="1"></label><label>A chi<select id="gto">'+who+'</select></label>'+
     '<label class="w2">Descrizione<small>la leggono i giocatori</small><textarea id="gd" placeholder="Com’è fatto, cosa si sa"></textarea></label><label class="w2">Proprietà nascoste<small>solo per te, le sveli quando vuoi</small><textarea id="gs" placeholder="Cosa fa davvero"></textarea></label>'+
     '<label class="ivck"><input type="checkbox" id="gev">Da non dimenticare</label><label class="ivck"><input type="checkbox" id="gms">Proprietà da scoprire</label><label class="ivck"><input type="checkbox" id="gqs">Oggetto di missione</label><label>Chi lo vede<select id="gvis"><option value="g">Tutto il gruppo</option><option value="m">Solo chi lo riceve</option></select></label>'+
+    '<div class="w4 ivpic"><span class="ivpv" id="gimp"></span><label class="bt" style="cursor:pointer">Aggiungi un’illustrazione<input type="file" accept="image/*" id="gimg" hidden></label><button class="bt ghost" id="gimx" type="button" hidden>Togli</button></div>'+
     '<div class="row"><span class="note" id="gnote"></span><button class="bt ghost" id="gno" type="button">Annulla</button><button class="bt gold" id="gok" type="button">Consegna</button></div></div>'+
     '<div class="ivp" id="ivm" hidden><div class="coins w2">'+COINS.map((c,i)=>'<label>'+c[0]+'<input type="number" min="0" value="0" data-gc="'+i+'"></label>').join('')+'</div><label>A chi<select id="mto">'+who+'</select></label><div class="row" style="grid-column:auto"><span class="note" id="mnote"></span><button class="bt gold" id="mok" type="button">Dai</button></div></div>'+
     '<div class="ivp ive" id="ive" hidden></div><div class="ivg" id="ivg"></div>';
@@ -226,7 +245,7 @@ export function master({F,db,table,PG,getKey,onKey}){
   const ordAll=(a,b)=>(a.via?1:0)-(b.via?1:0)||(b.ev?1:0)-(a.ev?1:0)||(b.qs?1:0)-(a.qs?1:0)||String(a.n||'').localeCompare(String(b.n||''),'it');
   function rowHTML(i){const b=[];if(i.k==='monete')b.push('<i class="y">da ritirare</i>');if(i.ms)b.push('<i class="y">da scoprire</i>');if(i.qs)b.push('<i class="y">missione</i>');
     if(i.by==='m')b.push('<i>dal master</i>');if(i.o!=='comune'&&i.k!=='monete'){if(i.by!=='m'&&i.vis==='g')b.push('<i>in vista al gruppo</i>');if(i.by==='m'&&i.vis==='m')b.push('<i>solo per '+esc(nameOf(i.o))+'</i>')}if(SEC[i.id]&&SEC[i.id].seg)b.push('<i class="y">segreto</i>');
-    return '<button type="button" class="ivr'+(i.ev?' iev':'')+(sel===i.id?' on':'')+'" data-id="'+esc(i.id)+'"><b>'+(i.ev?'★ ':'')+esc(i.k==='monete'?purseTxt(i.p):i.n||'Oggetto')+'</b>'+((+i.q||1)>1?'<span class="qq">×'+(+i.q)+'</span>':'')+(b.length?'<span class="bb">'+b.join('')+'</span>':'')+'</button>'}
+    return '<button type="button" class="ivr'+(i.ev?' iev':'')+(sel===i.id?' on':'')+'" data-id="'+esc(i.id)+'">'+(okImg(i.img)?'<img class="th" alt="" src="'+i.img+'">':'')+'<b>'+(i.ev?'★ ':'')+esc(i.k==='monete'?purseTxt(i.p):i.n||'Oggetto')+'</b>'+((+i.q||1)>1?'<span class="qq">×'+(+i.q)+'</span>':'')+(b.length?'<span class="bb">'+b.join('')+'</span>':'')+'</button>'}
   function colHTML(id){const qq=q.toLowerCase(),all=Object.values(IT).filter(i=>i.o===id&&(!qq||String(i.n+' '+(i.d||'')).toLowerCase().includes(qq))).sort(ordAll);
     const l=all.filter(i=>!i.via),g=all.filter(i=>i.via&&i.k!=='monete');
     return '<div class="ivc" data-o="'+id+'"><div class="ivch"><b>'+esc(nameOf(id))+'</b><small>'+(id==='comune'?'':esc(purseTxt(purse[id])||'borsa vuota'))+'</small></div>'+
@@ -238,6 +257,7 @@ export function master({F,db,table,PG,getKey,onKey}){
       '<label class="w2">Oggetto<input data-e="n" autocomplete="off"></label><label>Quantità<input data-e="q" type="number" min="1"></label><label>Di chi<select data-e="o">'+own+'</select></label>'+
       '<label class="w2">Descrizione<small>la leggono i giocatori</small><textarea data-e="d"></textarea></label><label class="w2">Proprietà nascoste<small>'+(k?'solo per te':'serve la parola del master')+'</small><textarea data-e="seg"'+(k?'':' disabled')+'></textarea></label>'+
       '<label class="ivck"><input type="checkbox" data-e="ev">Da non dimenticare</label><label class="ivck"><input type="checkbox" data-e="ms">Proprietà da scoprire</label><label class="ivck"><input type="checkbox" data-e="qs">Oggetto di missione</label><label>Chi lo vede<select data-e="vis"><option value="g">Tutto il gruppo</option><option value="m">Solo chi ce l’ha</option></select></label>'+
+      '<div class="w4 ivpic"><span class="ivpv">'+(okImg(i.img)?'<img alt="" data-zoom="1" src="'+i.img+'">':'')+'</span><label class="bt" style="cursor:pointer">'+(okImg(i.img)?'Cambia l’illustrazione':'Aggiungi un’illustrazione')+'<input type="file" accept="image/*" data-edimg="1" hidden></label>'+(okImg(i.img)?'<button class="bt ghost" data-ed="noimg" type="button">Togli</button>':'')+'</div>'+
       '<div class="row"><span class="note" data-ed="sv"></span>'+(i.ms&&k?'<button class="bt gold" data-ed="svela" type="button">Svela le proprietà</button>':'')+'<button class="bt" data-ed="via" type="button">'+(i.via?'Riprendi':'Non c’è più')+'</button><button class="bt" data-ed="del" type="button">Elimina</button></div>'}
   function fillEd(){const ed=$('#ive'),i=sel&&IT[sel];ed.hidden=!i||i.k==='monete';if(!i||i.k==='monete')return;
     if(ed.dataset.id!==sel){ed.innerHTML=edHTML(i);ed.dataset.id=sel}
@@ -255,7 +275,9 @@ export function master({F,db,table,PG,getKey,onKey}){
       const k=getKey(),sg=ed.querySelector('[data-e=seg]');if(k&&sg&&!sg.disabled){SEC[id]={seg:sg.value};F.setDoc(D('quaderni',k,'oggetti',id),{seg:sg.value,at:Date.now()}).catch(()=>{})}
       draw()},600)}
   S.addEventListener('input',e=>{const t=e.target;if(t.id==='ivq'){q=t.value.trim();draw();return}if(t.closest('#ive')&&t.dataset.e){dirty=1;saveEd()}});
-  S.addEventListener('change',e=>{const t=e.target;
+  S.addEventListener('change',async e=>{const t=e.target;
+    if(t.id==='gimg'&&t.files[0]){try{gImg=await shrink(t.files[0]);$('#gimp').innerHTML='<img alt="" data-zoom="1" src="'+gImg+'">';$('#gimx').hidden=false}catch(x){note('#gnote','Immagine non valida')}t.value='';return}
+    if(t.dataset.edimg&&t.files[0]&&sel){const id=sel;try{const img=await shrink(t.files[0]);put(id,{img,at:Date.now()});$('#ive').dataset.id='';draw()}catch(x){}t.value='';return}
     if(t.closest('#ive')&&t.dataset.e&&(t.tagName==='SELECT'||t.type==='checkbox')){dirty=1;saveEd();return}
     if(t.dataset.cassa!=null){cassa=cassa.slice();cassa[+t.dataset.cassa]=Math.max(0,parseInt(t.value,10)||0);F.setDoc(D('cassa','comune'),{p:cassa,at:Date.now()}).catch(()=>{})}});
   const note=(id,t)=>{const n=$(id);if(n){n.textContent=t;setTimeout(()=>{if(n.textContent===t)n.textContent=''},4000)}};
@@ -263,8 +285,10 @@ export function master({F,db,table,PG,getKey,onKey}){
     if(t.id==='ivdai'){$('#ivf').hidden=!$('#ivf').hidden;$('#ivm').hidden=true;$('#gs').disabled=!k;$('#gs').placeholder=k?'Cosa fa davvero':'Serve la parola del master';if(!$('#ivf').hidden)$('#gn').focus();return}
     if(t.id==='ivsol'){$('#ivm').hidden=!$('#ivm').hidden;$('#ivf').hidden=true;return}
     if(t.id==='gno'){$('#ivf').hidden=true;return}
+    if(t.id==='gimx'){gImg='';$('#gimp').innerHTML='';$('#gimx').hidden=true;return}
     if(t.id==='gok'){const n=$('#gn').value.trim();if(!n){$('#gn').focus();return}const id='m-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),at=Date.now(),to=$('#gto').value;
-      put(id,{o:to,n,q:Math.max(1,+$('#gq').value||1),d:$('#gd').value.trim(),vis:$('#gvis').value,ev:$('#gev').checked,ms:$('#gms').checked,qs:$('#gqs').checked,by:'m',at,c:at});
+      const o={o:to,n,q:Math.max(1,+$('#gq').value||1),d:$('#gd').value.trim(),vis:$('#gvis').value,ev:$('#gev').checked,ms:$('#gms').checked,qs:$('#gqs').checked,by:'m',at,c:at};if(gImg)o.img=gImg;put(id,o);
+      gImg='';$('#gimp').innerHTML='';$('#gimx').hidden=true;
       const sg=$('#gs').value.trim();if(sg&&k){SEC[id]={seg:sg};F.setDoc(D('quaderni',k,'oggetti',id),{seg:sg,at}).catch(()=>{})}
       ['gn','gd','gs'].forEach(x=>{$('#'+x).value=''});$('#gq').value=1;['gev','gms','gqs'].forEach(x=>{$('#'+x).checked=false});
       note('#gnote','Consegnato: '+n+(to==='comune'?', in comune':' a '+nameOf(to)));draw();return}
@@ -275,6 +299,7 @@ export function master({F,db,table,PG,getKey,onKey}){
     const r=t.closest('.ivr');if(r){sel=sel===r.dataset.id?null:r.dataset.id;dirty=0;$('#ive').dataset.id='';draw();if(sel)$('#ive').scrollIntoView({block:'nearest',behavior:'smooth'});return}
     const b=t.closest('[data-ed]');if(!b||!sel)return;const i=IT[sel],a=b.dataset.ed;
     if(a==='close'){sel=null;draw();return}
+    if(a==='noimg'){put(sel,{img:'',at:Date.now()});$('#ive').dataset.id='';draw();return}
     if(a==='via'){put(sel,{via:!i.via,at:Date.now()});$('#ive').dataset.id='';draw();return}
     if(a==='svela'){const sg=(SEC[sel]&&SEC[sel].seg||'').trim();put(sel,{ms:false,d:[i.d||'',sg].filter(Boolean).join('\n\n'),at:Date.now()});
       if(k){SEC[sel]={seg:''};F.setDoc(D('quaderni',k,'oggetti',sel),{seg:'',at:Date.now()}).catch(()=>{})}$('#ive').dataset.id='';draw();return}
