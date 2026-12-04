@@ -54,11 +54,12 @@ export function start({F,db,table,PG,getKey,onKey}){
 
   // ------- disegno
   function draw(){
-    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button></div>';
+    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button></div>';
     if(stato&&stato.on||panel==='scontro')h+=fight();
     if(panel==='tiro')h+=tiro();
     if(panel==='msg')h+=posta();
     const keep=saveForm();R.innerHTML=h;restoreForm(keep);
+    dispatchEvent(new CustomEvent('eco-regia',{detail:{panel}}));
   }
   // i campi aperti non si perdono quando arrivano aggiornamenti
   function saveForm(){const o={},act=document.activeElement;R.querySelectorAll('[data-f]').forEach(e=>{if(e.dataset.f.startsWith('ini:')&&e!==act)return;o[e.dataset.f]=e.type==='checkbox'?e.checked:e.value});const a=document.activeElement;return {o,f:a&&a.dataset?a.dataset.f:null}}

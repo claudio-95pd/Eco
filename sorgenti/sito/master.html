@@ -164,7 +164,9 @@ async function keyOf(w){const b=await crypto.subtle.digest('SHA-256',new TextEnc
 function lockUI(){const l=$('#lock');
   l.innerHTML=qkey?'<span class="ok">Parola del master inserita</span><button class="bt ghost" id="blocca" type="button" title="Toglie la parola da questo dispositivo">Blocca</button>':'<input id="parola" type="password" placeholder="Parola del master" autocomplete="current-password" aria-label="Parola del master"><button class="bt" id="apri" type="button">Apri</button>'}
 function ordered(){return Object.values(SES).sort((a,b)=>(b.n||0)-(a.n||0))}
-function grow(t){t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight+2)+'px'}
+function grow(t){if(!t.offsetParent)return;t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight+2)+'px'}
+addEventListener('resize',()=>document.querySelectorAll('#slist .ss:not(.closed) .sb textarea').forEach(grow));
+addEventListener('eco-pane',e=>{if(e.detail&&e.detail.p==='sessioni')setTimeout(()=>document.querySelectorAll('#slist .ss:not(.closed) .sb textarea').forEach(grow),0)});
 function art(x){const a=document.createElement('article');a.className='ss';a.dataset.id=x.id;
   a.innerHTML='<div class="sr"><button class="tg2" type="button" aria-label="Apri o chiudi">▾</button><input class="tt" aria-label="Titolo della sessione"><label class="dl">nel mondo<input class="dm" placeholder="es. 12 Floris, 100 DfI" autocomplete="off"></label><label class="dl">al tavolo<input class="dt" type="date"></label><span class="sv"></span><button class="bt del" type="button">Elimina</button></div><div class="sb"><label class="fl prv"><span>Preparazione<small>solo per il master</small></span><div class="pw"></div></label><label class="fl"><span>Riassunto<small>lo leggono i giocatori</small></span><textarea class="rs" placeholder="Com’è andata, cosa ricordano i personaggi"></textarea></label></div>';
   return a}
@@ -176,7 +178,8 @@ function fill(a,x){
   if(!qkey){pw.innerHTML='<div class="lockd">Inserisci la parola del master per vedere e scrivere la preparazione.</div>'}
   else{let pr=pw.querySelector('textarea');if(!pr){pw.innerHTML='<textarea class="pr" placeholder="Cosa può succedere, chi incontreranno, cosa tenere a mente"></textarea>';pr=pw.querySelector('textarea')}
     const v=(PREP[x.id]&&PREP[x.id].testo)||'';if(document.activeElement!==pr&&!dirty[x.id+':p']&&pr.value!==v){pr.value=v;grow(pr)}}
-  a.classList.toggle('closed',!open_.has(x.id));a.querySelector('.tg2').textContent=open_.has(x.id)?'▾':'▸'}
+  a.classList.toggle('closed',!open_.has(x.id));a.querySelector('.tg2').textContent=open_.has(x.id)?'▾':'▸';
+  if(open_.has(x.id))a.querySelectorAll('.sb textarea').forEach(t=>{if(document.activeElement!==t)grow(t)})}
 function renderS(){const L=$('#slist'),list=ordered();
   if(!open_.size&&list.length)open_.add(list[0].id);
   [...L.children].forEach(a=>{if(!SES[a.dataset.id])a.remove()});
@@ -219,6 +222,7 @@ lockUI();
 render();setInterval(render,30000);
 ready.then(x=>{if(!x)return;F=x.F;db=x.db;
   import('./regia.js').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regia',e));
+  import('./inventario.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('inventario',e));
   import('./codex.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-codex')});route()}).catch(e=>console.warn('codex',e));
   F.onSnapshot(F.collection(db,'tavoli',table,'pg'),q=>{live=!q.metadata.fromCache;q.docs.forEach(d=>{docs[d.id]=d.data()});render()},()=>{live=false;render()});
   F.onSnapshot(F.collection(db,'tavoli',table,'cmd'),q=>{q.docs.forEach(d=>{cmds[d.id]=d.data()});render()},()=>{});

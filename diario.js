@@ -1,7 +1,7 @@
 // il diario della campagna, sulla scheda di ogni giocatore: cronache, Codex e messaggi del master in uno spazio a sé
 import {CATS,CN,icon,esc,norm,index,link,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen} from './codex.js';
-const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi'};
-const secOf=v=>v==='codex'||/^(e|cat):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^m:/.test(v||'')?'msg':null;
+const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi',inv:'Inventario'};
+const secOf=v=>v==='inv'?'inv':v==='codex'||/^(e|cat):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^m:/.test(v||'')?'msg':null;
 const AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+(s<172800?' giorno fa':' giorni fa')};
 const clip=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t};
 const DEF=/^Sessione\s+\d+$/i,STRIP=/^Sessione\s+\d+\s*[—–:-]\s*/i;
@@ -40,10 +40,10 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 #dia .db{width:48px;height:42px;font-size:26px;line-height:1;color:var(--muted);border-radius:var(--r);text-align:center}
 #dia .dw{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #dia .dwi{max-width:660px;margin:0 auto;padding:16px 16px calc(44px + var(--tvh,0px))}
-#dia .dn{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:var(--navbg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-#dia .dn button{position:relative;padding:12px 2px 11px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700;border-top:2px solid transparent;margin-top:-1px;text-align:center}
+#dia .dn{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--navbg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#dia .dn button{position:relative;padding:12px 2px 11px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;border-top:2px solid transparent;margin-top:-1px;text-align:center}
 #dia .dn button.on{color:var(--accent);border-top-color:var(--accent)}
-#dia .dn button i{position:absolute;top:8px;right:calc(50% - 42px);width:6px;height:6px;border-radius:50%;background:var(--accent);display:none}
+#dia .dn button i{position:absolute;top:7px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--accent);display:none}
 #dia .dn button.un i{display:block}
 #dia .ci{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #dq{width:100%;font-size:17px;padding:11px 13px;border-radius:var(--r);border:1px solid var(--line);background:var(--s2);-webkit-appearance:none;appearance:none}
@@ -141,12 +141,12 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 
   const ov=document.createElement('div');ov.id='dia';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Diario della campagna');
   ov.innerHTML='<div class="dh"><button class="db" data-a="dback" aria-label="Torna alla scheda">‹</button><h2></h2><button class="db" data-a="dclose" aria-label="Chiudi il diario">✕</button></div><div class="dw"><div class="dwi"></div></div>'+
-    '<div class="dn" role="navigation" aria-label="Sezioni del diario">'+['cron','codex','msg'].map(s=>'<button data-a="dsec" data-v="'+s+'">'+SN[s]+'<i></i></button>').join('')+'</div>';
+    '<div class="dn" role="navigation" aria-label="Sezioni del diario">'+['cron','codex','msg','inv'].map(s=>'<button data-a="dsec" data-v="'+s+'">'+SN[s]+'<i></i></button>').join('')+'</div>';
   document.body.appendChild(ov);
   const title=ov.querySelector('.dh h2'),dw=ov.querySelector('.dw'),dwi=ov.querySelector('.dwi'),backB=ov.querySelector('[data-a=dback]');
 
-  function dots(){const u={cron:pubSes().filter(crNew).length,codex:L.filter(cxNew).length,msg:msgs().filter(msgNew).length};
-    hb.classList.toggle('un',!!(u.cron||u.codex||u.msg));
+  function dots(){const u={cron:pubSes().filter(crNew).length,codex:L.filter(cxNew).length,msg:msgs().filter(msgNew).length,inv:window.__inv?window.__inv.unread():0};
+    hb.classList.toggle('un',!!(u.cron||u.codex||u.msg||u.inv));
     const cur=stack.length?secOf(stack[stack.length-1]):null;
     ov.querySelectorAll('.dn button').forEach(b=>{b.classList.toggle('on',b.dataset.v===cur);b.classList.toggle('un',!!u[b.dataset.v])})}
   window.__diaSec=()=>ov.hidden||!stack.length?null:secOf(stack[stack.length-1]);
@@ -223,7 +223,8 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
     return h+'</article>'}
 
   const gone='<p class="d0">Questa pagina non c’è più.</p>';
-  function view(v){if(v==='codex')return cxHome();if(v==='cron')return crList();if(v==='msg')return msList();
+  function view(v){if(v==='inv')return window.__inv?window.__inv.section():'<p class="d0">L’inventario arriva appena il tavolo è collegato.</p>';
+    if(v==='codex')return cxHome();if(v==='cron')return crList();if(v==='msg')return msList();
     const id=v.slice(v.indexOf(':')+1);
     if(v.startsWith('cat:'))return cxCat(id);
     if(v.startsWith('e:'))return by[id]?cxEntry(by[id]):gone;
@@ -272,7 +273,8 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
   function announce(k){const ids=k==='u'?upd:fresh,f=ids.map(id=>by[id]).filter(e=>e&&cxNew(e));if(k==='u')upd=[];else fresh=[];
     if(!f.length||(!ov.hidden&&window.__diaSec()==='codex'))return;const one=f.length===1;
     E.say({rows:[{big:'✦',cls:'acc',l:one?esc(f[0].t):f.length+(k==='u'?' voci aggiornate':' nuove voci'),s:k==='u'&&one?'nuovo appunto nel Codex':'nel Codex'}],btns:[{t:'Leggi',a:'dv',v:one?'e:'+f[0].id:'codex'}],ms:7000})}
-  const live=()=>{dots();if(!ov.hidden)render(false)};
+  const live=()=>{dots();if(!ov.hidden&&window.__diaSec()!=='inv')render(false)};
+  window.__diaInv=()=>dots();
   ready.then(x=>{if(!x)return;const {F,db}=x;
     F.onSnapshot(F.collection(db,'tavoli',code,'codex'),qs=>{const had=new Set(L.map(e=>e.id)),cnt={};L.forEach(e=>{cnt[e.id]=liveNotes(e).length});
       L=qs.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(e=>e.t&&String(e.t).trim()).sort(byTitle);

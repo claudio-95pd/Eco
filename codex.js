@@ -177,16 +177,23 @@ export function master({F,db,table,getKey,onKey,root}){
   const pubIx=()=>index(Object.keys(pub).map(id=>Object.assign({},pub[id],{id})));
   function cites(e){const re=index([e]).re;if(!re)return [];return pubSes().filter(s=>sentences(s.riassunto).some(x=>hits(re,x)))}
   const STOP=new Set('Sessione Sessioni PF PG PNG CA CD DM GM Master Round Tiro Turno Dopo Poi Ma Il La Lo Le Gli Un Una Uno Quando Mentre In Con Per Da Di Del Della Dei Nel Nella Al Alla Sul Sulla Non Che Chi Come Dove Se Così Anche Infine Allora Intanto Nessuno Tutti Tutto Questo Questa Quello Quella Ci Si Vi Ne Lì Là Qui Qua Ora Oggi Ieri Domani Mai Già Eppure Però Quindi Inoltre Arrivati Giunti'.split(' '));
-  function orphans(list,all){const known=new Set();all.forEach(it=>names(it.e).forEach(n=>known.add(norm(n))));
+  // i personaggi giocanti non sono «nomi senza voce»
+  const PGN=new Set();(window.PG||[]).forEach(p=>[p.name,p.short].forEach(n=>{n=String(n||'').replace(/[«»"]/g,' ').replace(/\s+/g,' ').trim();if(!n)return;PGN.add(norm(n));n.split(' ').forEach(w=>{if(w.length>=3)PGN.add(norm(w))})}));
+  function orphans(list,all){const known=new Set(PGN);all.forEach(it=>names(it.e).forEach(n=>known.add(norm(n))));
     const parts=new Set();known.forEach(k=>{if(k.indexOf(' ')>0)k.split(' ').forEach(w=>{if(w.length>=4)parts.add(w)})});
-    const cnt=new Map();
-    list.forEach(s=>sentences(s.riassunto).forEach(t=>{const start=t.search(/\p{L}/u);
+    const cnt=new Map(),add=w=>{w=w.replace(ART,'').trim();if(w.length<3||STOP.has(w))return;const k=norm(w);if(known.has(k)||parts.has(k))return;cnt.set(w,(cnt.get(w)||0)+1)};
+    list.forEach(s=>sentences(s.riassunto).forEach(t=>{
+      // un nome tra virgolette vale intero: «Quartiere delle torri», non solo «Quartiere»
+      t=t.replace(/["“«]([^"”»\n]{2,60})["”»]/g,(m0,inner)=>{inner=inner.trim();if(/^\p{Lu}/u.test(inner)&&inner.split(/\s+/).length<=6)add(inner);return ' '.repeat(m0.length)});
+      const start=t.search(/\p{L}/u);
       const re=/(^|[^\p{L}\p{N}])(\p{Lu}[\p{L}'’-]*(?:\s+(?:(?:di|de|del|della|dei|degli|delle|da|dal|dalla)\s+)?\p{Lu}[\p{L}'’-]*)*)/gu;let m;
       while((m=re.exec(t))){const at=m.index+m[1].length;let w=m[2].replace(/['’-]+$/,'');const multi=/\s/.test(w);
         if(at===start&&!multi)continue;
         w=w.replace(ART,'').trim();const ws=w.split(/\s+/);while(ws.length&&STOP.has(ws[0]))ws.shift();w=ws.join(' ');
         if(w.length<3||STOP.has(w)||/^\p{Lu}+$/u.test(w))continue;
-        const k=norm(w);if(known.has(k)||parts.has(k))continue;cnt.set(w,(cnt.get(w)||0)+1)}}));
+        add(w)}}));
+    // «Adalbert» da solo conta per «Adalbert Ariel»
+    [...cnt.keys()].filter(w=>!/\s/.test(w)).forEach(w=>{const m=[...cnt.keys()].find(x=>/\s/.test(x)&&(x.split(/\s+/)[0]===w||x.split(/\s+/).slice(-1)[0]===w));if(m){cnt.set(m,cnt.get(m)+cnt.get(w));cnt.delete(w)}});
     return [...cnt].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'it'))}
   const matchQ=(it,qq)=>!qq||norm([it.e.t].concat(it.e.al||[]).join(' ')+' '+(it.e.g||'')+' '+(it.e.x||'')).includes(qq);
   const matchSt=it=>!st||(st==='pub'?it.st==='pub':it.st!=='pub');
