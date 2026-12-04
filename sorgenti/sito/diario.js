@@ -1,5 +1,5 @@
 // il diario della campagna, sulla scheda di ogni giocatore: cronache, Codex e messaggi del master in uno spazio a sé
-import {CATS,CN,icon,esc,norm,index,link,cited,mentions,paras,first,hits,sesName,byTitle} from './codex.js';
+import {CATS,CN,icon,esc,norm,index,link,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen} from './codex.js';
 const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi'};
 const secOf=v=>v==='codex'||/^(e|cat):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^m:/.test(v||'')?'msg':null;
 const AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+(s<172800?' giorno fa':' giorni fa')};
@@ -9,14 +9,17 @@ const catOf=e=>CN[e.c]?e.c:'altro';
 
 export function start({E,LS,code,ready}){
   const J=(k,d)=>{try{const v=JSON.parse(LS.g(k)||'null');return v==null?d:v}catch(e){return d}};
-  const seenCx=new Set(J('eco-cx-'+code,[])),oldTK=+LS.g('eco-cron-'+code)||0;let seenCr=J('eco-cr-'+code,{});
-  const keepCx=()=>LS.s('eco-cx-'+code,JSON.stringify([...seenCx].slice(-500))),keepCr=()=>LS.s('eco-cr-'+code,JSON.stringify(seenCr));
-  let L=[],by={},ix=index([]),ses=[],stack=[],q='',pending=null,loaded=false,fresh=[],ft=0;
+  // per ogni voce, quando l'hai letta l'ultima volta: così si accende anche per un appunto nuovo
+  let seenCx=J('eco-cx-'+code,{});if(Array.isArray(seenCx)){const m={},t=Date.now();seenCx.forEach(id=>{m[id]=t});seenCx=m}
+  const oldTK=+LS.g('eco-cron-'+code)||0;let seenCr=J('eco-cr-'+code,{});
+  const keepCx=()=>{const k=Object.keys(seenCx);if(k.length>600)k.slice(0,k.length-600).forEach(x=>{delete seenCx[x]});LS.s('eco-cx-'+code,JSON.stringify(seenCx))},keepCr=()=>LS.s('eco-cr-'+code,JSON.stringify(seenCr));
+  let L=[],by={},ix=index([]),ses=[],stack=[],q='',pending=null,loaded=false,fresh=[],upd=[],ft=0,ut=0;
+  let mode=LS.g('eco-cx-mode')==='s'?'s':'g',home=LS.g('eco-cx-home')==='chr'?'chr':'cat',ordNew=LS.g('eco-cx-ord')==='1';
   let lastSec=LS.g('eco-dia-'+code);if(!SN[lastSec])lastSec='cron';
   const Mx=()=>window.__ecoMsgs,msgs=()=>Mx()?Mx().all():[],msgNew=m=>Mx()?Mx().isNew(m.id):false;
   const pubSes=()=>ses.filter(s=>(s.riassunto||'').trim()).sort((a,b)=>(b.n||0)-(a.n||0));
   const crNew=s=>!((seenCr[s.id]||0)>=(s.at||0))&&!(oldTK&&(s.at||0)<=oldTK);
-  const cxNew=e=>!seenCx.has(e.id);
+  const cxNew=e=>!seenCx[e.id]||seenCx[e.id]<stamp(e),upd8=e=>!!seenCx[e.id]&&cxNew(e);
 
   const st=document.createElement('style');st.textContent=`
 #hd .vitals{grid-template-columns:1.45fr repeat(4,1fr) 56px}
@@ -96,6 +99,35 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 #dia .dpn{display:flex;justify-content:space-between;gap:10px;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
 #dia .dpn button{font-size:15px;color:var(--accent);padding:6px 0;max-width:48%;text-align:left}
 #dia .dpn button:last-child{text-align:right}
+#dia .dseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:14px 0 4px}
+#dia .dseg button{padding:9px 6px;font-size:14.5px;color:var(--muted);background:var(--s2);text-align:center}
+#dia .dseg button+button{border-left:1px solid var(--line)}
+#dia .dseg button.on{color:var(--accent);background:var(--card)}
+#dia .dg small{margin-left:8px;font-size:13px;color:var(--accent)}
+#dia .dr small em{font-style:normal;color:var(--accent)}
+#dia .dsc em{display:block;font-style:normal;font-size:13.5px;color:var(--accent);margin-top:3px}
+#dia .dtl{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+#dia .dtlh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+#dia .dtlh h3{font-size:17px;color:var(--muted);font-weight:400}
+#dia .dtlh button{font-size:13.5px;color:var(--accent)}
+#dia .tlb{position:relative;padding:0 0 20px 20px;margin-left:5px;border-left:2px solid var(--line)}
+#dia .tlb:last-child{border-left-color:transparent;padding-bottom:2px}
+#dia .tlb::before{content:'';position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
+#dia .tlb.nw::before{background:var(--accent)}
+#dia .tlh{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;margin-bottom:8px}
+#dia .tlh b,#dia .tlh button{font-family:var(--display);font-weight:400;font-size:19px;line-height:1.2;color:var(--ink);text-align:left}
+#dia .tlh button{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+#dia .tlh span{flex-basis:100%;font-size:13.5px;color:var(--muted)}
+#dia .tlh em{font-style:normal;font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:0 7px}
+#dia .tln p{font-size:16.5px;line-height:1.6;margin:0 0 10px;max-width:62ch}
+#dia .tlq small{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+#dia .tlq blockquote{font-size:15px;color:var(--muted)}
+#dia .dchs{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+#dia .dch{padding:13px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+#dia .dchh b,#dia .dchh button{display:block;font-family:var(--display);font-weight:400;font-size:20px;line-height:1.2;text-align:left;color:var(--ink)}
+#dia .dchh button{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+#dia .dchh span{display:block;font-size:13.5px;color:var(--muted);margin-top:3px}
+#dia .dcl{font-size:13px;color:var(--muted);margin:12px 0 7px}
 #diav{position:fixed;left:0;top:0;right:0;bottom:0;z-index:95;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:14px}
 #diav img{max-width:100%;max-height:100%;border-radius:6px}`;
   document.head.appendChild(st);
@@ -120,38 +152,63 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
   window.__diaSec=()=>ov.hidden||!stack.length?null:secOf(stack[stack.length-1]);
 
   // ---- Codex
-  const row=(e,wc)=>'<button class="dr'+(cxNew(e)?' nw':'')+'" data-a="dv" data-v="e:'+esc(e.id)+'"><b>'+esc(e.t)+'</b><small>'+(wc?esc(CN[catOf(e)])+(e.g?' · '+esc(e.g):'')+' — ':'')+esc(first(e.x))+'</small></button>';
+  const row=(e,wc)=>'<button class="dr'+(cxNew(e)?' nw':'')+'" data-a="dv" data-v="e:'+esc(e.id)+'"><b>'+esc(e.t)+'</b><small>'+(upd8(e)?'<em>nuovo appunto</em> ':'')+(wc?esc(CN[catOf(e)])+(e.g?' · '+esc(e.g):'')+' — ':'')+esc(first(e.x)||first((liveNotes(e).slice(-1)[0]||{}).x))+'</small></button>';
+  const hay=e=>norm([e.t].concat(e.al||[]).join(' ')+' '+(e.g||'')+' '+e.x+' '+liveNotes(e).map(n=>n.x).join(' '));
+  const seg=(a,cur,o)=>'<div class="dseg" role="group">'+o.map(x=>'<button data-a="'+a+'" data-v="'+x[0]+'" aria-pressed="'+(cur===x[0])+'"'+(cur===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>';
+  const chip=e=>'<button data-a="dv" data-v="e:'+esc(e.id)+'">'+icon(catOf(e))+esc(e.t)+'</button>';
   function cxBody(){const qq=norm(q);
     if(!L.length)return '<p class="d0">Il Codex è ancora vuoto: si riempie man mano che scoprite il mondo.</p>';
-    if(qq){const r=L.filter(e=>norm([e.t].concat(e.al||[]).join(' ')+' '+(e.g||'')+' '+e.x).includes(qq)),sc=e=>norm([e.t].concat(e.al||[]).join(' ')).includes(qq)?0:1;
+    if(qq){const r=L.filter(e=>hay(e).includes(qq)),sc=e=>norm([e.t].concat(e.al||[]).join(' ')).includes(qq)?0:1;
       r.sort((a,b)=>sc(a)-sc(b)||byTitle(a,b));return r.length?r.map(e=>row(e,1)).join(''):'<p class="d0">Nessuna voce con «'+esc(q)+'».</p>'}
-    const nw=L.filter(cxNew).sort((a,b)=>(b.rv||0)-(a.rv||0));let h='';
-    if(nw.length)h+='<h3 class="dg">Da leggere</h3><div class="dj">'+nw.slice(0,10).map(e=>'<button data-a="dv" data-v="e:'+esc(e.id)+'">'+icon(catOf(e))+esc(e.t)+'</button>').join('')+'</div>';
+    const nw=L.filter(cxNew).sort((a,b)=>stamp(b)-stamp(a));let h=seg('dhome',home,[['cat','Categorie'],['chr','Cronologia']]);
+    if(nw.length)h+='<h3 class="dg">Da leggere</h3><div class="dj">'+nw.slice(0,10).map(chip).join('')+'</div>';
+    if(home==='chr')return h+cxChrono();
     return h+'<div class="dcats">'+CATS.filter(c=>L.some(e=>catOf(e)===c[0])).map(c=>{const l=L.filter(e=>catOf(e)===c[0]);
       return '<button class="dcat" data-a="dv" data-v="cat:'+c[0]+'">'+icon(c[0])+'<b>'+c[1]+'</b><small>'+l.length+(l.length===1?' voce':' voci')+'</small>'+(l.some(cxNew)?'<i></i>':'')+'</button>'}).join('')+'</div>'}
+  // la cronologia: sessione per sessione, chi compare per la prima volta e chi ritorna
+  function cxChrono(){const B=new Map(),base=[];
+    L.forEach(e=>{const tl=timeline(e,ses).filter(b=>b.key!=='_'&&b.n>0);if(!tl.length){base.push(e);return}
+      tl.forEach((b,i)=>{if(!B.has(b.key))B.set(b.key,{b,a:[],r:[]});(i?B.get(b.key).r:B.get(b.key).a).push(e)})});
+    let h=[...B.values()].sort((x,y)=>y.b.n-x.b.n).map(g=>{const s=g.b.s,w=s?sesWhen(s):'';
+      return '<div class="dch"><div class="dchh">'+(s&&(s.riassunto||'').trim()?'<button data-a="dv" data-v="s:'+esc(s.id)+'">'+esc(sesName(s))+'</button>':'<b>'+(s?esc(sesName(s)):'Sessione '+esc(g.b.n))+'</b>')+(w?'<span>'+esc(w)+'</span>':'')+'</div>'+
+        (g.a.length?'<p class="dcl">Prima apparizione</p><div class="dj">'+g.a.sort(byTitle).map(chip).join('')+'</div>':'')+
+        (g.r.length?'<p class="dcl">Ritornano</p><div class="dj">'+g.r.sort(byTitle).map(chip).join('')+'</div>':'')+'</div>'}).join('');
+    if(base.length)h+='<div class="dch"><div class="dchh"><b>Conoscenze di partenza</b><span>quello che sapevate già prima di cominciare</span></div><div class="dj" style="margin-top:10px">'+base.sort(byTitle).map(chip).join('')+'</div></div>';
+    return '<div class="dchs">'+h+'</div>'}
   const cxHome=()=>'<input id="dq" type="search" placeholder="Cerca un nome, un luogo…" autocomplete="off" aria-label="Cerca nel Codex" value="'+esc(q)+'"><div id="dres">'+cxBody()+'</div>';
   function cxCat(c){const l=L.filter(e=>catOf(e)===c).sort(byTitle);
     let h='<div class="dhd">'+icon(c)+'<div><h1>'+esc(CN[c]||'Altro')+'</h1><small>'+l.length+(l.length===1?' voce':' voci')+'</small></div></div>';
     if(!l.length)return h+'<p class="d0">Ancora niente qui.</p>';
+    h+=seg('dmode',mode,[['g','Per gruppo'],['s','Per sessione']]);
+    if(mode==='s'){const G=new Map();l.forEach(e=>{const f=firstSes(e,ses),k=f?f.key:'_';if(!G.has(k))G.set(k,{f,r:[]});G.get(k).r.push(e)});
+      [...G.values()].sort((a,b)=>(a.f?a.f.n:-1)-(b.f?b.f.n:-1)).forEach(g=>{
+        h+='<h3 class="dg">'+(g.f?(g.f.s?esc(sesName(g.f.s)):'Sessione '+esc(g.f.n))+(g.f.s&&g.f.s.dm?'<small>'+esc(g.f.s.dm)+'</small>':''):'Conoscenze di partenza')+'</h3>'+g.r.map(e=>row(e)).join('')});
+      return h}
     const gs=[...new Set(l.map(e=>(e.g||'').trim()))].sort((a,b)=>a?b?a.localeCompare(b,'it'):1:-1);
     gs.forEach(g=>{if(gs.length>1||g)h+='<h3 class="dg">'+(g?esc(g):'Varie')+'</h3>';h+=l.filter(e=>(e.g||'').trim()===g).map(e=>row(e)).join('')});return h}
-  function cxEntry(e){if(cxNew(e)){seenCx.add(e.id);keepCx()}
-    const c=catOf(e),ms=mentions(e,pubSes()).slice(0,8),re=index([e]).re,back=L.filter(o=>o.id!==e.id&&hits(re,o.x));
+  // una tappa del diario della voce: gli appunti del master e le frasi della cronaca di quella sessione
+  function tlBlock(b,prev,self){const s=b.s,lab=s?esc(sesName(s)):b.key==='_'?'Altri appunti':'Sessione '+esc(b.n||''),w=s?sesWhen(s):'',nw=prev>0&&b.notes.some(n=>(n.c||0)>prev);
+    return '<div class="tlb'+(nw?' nw':'')+'"><div class="tlh">'+(s&&(s.riassunto||'').trim()?'<button data-a="dv" data-v="s:'+esc(s.id)+'">'+lab+'</button>':'<b>'+lab+'</b>')+(nw?'<em>nuovo</em>':'')+(w?'<span>'+esc(w)+'</span>':'')+'</div>'+
+      b.notes.map(n=>'<div class="tln">'+paras(n.x,p=>link(p,ix,self))+'</div>').join('')+
+      (b.quotes.length?'<div class="tlq"><small>dalla cronaca</small>'+b.quotes.slice(0,4).map(q=>'<blockquote>'+link(q,ix,self)+'</blockquote>').join('')+'</div>':'')+'</div>'}
+  function cxEntry(e){const prev=seenCx[e.id]||0;if(cxNew(e)){seenCx[e.id]=Date.now();keepCx()}
+    const c=catOf(e),tl=timeline(e,ses),re=index([e]).re,back=L.filter(o=>o.id!==e.id&&(hits(re,o.x)||liveNotes(o).some(n=>hits(re,n.x))));
     let h='<article class="dent"><p class="dk"><button data-a="dv" data-v="cat:'+c+'">'+icon(c)+esc(CN[c])+'</button>'+(e.g?'<span>'+esc(e.g)+'</span>':'')+'</p><h1>'+esc(e.t)+'</h1>';
     if((e.al||[]).length)h+='<p class="dal">Altri nomi: '+esc(e.al.join(', '))+'</p>';
     if(e.img&&/^data:image\//.test(e.img))h+='<img class="dim" alt="" data-img="e:'+esc(e.id)+'">';
-    h+='<div class="dtx">'+paras(e.x,p=>link(p,ix,e.id))+'</div>';
-    if(ms.length)h+='<div class="dx"><h3>Nelle cronache</h3>'+ms.map(m=>'<blockquote>'+link(m.q,ix,e.id)+'<cite><button data-a="dv" data-v="s:'+esc(m.s.id)+'">'+esc(sesName(m.s))+'</button></cite></blockquote>').join('')+'</div>';
-    if(back.length)h+='<div class="dx"><h3>Se ne parla anche in</h3><div class="dj">'+back.map(o=>'<button data-a="dv" data-v="e:'+esc(o.id)+'">'+icon(catOf(o))+esc(o.t)+'</button>').join('')+'</div></div>';
+    if(String(e.x||'').trim())h+='<div class="dtx">'+paras(e.x,p=>link(p,ix,e.id))+'</div>';
+    if(tl.length)h+='<div class="dtl"><div class="dtlh"><h3>Diario</h3>'+(tl.length>1?'<button data-a="dord">'+(ordNew?'Dal primo incontro':'Prima i più recenti')+'</button>':'')+'</div>'+(ordNew?tl.slice().reverse():tl).map(b=>tlBlock(b,prev,e.id)).join('')+'</div>';
+    if(back.length)h+='<div class="dx"><h3>Se ne parla anche in</h3><div class="dj">'+back.map(chip).join('')+'</div></div>';
     return h+'</article>'}
   // ---- Cronache
   const sesTitle=s=>{const n=sesName(s);return DEF.test(n)?n:n.replace(STRIP,'')};
   function crList(){const l=pubSes();if(!l.length)return '<p class="d0">Qui arriveranno i riassunti delle sessioni.</p>';
     return '<div class="dses">'+l.map(s=>{const def=DEF.test(sesName(s));
-      return '<button class="dsc'+(crNew(s)?' nw':'')+'" data-a="dv" data-v="s:'+esc(s.id)+'">'+(def?'':'<small>Sessione '+esc(s.n||'')+'</small>')+'<b>'+esc(sesTitle(s))+'</b><span>'+esc(clip(s.riassunto,220))+'</span></button>'}).join('')+'</div>'}
+      return '<button class="dsc'+(crNew(s)?' nw':'')+'" data-a="dv" data-v="s:'+esc(s.id)+'">'+(def?'':'<small>Sessione '+esc(s.n||'')+'</small>')+'<b>'+esc(sesTitle(s))+'</b>'+(sesWhen(s)?'<em>'+esc(sesWhen(s))+'</em>':'')+'<span>'+esc(clip(s.riassunto,220))+'</span></button>'}).join('')+'</div>'}
   function crRead(s){if(crNew(s)){seenCr[s.id]=s.at||Date.now();keepCr()}
-    const l=pubSes(),i=l.findIndex(x=>x.id===s.id),newer=l[i-1],older=l[i+1],ids=cited(s.riassunto,ix).filter(id=>by[id]);
-    let h='<article class="dread">'+(DEF.test(sesName(s))?'':'<p class="dk"><span>Sessione '+esc(s.n||'')+'</span></p>')+'<h1>'+esc(sesTitle(s))+'</h1><div class="dtx">'+paras(s.riassunto,p=>link(p,ix))+'</div>';
+    const l=pubSes(),i=l.findIndex(x=>x.id===s.id),newer=l[i-1],older=l[i+1],ids=cited(s.riassunto,ix).filter(id=>by[id]),w=sesWhen(s);
+    L.forEach(e=>{if(ids.indexOf(e.id)<0&&liveNotes(e).some(n=>n.s===s.id))ids.push(e.id)});
+    let h='<article class="dread">'+(DEF.test(sesName(s))&&!w?'':'<p class="dk">'+(DEF.test(sesName(s))?'':'<span>Sessione '+esc(s.n||'')+'</span>')+(w?'<span>'+esc(w)+'</span>':'')+'</p>')+'<h1>'+esc(sesTitle(s))+'</h1><div class="dtx">'+paras(s.riassunto,p=>link(p,ix))+'</div>';
     if(ids.length)h+='<div class="dx"><h3>In questa sessione</h3><div class="dj">'+ids.map(id=>'<button data-a="dv" data-v="e:'+esc(id)+'">'+icon(catOf(by[id]))+esc(by[id].t)+'</button>').join('')+'</div></div>';
     if(older||newer)h+='<div class="dpn">'+(older?'<button data-a="dgo" data-v="s:'+esc(older.id)+'">‹ '+esc(sesName(older))+'</button>':'<span></span>')+(newer?'<button data-a="dgo" data-v="s:'+esc(newer.id)+'">'+esc(sesName(newer))+' ›</button>':'<span></span>')+'</div>';
     return h+'</article>'}
@@ -200,6 +257,9 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
   E.ACT.cx=id=>E.ACT.dv('e:'+id);
   E.ACT.dgo=v=>{stack[stack.length-1]=v;render(true)};
   E.ACT.dsec=s=>sec(s);
+  E.ACT.dmode=v=>{mode=v==='s'?'s':'g';LS.s('eco-cx-mode',mode);render(false)};
+  E.ACT.dhome=v=>{home=v==='chr'?'chr':'cat';LS.s('eco-cx-home',home);render(false)};
+  E.ACT.dord=()=>{ordNew=!ordNew;LS.s('eco-cx-ord',ordNew?'1':'0');render(false)};
   E.ACT.dback=()=>{if(history.state&&history.state.dia)history.back();else hide()};
   E.ACT.dclose=()=>{const n=history.state&&history.state.dia;if(n)history.go(-n);else hide()};
   ov.addEventListener('input',e=>{if(e.target.id==='dq'){q=e.target.value;const r=dwi.querySelector('#dres');if(r)r.innerHTML=cxBody()}});
@@ -208,15 +268,18 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
   window.__diaMsgs=()=>{dots();const v=stack[stack.length-1];if(!ov.hidden&&secOf(v)==='msg')render(false)};
 
   // le voci svelate insieme arrivano in un solo avviso
-  function announce(){const f=fresh.map(id=>by[id]).filter(Boolean);fresh=[];if(!f.length||(!ov.hidden&&window.__diaSec()==='codex'))return;
-    E.say({rows:[{big:'✦',cls:'acc',l:f.length===1?esc(f[0].t):f.length+' nuove voci',s:'nel Codex'}],btns:[{t:'Leggi',a:'dv',v:f.length===1?'e:'+f[0].id:'codex'}],ms:7000})}
+  // gli appunti nuovi su voci già note arrivano con calma: il master potrebbe stare ancora scrivendo
+  function announce(k){const ids=k==='u'?upd:fresh,f=ids.map(id=>by[id]).filter(e=>e&&cxNew(e));if(k==='u')upd=[];else fresh=[];
+    if(!f.length||(!ov.hidden&&window.__diaSec()==='codex'))return;const one=f.length===1;
+    E.say({rows:[{big:'✦',cls:'acc',l:one?esc(f[0].t):f.length+(k==='u'?' voci aggiornate':' nuove voci'),s:k==='u'&&one?'nuovo appunto nel Codex':'nel Codex'}],btns:[{t:'Leggi',a:'dv',v:one?'e:'+f[0].id:'codex'}],ms:7000})}
   const live=()=>{dots();if(!ov.hidden)render(false)};
   ready.then(x=>{if(!x)return;const {F,db}=x;
-    F.onSnapshot(F.collection(db,'tavoli',code,'codex'),qs=>{const had=new Set(L.map(e=>e.id));
+    F.onSnapshot(F.collection(db,'tavoli',code,'codex'),qs=>{const had=new Set(L.map(e=>e.id)),cnt={};L.forEach(e=>{cnt[e.id]=liveNotes(e).length});
       L=qs.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(e=>e.t&&String(e.t).trim()).sort(byTitle);
       by={};L.forEach(e=>{by[e.id]=e});ix=index(L);
-      if(loaded)L.forEach(e=>{if(!had.has(e.id)&&cxNew(e)&&fresh.indexOf(e.id)<0)fresh.push(e.id)});loaded=true;
-      if(fresh.length){clearTimeout(ft);ft=setTimeout(announce,900)}
+      if(loaded)L.forEach(e=>{if(!had.has(e.id)){if(cxNew(e)&&fresh.indexOf(e.id)<0)fresh.push(e.id)}else if(liveNotes(e).length>(cnt[e.id]||0)&&upd.indexOf(e.id)<0)upd.push(e.id)});loaded=true;
+      if(fresh.length){clearTimeout(ft);ft=setTimeout(()=>announce('f'),900)}
+      if(upd.length){clearTimeout(ut);ut=setTimeout(()=>announce('u'),25000)}
       live()},()=>{});
     F.onSnapshot(F.collection(db,'tavoli',code,'sessioni'),qs=>{ses=qs.docs.map(d=>Object.assign({id:d.id},d.data()));live()},()=>{});
   });

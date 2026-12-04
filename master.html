@@ -83,6 +83,9 @@ button{font:inherit;color:inherit}
 .sr .tt{flex:1;font:700 20px "Alegreya SC",Georgia,serif;color:var(--ink);background:none;border:1px solid transparent;border-radius:6px;padding:4px 6px}
 .sr .tt:focus{border-color:rgba(255,255,255,.2);outline:none;background:#0e1217}
 .sr .sv{font-size:13px;color:var(--muted);min-width:64px;text-align:right}
+.sr{flex-wrap:wrap}.sr .dl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.sr .dl input{font:inherit;font-size:14.5px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:6px 9px;color-scheme:dark}
+.sr .dl input:focus{outline:none;border-color:#e3c77a}.sr .dm{width:190px}
 .sr .del{font-size:13px;padding:6px 10px}.sr .del.armed{border-color:var(--danger);color:var(--danger)}
 .sb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 14px 14px}
 .ss.closed .sb{display:none}
@@ -185,11 +188,12 @@ function lockUI(){const l=$('#lock');
 function ordered(){return Object.values(SES).sort((a,b)=>(b.n||0)-(a.n||0))}
 function grow(t){t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight+2)+'px'}
 function art(x){const a=document.createElement('article');a.className='ss';a.dataset.id=x.id;
-  a.innerHTML='<div class="sr"><button class="tg2" type="button" aria-label="Apri o chiudi">▾</button><input class="tt" aria-label="Titolo della sessione"><span class="sv"></span><button class="bt del" type="button">Elimina</button></div><div class="sb"><label class="fl prv"><span>Preparazione<small>solo per il master</small></span><div class="pw"></div></label><label class="fl"><span>Riassunto<small>lo leggono i giocatori</small></span><textarea class="rs" placeholder="Com’è andata, cosa ricordano i personaggi"></textarea></label></div>';
+  a.innerHTML='<div class="sr"><button class="tg2" type="button" aria-label="Apri o chiudi">▾</button><input class="tt" aria-label="Titolo della sessione"><label class="dl">nel mondo<input class="dm" placeholder="es. 12 Floris, 100 DfI" autocomplete="off"></label><label class="dl">al tavolo<input class="dt" type="date"></label><span class="sv"></span><button class="bt del" type="button">Elimina</button></div><div class="sb"><label class="fl prv"><span>Preparazione<small>solo per il master</small></span><div class="pw"></div></label><label class="fl"><span>Riassunto<small>lo leggono i giocatori</small></span><textarea class="rs" placeholder="Com’è andata, cosa ricordano i personaggi"></textarea></label></div>';
   return a}
 function fill(a,x){
   const tt=a.querySelector('.tt'),rs=a.querySelector('.rs'),pw=a.querySelector('.pw');
   if(document.activeElement!==tt&&!dirty[x.id+':s'])tt.value=x.titolo||'';
+  ['dm','dt'].forEach(k=>{const el=a.querySelector('.'+k);if(document.activeElement!==el&&!dirty[x.id+':s']&&el.value!==(x[k]||''))el.value=x[k]||''});
   if(document.activeElement!==rs&&!dirty[x.id+':s']&&rs.value!==(x.riassunto||'')){rs.value=x.riassunto||'';grow(rs)}
   if(!qkey){pw.innerHTML='<div class="lockd">Inserisci la parola del master per vedere e scrivere la preparazione.</div>'}
   else{let pr=pw.querySelector('textarea');if(!pr){pw.innerHTML='<textarea class="pr" placeholder="Cosa può succedere, chi incontreranno, cosa tenere a mente"></textarea>';pr=pw.querySelector('textarea')}
@@ -203,7 +207,7 @@ function renderS(){const L=$('#slist'),list=ordered();
 function mark(id,t){const a=$('#slist [data-id="'+CSS.escape(id)+'"]');if(a)a.querySelector('.sv').textContent=t}
 function saveS(id,kind){clearTimeout(timers[id+kind]);mark(id,'…');timers[id+kind]=setTimeout(()=>{
   const a=$('#slist [data-id="'+CSS.escape(id)+'"]');if(!a||!F)return;const x=SES[id]||{};
-  if(kind==='s'){const o={n:x.n||1,titolo:a.querySelector('.tt').value.trim()||('Sessione '+(x.n||1)),riassunto:a.querySelector('.rs').value,at:Date.now()};SES[id]=Object.assign({id},o);
+  if(kind==='s'){const o={n:x.n||1,titolo:a.querySelector('.tt').value.trim()||('Sessione '+(x.n||1)),riassunto:a.querySelector('.rs').value,dm:a.querySelector('.dm').value.trim(),dt:a.querySelector('.dt').value,at:Date.now()};SES[id]=Object.assign({id},o);
     F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(()=>{dirty[id+':s']=0;mark(id,'salvato')}).catch(()=>mark(id,'non salvato'))}
   else if(qkey){const pr=a.querySelector('.pr');const o={testo:pr.value,at:Date.now()};PREP[id]=o;
     F.setDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id),o).then(()=>{dirty[id+':p']=0;mark(id,'salvato')}).catch(()=>mark(id,'non salvato'))}
@@ -218,7 +222,7 @@ document.addEventListener('click',async e=>{
     if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Elimina'},3500);return}
     delete SES[id];renderS();if(F){F.deleteDoc(F.doc(db,'tavoli',table,'sessioni',id)).catch(()=>{});if(qkey)F.deleteDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id)).catch(()=>{})}return}
   if(t.id==='nuova'){if(!F)return;const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36);
-    const o={n,titolo:'Sessione '+n,riassunto:'',at:Date.now()};SES[id]=Object.assign({id},o);open_.clear();open_.add(id);renderS();
+    const td=new Date(),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0'),at:Date.now()};SES[id]=Object.assign({id},o);open_.clear();open_.add(id);renderS();
     dirty[id+':s']=1;F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(()=>{dirty[id+':s']=0}).catch(()=>{});
     const a=$('#slist [data-id="'+id+'"]');const f=a&&(a.querySelector('.pr')||a.querySelector('.rs'));if(f)f.focus();return}
   if(t.id==='apri'){const v=$('#parola').value.trim();if(!v)return;word=v;try{localStorage.setItem('eco-parola',v)}catch(x){}await openPrep();return}
