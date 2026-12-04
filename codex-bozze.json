@@ -1,0 +1,384 @@
+[
+{
+"id": "dorea",
+"c": "luoghi",
+"t": "Dorea",
+"al": [
+"Inlamris"
+],
+"x": "Cittadina sul Lago Chiana, a una decimana e mezzo a ovest di Luminaria, nel cuore dell’Impero. Secondo alcune cronache un tempo si chiamava Inlamris.\n\nÈ sempre stata un luogo di passaggio: sta tra due valli, sulla strada dei passi dell’Ovest e del Nord-Ovest. Ebbe giacimenti d’argento, presto oscurati da miniere più comode altrove. Oggi torna a riempirsi per l’arrivo degli sfollati da Mesina.\n\nLe due vie principali, Via Luminaria e Via di Vericano, si incrociano nella Piazza dell’Ordine del Padre. A nord-est la città è un intrico di vicoli e case fino a quattro piani; a sud-est restano larghi i moli di pesca e il Laboratorio d’ascia. In periferia ci sono la falegnameria vicino alla Foresta Delatar e i campi tra i colli Vericani.\n\nDurante la Guerra dei Vessilli Luminaria la lasciò sola. Dorea sa che c’erano ragioni di guerra, ma non l’ha mai del tutto accettato."
+},
+{
+"id": "lago-chiana",
+"c": "luoghi",
+"t": "Lago Chiana",
+"al": [
+"Lago di Chiana"
+],
+"x": "Il grande lago su cui sorge Dorea: circa 200 km². Non ha affluenti né fiumi importanti, per questo le sponde sono paludose e mefitiche. Nessuno ne ha mai esplorato del tutto i dintorni, e lungo le coste restano i resti di vecchi villaggi.\n\nDà a Dorea buona parte del pescato. Il nome verrebbe da un’usanza veltaniana: «fare la chiana» voleva dire aspettare che la lenza lasciata sul fondo catturasse il pesce."
+},
+{
+"id": "foresta-delatar",
+"c": "luoghi",
+"t": "Foresta Delatar",
+"al": [
+"Delatar"
+],
+"x": "Si stende a sud-ovest di Dorea. Nessuno l’ha mai misurata davvero: per qualcuno è più grande dello stesso lago. Del nome, rimasto uguale nei secoli, non si conosce l’origine. Al suo margine lavora la falegnameria della città."
+},
+{
+"id": "piazza",
+"c": "luoghi",
+"t": "Piazza dell’Ordine del Padre",
+"al": [
+"Piazza dell'Ordine del Padre"
+],
+"x": "La piazza principale di Dorea, dove si incrociano Via Luminaria e Via di Vericano. La sorvegliano la cattedrale e la statua del vescovo Settimio Silente."
+},
+{
+"id": "cattedrale",
+"c": "luoghi",
+"t": "Cattedrale di Dorea",
+"al": [],
+"x": "Domina la piazza centrale. Un tempo era dedicata a Kilarat e Lakitra, la cui grande statua è ancora all’ingresso; con l’avvicinamento a Luminaris passò al Culto. Durante la Guerra dei Vessilli la città si strinse attorno a lei, e in seguito fu dedicata al suo santo protettore, Settimio Silente."
+},
+{
+"id": "torri",
+"c": "luoghi",
+"t": "Torri della Speranza",
+"al": [
+"Torre della Speranza"
+],
+"x": "Le quattro torri delle mura che Dorea iniziò a costruire in tempo di pace e non finì mai. Oggi sono la sede dei Paladini del Padre."
+},
+{
+"id": "bastioni",
+"c": "luoghi",
+"t": "Bastioni di Dorea",
+"al": [
+"bastioni"
+],
+"x": "Ciò che resta dei quattro bastioni principali delle mura mai finite, a guardia delle due vie maggiori. Li presidiano i Custodes Regnorum."
+},
+{
+"id": "mesina",
+"c": "luoghi",
+"t": "Mesina",
+"al": [],
+"x": "Città sul Lago Gran Occhio. Il Flagello del Lago vi ha portato distruzione e morte, e gran parte degli abitanti è fuggita verso Dorea."
+},
+{
+"id": "gran-occhio",
+"c": "luoghi",
+"t": "Lago Gran Occhio",
+"al": [
+"Gran Occhio"
+],
+"x": "Il lago su cui sorgeva Mesina, vicino a Dorea."
+},
+{
+"id": "luminaria",
+"c": "luoghi",
+"t": "Luminaria",
+"al": [],
+"x": "La capitale dell’Impero, a una decimana e mezzo da Dorea: la città che non dorme mai. Marmi lucenti, statue colossali degli imperatori, cancelli tra i quartieri dorati, aeronavi che attraccano al pennone dell’aeronaviporto. I suoi lampioni sempiterni rendono la notte luminosa come il giorno, e solo qui si vedono i Costrutti Senzienti. Vi hanno sede la cattedrale del Culto, il Palazzo Imperiale e l’Accademia di Magia."
+},
+{
+"id": "vericano",
+"c": "personaggi",
+"t": "Vericano",
+"al": [
+"Via di Vericano",
+"colli Vericani"
+],
+"x": "Secondo le usanze di Dorea, l’eroe che guidò la resistenza di Inlamris contro le scorrerie dei Guerrieri del Lupo. Avrebbe respinto anche un attacco di frange dell’esercito neo-veltaniano: lo ricorderebbero i resti di un piccolo forte abbandonato in un valico, a qualche giorno dalla città. A lui sono intitolate Via di Vericano e i colli Vericani."
+},
+{
+"id": "settimio",
+"c": "personaggi",
+"t": "Settimio Silente",
+"al": [
+"Settimio"
+],
+"x": "Vescovo e santo protettore di Dorea, a cui è dedicata la statua nella piazza centrale. Era un milite veltaniano: pentito delle sue azioni, si convertì e difese la città che lo aveva salvato durante la Guerra dei Vessilli. Addestrò al combattimento gli uomini che poi formarono i Fedeli del Luminoso."
+},
+{
+"id": "farren",
+"c": "personaggi",
+"t": "Farren Sanders",
+"al": [
+"Farren",
+"Sanders"
+],
+"x": "Lo Schierato dei Fedeli del Luminoso. Ha radunato gli sfollati di Mesina."
+},
+{
+"id": "oniromante",
+"c": "personaggi",
+"t": "L’oniromante",
+"al": [
+"oniromante",
+"L'oniromante"
+],
+"x": "In città si dice che viva un’oniromante, una donna capace di leggere e interpretare i sogni."
+},
+{
+"id": "imperatore",
+"c": "personaggi",
+"t": "Edmound IV Altreius Lasancis",
+"al": [
+"Edmound IV",
+"Imperatore",
+"l’Imperatore"
+],
+"x": "L’Imperatore. È al ventesimo anno di regno e, come vuole la Lex universalis, è prossimo ad abdicare. Non ha eredi diretti: salì al trono giovanissimo dopo la morte del fratello Maximilian e della sua famiglia, e ha sposato in seconde nozze la figlia del re di Solandria."
+},
+{
+"id": "iheran",
+"c": "personaggi",
+"t": "Iheran il Luminoso",
+"al": [
+"Iheran",
+"Pastore della Fede"
+],
+"x": "Il Pastore della Fede, guida del Culto da quasi trecento anni. Eletto dal popolo, è amatissimo: predica tolleranza, pace e amore, e non condanna gli antichi dei. Si tiene lontano dalla politica, ma interviene spesso per richiamare alla pace."
+},
+{
+"id": "primo-pastore",
+"c": "fede",
+"t": "Primo Pastore della Fede",
+"al": [
+"Primo Pastore"
+],
+"x": "Il predicatore senza nome che fondò il Culto, come protesta al terribile Periodo del Serpente silente. Dopo il ritorno della pace avrebbe lasciato il Continente."
+},
+{
+"id": "fedeli",
+"c": "fazioni",
+"t": "Fedeli del Luminoso",
+"al": [],
+"x": "Nati dagli uomini che Settimio Silente addestrò a difendere Dorea durante la Guerra dei Vessilli. Oggi il loro Schierato è Farren Sanders."
+},
+{
+"id": "paladini",
+"c": "fazioni",
+"t": "Paladini del Padre",
+"al": [],
+"x": "Hanno sede nelle quattro Torri della Speranza di Dorea."
+},
+{
+"id": "regnorum",
+"c": "fazioni",
+"t": "Custodes Regnorum",
+"al": [],
+"x": "Uno dei due corpi militari minori dell’Impero. A Dorea presidiano i bastioni delle mura."
+},
+{
+"id": "imperii",
+"c": "fazioni",
+"t": "Custodes Imperii",
+"al": [],
+"x": "Polizia ed esercito dell’Impero, l’unico corpo militare che può esistere: i regni hanno dovuto rinunciare ai propri eserciti. Li comanda il Praefectus Custodum, Viktor Eisenwald. Molti paladini e chierici formati nella Cattedrale di Luminaria militano tra le loro file."
+},
+{
+"id": "suscitatori",
+"c": "fazioni",
+"t": "Ordine dei Suscitatori",
+"al": [
+"Suscitatori",
+"Cani Neri",
+"Suscitatore"
+],
+"x": "Ordine imperiale nato nel primo anno dell’Impero con un solo compito: riconoscere chi porta in sé il Kaos, prima ancora che se ne accorga. Li chiamano «Cani Neri»: arrivano in drappelli di quattro o cinque uomini vestiti di nero, con due carrozze, e il loro arrivo annuncia un Rituale della Manifestazione. Nei regni sono odiati e temuti."
+},
+{
+"id": "discepoli",
+"c": "fazioni",
+"t": "Ordine dei Discepoli",
+"al": [
+"Discepoli"
+],
+"x": "Ramo povero e marginale del Clero, riconosciuto ufficialmente, che aiuta i bisognosi in tutto l’Impero. Non avendo tra le sue file chi cura con la magia, i suoi membri hanno sviluppato vere competenze mediche."
+},
+{
+"id": "lupo",
+"c": "fazioni",
+"t": "Guerrieri del Lupo",
+"al": [],
+"x": "Guerrieri veltaniani che un tempo facevano scorrerie nel territorio indipendente di Inlamris, finché Vericano non li respinse."
+},
+{
+"id": "culto",
+"c": "fede",
+"t": "Il Culto",
+"al": [
+"Culto",
+"Clero"
+],
+"x": "La religione più diffusa nell’Impero, fondata dal Primo Pastore della Fede. È semplice e accessibile: i valori si incarnano in figure divine (la bontà, il perdono e l’aiuto nel Padre, la malvagità nell’Invidioso), e in caso di necessità anche i laici possono celebrare i riti. Lo guida il Pastore della Fede, Iheran il Luminoso; vescovi e arcidiaconi reggono le singole chiese."
+},
+{
+"id": "padre",
+"c": "fede",
+"t": "Il Padre",
+"al": [
+"Padre",
+"la Madre",
+"Madre"
+],
+"x": "La figura del Culto che incarna bontà, perdono e aiuto reciproco. «Il Padre non alza la mano, se non per segnare la via.» Insieme alla Madre è al centro dei riti: la nascita, il matrimonio, il funerale."
+},
+{
+"id": "celesti",
+"c": "fede",
+"t": "Culto dei Celesti",
+"al": [
+"Celesti"
+],
+"x": "La religione più antica del Continente, con una sua teogonia e un pantheon in cui ogni divinità regna su un elemento o un dominio. Avvicinandosi a Luminaris, Dorea l’ha abbandonata a favore del Culto: ne resta la statua di Kilarat e Lakitra all’ingresso della cattedrale."
+},
+{
+"id": "kilarat",
+"c": "fede",
+"t": "Kilarat e Lakitra",
+"al": [
+"Kilarat",
+"Lakitra"
+],
+"x": "Divinità del Culto dei Celesti a cui un tempo era dedicata la cattedrale di Dorea. La loro grande statua è ancora all’ingresso. Kilarat è il Vento."
+},
+{
+"id": "volonta",
+"c": "magia",
+"t": "La Volontà",
+"al": [
+"Volontà"
+],
+"x": "La magia di chierici, paladini e ranger, che nasce da forza di volontà, concentrazione e fede. Sprigiona una luce bianca o dorata, e per questo la gente la crede un dono del cielo."
+},
+{
+"id": "kaos",
+"c": "magia",
+"t": "Il Kaos",
+"al": [
+"Kaos",
+"Caos"
+],
+"x": "La magia di maghi, stregoni, bardi e artefici. Nasce da emozioni forti e stati d’animo alterati e si manifesta nei bambini verso i sei o sette anni. Sprigiona lampi neri e violacei, ed è per questo temuta e associata al male."
+},
+{
+"id": "editto-magia",
+"c": "magia",
+"t": "Editto della Magia Regolata",
+"al": [
+"Magia Regolata"
+],
+"x": "Il primo editto imperiale: chiunque abbia poteri magici deve essere registrato e addestrato presso gli istituti imperiali. In pratica, nei regni, la scelta è tra servire l’Impero o essere segregati. A farlo rispettare sono i Suscitatori."
+},
+{
+"id": "rituale",
+"c": "magia",
+"t": "Rituale della Manifestazione",
+"al": [
+"Manifestazione"
+],
+"x": "La prova a cui vengono sottoposti i bambini dei villaggi e delle città non imperiali per scoprire chi ha poteri magici. È pericolosa e molti non la superano. Chi manifesta il Kaos viene portato all’Accademia di Magia, chi ha una volontà forte alla cattedrale della capitale. A Luminaris, invece, un figlio con poteri è motivo di vanto."
+},
+{
+"id": "accademia",
+"c": "magia",
+"t": "Accademia di Magia",
+"al": [
+"Accademia"
+],
+"x": "L’unica scuola di magia del Continente, a Luminaria. Vi entrano a sette anni i bambini in cui i Suscitatori hanno trovato il Kaos, e ne escono di solito a diciotto. È un luogo durissimo, soprattutto per chi viene dai regni. Il rettore è Artemius Von Field."
+},
+{
+"id": "impero",
+"c": "storia",
+"t": "Impero di Luminaris",
+"al": [
+"Impero",
+"Luminaris",
+"Repubblica di Luminaris"
+],
+"x": "Nato cento anni fa dalla Repubblica di Luminaris, alla fine della Guerra dei Vessilli, quando i quattro regni stremati e indebitati accettarono la Lex universalis. Oggi è il 100 DfI, cento anni dopo la fondazione. Il motto è «La grande Lanterna mostra la via». I regni conservano leggi, culture e governi, ma pagano tributi, seguono gli editti e non hanno eserciti propri."
+},
+{
+"id": "regni",
+"c": "storia",
+"t": "I quattro regni",
+"al": [
+"Dracania",
+"Aurithia",
+"Solandria",
+"quattro regni"
+],
+"x": "I regni vassalli dell’Impero: Dracania a nord, Aurithia a sud, Solandria a est, Veltania a ovest. Per molti la sottomissione all’Impero, ancora dopo cento anni, è una vergogna."
+},
+{
+"id": "veltania",
+"c": "storia",
+"t": "Veltania",
+"al": [
+"Valentia"
+],
+"x": "Il regno dell’ovest, con capitale Valentia: pianure, colline e foreste, selvatiche come il suo popolo. I veltaniani sono fieri, legati a lealtà e tradizione, e non accettano la sottomissione all’Impero. Fu il teatro più cruento della Guerra dei Vessilli e oggi attraversa una forte crisi economica. Governa la regina console Cassiana III Valeria."
+},
+{
+"id": "guerra",
+"c": "storia",
+"t": "Guerra dei Vessilli",
+"al": [
+"Vessilli"
+],
+"x": "La guerra di circa 250 anni tra i quattro regni, che li lasciò stremati e permise la nascita dell’Impero. Dorea, abbandonata da Luminaria, dovette difendersi da sola dalle scorrerie di veltaniani, aurithiani e dracaniani."
+},
+{
+"id": "lex",
+"c": "storia",
+"t": "Lex universalis",
+"al": [
+"Lex Universalis"
+],
+"x": "Il patto magico che all’anno 0 fondò l’Impero. Non si può abrogare: stabilisce diritti e doveri dei regni e obbliga l’Imperatore ad abdicare al ventesimo anno di regno. A garantirla c’è il Guardiano del Continente, di solito un ex imperatore."
+},
+{
+"id": "editti",
+"c": "storia",
+"t": "Editti imperiali",
+"al": [
+"Editto"
+],
+"x": "Leggi imperiali che valgono sopra ogni altra, con effetto immediato. In cento anni ne sono stati emanati tredici: tra gli altri la Magia Regolata, il divieto di guerra tra i regni, la moneta unica, la libertà religiosa, la consegna degli antichi manufatti alle accademie e la difesa comune."
+},
+{
+"id": "calendario",
+"c": "storia",
+"t": "Calendario di Luminaris",
+"al": [
+"decimana",
+"decimane"
+],
+"x": "L’anno ha 400 giorni in 10 mesi da 40, e ogni mese è diviso in 4 decimane da 10 giorni. I mesi sono Primaris, Floris, Solenius, Aestivus, Ignis, Fervoris, Frugis, Umbralis, Gelidus e Finis. Il giorno di riposo è il Quintis di ogni decimana; il settimo giorno di Frugis si festeggia la fondazione dell’Impero."
+},
+{
+"id": "monete",
+"c": "storia",
+"t": "Monete imperiali",
+"al": [
+"M.R",
+"M.A",
+"M.O",
+"M.I"
+],
+"x": "In tutto l’Impero si usa la moneta unica, coniata con il simbolo della bilancia, in quattro tagli: rame (M.R), argento (M.A), oro (M.O) e Imperio (M.I). Per fare un’idea: pane e una brocca di vino costano 2 M.R, una notte in una locanda modesta 1 M.A, un cavallo da soma 8 M.O."
+},
+{
+"id": "flagello",
+"c": "storia",
+"t": "Flagello del Lago",
+"al": [],
+"x": "Il nome dato a ciò che ha portato distruzione e morte a Mesina."
+}
+]

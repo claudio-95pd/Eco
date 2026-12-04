@@ -78,7 +78,7 @@ export function start({F,db,code,dev,E,LS}){
   // --- messaggi dal master: a tutti, oppure riservati a questo personaggio
   const mview=src=>{const v=document.createElement('div');v.id='mview';v.innerHTML='<img alt="">';v.querySelector('img').src=src;v.addEventListener('click',()=>v.remove());document.body.appendChild(v)};
   function msgHTML(){if(!msgs.length)return '';
-    return E.card('Dal master',msgs.map(m=>'<div class="mm'+(seenM.has(m.id)?'':' nw')+'"><div class="mh"><b>'+esc(m.titolo||'Messaggio')+(m.priv?'<span class="pv">solo per te</span>':'')+'</b><small>'+AGO(m.at)+'</small></div>'+(m.testo?'<div class="mt">'+esc(m.testo)+'</div>':'')+(m.img&&/^data:image\//.test(m.img)?'<img alt="" data-src="'+m.id+'">':'')+'</div>').join(''),{id:'msg'})}
+    return E.card('Dal master',msgs.map(m=>'<div class="mm'+(seenM.has(m.id)?'':' nw')+'"><div class="mh"><b>'+esc(m.titolo||'Messaggio')+(m.priv?'<span class="pv">solo per te</span>':'')+'</b><small>'+AGO(m.at)+'</small></div>'+(m.testo?'<div class="mt">'+(window.__cxLink||esc)(m.testo)+'</div>':'')+(m.img&&/^data:image\//.test(m.img)?'<img alt="" data-src="'+m.id+'">':'')+'</div>').join(''),{id:'msg'})}
   function fillImgs(sec){(sec||document).querySelectorAll('#msg img[data-src]').forEach(im=>{const m=msgs.find(x=>x.id===im.dataset.src);if(m&&m.img){im.src=m.img;im.onclick=()=>mview(m.img)}})}
   function markRead(){const un=msgs.filter(m=>!seenM.has(m.id));if(!un.length)return;
     un.forEach(m=>{seenM.add(m.id);F.setDoc(F.doc(db,'tavoli',code,'letti',m.id),{[me]:Date.now()},{merge:true}).catch(()=>{})});keepSeen();

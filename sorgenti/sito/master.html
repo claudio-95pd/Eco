@@ -200,6 +200,7 @@ lockUI();
 render();setInterval(render,30000);
 ready.then(x=>{if(!x)return;F=x.F;db=x.db;
   import('./regia.js').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regia',e));
+  import('./codex.js').then(m=>m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('codex',e));
   F.onSnapshot(F.collection(db,'tavoli',table,'pg'),q=>{live=!q.metadata.fromCache;q.docs.forEach(d=>{docs[d.id]=d.data()});render()},()=>{live=false;render()});
   F.onSnapshot(F.collection(db,'tavoli',table,'cmd'),q=>{q.docs.forEach(d=>{cmds[d.id]=d.data()});render()},()=>{});
   F.onSnapshot(F.collection(db,'tavoli',table,'sessioni'),q=>{const seen=new Set();q.docs.forEach(d=>{seen.add(d.id);SES[d.id]=Object.assign({id:d.id},d.data())});for(const k in SES)if(!seen.has(k)&&!dirty[k+':s'])delete SES[k];renderS()},()=>{});
