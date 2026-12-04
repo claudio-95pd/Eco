@@ -17,7 +17,14 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Alegreya Sans","Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit}
-.top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:18px max(2.4vw,14px) 10px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px max(2.4vw,14px) 10px}
+#lock{display:flex;align-items:center;gap:6px}#lock input{font:inherit;font-size:14.5px;background:#0e1217;color:var(--ink);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px 10px;width:170px}
+#lock input:focus{outline:none;border-color:#e3c77a}#lock .bt{padding:7px 12px;font-size:14px}#lock .ok{font-size:13px;color:var(--good)}
+.mtabs{position:sticky;top:0;z-index:30;display:flex;gap:4px;padding:0 max(2.4vw,14px);background:rgba(11,13,16,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.mtabs a{font:700 17px "Alegreya SC",Georgia,serif;letter-spacing:.02em;color:var(--muted);text-decoration:none;padding:13px 16px 11px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.mtabs a:hover{color:var(--ink)}.mtabs a.on{color:#e3c77a;border-bottom-color:#e3c77a}
+.mtabs a:focus-visible{outline:2px solid #e3c77a;outline-offset:-2px}
+.pane[hidden]{display:none}#p-tavolo{padding-top:10px}
 .top h1{font:700 26px/1.1 "Alegreya SC",Georgia,serif;margin:0;letter-spacing:.02em}
 .top .rd{font:700 15px "Alegreya SC",Georgia,serif;color:#e3c77a;border:1px solid rgba(227,199,122,.45);border-radius:20px;padding:3px 12px}
 .top .net{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
@@ -90,9 +97,11 @@ button{font:inherit;color:inherit}
 </style>
 </head>
 <body>
-<div class="top"><h1>I segreti di Dorea</h1><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><a href="index.html#scegli">Cambia posto</a></div>
-<main class="grid" id="grid"></main>
-<section class="ses" id="ses"><div class="sh"><h2>Sessioni</h2><span id="lock"></span><button class="bt gold" id="nuova" type="button">Nuova sessione</button></div><div id="slist"></div></section>
+<div class="top"><h1>I segreti di Dorea</h1><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><span id="lock"></span><a href="index.html#scegli">Cambia posto</a></div>
+<nav class="mtabs" aria-label="Sezioni"><a href="#tavolo" data-p="tavolo">Tavolo</a><a href="#sessioni" data-p="sessioni">Sessioni</a><a href="#codex" data-p="codex">Codex</a></nav>
+<div class="pane" id="p-tavolo"><main class="grid" id="grid"></main></div>
+<div class="pane" id="p-sessioni" hidden><section class="ses" id="ses"><div class="sh"><h2>Sessioni</h2><button class="bt gold" id="nuova" type="button">Nuova sessione</button></div><div id="slist"></div></section></div>
+<div class="pane" id="p-codex" hidden></div>
 <script>window.PG=__PG__;</script>
 <script type="module">
 import {ready,table} from './sync.js';
@@ -150,7 +159,7 @@ const SES={},PREP={},open_=new Set(),dirty={},timers={},keyCbs=[];let word=null,
 try{word=localStorage.getItem('eco-parola')}catch(e){}
 async function keyOf(w){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(table+':'+w));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
 function lockUI(){const l=$('#lock');
-  l.innerHTML=qkey?'<button class="bt ghost" id="blocca" type="button">Blocca le preparazioni</button>':'<input id="parola" type="password" placeholder="Parola del master" autocomplete="current-password"> <button class="bt" id="apri" type="button">Apri</button>'}
+  l.innerHTML=qkey?'<span class="ok">Parola del master inserita</span><button class="bt ghost" id="blocca" type="button" title="Toglie la parola da questo dispositivo">Blocca</button>':'<input id="parola" type="password" placeholder="Parola del master" autocomplete="current-password" aria-label="Parola del master"><button class="bt" id="apri" type="button">Apri</button>'}
 function ordered(){return Object.values(SES).sort((a,b)=>(b.n||0)-(a.n||0))}
 function grow(t){t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight+2)+'px'}
 function art(x){const a=document.createElement('article');a.className='ss';a.dataset.id=x.id;
@@ -168,7 +177,7 @@ function renderS(){const L=$('#slist'),list=ordered();
   if(!open_.size&&list.length)open_.add(list[0].id);
   [...L.children].forEach(a=>{if(!SES[a.dataset.id])a.remove()});
   list.forEach((x,i)=>{let a=L.querySelector('[data-id="'+CSS.escape(x.id)+'"]');if(!a)a=art(x);
-    if(L.children[i]!==a)L.insertBefore(a,L.children[i]||null);fill(a,x)})}
+    if(L.children[i]!==a)L.insertBefore(a,L.children[i]||null);fill(a,x)});if(window.__cxSesHint)window.__cxSesHint()}
 function mark(id,t){const a=$('#slist [data-id="'+CSS.escape(id)+'"]');if(a)a.querySelector('.sv').textContent=t}
 function saveS(id,kind){clearTimeout(timers[id+kind]);mark(id,'…');timers[id+kind]=setTimeout(()=>{
   const a=$('#slist [data-id="'+CSS.escape(id)+'"]');if(!a||!F)return;const x=SES[id]||{};
@@ -196,11 +205,17 @@ document.addEventListener('click',async e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='parola')$('#apri').click()});
 async function openPrep(){if(!F||!word||!crypto.subtle)return;qkey=await keyOf(word);lockUI();keyCbs.forEach(f=>f());
   if(unPrep)unPrep();unPrep=F.onSnapshot(F.collection(db,'tavoli',table,'quaderni',qkey,'prep'),q=>{q.docs.forEach(d=>{PREP[d.id]=d.data()});renderS()},()=>{});renderS()}
+/* tre pagine: il tavolo, le sessioni, il Codex. L'indirizzo ricorda dove sei (#sessioni, #codex/dorea) */
+function route(){const h=location.hash.slice(1).split('/'),p=['tavolo','sessioni','codex'].includes(h[0])?h[0]:'tavolo';
+  document.querySelectorAll('.pane').forEach(x=>{x.hidden=x.id!=='p-'+p});document.querySelectorAll('.mtabs a').forEach(a=>{a.classList.toggle('on',a.dataset.p===p);if(a.dataset.p===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.title=(p==='tavolo'?'Il tavolo':p==='sessioni'?'Le sessioni':'Il Codex')+' · I segreti di Dorea';
+  dispatchEvent(new CustomEvent('eco-pane',{detail:{p,arg:h[1]||''}}))}
+addEventListener('hashchange',route);route();
 lockUI();
 render();setInterval(render,30000);
 ready.then(x=>{if(!x)return;F=x.F;db=x.db;
   import('./regia.js').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regia',e));
-  import('./codex.js').then(m=>m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('codex',e));
+  import('./codex.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-codex')});route()}).catch(e=>console.warn('codex',e));
   F.onSnapshot(F.collection(db,'tavoli',table,'pg'),q=>{live=!q.metadata.fromCache;q.docs.forEach(d=>{docs[d.id]=d.data()});render()},()=>{live=false;render()});
   F.onSnapshot(F.collection(db,'tavoli',table,'cmd'),q=>{q.docs.forEach(d=>{cmds[d.id]=d.data()});render()},()=>{});
   F.onSnapshot(F.collection(db,'tavoli',table,'sessioni'),q=>{const seen=new Set();q.docs.forEach(d=>{seen.add(d.id);SES[d.id]=Object.assign({id:d.id},d.data())});for(const k in SES)if(!seen.has(k)&&!dirty[k+':s'])delete SES[k];renderS()},()=>{});

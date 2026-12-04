@@ -21,12 +21,12 @@ export const ready=(async()=>{
   return {F,db,code,dev};
 })().catch(e=>{console.warn('tavolo',e);return null});
 
-// una scheda: invia il proprio stato, ascolta il master, mostra gruppo e cronache
+// una scheda: invia il proprio stato, ascolta il master, mostra il gruppo; cronache, Codex e messaggi stanno nel diario
 const E=window.__eco;
 if(E&&E.id){
   const META=window.ECO_PG||[],metaOf=id=>META.find(p=>p.id===id)||{id,short:id,thumb:'none'};
-  const esc=E.esc,TK='eco-cron-'+(code||'');
-  let grp={},ses=[];
+  const esc=E.esc;
+  let grp={};
   E.ACT.posto=()=>{location.href='index.html#scegli'};
   const st=document.createElement('style');st.textContent=`
 #grp .gm{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
@@ -36,10 +36,7 @@ if(E&&E.id){
 #grp .gh{min-width:88px;text-align:right}#grp .gh b{font-size:17px;font-variant-numeric:tabular-nums}
 #grp .gh b span{color:var(--muted);font-size:13px;font-weight:400}#grp .gh em{font-style:normal;color:var(--accent);font-size:12px;margin-left:4px}
 #grp .gb{height:5px;border-radius:3px;background:rgba(0,0,0,.35);margin-top:4px;overflow:hidden}#grp .gb i{display:block;height:100%;border-radius:3px}
-#grp .gc{font-size:12.5px;color:var(--muted);white-space:nowrap}#grp .down .gn b{color:var(--danger)}#grp .away{opacity:.55}
-#cron details{border-top:1px solid var(--line);padding:2px 0}#cron details:first-of-type{border-top:0}
-#cron summary{cursor:pointer;font-weight:700;padding:9px 0;list-style:none}#cron summary::-webkit-details-marker{display:none}
-#cron .ct{white-space:pre-wrap;line-height:1.55;padding:0 0 10px}`;
+#grp .gc{font-size:12.5px;color:var(--muted);white-space:nowrap}#grp .down .gn b{color:var(--danger)}#grp .away{opacity:.55}`;
   document.head.appendChild(st);
   function grpHTML(){
     const rows=META.filter(p=>p.id!==E.id).map(p=>{const g=grp[p.id],s=g&&g.sum;if(!s)return '';
@@ -48,13 +45,7 @@ if(E&&E.id){
       const away=!(g.seen&&Date.now()-g.seen<20*60e3);
       return '<div class="gm'+(down?' down':'')+(away?' away':'')+'"><i class="gt" style="background-image:url('+p.thumb+')"></i><div class="gn"><b>'+esc(p.short)+'</b>'+(t.length?'<small>'+esc(t.join(' · '))+'</small>':'')+'</div><div class="gh"><b>'+hp+'<span> / '+s.hpM+'</span>'+(s.thp?'<em>+'+s.thp+'</em>':'')+'</b><div class="gb"><i style="width:'+pct+'%;background:'+col+'"></i></div></div><span class="gc">CA '+s.ac+'</span></div>'}).join('');
     return rows?E.card('Il gruppo',rows,{id:'grp'}):''}
-  const pub=()=>ses.filter(x=>(x.riassunto||'').trim()).sort((a,b)=>(b.n||0)-(a.n||0));
-  function cronHTML(){const l=pub();if(!l.length)return '';
-    return E.card('Cronache',l.map((x,i)=>'<details'+(i?'':' open')+'><summary>'+esc(x.titolo||('Sessione '+x.n))+'</summary><div class="ct">'+(window.__cxLink||esc)(x.riassunto.trim())+'</div></details>').join(''),{id:'cron'})}
-  const postoHTML=()=>E.card('Il tavolo','<button class="btn" data-a="posto">Cambia posto</button>',{id:'posto'});
-  const newest=()=>Math.max(window.__cxNewest||0,...pub().map(x=>x.at||0));
-  function badge(here){const b=document.querySelector('nav [data-v="storia"]');if(!b)return;
-    if(here||E.S().tab==='storia'){LS.s(TK,String(newest()));b.classList.remove('dot')}else b.classList.toggle('dot',newest()>(+LS.g(TK)||0))}
+  const postoHTML=()=>E.card('Il tavolo','<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="diario" data-v="">Diario</button><button class="btn" data-a="posto">Cambia posto</button></div>',{id:'posto'});
   function place(id,html,sec,where){const el=document.getElementById(id);
     if(el){if(html)el.outerHTML=html;else el.remove();return}
     if(!html||!sec)return;
@@ -62,9 +53,9 @@ if(E&&E.id){
     sec.insertAdjacentHTML(where==='top'?'afterbegin':'beforeend',html)}
   window.__ecoExtra=(t,sec)=>{
     if(t==='scontro')place('grp',grpHTML(),sec,'second');
-    if(t==='storia'){place('cron',cronHTML(),sec,'top');place('posto',postoHTML(),sec,'end')}
-    badge(t==='storia')};
-  window.__ecoBadge=()=>badge();
+    if(t==='storia')place('posto',postoHTML(),sec,'end')};
+  // il diario (cronache, Codex, messaggi) è pronto subito, i contenuti arrivano quando il tavolo è collegato
+  if(code)import('./diario.js').then(m=>m.start({E,LS,code,ready})).catch(e=>console.warn('diario',e));
   E.refresh();
   try{if(sessionStorage.getItem('eco-scelto')===E.id){sessionStorage.removeItem('eco-scelto');
     setTimeout(()=>E.say({rows:[{big:'',l:esc(metaOf(E.id).name||E.id),s:'il tuo posto al tavolo'}],btns:[{t:'Cambia posto',a:'posto'}],ms:7000}),500)}}catch(e){}
@@ -97,8 +88,6 @@ if(E&&E.id){
       }
     },e=>console.warn('tavolo',e));
     import('./tavolo.js').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
-    import('./codex.js').then(m=>m.giocatore({F,db,code,E,LS})).catch(e=>console.warn('codex',e));
     F.onSnapshot(F.collection(db,'tavoli',code,'pg'),q=>{q.docs.forEach(d=>{if(d.id!==E.id)grp[d.id]=d.data()});place('grp',grpHTML(),sec('scontro'),'second')},()=>{});
-    F.onSnapshot(F.collection(db,'tavoli',code,'sessioni'),q=>{ses=q.docs.map(d=>Object.assign({id:d.id},d.data()));place('cron',cronHTML(),sec('storia'),'top');badge()},()=>{});
   });
 }

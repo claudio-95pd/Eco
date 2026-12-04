@@ -1,4 +1,4 @@
-// sulla scheda di un giocatore: tiri chiesti dal master, turni di combattimento, messaggi dal master
+// sulla scheda di un giocatore: tiri chiesti dal master, turni di combattimento, messaggi dal master (si leggono nel diario)
 import {deviceKey,open,can} from './cripta.js';
 export function start({F,db,code,dev,E,LS}){
   const esc=E.esc,me=E.id,AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
@@ -19,19 +19,17 @@ export function start({F,db,code,dev,E,LS}){
 #tv button.gh{background:none;color:var(--muted);border-color:var(--line);font-weight:400;padding:10px 12px}
 @keyframes tvin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#tv .tvi{animation:none}}
-#msg .mm{border-top:1px solid var(--line);padding:12px 0}#msg .mm:first-of-type{border-top:0;padding-top:4px}
-#msg .mh{display:flex;align-items:baseline;gap:8px}#msg .mh b{flex:1}#msg .mh small{color:var(--muted);font-size:12.5px;white-space:nowrap}
-#msg .pv{display:inline-block;font-size:11.5px;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:1px 8px;margin-left:6px;vertical-align:2px}
-#msg .mt{white-space:pre-wrap;line-height:1.55;margin-top:6px}
-#msg img{display:block;width:100%;border-radius:8px;margin-top:10px;border:1px solid var(--line);cursor:zoom-in}
-#msg .nw b{color:var(--accent)}
-.mdot{position:absolute;top:6px;right:calc(50% - 26px);width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
 #mview{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:14px}
 #mview img{max-width:100%;max-height:100%;border-radius:6px}`;
   document.head.appendChild(st);
   const tv=document.createElement('div');tv.id='tv';document.body.appendChild(tv);
   const hd=document.querySelector('header');
-  const pos=()=>{tv.style.top=((hd?hd.getBoundingClientRect().bottom:0)+8)+'px'};
+  // sotto l'intestazione della scheda; a diario aperto, in basso sopra le sue sezioni
+  const pos=()=>{const d=document.getElementById('dia');
+    if(d&&!d.hidden){const n=d.querySelector('.dn');tv.style.top='auto';tv.style.bottom=((n?n.getBoundingClientRect().height:0)+10)+'px';tv.style.flexDirection='column-reverse'}
+    else{tv.style.bottom='';tv.style.flexDirection='';tv.style.top=((hd?hd.getBoundingClientRect().bottom:0)+8)+'px'}
+    document.documentElement.style.setProperty('--tvh',(tv.offsetHeight||0)+'px')};
+  window.__tvPos=pos;
   if(hd&&window.ResizeObserver)new ResizeObserver(pos).observe(hd);addEventListener('resize',pos);pos();
 
   // --- tiri chiesti dal master
@@ -50,7 +48,7 @@ export function start({F,db,code,dev,E,LS}){
   E.ACT.tira=v=>{const r=reqs.find(x=>x.id===v);if(!r)return;pend={id:r.id,t:Date.now(),l:null};E.ask(r)};
   E.ACT.finturno=()=>{if(!stato)return;F.setDoc(F.doc(db,'tavoli',code,'scontro','fine'),{pg:me,r:stato.round,t:stato.turn,at:Date.now()}).catch(()=>{});
     stato=Object.assign({},stato,{_sent:1});draw()};
-  E.ACT.leggi=()=>{E.ACT.tab('storia')};
+  E.ACT.leggi=v=>{if(E.ACT.diario)E.ACT.diario(v?'m:'+v:'msg')};
   E.ACT.chiudimsg=v=>{hideM.add(v);draw()};
   let lastTurn='';
   function draw(){
@@ -60,10 +58,9 @@ export function start({F,db,code,dev,E,LS}){
       if(c&&c.id==='pg:'+me&&!stato._sent)h+='<div class="tvi turn"><div class="tx"><b>Tocca a te</b><small>Round '+(stato.round||1)+'</small></div><button class="gh" data-a="finturno">Fine del turno</button></div>';
       else if(n&&n.id==='pg:'+me&&o.length>1)h+='<div class="tvi soft"><div class="tx"><b>Dopo tocca a te</b><small>ora agisce '+esc(c?c.n:'')+'</small></div></div>'}
     const fresh=msgs.filter(m=>!seenM.has(m.id)&&!hideM.has(m.id)&&Date.now()-m.at<15*60e3);
-    if(fresh.length&&E.S().tab!=='storia')h+='<div class="tvi soft"><div class="tx"><b>Il master ti ha scritto</b><small>'+esc(fresh[0].titolo||'')+'</small></div><button data-a="leggi">Leggi</button><button class="gh" data-a="chiudimsg" data-v="'+esc(fresh[0].id)+'" aria-label="Chiudi">✕</button></div>';
+    if(fresh.length&&!(window.__diaSec&&window.__diaSec()==='msg'))h+='<div class="tvi soft"><div class="tx"><b>Il master ti ha scritto</b><small>'+esc(fresh[0].titolo||'')+'</small></div><button data-a="leggi" data-v="'+esc(fresh[0].id)+'">Leggi</button><button class="gh" data-a="chiudimsg" data-v="'+esc(fresh[0].id)+'" aria-label="Chiudi">✕</button></div>';
     tv.innerHTML=h;pos();const mn=document.getElementById('main');if(mn)mn.style.paddingTop=h?(tv.offsetHeight+18)+'px':'';
-    const b=document.querySelector('nav [data-v="storia"]');if(b){let d=b.querySelector('.mdot');const un=msgs.some(m=>!seenM.has(m.id));
-      if(un&&!d){d=document.createElement('i');d.className='mdot';b.style.position='relative';b.appendChild(d)}else if(!un&&d)d.remove()}}
+}
 
   F.onSnapshot(F.collection(db,'tavoli',code,'richieste'),q=>{
     const before=new Set(reqs.map(r=>r.id));
@@ -77,17 +74,9 @@ export function start({F,db,code,dev,E,LS}){
 
   // --- messaggi dal master: a tutti, oppure riservati a questo personaggio
   const mview=src=>{const v=document.createElement('div');v.id='mview';v.innerHTML='<img alt="">';v.querySelector('img').src=src;v.addEventListener('click',()=>v.remove());document.body.appendChild(v)};
-  function msgHTML(){if(!msgs.length)return '';
-    return E.card('Dal master',msgs.map(m=>'<div class="mm'+(seenM.has(m.id)?'':' nw')+'"><div class="mh"><b>'+esc(m.titolo||'Messaggio')+(m.priv?'<span class="pv">solo per te</span>':'')+'</b><small>'+AGO(m.at)+'</small></div>'+(m.testo?'<div class="mt">'+(window.__cxLink||esc)(m.testo)+'</div>':'')+(m.img&&/^data:image\//.test(m.img)?'<img alt="" data-src="'+m.id+'">':'')+'</div>').join(''),{id:'msg'})}
-  function fillImgs(sec){(sec||document).querySelectorAll('#msg img[data-src]').forEach(im=>{const m=msgs.find(x=>x.id===im.dataset.src);if(m&&m.img){im.src=m.img;im.onclick=()=>mview(m.img)}})}
-  function markRead(){const un=msgs.filter(m=>!seenM.has(m.id));if(!un.length)return;
-    un.forEach(m=>{seenM.add(m.id);F.setDoc(F.doc(db,'tavoli',code,'letti',m.id),{[me]:Date.now()},{merge:true}).catch(()=>{})});keepSeen();
-    setTimeout(()=>{document.querySelectorAll('#msg .nw').forEach(x=>x.classList.remove('nw'))},4000)}
-  function placeMsg(sec,here){const el=document.getElementById('msg'),h=msgHTML();
-    if(el){if(h){el.outerHTML=h}else el.remove()}else if(h&&sec)sec.insertAdjacentHTML('afterbegin',h);
-    fillImgs();if((here||E.S().tab==='storia')&&h)markRead()}
-  const prev=window.__ecoExtra;
-  window.__ecoExtra=(t,sec)=>{if(prev)prev(t,sec);if(t==='storia'){placeMsg(sec,true);setTimeout(draw,0)}};
+  function markRead(id){if(seenM.has(id))return;seenM.add(id);keepSeen();
+    F.setDoc(F.doc(db,'tavoli',code,'letti',id),{[me]:Date.now()},{merge:true}).catch(()=>{});draw();if(window.__diaMsgs)window.__diaMsgs()}
+  window.__ecoMsgs={all:()=>msgs,isNew:id=>!seenM.has(id),read:markRead,view:mview};
   F.onSnapshot(F.collection(db,'tavoli',code,'messaggi'),async q=>{
     const out=[];
     for(const d of q.docs){const m=d.data();
@@ -95,6 +84,6 @@ export function start({F,db,code,dev,E,LS}){
       else if(m.to===me&&m.enc&&can){try{const o=await open(m.enc,dev);if(o)out.push({id:d.id,titolo:o.titolo,testo:o.testo,img:o.img,at:m.at||0,priv:1})}catch(e){}}}
     const nw=out.some(m=>!seenM.has(m.id)&&!msgs.find(x=>x.id===m.id));
     msgs=out.sort((a,b)=>b.at-a.at);if(nw)vib([40,40,40]);
-    placeMsg(E.S().tab==='storia'?document.getElementById('s-storia'):null);draw()},()=>{});
+    if(window.__diaMsgs)window.__diaMsgs();draw()},()=>{});
   setInterval(draw,60000);
 }
