@@ -7,6 +7,9 @@ let code=q.get('t');
 if(code&&code.length>=20)LS.s('eco-tavolo',code);else code=LS.g('eco-tavolo');
 let dev=LS.g('eco-dev');if(!dev){dev=Math.random().toString(36).slice(2,12);LS.s('eco-dev',dev)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// lo schermo resta acceso finché l'app è aperta
+let wl=null;const wake=async()=>{try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}};
+wake();document.addEventListener('visibilitychange',wake);addEventListener('pointerdown',wake,{passive:true});
 
 export const table=code;
 export const ready=(async()=>{
@@ -74,7 +77,7 @@ if(E&&E.id){
     const keep=()=>LS.s(MK,JSON.stringify(meta));
     let first=true,tm=0;
     function push(){if(first)return;const j=J();if(j===meta.j)return;const at=Date.now();meta={j,at};keep();
-      F.setDoc(ref,{state:j,sum:E.sum(),dev,at,seen:at,ck:LS.g(CK)||''}).catch(e=>console.warn('tavolo',e))}
+      F.setDoc(ref,{state:j,sum:E.sum(),dev,at,seen:at,ck:LS.g(CK)||''},{merge:true}).catch(e=>console.warn('tavolo',e))}
     window.__ecoPush=()=>{clearTimeout(tm);tm=setTimeout(push,700)};
     const seen=()=>{if(!first&&!document.hidden)F.setDoc(ref,{seen:Date.now()},{merge:true}).catch(()=>{})};
     setInterval(seen,60000);document.addEventListener('visibilitychange',seen);
@@ -92,6 +95,7 @@ if(E&&E.id){
           if(o.k&&o.k!==LS.g(CK)){LS.s(CK,o.k);if(typeof o.stress==='number')E.setStress(o.stress);window.__ecoPush()}},()=>{});
       }
     },e=>console.warn('tavolo',e));
+    import('./tavolo.js').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
     F.onSnapshot(F.collection(db,'tavoli',code,'pg'),q=>{q.docs.forEach(d=>{if(d.id!==E.id)grp[d.id]=d.data()});place('grp',grpHTML(),sec('scontro'),'second')},()=>{});
     F.onSnapshot(F.collection(db,'tavoli',code,'sessioni'),q=>{ses=q.docs.map(d=>Object.assign({id:d.id},d.data()));place('cron',cronHTML(),sec('storia'),'top');badge()},()=>{});
   });

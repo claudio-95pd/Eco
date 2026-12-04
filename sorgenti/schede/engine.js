@@ -674,7 +674,7 @@ function soft(){
 }
 
 /* ================= eventi ================= */
-function emit(e,d){try{if(T.on)T.on(e,d||{},API)}catch(x){}}
+function emit(e,d){try{if(T.on)T.on(e,d||{},API)}catch(x){}try{if(window.__ecoOn)window.__ecoOn(e,d||{})}catch(x){}}
 const API={$:$,S:()=>S,D:()=>D,head:()=>head(),say:say,
  flash(bg){const f=$('#fxl');f.style.background=bg;f.classList.remove('go');void f.offsetWidth;f.classList.add('go')},
  buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}},
@@ -749,6 +749,12 @@ function syncSum(){derive();const ini=S.log.find(e=>/^Iniziativa/.test(e.l));
   fear:!!(S.fear&&C.fear),fearN:C.fear?C.fear.n:'',insp:!!S.insp,ds:S.ds,stable:!!S.stable,round:S.round||0,fx:act().filter(f=>!(f.own&&f.conc)).map(f=>f.n),
   sl:D.slots.map(sl=>({n:sl.n,l:sl.max-usedSlot(sl),m:sl.max})),res:D.res.map(r=>({n:r.n,l:r.max-usedRes(r),m:r.max})),hd:D.L-Math.min(S.hd,D.L),
   last:S.log[0]||null,ini:ini?{v:ini.v,t:ini.t}:null}}
+function askRoll(o){derive();let s=null;
+ if(o.t==='save'&&ABN[o.ab]){const p=C.saves.indexOf(o.ab)>=0;s={k:'save',ab:o.ab,b:D.m[o.ab]+(p?D.pb:0),l:'Tiro salvezza su '+ABN[o.ab]}}
+ else if(o.t==='skill'){const r=SK.find(x=>x[0]===o.sk);if(r){const p=C.skills.indexOf(o.sk)>=0;s={k:'check',ab:r[1],sk:o.sk,b:D.m[r[1]]+(p?D.pb:0),l:o.sk}}}
+ else if(o.t==='check'&&ABN[o.ab])s={k:'check',ab:o.ab,b:D.m[o.ab],l:'Prova di '+ABN[o.ab]};
+ else if(o.t==='init')s={k:'init',ab:'des',b:D.m.des,l:'Iniziativa'};
+ if(s)test(s);return !!s}
 function syncStress(n){n=Math.max(0,Math.floor(+n||0));if(n===(S.stress||0))return;commit();S.stress=n;soft();say({rows:[{big:n,cls:n?'lo':'',l:'Punti Stress'}],ms:3200})}
-window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft};
+window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,AB:AB,SK:SK};
 })();

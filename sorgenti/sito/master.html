@@ -146,7 +146,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.st button');if(
   F.setDoc(F.doc(db,'tavoli',table,'cmd',id),o).catch(()=>{})});
 
 /* sessioni: titolo, preparazione (protetta dalla parola del master) e riassunto per i giocatori */
-const SES={},PREP={},open_=new Set(),dirty={},timers={};let word=null,qkey=null,unPrep=null;
+const SES={},PREP={},open_=new Set(),dirty={},timers={},keyCbs=[];let word=null,qkey=null,unPrep=null;
 try{word=localStorage.getItem('eco-parola')}catch(e){}
 async function keyOf(w){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(table+':'+w));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
 function lockUI(){const l=$('#lock');
@@ -191,14 +191,15 @@ document.addEventListener('click',async e=>{
     dirty[id+':s']=1;F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(()=>{dirty[id+':s']=0}).catch(()=>{});
     const a=$('#slist [data-id="'+id+'"]');const f=a&&(a.querySelector('.pr')||a.querySelector('.rs'));if(f)f.focus();return}
   if(t.id==='apri'){const v=$('#parola').value.trim();if(!v)return;word=v;try{localStorage.setItem('eco-parola',v)}catch(x){}await openPrep();return}
-  if(t.id==='blocca'){word=null;try{localStorage.removeItem('eco-parola')}catch(x){}if(unPrep)unPrep();unPrep=null;qkey=null;for(const k in PREP)delete PREP[k];lockUI();renderS()}
+  if(t.id==='blocca'){word=null;try{localStorage.removeItem('eco-parola')}catch(x){}if(unPrep)unPrep();unPrep=null;qkey=null;for(const k in PREP)delete PREP[k];lockUI();renderS();keyCbs.forEach(f=>f())}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='parola')$('#apri').click()});
-async function openPrep(){if(!F||!word||!crypto.subtle)return;qkey=await keyOf(word);lockUI();
+async function openPrep(){if(!F||!word||!crypto.subtle)return;qkey=await keyOf(word);lockUI();keyCbs.forEach(f=>f());
   if(unPrep)unPrep();unPrep=F.onSnapshot(F.collection(db,'tavoli',table,'quaderni',qkey,'prep'),q=>{q.docs.forEach(d=>{PREP[d.id]=d.data()});renderS()},()=>{});renderS()}
 lockUI();
 render();setInterval(render,30000);
 ready.then(x=>{if(!x)return;F=x.F;db=x.db;
+  import('./regia.js').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regia',e));
   F.onSnapshot(F.collection(db,'tavoli',table,'pg'),q=>{live=!q.metadata.fromCache;q.docs.forEach(d=>{docs[d.id]=d.data()});render()},()=>{live=false;render()});
   F.onSnapshot(F.collection(db,'tavoli',table,'cmd'),q=>{q.docs.forEach(d=>{cmds[d.id]=d.data()});render()},()=>{});
   F.onSnapshot(F.collection(db,'tavoli',table,'sessioni'),q=>{const seen=new Set();q.docs.forEach(d=>{seen.add(d.id);SES[d.id]=Object.assign({id:d.id},d.data())});for(const k in SES)if(!seen.has(k)&&!dirty[k+':s'])delete SES[k];renderS()},()=>{});

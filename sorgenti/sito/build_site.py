@@ -37,7 +37,7 @@ for page in ['index.html','master.html']:
     t=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,t,1)
     t=t.replace('__FONTS__','&'.join(fonts)).replace('__PG__',json.dumps(pj,ensure_ascii=False).replace('<','\\u003c'))
     open(f'{DST}/{page}','w').write(t)
-for f in ['sync.js','sw.js','config.js']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
+for f in ['sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
 open(f'{DST}/.nojekyll','w').write('')
 json.dump({'name':'I segreti di Dorea','short_name':'Dorea','start_url':'./','scope':'./','display':'standalone','background_color':'#0b0d10','theme_color':'#0b0d10',
   'icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'},{'src':'icon-maskable-192.png','sizes':'192x192','type':'image/png','purpose':'maskable'},{'src':'icon-maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open(f'{DST}/manifest.webmanifest','w'),ensure_ascii=False)
