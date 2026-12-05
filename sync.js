@@ -90,5 +90,14 @@ if(E&&E.id){
     },e=>console.warn('tavolo',e));
     import('./tavolo.js').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
     F.onSnapshot(F.collection(db,'tavoli',code,'pg'),q=>{q.docs.forEach(d=>{if(d.id!==E.id)grp[d.id]=d.data()});place('grp',grpHTML(),sec('scontro'),'second')},()=>{});
+    // quando il master registra la sessione, tutti lo vedono
+    let rg=null;const pill=()=>{let p=document.getElementById('recpill');const on=!!(rg&&rg.on&&Date.now()-(rg.at||0)<10*60e3);
+      if(!p){if(!on)return;p=document.createElement('div');p.id='recpill';p.setAttribute('role','status');p.innerHTML='<i></i>Si registra';p.title='Il master sta registrando la sessione';document.body.appendChild(p);
+        const c=document.createElement('style');c.textContent='#recpill{position:fixed;left:10px;bottom:64px;z-index:80;display:flex;align-items:center;gap:7px;font:600 12.5px/1 system-ui,sans-serif;color:#fff;background:rgba(110,16,16,.9);border:1px solid rgba(255,140,120,.45);border-radius:20px;padding:5px 11px 5px 9px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}#recpill i{width:8px;height:8px;border-radius:50%;background:#ff6b5c;animation:recp 1.4s ease-in-out infinite}@keyframes recp{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){#recpill i{animation:none}}#recpill[hidden]{display:none}';document.head.appendChild(c)}
+      p.hidden=!on;place()};
+    // sopra la barra in basso, quella della scheda o quella del diario
+    const place=()=>{const p=document.getElementById('recpill');if(!p||p.hidden)return;const d=document.getElementById('dia'),n=d&&!d.hidden?d.querySelector('.dn'):document.querySelector('nav');p.style.bottom=((n?n.getBoundingClientRect().height:0)+10)+'px'};
+    addEventListener('click',()=>setTimeout(place,80));addEventListener('resize',place);
+    F.onSnapshot(F.doc(db,'tavoli',code,'stato','reg'),d=>{rg=d.exists()?d.data():null;pill()},()=>{});setInterval(pill,60000);
   });
 }

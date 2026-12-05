@@ -355,6 +355,12 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     const f=ED.querySelector('.nts [data-k="'+k+'"] .nx');if(f){f.focus();f.scrollIntoView({block:'center',behavior:'smooth'})}}
   window.__cxDraft=o=>{const k=getKey();if(!k)return null;const id='v'+rid(),d=clean(Object.assign({al:[],x:''},o));touch(id);drafts[id]=d;F.setDoc(D('quaderni',k,'codex',id),d).catch(()=>{});render();return id};
   window.__cxFind=t=>{const id=lookup(index([...items().values()].map(asE)),t);return id||null};
+  // dalla registrazione: l'elenco delle voci e un appunto nuovo nel diario di una voce
+  window.__cxAll=()=>[...items().values()].map(it=>({id:it.id,t:it.e.t||'',al:it.e.al||[],c:it.e.c,st:it.st}));
+  window.__cxNote=(id,sid,x)=>{const it=items().get(id);if(!it)return Promise.reject(new Error('voce'));if(sel===id)flush();
+    const cur=items().get(id),sx=ses.find(z=>z.id===sid),n={k:rid(),s:sid||'',x:String(x||''),at:Date.now(),c:Date.now()};if(sx)n.sn=sx.n;
+    const nt=(cur.e.nt||[]).concat(n).sort((a,b)=>((ses.find(z=>z.id===a.s)||{}).n||a.sn||1e9)-((ses.find(z=>z.id===b.s)||{}).n||b.sn||1e9));
+    return write(cur,clean(Object.assign({},cur.e,{nt}))).then(()=>{render()})};
   async function shrink(f){const b=await createImageBitmap(f);let m=1000,qq=.74,out='';
     for(let i=0;i<5;i++){const s=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',qq);if(out.length<300000)break;m*=.82;qq-=.05}
     return out}

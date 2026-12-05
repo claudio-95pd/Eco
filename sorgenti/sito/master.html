@@ -180,6 +180,7 @@ function fill(a,x){
     const v=(PREP[x.id]&&PREP[x.id].testo)||'';if(document.activeElement!==pr&&!dirty[x.id+':p']&&pr.value!==v){pr.value=v;grow(pr)}}
   a.classList.toggle('closed',!open_.has(x.id));a.querySelector('.tg2').textContent=open_.has(x.id)?'▾':'▸';
   if(window.__mods)window.__mods.fill(a,x.id);
+  if(window.__reg)window.__reg.fill(a,x.id);
   if(open_.has(x.id))a.querySelectorAll('.sb > label textarea, .sb .prv textarea').forEach(t=>{if(document.activeElement!==t)grow(t)})}
 function renderS(){const L=$('#slist'),list=ordered();
   if(!open_.size&&list.length)open_.add(list[0].id);
@@ -194,7 +195,7 @@ function saveS(id,kind){clearTimeout(timers[id+kind]);mark(id,'…');timers[id+k
   else if(qkey){const pr=a.querySelector('.pr');const o={testo:pr.value,at:Date.now()};PREP[id]=Object.assign({},PREP[id],o);
     F.setDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id),o,{merge:true}).then(()=>{dirty[id+':p']=0;mark(id,'salvato')}).catch(()=>mark(id,'non salvato'))}
  },700)}
-document.addEventListener('input',e=>{const a=e.target.closest('.ss');if(!a||e.target.closest('.mods'))return;const id=a.dataset.id;
+document.addEventListener('input',e=>{const a=e.target.closest('.ss');if(!a||e.target.closest('.mods,.rg'))return;const id=a.dataset.id;
   if(e.target.matches('textarea'))grow(e.target);
   if(e.target.matches('.pr')){dirty[id+':p']=1;saveS(id,'p')}else{dirty[id+':s']=1;saveS(id,'s')}});
 document.addEventListener('click',async e=>{
@@ -202,7 +203,7 @@ document.addEventListener('click',async e=>{
   if(t.closest('.tg2')){const id=t.closest('.ss').dataset.id;open_.has(id)?open_.delete(id):open_.add(id);renderS();return}
   if(t.closest('.del')){const b=t.closest('.del'),id=b.closest('.ss').dataset.id;
     if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Elimina'},3500);return}
-    delete SES[id];renderS();if(F){F.deleteDoc(F.doc(db,'tavoli',table,'sessioni',id)).catch(()=>{});if(qkey)F.deleteDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id)).catch(()=>{})}return}
+    delete SES[id];if(window.__reg)window.__reg.drop(id);renderS();if(F){F.deleteDoc(F.doc(db,'tavoli',table,'sessioni',id)).catch(()=>{});if(qkey)F.deleteDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id)).catch(()=>{})}return}
   if(t.id==='nuova'){if(!F)return;const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36);
     const td=new Date(),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0'),at:Date.now()};SES[id]=Object.assign({id},o);open_.clear();open_.add(id);renderS();
     dirty[id+':s']=1;F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(()=>{dirty[id+':s']=0}).catch(()=>{});
@@ -226,6 +227,7 @@ ready.then(x=>{if(!x)return;F=x.F;db=x.db;
   import('./moduli.js').then(m=>{m.start({F,db,table,getKey:()=>qkey,PREP});renderS()}).catch(e=>console.warn('moduli',e));
   import('./regia.js').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regia',e));
   import('./inventario.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('inventario',e));
+  import('./registro.js').then(m=>{m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES});renderS()}).catch(e=>console.warn('registro',e));
   import('./codex.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-codex')});route()}).catch(e=>console.warn('codex',e));
   F.onSnapshot(F.collection(db,'tavoli',table,'pg'),q=>{live=!q.metadata.fromCache;q.docs.forEach(d=>{docs[d.id]=d.data()});render()},()=>{live=false;render()});
   F.onSnapshot(F.collection(db,'tavoli',table,'cmd'),q=>{q.docs.forEach(d=>{cmds[d.id]=d.data()});render()},()=>{});
