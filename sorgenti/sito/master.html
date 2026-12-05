@@ -204,13 +204,16 @@ document.addEventListener('click',async e=>{
   if(t.closest('.del')){const b=t.closest('.del'),id=b.closest('.ss').dataset.id;
     if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Elimina'},3500);return}
     delete SES[id];if(window.__reg)window.__reg.drop(id);renderS();if(F){F.deleteDoc(F.doc(db,'tavoli',table,'sessioni',id)).catch(()=>{});if(qkey)F.deleteDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id)).catch(()=>{})}return}
-  if(t.id==='nuova'){if(!F)return;const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36);
-    const td=new Date(),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0'),at:Date.now()};SES[id]=Object.assign({id},o);open_.clear();open_.add(id);renderS();
-    dirty[id+':s']=1;F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(()=>{dirty[id+':s']=0}).catch(()=>{});
-    const a=$('#slist [data-id="'+id+'"]');const f=a&&(a.querySelector('.pr')||a.querySelector('.rs'));if(f)f.focus();return}
+  if(t.id==='nuova'){const id=newSes();if(!id)return;const a=$('#slist [data-id="'+id+'"]');const f=a&&(a.querySelector('.pr')||a.querySelector('.rs'));if(f)f.focus();return}
   if(t.id==='apri'){const v=$('#parola').value.trim();if(!v)return;word=v;try{localStorage.setItem('eco-parola',v)}catch(x){}await openPrep();return}
   if(t.id==='blocca'){word=null;try{localStorage.removeItem('eco-parola')}catch(x){}if(unPrep)unPrep();unPrep=null;qkey=null;for(const k in PREP)delete PREP[k];lockUI();renderS();keyCbs.forEach(f=>f())}
 });
+// una sessione nuova con la data di oggi (anche dal tasto «Registra» in alto)
+function newSes(){if(!F)return null;const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36);
+  const td=new Date(),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0'),at:Date.now()};SES[id]=Object.assign({id},o);open_.clear();open_.add(id);renderS();
+  dirty[id+':s']=1;F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(()=>{dirty[id+':s']=0}).catch(()=>{});return id}
+window.__ecoNewSes=newSes;
+window.__ecoOpenSes=id=>{if(!SES[id])return;open_.add(id);if(location.hash.slice(1).split('/')[0]!=='sessioni')location.hash='sessioni';renderS()};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='parola')$('#apri').click()});
 async function openPrep(){if(!F||!word||!crypto.subtle)return;qkey=await keyOf(word);lockUI();keyCbs.forEach(f=>f());
   if(unPrep)unPrep();unPrep=F.onSnapshot(F.collection(db,'tavoli',table,'quaderni',qkey,'prep'),q=>{q.docs.forEach(d=>{PREP[d.id]=d.data()});renderS()},()=>{});renderS()}

@@ -1,11 +1,15 @@
-// la registrazione della sessione, tutta con servizi gratuiti.
-// Il telefono al tavolo registra a pezzi da 5 minuti e li trascrive mentre si gioca (Groq; Gemini se Groq non risponde).
-// Il PC riconosce le voci con un modello che gira nel browser e chiede a Gemini la bozza del riassunto.
+// la registrazione della sessione, pensata per non pensarci: un tocco per iniziare, il resto va da solo.
+// Il telefono al tavolo registra di continuo. Dietro le quinte divide l'audio in pezzi da 5 minuti: così lo fa
+// trascrivere mentre si gioca (Groq; Gemini se Groq non risponde) e una chiusura per sbaglio costa pochi secondi.
+// Quando la registrazione si ferma la bozza della cronaca si scrive da sola; il PC, appena aperto, riconosce le voci
+// e la riscrive. Le correzioni fatte a mano restano: la volta dopo le voci si riconoscono meglio.
 // Tutto sotto la parola del master: tavoli/{t}/quaderni/{chiave}/meta/reg (chiavi), voci/{chi}, reg/{sessione}/pz|au.
 // Ai giocatori arriva solo tavoli/{t}/stato/reg, per sapere che si sta registrando.
 import {esc} from './codex.js';
 
 const CHUNK=()=>window.__regChunkMs||300000,SLICE=15000,SAMPLE=()=>window.__regSampleMs||10000,PART=600000;
+const QUIET=()=>window.__regQuietMs||20*60e3,MAXREC=10*3600e3,LOUD=.012,LOUDN=8;
+const PC=()=>window.__regPC!=null?window.__regPC:!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 const TJS=()=>window.__regTJS||'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
 const SVM='Xenova/wavlm-base-plus-sv';
 const GROQ='https://api.groq.com/openai/v1/audio/transcriptions',GEM='https://generativelanguage.googleapis.com/v1beta/models/';
@@ -15,6 +19,7 @@ const M_SUM=['gemini-flash-latest','gemini-3.6-flash','gemini-2.5-flash','gemini
 const HALL=/sottotitoli|amara\.org|qtss|iscriviti al canale|grazie (a tutti )?per (la visione|l['’]ascolto|aver guardato)/i;
 const CATS=['luoghi','attivita','personaggi','mostri','fazioni','fede','magia','storia','oggetti','altro'];
 const CATN={luoghi:'Luoghi',attivita:'Attività',personaggi:'Personaggi',mostri:'Mostri e creature',fazioni:'Fazioni',fede:'Fede',magia:'Magia',storia:'Storia',oggetti:'Oggetti',altro:'Altro'};
+
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const pid=n=>'p'+String(n).padStart(3,'0');
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -87,6 +92,23 @@ function sv(onDl){svDl=onDl;if(SVW)return SVW;
     w.postMessage({t:'init',urls:[TJS(),'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2','https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/+esm'],model:SVM})});
   return SVW}
 
+
+// l'intera registrazione in un solo file: i pezzi si ricompongono e si ricodificano in Ogg Opus
+const CRC=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let r=i<<24;for(let j=0;j<8;j++)r=(r&0x80000000)?((r<<1)^0x04c11db7):(r<<1);t[i]=r>>>0}return t})();
+function oggCrc(b){let c=0;for(let i=0;i<b.length;i++)c=((c<<8)^CRC[((c>>>24)^b[i])&0xff])>>>0;return c}
+function ogg(packets,pre){const serial=(Math.random()*0xffffffff)>>>0,out=[];let seq=0;
+  const page=(pk,gran,flag)=>{const seg=[];pk.forEach(p=>{let n=p.length;while(n>=255){seg.push(255);n-=255}seg.push(n)});
+    const len=pk.reduce((a,p)=>a+p.length,0),b=new Uint8Array(27+seg.length+len),v=new DataView(b.buffer);
+    b.set([79,103,103,83]);b[5]=flag;v.setUint32(6,gran%4294967296,true);v.setUint32(10,Math.floor(gran/4294967296),true);v.setUint32(14,serial,true);v.setUint32(18,seq++,true);
+    b[26]=seg.length;b.set(seg,27);let o=27+seg.length;pk.forEach(p=>{b.set(p,o);o+=p.length});v.setUint32(22,oggCrc(b),true);return b};
+  const head=new Uint8Array(19),hv=new DataView(head.buffer);head.set([79,112,117,115,72,101,97,100]);head[8]=1;head[9]=1;hv.setUint16(10,pre,true);hv.setUint32(12,48000,true);
+  const vend=new TextEncoder().encode('I segreti di Dorea'),tags=new Uint8Array(16+vend.length),tv=new DataView(tags.buffer);tags.set([79,112,117,115,84,97,103,115]);tv.setUint32(8,vend.length,true);tags.set(vend,12);
+  out.push(page([head],0,2));out.push(page([tags],0,0));
+  let gran=0,cur=[],segs=0;
+  packets.forEach((p,i)=>{const ns=Math.floor(p.b.length/255)+1;if(cur.length&&(segs+ns>255||cur.length>=50)){out.push(page(cur,gran,0));cur=[];segs=0}
+    cur.push(p.b);segs+=ns;gran+=p.n;if(i===packets.length-1)out.push(page(cur,gran,4))});
+  return new Blob(out,{type:'audio/ogg'})}
+
 export function start({F,db,table,PG,getKey,onKey,SES}){
   const $=s=>document.querySelector(s);
   const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -97,10 +119,13 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
   const whoOf=id=>WHO.find(w=>w.id===id);
   let KEYS={},VOCI={},REG={},PZS={},LOC={},unsub=[],pzUn={},noGroq=+(LS.g('eco-reg-nogroq')||0)>Date.now();
   const UI={},ui=sid=>UI[sid]||(UI[sid]={open:false,busy:'',prog:'',err:'',msg:'',ver:0});
-  const R={on:false,sid:null,stream:null,rec:null,n:0,t0:0,base:0,acc:0,ac:null,an:null,timers:[]};
+  const R={on:false,sid:null,stream:null,rec:null,cur:null,n:0,t0:0,base:0,acc:0,ac:null,an:null,timers:[],startAt:0,lastLoud:0};
   const EMB=new Map(),DEC=new Map();
   const ses=sid=>(SES&&SES[sid])||{};
   const sesName=sid=>{const x=ses(sid);return x.titolo||('Sessione '+(x.n||''))};
+  const hasVoice=w=>{const v=VOCI[w.id];return !!(v&&(v.d||(v.ex||[]).length))};
+  const nVoices=()=>WHO.filter(hasVoice).length;
+  const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
   const css=document.createElement('style');css.textContent=`
 .rg{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
@@ -155,25 +180,31 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
 .rvr .bt.live{border-color:#ef5b4c;color:#ffb4aa}
 #regbtn.on::before{content:'● ';color:#ef5b4c}
 #regbar{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:10px;background:#161b22;border:1px solid rgba(239,91,76,.5);border-radius:30px;padding:6px 8px 6px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:14px}
-#regbar[hidden]{display:none}#regbar .bt{padding:6px 12px;font-size:14px;border-radius:20px}#regbar .rgclock{font-size:16px}`;
+#regbar[hidden]{display:none}#regbar .bt{padding:6px 12px;font-size:14px;border-radius:20px}#regbar .rgclock{font-size:16px}
+.rgtop{display:flex;align-items:center;gap:6px}#regtop{padding:7px 12px;font-size:14px}#regtop[hidden]{display:none}#regtop .rgrec{margin-right:2px}
+#regtoast{position:fixed;left:16px;bottom:16px;z-index:61;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100vw - 32px));background:#161b22;border:1px solid rgba(227,199,122,.5);border-radius:12px;padding:10px 10px 10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:14.5px}
+#regtoast[hidden]{display:none}#regtoast span{flex:1}#regtoast .bt{padding:6px 12px;font-size:14px}
+.rgnote{margin:0;font-size:13px;color:var(--muted)}
+.rgv label.dim{opacity:.6}`;
   document.head.appendChild(css);
 
   /* ---------------- dati ---------------- */
   function listen(){unsub.forEach(f=>f());unsub=[];Object.values(pzUn).forEach(f=>f());pzUn={};PZS={};KEYS={};VOCI={};REG={};
     if(getKey()){
-      unsub.push(F.onSnapshot(Q('meta','reg'),d=>{KEYS=(d.exists()&&d.data())||{};paintAll();if(KEYS.groq||KEYS.gemini)pump()},()=>{}));
-      unsub.push(F.onSnapshot(QC('voci'),q=>{VOCI={};q.docs.forEach(d=>{VOCI[d.id]=d.data()});paintAll()},()=>{}));
-      unsub.push(F.onSnapshot(QC('reg'),q=>{REG={};q.docs.forEach(d=>{REG[d.id]=d.data()});paintAll()},()=>{}));
+      unsub.push(F.onSnapshot(Q('meta','reg'),d=>{KEYS=(d.exists()&&d.data())||{};paintAll();if(KEYS.groq||KEYS.gemini)pump();autoPC()},()=>{}));
+      unsub.push(F.onSnapshot(QC('voci'),q=>{VOCI={};q.docs.forEach(d=>{VOCI[d.id]=d.data()});paintAll();autoPC()},()=>{}));
+      unsub.push(F.onSnapshot(QC('reg'),q=>{REG={};q.docs.forEach(d=>{REG[d.id]=d.data()});paintAll();news();autoPC()},()=>{}));
       pump()}
     paintAll()}
   function watch(sid){if(pzUn[sid]||!getKey())return;pzUn[sid]=F.onSnapshot(QC('reg',sid,'pz'),q=>{const o={};q.docs.forEach(d=>{o[d.id]=d.data()});PZS[sid]=o;ui(sid).ver++;paintSes(sid)},()=>{})}
+  function ensure(sid){watch(sid);return new Promise(res=>{let k=0;const t=()=>{if(PZS[sid]||k++>60)return res();setTimeout(t,150)};t()})}
   const pzs=sid=>Object.values(PZS[sid]||{}).filter(p=>p&&p.n!=null).sort((a,b)=>a.n-b.n);
   async function refreshLoc(){try{const all=await idb.all(),o={};all.filter(r=>r.tb===table).forEach(r=>{(o[r.sid]=o[r.sid]||[]).push({n:r.n,up:!!r.up,tx:!!r.tx,dur:r.dur||0,done:!!r.done})});LOC=o}catch(e){}paintAll()}
   function stats(sid){const P=pzs(sid),L=LOC[sid]||[],ns=new Set(P.map(p=>p.n));L.forEach(r=>ns.add(r.n));
     let seg=0,rec=0,man=0;P.forEach(p=>(p.seg||[]).forEach(s=>{seg++;if(typeof s.p==='string')rec++;if(s.m)man++}));
     const ms=P.reduce((a,p)=>a+(p.dur||0),0)+L.filter(r=>r.done&&!P.some(p=>p.n===r.n)).reduce((a,r)=>a+r.dur,0);
-    return {P,tot:ns.size,au:P.filter(p=>p.au).length,ok:P.filter(p=>p.st==='ok').length,err:P.filter(p=>p.st==='err'),run:P.filter(p=>p.st==='tx'&&Date.now()-(p.txAt||0)<180000).length,
-      pend:L.filter(r=>r.done&&!r.up).length,seg,rec,man,ms,audio:P.some(p=>p.au&&p.np)||L.length>0}}
+    return {P,tot:ns.size,ok:P.filter(p=>p.st==='ok').length,okms:P.filter(p=>p.st==='ok').reduce((a,p)=>a+(p.dur||0),0),err:P.filter(p=>p.st==='err'),
+      seg,rec,man,ms,audio:P.some(p=>p.au&&p.np)||L.length>0}}
   async function audioOf(sid,p){const r=await idb.get(sid+'/'+p.n).catch(()=>null);if(r&&r.parts&&r.parts.length)return new Blob(r.parts,{type:r.mime});
     if(!p.au||!p.np)return null;const parts=[];for(let i=0;i<p.np;i++){const d=await F.getDoc(AU(sid,p.n,i));const o=d.exists()?d.data():null;if(!o||!o.d)return null;parts.push(b64u8(o.d))}
     return new Blob(parts,{type:p.mime||'audio/webm'})}
@@ -181,33 +212,44 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
     let s='Sessione di gioco di ruolo a Dorea.';for(const x of n){const y=String(x).trim();if(!y)continue;if((s+' '+y).length>600)break;s+=' '+y+','}return s.replace(/,$/,'.')}
 
   /* ---------------- registrazione ---------------- */
-  async function startRec(sid){if(R.on||!getKey())return;const u=ui(sid);u.err='';
+  // un tocco dal Tavolo: si registra nella sessione di oggi, e se non c'è la si crea
+  function quick(){if(R.on||!getKey())return;const today=ymd(new Date());
+    let x=Object.values(SES||{}).filter(s=>s.dt===today).sort((a,b)=>(b.n||0)-(a.n||0))[0],sid=x&&x.id;
+    if(!sid&&window.__ecoNewSes)sid=window.__ecoNewSes();if(sid)startRec(sid)}
+  async function startRec(sid){if(R.on||!getKey())return;const u=ui(sid);u.err='';u.msg='';
     let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}})}
-    catch(e){u.err='Il browser non dà il microfono: controlla il permesso del sito e riprova.';paintSes(sid);return}
-    Object.assign(R,{on:true,sid,stream,base:stats(sid).ms,acc:0});
+    catch(e){u.err='Il browser non dà il microfono: controlla il permesso del sito e riprova.';paintSes(sid);toast(esc(u.err));return}
+    Object.assign(R,{on:true,sid,stream,base:stats(sid).ms,acc:0,startAt:Date.now(),lastLoud:Date.now()});
     const ns=pzs(sid).map(p=>p.n).concat((LOC[sid]||[]).map(r=>r.n));R.n=ns.length?Math.max(...ns)+1:0;
-    try{const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(stream).connect(an);R.ac=ac;R.an=an}catch(e){}
+    try{const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(stream).connect(an);R.ac=ac;R.an=an}catch(e){R.an=null}
     chunk();
     R.timers=[setInterval(()=>{if(R.on&&Date.now()-R.t0>=CHUNK())chunk()},1000),setInterval(tick,250),setInterval(()=>beat(true),120000)];
     beat(true);addEventListener('beforeunload',warn);paintAll()}
   function chunk(){const old=R.rec,mt=pickMime();let r;
     try{r=new MediaRecorder(R.stream,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000})}catch(e){r=new MediaRecorder(R.stream)}
-    const n=R.n++,t0=Date.now(),sid=R.sid,rec={k:sid+'/'+n,tb:table,sid,n,t0,mime:(r.mimeType||mt||'audio/webm').split(';')[0],parts:[],done:false,up:false,tx:false};
+    const n=R.n++,t0=Date.now(),sid=R.sid,rec={k:sid+'/'+n,tb:table,sid,n,t0,mime:(r.mimeType||mt||'audio/webm').split(';')[0],parts:[],done:false,up:false,tx:false,loud:R.an?0:null,hid:document.hidden};
     idb.put(rec).catch(()=>{});
     r.ondataavailable=e=>{if(e.data&&e.data.size){rec.parts.push(e.data);rec.last=Date.now();idb.put(rec).catch(()=>{})}};
-    r.onstop=()=>{rec.done=true;rec.dur=Date.now()-t0;R.acc+=rec.dur*(R.sid===sid?1:0);idb.put(rec).then(refreshLoc).then(pump).catch(()=>{});if(r.__after)r.__after()};
-    r.start(SLICE);R.rec=r;R.t0=t0;if(old&&old.state!=='inactive')old.stop();refreshLoc()}
-  function stopRec(){if(!R.on)return;const r=R.rec,st=R.stream,ac=R.ac,sid=R.sid;R.timers.forEach(clearInterval);R.timers=[];R.on=false;R.rec=null;
+    r.onstop=()=>{rec.done=true;rec.dur=Date.now()-t0;if(R.sid===sid)R.acc+=rec.dur;idb.put(rec).then(refreshLoc).then(pump).catch(()=>{});if(r.__after)r.__after()};
+    r.start(SLICE);R.rec=r;R.cur=rec;R.t0=t0;if(old&&old.state!=='inactive')old.stop();refreshLoc()}
+  function stopRec(why){if(!R.on)return;const r=R.rec,st=R.stream,ac=R.ac,sid=R.sid;R.timers.forEach(clearInterval);R.timers=[];R.on=false;R.rec=null;R.cur=null;
     const end=()=>{st.getTracks().forEach(t=>t.stop());try{ac&&ac.close()}catch(e){}};
     if(r&&r.state!=='inactive'){r.__after=end;r.stop()}else end();
-    removeEventListener('beforeunload',warn);beat(false,sid);paintAll()}
+    removeEventListener('beforeunload',warn);beat(false,sid);
+    if(why){const t=why==='quiet'?'La registrazione si è fermata da sola dopo '+Math.round(QUIET()/60000)+' minuti di silenzio.':'La registrazione si è fermata da sola dopo 10 ore.';ui(sid).msg=t;toast(esc(t))}
+    paintAll()}
   function warn(e){if(R.on){e.preventDefault();e.returnValue=''}}
   function beat(on,sid){sid=sid||R.sid;if(!getKey()||!sid)return;const at=Date.now();
     F.setDoc(Q('reg',sid),{on,dev,at},{merge:true}).catch(()=>{});
     F.setDoc(F.doc(db,'tavoli',table,'stato','reg'),{on,at}).catch(()=>{})}
   function tick(){if(!R.on)return;const t=clock(R.base+R.acc+Date.now()-R.t0);document.querySelectorAll('.rgclock').forEach(el=>{el.textContent=t});
-    if(R.an){const d=new Float32Array(R.an.fftSize);R.an.getFloatTimeDomainData(d);let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const v=Math.min(100,Math.sqrt(s/d.length)*400);
-      document.querySelectorAll('.rglv i').forEach(el=>{el.style.width=v+'%'})}}
+    if(R.an){const d=new Float32Array(R.an.fftSize);R.an.getFloatTimeDomainData(d);let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const rms=Math.sqrt(s/d.length);
+      document.querySelectorAll('.rglv i').forEach(el=>{el.style.width=Math.min(100,rms*400)+'%'});
+      if(rms>LOUD){if(R.cur)R.cur.loud=(R.cur.loud||0)+1;R.lastLoud=Date.now()}
+      // tutti a casa: dopo un lungo silenzio la registrazione si ferma da sola
+      if(!document.hidden&&Date.now()-R.lastLoud>QUIET())return stopRec('quiet')}
+    if(Date.now()-R.startAt>MAXREC)stopRec('max')}
+  document.addEventListener('visibilitychange',()=>{if(!R.on)return;if(document.hidden){if(R.cur)R.cur.hid=true}else R.lastLoud=Date.now()});
 
   /* ---------------- invio e trascrizione ---------------- */
   async function upload(r){const u8=new Uint8Array(await new Blob(r.parts,{type:r.mime}).arrayBuffer()),np=Math.max(1,Math.ceil(u8.length/PART));
@@ -217,7 +259,7 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
     await F.setDoc(ref,{n,st:'tx',txBy:dev,txAt:Date.now()},{merge:true});
     try{
       if(KEYS.groq&&!noGroq){try{seg=await groqTx(KEYS.groq,blob,vocab());eng='groq'}catch(e){if(e instanceof TypeError&&KEYS.gemini)cors=true;else throw e}}
-      if(!seg){if(!KEYS.gemini)throw new Error(KEYS.groq?'Groq non risponde: aggiungi anche la chiave di Gemini':'Mancano le chiavi: aprile da «Registrazione» in alto');seg=await gemTx(KEYS.gemini,blob,vocab());eng='gemini';
+      if(!seg){if(!KEYS.gemini)throw new Error(KEYS.groq?'Groq non risponde: aggiungi anche la chiave di Gemini':'Mancano le chiavi: aprile da «Registrazione», in Sessioni');seg=await gemTx(KEYS.gemini,blob,vocab());eng='gemini';
         if(cors){noGroq=true;LS.s('eco-reg-nogroq',String(Date.now()+7*864e5))}}
       await F.setDoc(ref,{n,st:'ok',seg,eng,txAt:Date.now(),err:''},{merge:true})}
     catch(e){await F.setDoc(ref,{n,st:e.wait||e instanceof TypeError?'au':'err',err:String(e.message||e).slice(0,200)},{merge:true}).catch(()=>{});throw e}}
@@ -227,23 +269,31 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
     try{do{again=false;if(!getKey())break;
       const recs=(await idb.all()).filter(r=>r.tb===table&&r.done).sort((a,b)=>a.t0-b.t0);
       for(const r of recs){if(r.up)continue;try{await upload(r);r.up=true;await idb.put(r)}catch(e){await sleep(15000);again=true;break}}
-      if(!(KEYS.groq||KEYS.gemini))break;
-      for(const r of recs){if(!r.up||r.tx||(r.txErr&&r.txK===ksig()))continue;const p=(PZS[r.sid]||{})[pid(r.n)];if(p&&p.st==='ok'){r.tx=true;await idb.put(r);continue}
+      if(KEYS.groq||KEYS.gemini)for(const r of recs){if(!r.up||r.tx||(r.txErr&&r.txK===ksig()))continue;const p=(PZS[r.sid]||{})[pid(r.n)];if(p&&p.st==='ok'){r.tx=true;await idb.put(r);continue}
+        // cinque minuti senza voci: niente da trascrivere
+        if(r.loud!=null&&r.loud<LOUDN&&!r.hid){await F.setDoc(PZ(r.sid,r.n),{n:r.n,st:'ok',seg:[],quiet:true,txAt:Date.now()},{merge:true});r.tx=true;await idb.put(r);continue}
         try{await transcribe(r.sid,r.n,new Blob(r.parts,{type:r.mime}));r.tx=true;await idb.put(r)}
         catch(e){const u=ui(r.sid);if(e.wait){u.msg='Groq chiede una pausa: riprendo alle '+hm(Date.now()+e.wait)+'.';paintSes(r.sid);await sleep(e.wait);u.msg='';again=true;break}
           if(e instanceof TypeError){await sleep(20000);again=true;break}r.txErr=String(e.message||e);r.txK=ksig();await idb.put(r)}}
+      // registrazione finita e tutta trascritta: parte la bozza
+      if(!again){const by={};recs.forEach(x=>{(by[x.sid]=by[x.sid]||[]).push(x)});
+        for(const sid in by){if(R.on&&R.sid===sid)continue;const L=by[sid];if(L.some(x=>!x.up||!(x.tx||x.txErr)))continue;const rg=REG[sid]||{},last=L[L.length-1].t0;
+          if(rg.on&&rg.dev!==dev&&Date.now()-(rg.at||0)<6*60e3)continue;
+          if(!rg.fine||rg.fine<last){const f=Date.now();REG[sid]=Object.assign({},rg,{fine:f});await F.setDoc(Q('reg',sid),{fine:f},{merge:true}).catch(()=>{});afterRec(sid)}}}
       await refreshLoc()}while(again)}
     finally{pumping=false}}
+  async function afterRec(sid){if(!KEYS.gemini)return;const b=(REG[sid]||{}).bozza;
+    if(b&&(b.ed||b.pub)){ui(sid).msg='C’è una parte nuova della registrazione: «Riscrivi la bozza» per includerla.';paintSes(sid);return}
+    await ensure(sid);if(stats(sid).seg)await summarize(sid,{auto:true})}
   // al riavvio: chiude i pezzi rimasti a metà e rimanda quelli non inviati
-  (async()=>{try{const all=await idb.all();for(const r of all){if(r.tb!==table||r.done)continue;if(R.on&&R.rec&&r.k===R.sid+'/'+(R.n-1))continue;r.done=true;r.dur=(r.last||r.t0)-r.t0;await idb.put(r)}
-    // i pezzi già inviati da più di due settimane non servono più sul dispositivo
+  (async()=>{try{const all=await idb.all();for(const r of all){if(r.tb!==table||r.done)continue;if(R.on&&R.cur&&r.k===R.cur.k)continue;r.done=true;r.dur=(r.last||r.t0)-r.t0;await idb.put(r)}
     for(const r of all)if(r.tb===table&&r.up&&r.tx&&Date.now()-r.t0>14*864e5)await idb.del(r.k)}catch(e){}refreshLoc();pump()})();
   async function txMissing(sid){const u=ui(sid);if(u.busy)return;u.busy='tx';u.err='';paintSes(sid);
     const todo=pzs(sid).filter(p=>p.st!=='ok'&&!(p.st==='tx'&&p.txBy!==dev&&Date.now()-(p.txAt||0)<180000));let k=0;
-    try{for(let j=0;j<todo.length;j++){const p=todo[j];u.prog='Trascrivo il pezzo '+(j+1)+' di '+todo.length+'…';paintSes(sid);
+    try{for(let j=0;j<todo.length;j++){const p=todo[j];u.prog='Trascrivo: '+Math.round(100*j/todo.length)+'%';paintSes(sid);
         const blob=await audioOf(sid,p);if(!blob)continue;
         try{await transcribe(sid,p.n,blob);k++}catch(e){if(e.wait){u.prog='Groq chiede una pausa: riprendo alle '+hm(Date.now()+e.wait)+'.';paintSes(sid);await sleep(e.wait);j--;continue}throw e}}
-      u.msg=k?'Trascritti '+k+' pezzi.':'Niente da trascrivere.'}
+      u.msg=k?'Trascrizione completata.':'Niente da trascrivere.'}
     catch(e){u.err=String(e.message||e)}
     u.busy='';u.prog='';paintSes(sid)}
 
@@ -257,7 +307,7 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
     const iv=setInterval(()=>{const b=document.querySelector('.rvr [data-vrec="'+who+'"]');if(b&&sampling)b.textContent='Parla… '+Math.max(0,Math.ceil((sampling.end-Date.now())/1000))},250);
     await sleep(SAMPLE());r.stop();await done;clearInterval(iv);if(own)st.getTracks().forEach(t=>t.stop());
     const blob=new Blob(parts,{type:(r.mimeType||mt||'audio/webm').split(';')[0]});sampling=null;paintSet();
-    try{await F.setDoc(Q('voci',who),{d:u8b64(new Uint8Array(await blob.arrayBuffer())),mime:blob.type,dur:SAMPLE(),at:Date.now()});setMsg('')}catch(e){setMsg('Voce non salvata: riprova.')}}
+    try{await F.setDoc(Q('voci',who),{d:u8b64(new Uint8Array(await blob.arrayBuffer())),mime:blob.type,dur:SAMPLE(),at:Date.now()},{merge:true});setMsg('')}catch(e){setMsg('Voce non salvata: riprova.')}}
   let msgSet='';const setMsg=t=>{msgSet=t;paintSet()};
   let AC=null;const actx=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
   async function playBlob(blob,s,e){const ac=actx();if(ac.state==='suspended')await ac.resume();
@@ -265,35 +315,54 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
     if(playBlob.cur)try{playBlob.cur.stop()}catch(x){}const src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);
     src.start(0,Math.max(0,s||0),e!=null?Math.max(.2,e-(s||0)):undefined);playBlob.cur=src}
   async function playSeg(sid,n,s,e){const p=(PZS[sid]||{})[pid(n)];if(!p)return;let b=DEC.get(sid+':'+n);
-    if(!b){b=await audioOf(sid,p);if(!b){ui(sid).err='L’audio di questo pezzo non c’è più.';paintSes(sid);return}DEC.set(sid+':'+n,b);if(DEC.size>4)DEC.delete(DEC.keys().next().value)}
+    if(!b){b=await audioOf(sid,p);if(!b){ui(sid).err='L’audio di questo punto non c’è più.';paintSes(sid);return}DEC.set(sid+':'+n,b);if(DEC.size>4)DEC.delete(DEC.keys().next().value)}
     await playBlob(b,Math.max(0,s-.3),e+.3)}
 
-  // riconoscere chi parla: ogni frase si confronta con le voci registrate e con le frasi già corrette a mano
-  async function recognize(sid){const u=ui(sid);if(u.busy)return;
-    const vo=WHO.filter(w=>VOCI[w.id]&&VOCI[w.id].d);if(vo.length<2){u.err='Registra prima almeno due voci del tavolo (pulsante «Registrazione» in alto).';paintSes(sid);return}
-    u.busy='voci';u.err='';u.msg='';u.stop=false;u.prog='Preparo il modello delle voci…';paintSes(sid);
+  // chi parla: ogni frase si confronta con le voci registrate e con le frasi corrette a mano, anche delle sessioni passate
+  async function recognize(sid,o){o=o||{};const u=ui(sid);if(u.busy)return false;
+    if(nVoices()<2){u.err='Registra prima almeno due voci del tavolo: «Registrazione», in Sessioni.';paintSes(sid);return false}
+    u.busy='voci';u.err='';u.msg='';u.stop=false;u.prog='Preparo il riconoscimento delle voci…';paintSes(sid);let ok=false;
     try{const W=await sv(p=>{u.prog='Scarico il modello delle voci, una volta sola: '+Math.round(p||0)+'%';paintSes(sid)});
       u.prog='Ascolto le voci del tavolo…';paintSes(sid);
-      const C={};for(const w of vo){const a=await pcm16k(new Blob([b64u8(VOCI[w.id].d)],{type:VOCI[w.id].mime||'audio/webm'})),L=[];
-        for(let s=0;s<a.length;s+=24000){const c=a.subarray(s,Math.min(a.length,s+48000));if(c.length<19200&&L.length)break;if(c.length<8000)break;L.push(await W.emb(c))}if(L.length)C[w.id]=L}
+      const C={};for(const w of WHO){const vd=VOCI[w.id];if(!vd)continue;const L=[];
+        if(vd.d){const a=await pcm16k(new Blob([b64u8(vd.d)],{type:vd.mime||'audio/webm'}));
+          for(let s=0;s<a.length;s+=24000){const c=a.subarray(s,Math.min(a.length,s+48000));if(c.length<19200&&L.length)break;if(c.length<8000)break;L.push(await W.emb(c))}}
+        (vd.ex||[]).forEach(x=>{try{L.push(new Float32Array(b64u8(x.v).buffer))}catch(e){}});if(L.length)C[w.id]=L}
       const P=pzs(sid).filter(p=>p.st==='ok'&&(p.seg||[]).length),tot=P.reduce((a,p)=>a+p.seg.length,0),t0=Date.now();let k=0,done=0,miss=0;
       for(const p of P){if(u.stop)break;const need=p.seg.map((s,i)=>i).filter(i=>!EMB.has(sid+':'+p.n+':'+i)&&p.seg[i].e-p.seg[i].s>=.8);
         if(need.length){const blob=await audioOf(sid,p);if(!blob){miss++;k+=p.seg.length;continue}const a=await pcm16k(blob);
           for(const i of need){if(u.stop)break;const s=p.seg[i],mid=(s.s+s.e)/2,a0=Math.max(s.s,mid-2),a1=Math.min(s.e,a0+4),c=a.subarray(Math.floor(a0*16000),Math.floor(a1*16000));
             if(c.length>=12000)EMB.set(sid+':'+p.n+':'+i,await W.emb(c));done++;
-            if(done%4===0){const left=(Date.now()-t0)/done*(tot-k-done);u.prog='Riconosco le voci: '+(k+done)+' frasi su '+tot+(done>8?' · ancora circa '+Math.max(1,Math.round(left/60000))+' min':'');paintSes(sid)}}}
+            if(done%4===0){const left=(Date.now()-t0)/done*(tot-k-done);u.prog='Riconosco le voci: '+Math.round(100*(k+done)/tot)+'%'+(done>8?' · ancora circa '+Math.max(1,Math.round(left/60000))+' min':'');paintSes(sid)}}}
         k+=p.seg.length-need.length}
-      if(u.stop){u.msg='Fermato: le frasi già ascoltate restano, riparti quando vuoi.';return}
+      if(u.stop){u.msg='Fermato: le frasi già ascoltate restano, riparti quando vuoi.';return false}
       P.forEach(p=>p.seg.forEach((s,i)=>{const v=EMB.get(sid+':'+p.n+':'+i);if(s.m&&s.p&&v&&C[s.p])C[s.p].push(v)}));
-      const cen={};Object.keys(C).forEach(id=>{cen[id]=mean(C[id])});const ids=Object.keys(cen);let ch=0;
-      for(const p of P){const seg=p.seg.map((s,i)=>{if(s.m)return s;const v=EMB.get(sid+':'+p.n+':'+i);const o={s:s.s,e:s.e,x:s.x};
-          if(!v){if(typeof s.p==='string'&&s.p)return s;o.p='';o.c=0;return o}const sc=ids.map(id=>[id,dot(v,cen[id])]).sort((a,b)=>b[1]-a[1]);o.p=sc[0][0];o.c=+((sc[0][1]-(sc[1]?sc[1][1]:0))).toFixed(3);return o});
+      const cen={};Object.keys(C).forEach(id=>{cen[id]=mean(C[id])});const ids=Object.keys(cen);
+      for(const p of P){const seg=p.seg.map((s,i)=>{if(s.m)return s;const v=EMB.get(sid+':'+p.n+':'+i);const o2={s:s.s,e:s.e,x:s.x};
+          if(!v){if(typeof s.p==='string'&&s.p)return s;o2.p='';o2.c=0;return o2}const sc=ids.map(id=>[id,dot(v,cen[id])]).sort((a,b)=>b[1]-a[1]);o2.p=sc[0][0];o2.c=+((sc[0][1]-(sc[1]?sc[1][1]:0))).toFixed(3);return o2});
         // le frasi troppo corte prendono la voce della vicina
         seg.forEach((s,i)=>{if(s.m||s.p)return;const a=seg[i-1],b=seg[i+1];if(a&&a.p&&s.s-a.e<1.5){s.p=a.p;s.c=0}else if(b&&b.p&&b.s-s.e<1.5){s.p=b.p;s.c=0}});
-        if(JSON.stringify(seg)!==JSON.stringify(p.seg)){ch++;p.seg=seg;await F.setDoc(PZ(sid,p.n),{seg},{merge:true})}}
-      u.msg='Voci riconosciute'+(miss?' (senza audio per '+miss+' pezzi)':'')+'. Controlla le frasi in corsivo: sono le più incerte.'}
+        if(JSON.stringify(seg)!==JSON.stringify(p.seg)){p.seg=seg;await F.setDoc(PZ(sid,p.n),{seg},{merge:true})}}
+      // le correzioni a mano restano per le sessioni future
+      const learn={};P.forEach(p=>p.seg.forEach((s,i)=>{const kk=sid+':'+p.n+':'+i,v=EMB.get(kk);if(s.m&&s.p&&v&&whoOf(s.p))(learn[s.p]=learn[s.p]||[]).push({k:kk,v:u8b64(new Uint8Array(v.buffer.slice(0)))})}));
+      for(const id in learn){const old=(VOCI[id]&&VOCI[id].ex)||[],ks=new Set(learn[id].map(x=>x.k));await F.setDoc(Q('voci',id),{ex:old.filter(x=>!ks.has(x.k)).concat(learn[id]).slice(-16)},{merge:true}).catch(()=>{})}
+      u.msg=(o.auto?'Voci riconosciute da sole':'Voci riconosciute')+(miss?' (manca l’audio di una parte)':'')+'. Le frasi in corsivo sono le più incerte: un tocco sul nome per correggerle.';ok=true}
     catch(e){u.err='Il riconoscimento delle voci non è riuscito: '+String(e.message||e)}
-    finally{u.busy='';u.prog='';ui(sid).ver++;paintSes(sid)}}
+    finally{u.busy='';u.prog='';ui(sid).ver++;paintSes(sid)}
+    return ok}
+  // il PC fa da solo il lavoro pesante appena lo apri: voci riconosciute e bozza riscritta, se nessuno l'ha ancora toccata
+  let autoRun=false;
+  async function autoPC(){if(autoRun||!PC()||!getKey()||R.on||nVoices()<2)return;
+    for(const sid of Object.keys(REG)){const rg=REG[sid];if(!rg||!rg.fine||(rg.vAuto&&rg.vAuto>=rg.fine)||(rg.vErr&&Date.now()-rg.vErr<6*3600e3))continue;
+      if(rg.vBy&&rg.vBy!==dev&&Date.now()-(rg.vAt||0)<30*60e3)continue;if(rg.on&&Date.now()-(rg.at||0)<6*60e3)continue;if(Object.values(UI).some(u=>u.busy))return;
+      autoRun=true;
+      try{await F.setDoc(Q('reg',sid),{vBy:dev,vAt:Date.now()},{merge:true});await ensure(sid);const st=stats(sid);
+        if(!st.audio||!st.seg){await F.setDoc(Q('reg',sid),{vAuto:Date.now()},{merge:true});continue}
+        if(await recognize(sid,{auto:true})){await F.setDoc(Q('reg',sid),{vAuto:Date.now()},{merge:true});const b=(REG[sid]||{}).bozza;
+          if(KEYS.gemini&&(!b||(!b.ed&&!b.pub)))await summarize(sid,{auto:true})}
+        else if(!ui(sid).stop)await F.setDoc(Q('reg',sid),{vErr:Date.now()},{merge:true})}
+      finally{autoRun=false}
+      setTimeout(autoPC,500);return}}
 
   /* ---------------- trascrizione leggibile ---------------- */
   function groups(sid){const G=[];
@@ -302,41 +371,69 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
       else G.push({n:p.n,i0:i,i1:i,t,s:s.s,e:s.e,x:s.x,p:who,m:s.m?1:0,c:s.c!=null?s.c:1})}));return G}
   const label=p=>p===null?'':p===''?'?':(whoOf(p)||{n:'?'}).n;
   function text(sid){return groups(sid).map(g=>'['+hm(g.t)+'] '+(g.p===null?'':(label(g.p)||'?')+': ')+g.x).join('\n')}
-  function trHTML(sid){const G=groups(sid);if(!G.length)return '<p class="rgmut" style="padding:12px">La trascrizione compare qui man mano che i pezzi vengono trascritti.</p>';
+  function trHTML(sid){const G=groups(sid);if(!G.length)return '<p class="rgmut" style="padding:12px">La trascrizione compare qui mentre giocate.</p>';
     return G.map(g=>{const w=whoOf(g.p),low=!g.m&&g.p&&g.c<.04;
-      return '<div class="rl"><button type="button" class="rwho'+(low?' low':'')+(g.m?' man':'')+'" data-rwho="'+g.n+':'+g.i0+':'+g.i1+'" style="--c:'+(w?w.c:'#8d97a3')+'" title="Chi parla? Tocca per correggere">'+esc(g.p===null?'Chi parla?':label(g.p))+'</button><span class="rtm">'+hm(g.t)+'</span><p>'+esc(g.x)+'</p><button type="button" class="rply" data-rply="'+g.n+':'+g.s+':'+g.e+'" aria-label="Ascolta questo pezzo" title="Ascolta">▶</button></div>'}).join('')}
+      return '<div class="rl"><button type="button" class="rwho'+(low?' low':'')+(g.m?' man':'')+'" data-rwho="'+g.n+':'+g.i0+':'+g.i1+'" style="--c:'+(w?w.c:'#8d97a3')+'" title="Chi parla? Tocca per correggere">'+esc(g.p===null?'Chi parla?':label(g.p))+'</button><span class="rtm">'+hm(g.t)+'</span><p>'+esc(g.x)+'</p><button type="button" class="rply" data-rply="'+g.n+':'+g.s+':'+g.e+'" aria-label="Ascolta questo punto" title="Ascolta">▶</button></div>'}).join('')}
   function menu(btn){closeMenu();const [n,i0,i1]=btn.dataset.rwho.split(':').map(Number),sid=btn.closest('.rg').dataset.sid,m=document.createElement('div');m.id='rgmenu';m.setAttribute('role','menu');
     m.innerHTML=WHO.map(w=>'<button type="button" role="menuitem" data-rset="'+w.id+'" style="--c:'+w.c+'">'+esc(w.n)+'</button>').join('')+'<button type="button" role="menuitem" data-rset="" style="--c:#8d97a3">Non si capisce</button>';
-    const r=btn.getBoundingClientRect();m.style.left=(r.left+scrollX)+'px';m.style.top=(r.bottom+scrollY+4)+'px';document.body.appendChild(m);m.__t={sid,n,i0,i1};const f=m.querySelector('button');if(f)f.focus()}
+    const r=btn.getBoundingClientRect();m.style.left=(r.left+scrollX)+'px';m.style.top=(r.bottom+scrollY+4)+'px';document.body.appendChild(m);m.__t={sid,n,i0,i1};m.__btn=btn;const f=m.querySelector('button');if(f)f.focus()}
   function closeMenu(){const m=$('#rgmenu');if(m)m.remove()}
   async function setWho(t,who){const p=(PZS[t.sid]||{})[pid(t.n)];if(!p)return;const seg=(p.seg||[]).map((s,i)=>i>=t.i0&&i<=t.i1?Object.assign({},s,{p:who,c:1,m:1}):s);p.seg=seg;ui(t.sid).ver++;paintSes(t.sid);
     try{await F.setDoc(PZ(t.sid,t.n),{seg},{merge:true})}catch(e){}}
 
-  /* ---------------- riassunto ---------------- */
+  /* ---------------- cronaca ---------------- */
   function context(sid){const pg=PG.map(p=>'- '+(p.short||p.name)+(p.name&&p.name!==p.short?' ('+p.name+')':'')).join('\n');
     const cx=(window.__cxAll?window.__cxAll():[]).filter(e=>e.t).map(e=>'- '+e.t+(e.al&&e.al.length?' (anche: '+e.al.join(', ')+')':'')).join('\n');
-    const me=ses(sid),prev=Object.values(SES||{}).filter(x=>x.id!==sid&&(x.n||0)<(me.n||0)&&(x.riassunto||'').trim()).sort((a,b)=>(b.n||0)-(a.n||0))[0];
+    const me=ses(sid),prev=Object.values(SES||{}).filter(x=>x.id!==sid&&(x.n||0)<(me.n||0)&&(x.riassunto||'').trim()).sort((a,b)=>(b.n||0)-(a.n||0))[0],voices=stats(sid).rec>0;
     return 'Sei il cronista di una campagna di Dungeons & Dragons ambientata a Dorea, nel mondo di Eco. Ti do la trascrizione automatica di una sessione giocata dal vivo attorno a un tavolo.\n\n'+
-      'Come leggere la trascrizione:\n- Ogni riga è «[ora] Chi parla: testo». «Master» è il master: descrive il mondo e dà voce a tutti i personaggi non giocanti. Gli altri nomi sono i giocatori, che parlano per il loro personaggio. «?» è una voce non riconosciuta.\n- Trascrizione e riconoscimento delle voci possono sbagliare: parole storpiate, frasi attribuite alla persona sbagliata, pezzi mancanti. Usa il contesto.\n- Ci sono chiacchiere fuori dal gioco, regole, tiri di dado e pause: ignorali.\n\n'+
+      'Come leggere la trascrizione:\n'+(voices?'- Ogni riga è «[ora] Chi parla: testo». «Master» è il master: descrive il mondo e dà voce a tutti i personaggi non giocanti. Gli altri nomi sono i giocatori, che parlano per il loro personaggio. «?» è una voce non riconosciuta.\n- Trascrizione e riconoscimento delle voci possono sbagliare: parole storpiate, frasi attribuite alla persona sbagliata, pezzi mancanti. Usa il contesto.\n':'- Ogni riga è «[ora] testo». Le voci non sono ancora riconosciute: capisci dal contesto chi parla. Il master descrive il mondo e dà voce ai personaggi non giocanti; i giocatori parlano per il loro personaggio.\n- La trascrizione può sbagliare: parole storpiate, pezzi mancanti. Usa il contesto.\n')+
+      '- Ci sono chiacchiere fuori dal gioco, regole, tiri di dado e pause: ignorali.\n\n'+
       'I personaggi giocanti:\n'+pg+'\n\n'+(cx?'Le voci del Codex della campagna, con la grafia giusta:\n'+cx+'\n\n':'')+
       (prev?'Il riassunto della sessione precedente, solo per contesto:\n'+prev.riassunto.trim()+'\n\n':'')}
   const TASK='Cosa devi scrivere, in italiano:\n1. Un titolo breve ed evocativo per la sessione, al massimo sei parole.\n2. Il riassunto: la cronaca della sessione per i giocatori. Al passato, in terza persona, con i personaggi chiamati per nome; tono narrativo ma sobrio; paragrafi separati da una riga vuota; da 250 a 600 parole secondo quanto è successo. Racconta solo quello che i personaggi hanno vissuto o scoperto: niente regole, numeri, tiri di dado, battute fuori dal gioco. Non inventare: se un passaggio è confuso, restalo sul vago. Non svelare quello che i personaggi non possono sapere.\n3. Gli appunti per le voci del Codex: per ogni voce dell’elenco che ha avuto un ruolo nella sessione, una o due frasi su cosa è successo o cosa si è scoperto. Usa il titolo esatto della voce.\n4. I nomi nuovi: i nomi propri importanti (persone, luoghi, gruppi, creature, oggetti) che compaiono nella sessione e non sono né nel Codex né personaggi giocanti. Correggi la grafia se la trascrizione la storpia. Al massimo dieci, ognuno con categoria (una tra luoghi, attivita, personaggi, mostri, fazioni, fede, magia, storia, oggetti, altro) e una frase su cosa si sa.\n\n';
   const JSONF='Rispondi solo con un oggetto JSON: {"titolo":"...","riassunto":"...","voci":[{"voce":"...","appunto":"..."}],"nuovi":[{"nome":"...","categoria":"...","descrizione":"..."}]}\n\n';
   const CHATF='Scrivi prima il titolo, poi il riassunto, poi «Appunti per il Codex» (voce: appunto) e infine «Nomi nuovi» (nome · categoria · descrizione).\n\n';
-  async function summarize(sid){const u=ui(sid);if(u.busy)return;if(!KEYS.gemini){u.err='Serve la chiave di Gemini: aprila da «Registrazione» in alto.';paintSes(sid);return}
-    const tr=text(sid);if(!tr.trim()){u.err='Non c’è ancora una trascrizione da riassumere.';paintSes(sid);return}
-    u.busy='sum';u.err='';u.msg='';u.prog='Gemini sta leggendo la sessione: può volerci un minuto…';paintSes(sid);
-    try{const {t,m}=await gemini(KEYS.gemini,M_SUM,[{text:context(sid)+TASK+JSONF+'La trascrizione:\n'+tr}],true);const o=pj(t);
-      if(!o||!o.riassunto)throw new Error('la risposta non si legge, riprova');
-      const bozza={titolo:String(o.titolo||'').trim(),riassunto:String(o.riassunto).trim(),
-        voci:(Array.isArray(o.voci)?o.voci:[]).filter(v=>v&&v.voce&&v.appunto).slice(0,30).map(v=>({voce:String(v.voce).trim(),appunto:String(v.appunto).trim(),ok:false})),
-        nuovi:(Array.isArray(o.nuovi)?o.nuovi:[]).filter(v=>v&&v.nome).slice(0,12).map(v=>({nome:String(v.nome).trim(),c:CATS.includes(v.categoria)?v.categoria:'altro',x:String(v.descrizione||'').trim(),ok:false})),m,at:Date.now()};
-      REG[sid]=Object.assign({},REG[sid],{bozza});dr[sid]=0;await F.setDoc(Q('reg',sid),{bozza},{merge:true});u.msg='Bozza pronta: controllala qui sotto.'}
-    catch(e){u.err='Il riassunto non è riuscito: '+String(e.message||e)}
+  async function summarize(sid,o){o=o||{};const u=ui(sid);if(u.busy)return;if(!KEYS.gemini){u.err='Serve la chiave di Gemini: aprila da «Registrazione», in Sessioni.';paintSes(sid);return}
+    const tr=text(sid);if(!tr.trim()){u.err='Non c’è ancora una trascrizione da raccontare.';paintSes(sid);return}
+    u.busy='sum';u.err='';u.prog='Gemini sta scrivendo la cronaca: un minuto circa…';paintSes(sid);
+    try{const {t,m}=await gemini(KEYS.gemini,M_SUM,[{text:context(sid)+TASK+JSONF+'La trascrizione:\n'+tr}],true);const r=pj(t);
+      if(!r||!r.riassunto)throw new Error('la risposta non si legge, riprova');
+      const bozza={titolo:String(r.titolo||'').trim(),riassunto:String(r.riassunto).trim(),
+        voci:(Array.isArray(r.voci)?r.voci:[]).filter(v=>v&&v.voce&&v.appunto).slice(0,30).map(v=>({voce:String(v.voce).trim(),appunto:String(v.appunto).trim(),ok:false})),
+        nuovi:(Array.isArray(r.nuovi)?r.nuovi:[]).filter(v=>v&&v.nome).slice(0,12).map(v=>({nome:String(v.nome).trim(),c:CATS.includes(v.categoria)?v.categoria:'altro',x:String(v.descrizione||'').trim(),ok:false})),
+        vc:stats(sid).rec>0,m,at:Date.now(),ed:false,pub:0};
+      REG[sid]=Object.assign({},REG[sid],{bozza});dr[sid]=0;await F.setDoc(Q('reg',sid),{bozza},{merge:true});u.msg=o.auto?'':'Bozza pronta: rileggila qui sotto.';news()}
+    catch(e){u.err='La cronaca non è riuscita: '+String(e.message||e)}
     finally{u.busy='';u.prog='';paintSes(sid)}}
+  // un tocco: riassunto ai giocatori, appunti nel diario delle voci, nomi nuovi tra le bozze del Codex
+  async function publish(sid,box,b){const bz=REG[sid]&&REG[sid].bozza;if(!bz)return;const art=box.closest('.ss'),rs=art&&art.querySelector('.rs'),tx=box.querySelector('.rgtx'),ti=box.querySelector('.rgti');if(!rs||!tx)return;
+    const cur=rs.value.trim(),nu=tx.value.trim();
+    if(cur&&cur!==nu&&!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma: sostituisce il riassunto che c’è';setTimeout(()=>{b.classList.remove('armed');b.textContent=bz.pub?'Pubblica di nuovo':'Pubblica la cronaca'},4000);return}
+    rs.value=nu;const tt=art.querySelector('.tt'),x=ses(sid);if(tt&&ti&&ti.value.trim()&&(!tt.value.trim()||/^Sessione \d+$/.test(tt.value.trim())))tt.value=ti.value.trim();
+    rs.dispatchEvent(new Event('input',{bubbles:true}));let nn=0,nd=0;
+    for(const c of box.querySelectorAll('[data-bv]:checked:not(:disabled)')){const v=bz.voci[+c.dataset.bv],id=window.__cxFind&&window.__cxFind(v.voce);if(!id||!window.__cxNote)continue;try{await window.__cxNote(id,sid,v.appunto);v.ok=true;nn++}catch(e){}}
+    for(const c of box.querySelectorAll('[data-bnn]:checked:not(:disabled)')){const i=+c.dataset.bnn,v=bz.nuovi[i],sel=box.querySelector('[data-bnc="'+i+'"]');if(window.__cxFind&&window.__cxFind(v.nome))continue;
+      const id=window.__cxDraft&&window.__cxDraft({t:v.nome,c:sel?sel.value:v.c,x:v.x});if(id){v.ok=true;nd++}}
+    bz.pub=Date.now();bz.riassunto=nu;if(ti)bz.titolo=ti.value;dr[sid]=0;
+    F.setDoc(Q('reg',sid),{bozza:{pub:bz.pub,riassunto:bz.riassunto,titolo:bz.titolo,voci:bz.voci,nuovi:bz.nuovi}},{merge:true}).catch(()=>{});
+    ui(sid).msg='Cronaca pubblicata: i giocatori la trovano nel Diario'+(nn?', con '+nn+(nn===1?' appunto':' appunti')+' nel Codex':'')+(nd?' e '+nd+(nd===1?' bozza nuova':' bozze nuove')+' tra le voci':'')+'.';paintSes(sid)}
   async function copyChat(sid){const u=ui(sid),txt=context(sid)+TASK+CHATF+'La trascrizione:\n'+text(sid);
-    try{await navigator.clipboard.writeText(txt);u.msg='Copiato: incollalo in una chat di Claude, ChatGPT o Gemini.'}catch(e){download(sid,txt,'istruzioni e trascrizione');u.msg='Non riesco a copiare: ho scaricato un file da incollare in una chat.'}paintSes(sid)}
-  function download(sid,txt,what){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download=sesName(sid)+' - '+what+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+    try{await navigator.clipboard.writeText(txt);u.msg='Copiato: incollalo in una chat di Claude, ChatGPT o Gemini.'}catch(e){download(new Blob([txt],{type:'text/plain;charset=utf-8'}),sesName(sid)+' - istruzioni e trascrizione.txt');u.msg='Non riesco a copiare: ho scaricato un file da incollare in una chat.'}paintSes(sid)}
+  function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+  // tutta la registrazione in un solo file
+  async function fullAudio(sid){const u=ui(sid);if(u.busy)return;if(!('AudioEncoder' in window)){u.err='Questo browser non sa ricomporre la registrazione: usa Chrome sul PC.';paintSes(sid);return}
+    u.busy='ogg';u.err='';u.msg='';paintSes(sid);const P=pzs(sid).filter(p=>p.au||(LOC[sid]||[]).some(r=>r.n===p.n)),pk=[];let fail=null,ts=0;
+    try{const enc=new AudioEncoder({output:c=>{const b=new Uint8Array(c.byteLength);c.copyTo(b);pk.push({b,n:Math.round((c.duration||20000)*48/1000)})},error:e=>{fail=e}});
+      enc.configure({codec:'opus',sampleRate:48000,numberOfChannels:1,bitrate:32000});
+      for(let j=0;j<P.length;j++){u.prog='Ricompongo la registrazione: '+Math.round(100*j/P.length)+'%';paintSes(sid);const blob=await audioOf(sid,P[j]);if(!blob)continue;
+        const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,buf=await new C(1,48000,48000).decodeAudioData(await blob.arrayBuffer()),ch=buf.getChannelData(0);
+        for(let i=0;i<ch.length;i+=48000){const f=ch.slice(i,Math.min(ch.length,i+48000)),ad=new AudioData({format:'f32',sampleRate:48000,numberOfFrames:f.length,numberOfChannels:1,timestamp:ts,data:f});
+          ts+=Math.round(f.length/48*1000);enc.encode(ad);ad.close();if(enc.encodeQueueSize>40)await sleep(0)}
+        if(fail)throw fail}
+      await enc.flush();enc.close();if(fail)throw fail;if(!pk.length)throw new Error('non c’è audio da ricomporre');
+      download(ogg(pk,312),sesName(sid)+' - registrazione.ogg');u.msg='Registrazione scaricata: un solo file, da '+durS(ts/1000)+'.'}
+    catch(e){u.err='Non sono riuscito a ricomporre la registrazione: '+String(e.message||e)}
+    u.busy='';u.prog='';paintSes(sid)}
   async function dropAudio(sid){const u=ui(sid);u.busy='del';paintSes(sid);
     try{for(const p of pzs(sid)){for(let i=0;i<(p.np||0);i++)await F.deleteDoc(AU(sid,p.n,i)).catch(()=>{});if(p.au)await F.setDoc(PZ(sid,p.n),{au:false,np:0},{merge:true})}
       for(const r of await idb.all())if(r.sid===sid&&r.tb===table&&(r.up||!r.done)&&!(R.on&&R.sid===sid))await idb.del(r.k);
@@ -347,79 +444,102 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
     for(const p of P){for(let i=0;i<(p.np||0);i++)F.deleteDoc(AU(sid,p.n,i)).catch(()=>{});F.deleteDoc(PZ(sid,p.n)).catch(()=>{})}F.deleteDoc(Q('reg',sid)).catch(()=>{});
     for(const r of await idb.all().catch(()=>[]))if(r.sid===sid&&r.tb===table)await idb.del(r.k).catch(()=>{});refreshLoc()}
 
+  /* ---------------- avvisi ---------------- */
+  function toast(html,sid){let t=$('#regtoast');if(!t){t=document.createElement('div');t.id='regtoast';t.setAttribute('role','status');document.body.appendChild(t)}
+    t.innerHTML='<span>'+html+'</span>'+(sid?'<button type="button" class="bt gold" data-rgopen="'+esc(sid)+'">Leggila</button>':'')+'<button type="button" class="bt ghost" data-rgx aria-label="Chiudi">×</button>';t.hidden=false;
+    clearTimeout(toast.tm);if(!sid)toast.tm=setTimeout(()=>{t.hidden=true},9000)}
+  // una bozza nuova, da questo dispositivo o da un altro: lo si sa subito
+  function news(){Object.keys(REG).forEach(sid=>{const b=REG[sid].bozza;if(!b||!b.at||b.pub||Date.now()-b.at>3*864e5)return;const k='eco-rgb-'+table.slice(0,6)+'-'+sid;
+    if(LS.g(k)===String(b.at))return;LS.s(k,String(b.at));toast('La cronaca di «'+esc(sesName(sid))+'» è pronta da rileggere'+(b.vc?'.':', senza ancora le voci.'),sid)})}
+
   /* ---------------- disegno ---------------- */
   const put=(el,h)=>{if(el&&el.__h!==h){el.__h=h;el.innerHTML=h}};
   const dr={},drT={};
-  function paintAll(){document.querySelectorAll('.rg[data-sid]').forEach(b=>paintSes(b.dataset.sid));paintSet();paintBar()}
+  function paintAll(){document.querySelectorAll('.rg[data-sid]').forEach(b=>paintSes(b.dataset.sid));paintSet();paintBar();paintTop()}
   function fill(a,sid){const sb=a.querySelector('.sb');if(!sb)return;let box=sb.querySelector('.rg');
     if(!getKey()){if(box)box.remove();return}
     if(!box){box=document.createElement('div');box.className='rg';box.dataset.sid=sid;
       box.innerHTML='<div class="rgh"><h3>Registrazione</h3><span class="rgs"></span></div><div class="rgc"></div><div class="rgp"></div><p class="rgmsg" hidden></p><div class="rgd"></div><div class="rgt" hidden></div>';sb.appendChild(box)}
     if(sb.lastElementChild!==box)sb.appendChild(box);
     if(a.classList.contains('closed')&&!(R.on&&R.sid===sid))return;watch(sid);paintSes(sid)}
+  function otherRec(sid){return Object.keys(REG).find(k=>(!sid||k===sid)&&REG[k].on&&REG[k].dev!==dev&&Date.now()-(REG[k].at||0)<6*60e3)}
   function paintSes(sid){const box=document.querySelector('.rg[data-sid="'+CSS.escape(sid)+'"]');if(!box)return;const u=ui(sid),st=stats(sid),me=R.on&&R.sid===sid,rg=REG[sid]||{};
-    const other=!me&&rg.on&&rg.dev!==dev&&Date.now()-(rg.at||0)<6*60e3,nv=WHO.filter(w=>VOCI[w.id]&&VOCI[w.id].d).length;
-    put(box.querySelector('.rgs'),st.tot?durS(st.ms+(me?Date.now()-R.t0:0))+' registrati · '+st.tot+(st.tot===1?' pezzo':' pezzi'):'');
-    put(box.querySelector('.rgc'),me?'<button type="button" class="bt rgstop" data-rg="stop">■ Ferma</button><span class="rgclock">'+clock(R.base+R.acc+Date.now()-R.t0)+'</span><span class="rglv" title="Volume del microfono"><i></i></span><span class="rgmut">Lascia questa pagina aperta: lo schermo resta acceso.</span>'
+    const other=!me&&otherRec(sid),nv=nVoices();
+    put(box.querySelector('.rgs'),st.tot?durS(st.ms+(me?Date.now()-R.t0:0))+' registrati':'');
+    put(box.querySelector('.rgc'),me?'<button type="button" class="bt rgstop" data-rg="stop">■ Ferma</button><span class="rgclock">'+clock(R.base+R.acc+Date.now()-R.t0)+'</span><span class="rglv" title="Volume del microfono"><i></i></span><span class="rgmut">Giocate pure: si ferma da sola dopo '+Math.round(QUIET()/60000)+' minuti di silenzio.</span>'
       :R.on?'<span class="rgmut"><b class="rgrec">●</b> Stai registrando «'+esc(sesName(R.sid))+'».</span>'
       :other?'<span class="rgmut"><b class="rgrec">●</b> Si sta registrando da un altro dispositivo.</span>'
-      :'<button type="button" class="bt gold" data-rg="rec">● '+(st.tot?'Riprendi la registrazione':'Registra la sessione')+'</button>'+(nv<2?'<span class="rgmut">Prima registrate le voci del tavolo: «Registrazione», in alto.</span>':'<span class="rgmut">I giocatori vedono un avviso finché si registra.</span>'));
+      :'<button type="button" class="bt gold" data-rg="rec">● '+(st.tot?'Riprendi la registrazione':'Registra la sessione')+'</button>'+(nv<2?'<span class="rgmut">Per sapere chi parla, registrate prima le voci del tavolo: «Registrazione», in alto.</span>':'<span class="rgmut">I giocatori vedono un avviso finché si registra.</span>'));
     let pipe='';
-    if(st.tot){const txOk=st.ok>=st.tot&&st.tot>0,vOk=st.seg>0&&st.rec>=st.seg,bz=rg.bozza;
-      const txs=st.ok+' di '+st.tot+(st.tot===1?' pezzo trascritto':' pezzi trascritti')+(st.run?' · '+st.run+' in corso':'')+(st.pend?' · '+st.pend+' da inviare':'')+(st.err.length?' · '+st.err.length+' con errore':'');
-      pipe='<ol class="rgsteps"><li class="'+(txOk?'ok':'')+'"><b>Trascrizione</b><span>'+txs+'</span>'+(!txOk&&!me&&st.P.some(p=>p.st!=='ok')?'<button type="button" class="bt" data-rg="tx"'+(u.busy?' disabled':'')+'>Trascrivi i mancanti</button>':'')+'</li>'+
-        '<li class="'+(vOk?'ok':'')+'"><b>Voci</b><span>'+(st.seg?st.rec+' frasi su '+st.seg+' assegnate'+(st.man?' · '+st.man+' corrette a mano':''):'Dopo la trascrizione')+'</span>'+(st.seg?(u.busy==='voci'?'<button type="button" class="bt" data-rg="vstop">Ferma</button>':'<button type="button" class="bt" data-rg="voci"'+(u.busy||!st.audio?' disabled':'')+' title="'+(st.audio?'Meglio dal PC: il modello è pesante':'L’audio è stato cancellato')+'">'+(st.rec?'Riconosci di nuovo':'Riconosci le voci')+'</button>'):'')+'</li>'+
-        '<li class="'+(bz?'ok':'')+'"><b>Riassunto</b><span>'+(bz?'Bozza del '+day(bz.at)+' '+hm(bz.at):'Gemini scrive una bozza da controllare')+'</span>'+(st.ok?'<button type="button" class="bt'+(bz?'':' gold')+'" data-rg="sum"'+(u.busy?' disabled':'')+'>'+(bz?'Riscrivi la bozza':'Scrivi il riassunto')+'</button>':'')+'</li></ol>'+
-        '<div class="rgx"><button type="button" class="bt" data-rg="open">'+(u.open?'Chiudi la trascrizione':'Leggi la trascrizione')+'</button>'+(st.seg?'<button type="button" class="bt" data-rg="copy">Copia per una chat</button><button type="button" class="bt" data-rg="txt">Scarica il testo</button>':'')+(st.audio&&!me?'<button type="button" class="bt" data-rg="del">Cancella l’audio</button>':'')+'</div>'}
+    if(st.tot){const txOk=st.tot>0&&st.ok>=st.tot,vOk=st.seg>0&&st.rec>=st.seg,bz=rg.bozza;
+      const txs=txOk?'Pronta':'Trascritti '+durS(st.okms)+' su '+durS(st.ms+(me?Date.now()-R.t0:0))+(st.err.length?' · una parte non è riuscita':'');
+      const vs=st.seg&&st.rec?st.rec+' frasi assegnate'+(st.man?', '+st.man+' corrette a mano':''):!nv||nv<2?'Mancano le voci del tavolo':PC()?'Si riconoscono da sole a fine sessione':'Si riconoscono da sole quando apri questa pagina dal PC';
+      const ss=bz?(bz.pub?'Pubblicata il '+day(bz.pub)+' alle '+hm(bz.pub):'Bozza pronta da rileggere'+(bz.vc?'':', senza le voci')):me?'Si scrive da sola quando la registrazione si ferma':'Si scrive da sola a fine trascrizione';
+      pipe='<ol class="rgsteps"><li class="'+(txOk?'ok':'')+'"><b>Trascrizione</b><span>'+txs+'</span>'+(!txOk&&!me&&st.P.some(p=>p.st!=='ok')?'<button type="button" class="bt" data-rg="tx"'+(u.busy?' disabled':'')+'>Trascrivi il resto</button>':'')+'</li>'+
+        '<li class="'+(vOk?'ok':'')+'"><b>Voci</b><span>'+vs+'</span>'+(st.seg&&!me?(u.busy==='voci'?'<button type="button" class="bt" data-rg="vstop">Ferma</button>':'<button type="button" class="bt" data-rg="voci"'+(u.busy||!st.audio||nv<2?' disabled':'')+'>'+(st.rec?'Riconosci di nuovo':'Riconosci adesso')+'</button>'):'')+'</li>'+
+        '<li class="'+(bz?'ok':'')+'"><b>Cronaca</b><span>'+ss+'</span>'+(st.seg&&!me?'<button type="button" class="bt" data-rg="sum"'+(u.busy?' disabled':'')+'>'+(bz?'Riscrivi la bozza':'Scrivi adesso')+'</button>':'')+'</li></ol>'+
+        '<div class="rgx"><button type="button" class="bt" data-rg="open">'+(u.open?'Chiudi la trascrizione':'Leggi la trascrizione')+'</button>'+(st.seg?'<button type="button" class="bt" data-rg="copy">Copia per una chat</button><button type="button" class="bt" data-rg="txt">Scarica il testo</button>':'')+
+        (st.audio&&!me?'<button type="button" class="bt" data-rg="ogg"'+(u.busy?' disabled':'')+'>Scarica la registrazione</button><button type="button" class="bt" data-rg="del">Cancella l’audio</button>':'')+'</div>'}
     put(box.querySelector('.rgp'),pipe);
-    const m=box.querySelector('.rgmsg'),mt=u.err||u.prog||u.msg||(st.err.length&&!u.busy?'Errore: '+(st.err[0].err||'trascrizione non riuscita'):'');m.hidden=!mt;m.textContent=mt;m.classList.toggle('err',!!u.err||(!u.prog&&!u.msg&&!!st.err.length));
+    const m=box.querySelector('.rgmsg'),mt=u.err||u.prog||u.msg;m.hidden=!mt;m.textContent=mt;m.classList.toggle('err',!!u.err);
     paintDraft(box.querySelector('.rgd'),sid);
     const t=box.querySelector('.rgt');t.hidden=!u.open;if(u.open&&t.__v!==u.ver+':'+st.seg){t.__v=u.ver+':'+st.seg;put(t,trHTML(sid))}
     paintBar()}
   function paintDraft(el,sid){const bz=(REG[sid]||{}).bozza;if(!bz){put(el,'');return}
-    const key=bz.at+':'+(bz.voci||[]).map(v=>v.ok?1:0).join('')+':'+(bz.nuovi||[]).map(v=>v.ok?1:0).join('')+':'+(window.__cxAll?window.__cxAll().length:0);
-    if(el.__k!==key){el.__k=key;const all=window.__cxAll?window.__cxAll():[];
+    const all=window.__cxAll?window.__cxAll():[];
+    const key=bz.at+':'+(bz.pub||0)+':'+(bz.voci||[]).map(v=>v.ok?1:0).join('')+':'+(bz.nuovi||[]).map(v=>v.ok?1:0).join('')+':'+all.length;
+    if(el.__k!==key){el.__k=key;
       const voci=(bz.voci||[]).map((v,i)=>{const id=window.__cxFind?window.__cxFind(v.voce):null,e=id&&all.find(x=>x.id===id);
-        return '<label><input type="checkbox" data-bv="'+i+'"'+(v.ok?' checked disabled':id?' checked':' disabled')+'><span><b>'+esc(e?e.t:v.voce)+'</b> '+esc(v.appunto)+'<br>'+(v.ok?'<em>aggiunto al diario della voce</em>':!id?'<em>non è nel Codex</em>':e.st==='pub'?'<em class="pub">voce svelata: i giocatori lo leggeranno subito</em>':'<em>bozza: lo leggeranno quando la sveli</em>')+'</span></label>'}).join('');
-      const nuovi=(bz.nuovi||[]).map((v,i)=>{const id=window.__cxFind?window.__cxFind(v.nome):null;
-        return '<div class="rgn"><span><b>'+esc(v.nome)+'</b> '+esc(v.x)+'</span><span class="rgnr">'+(v.ok||id?'<em>'+(v.ok?'bozza creata':'già nel Codex')+'</em>':'<select data-bnc="'+i+'" aria-label="Categoria di '+esc(v.nome)+'">'+CATS.map(c=>'<option value="'+c+'"'+(c===v.c?' selected':'')+'>'+CATN[c]+'</option>').join('')+'</select><button type="button" class="bt" data-bn="'+i+'">Crea bozza</button>')+'</span></div>'}).join('');
-      el.innerHTML='<div class="rgdr"><h4>Bozza del riassunto<small>scritta da Gemini: rileggila prima di usarla</small></h4>'+
-        '<input class="rgti" aria-label="Titolo proposto" placeholder="Titolo"><textarea class="rgtx" aria-label="Testo della bozza"></textarea>'+
-        '<div class="rga"><button type="button" class="bt gold" data-rg="use">Metti nel riassunto</button><button type="button" class="bt" data-rg="add">Aggiungi in fondo al riassunto</button><span class="sv"></span></div>'+
-        (voci?'<h4>Appunti per il Codex<small>uno per voce, nel diario della sessione</small></h4><div class="rgv">'+voci+'</div><div class="rga"><button type="button" class="bt" data-rg="notes">Aggiungi gli appunti scelti</button></div>':'')+
-        (nuovi?'<h4>Nomi nuovi<small>diventano bozze del Codex, solo per te</small></h4><div>'+nuovi+'</div>':'')+'</div>'}
+        return '<label class="'+(v.ok||!id?'dim':'')+'"><input type="checkbox" data-bv="'+i+'"'+(v.ok?' checked disabled':id?' checked':' disabled')+'><span><b>'+esc(e?e.t:v.voce)+'</b> '+esc(v.appunto)+'<br>'+(v.ok?'<em>già nel diario della voce</em>':!id?'<em>non è nel Codex</em>':e.st==='pub'?'<em class="pub">voce svelata: i giocatori lo leggeranno subito</em>':'<em>bozza: lo leggeranno quando la sveli</em>')+'</span></label>'}).join('');
+      const nuovi=(bz.nuovi||[]).map((v,i)=>{const id=window.__cxFind?window.__cxFind(v.nome):null,off=v.ok||!!id;
+        return '<label class="'+(off?'dim':'')+'"><input type="checkbox" data-bnn="'+i+'"'+(off?' disabled'+(v.ok?' checked':''):' checked')+'><span><b>'+esc(v.nome)+'</b> '+esc(v.x)+'<br>'+(off?'<em>'+(v.ok?'bozza creata':'già nel Codex')+'</em>':'<select data-bnc="'+i+'" aria-label="Categoria di '+esc(v.nome)+'">'+CATS.map(c=>'<option value="'+c+'"'+(c===v.c?' selected':'')+'>'+CATN[c]+'</option>').join('')+'</select>')+'</span></label>'}).join('');
+      el.innerHTML='<div class="rgdr"><h4>'+(bz.pub?'Cronaca pubblicata':'Bozza della cronaca')+'<small>'+(bz.pub?'puoi correggerla e pubblicarla di nuovo':'scritta da Gemini'+(bz.vc?' con le voci riconosciute':'')+': rileggila prima di pubblicarla')+'</small></h4>'+
+        '<input class="rgti" aria-label="Titolo proposto" placeholder="Titolo"><textarea class="rgtx" aria-label="Testo della cronaca"></textarea>'+
+        (voci?'<h4>Appunti per il Codex<small>nel diario di ogni voce, legati a questa sessione</small></h4><div class="rgv">'+voci+'</div>':'')+
+        (nuovi?'<h4>Nomi nuovi<small>diventano bozze del Codex, solo per te</small></h4><div class="rgv">'+nuovi+'</div>':'')+
+        '<div class="rga"><button type="button" class="bt gold" data-rg="pub">'+(bz.pub?'Pubblica di nuovo':'Pubblica la cronaca')+'</button><button type="button" class="bt" data-rg="add">Aggiungi in fondo al riassunto</button><span class="sv"></span></div>'+
+        '<p class="rgnote">«Pubblica» mette il testo nel riassunto per i giocatori, gli appunti scelti nel Codex e i nomi scelti tra le bozze.</p></div>'}
     const ti=el.querySelector('.rgti'),tx=el.querySelector('.rgtx'),ae=document.activeElement;
     if(ti&&ae!==ti&&!dr[sid]&&ti.value!==(bz.titolo||''))ti.value=bz.titolo||'';
-    if(tx&&ae!==tx&&!dr[sid]&&tx.value!==(bz.riassunto||'')){tx.value=bz.riassunto||'';tx.style.height='auto';tx.style.height=Math.max(240,tx.scrollHeight+2)+'px'}}
+    if(tx&&ae!==tx&&!dr[sid]&&tx.value!==(bz.riassunto||'')){tx.value=bz.riassunto||''}
+    if(tx&&tx.offsetParent){tx.style.height='auto';tx.style.height=Math.max(240,tx.scrollHeight+2)+'px'}}
   function paintBar(){let b=$('#regbar');if(!b){b=document.createElement('div');b.id='regbar';b.hidden=true;document.body.appendChild(b)}
-    b.hidden=!R.on;if(R.on)put(b,'<b class="rgrec">●</b><span>'+esc(sesName(R.sid))+'</span><span class="rgclock">'+clock(R.base+R.acc+Date.now()-R.t0)+'</span><button type="button" class="bt" data-rg="stop">Ferma</button>');
+    b.hidden=!R.on;if(R.on)put(b,'<b class="rgrec">●</b><button type="button" class="bt ghost" data-rgopen="'+esc(R.sid)+'" title="Apri la sessione">'+esc(sesName(R.sid))+'</button><span class="rgclock">'+clock(R.base+R.acc+Date.now()-R.t0)+'</span><button type="button" class="bt" data-rg="stop">Ferma</button>');
     const rb=$('#regbtn');if(rb)rb.classList.toggle('on',R.on)}
+  // il tasto in alto, su ogni pagina del master
+  function paintTop(){const top=$('.top');if(!top)return;let b=$('#regtop');
+    if(!b){b=document.createElement('button');b.id='regtop';b.type='button';b.className='bt';top.insertBefore(b,$('#lock'))}
+    const o=otherRec();b.hidden=!getKey()||R.on;b.disabled=!!o;put(b,o?'<b class="rgrec">●</b> Si registra':'<b class="rgrec">●</b> Registra');
+    b.title=o?'Si sta registrando da un altro dispositivo':'Registra la sessione di oggi; se non c’è, la crea'}
   // il pannello «Registrazione»: chiavi e voci del tavolo
   function head(){const sh=$('#ses .sh');if(!sh||$('#regbtn'))return;const b=document.createElement('button');b.className='bt';b.id='regbtn';b.type='button';b.textContent='Registrazione';sh.insertBefore(b,$('#nuova'));
     const p=document.createElement('div');p.id='regset';p.hidden=true;sh.after(p)}
   function paintSet(){head();const p=$('#regset'),b=$('#regbtn');if(!p)return;b.disabled=!getKey();b.title=getKey()?'':'Serve la parola del master';if(!getKey())p.hidden=true;if(p.hidden)return;
     if(!p.querySelector('.rgk')){p.innerHTML='<div class="rgk"><h3>Le chiavi dei servizi gratuiti</h3><p>Servono una volta sola. Restano nel quaderno del master: le leggono solo i dispositivi con la parola.</p>'+
         '<label>Groq<small>trascrive mentre giocate · <a href="https://console.groq.com/keys" target="_blank" rel="noopener">crea la chiave</a></small><input type="password" data-key="groq" autocomplete="off" spellcheck="false" placeholder="gsk_…"></label>'+
-        '<label>Google Gemini<small>scrive il riassunto, e trascrive se Groq non risponde · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">crea la chiave</a></small><input type="password" data-key="gemini" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>'+
+        '<label>Google Gemini<small>scrive la cronaca, e trascrive se Groq non risponde · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">crea la chiave</a></small><input type="password" data-key="gemini" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>'+
         '<div class="rga"><button type="button" class="bt gold" data-rg="keys">Salva le chiavi</button><span class="sv"></span></div></div>'+
-        '<div><h3>Le voci del tavolo</h3><p>Con il telefono che userete al tavolo, messo dove starà durante il gioco, fate parlare ognuno per 10 secondi con la sua voce di sempre. Servono per capire chi dice cosa.</p><div class="rvs"></div><p class="rvm"></p></div>'}
+        '<div><h3>Le voci del tavolo</h3><p>Una volta sola: con il telefono che userete al tavolo, messo dove starà, fate parlare ognuno per 10 secondi con la sua voce di sempre. Ogni correzione che fai alla trascrizione le affina.</p><div class="rvs"></div><p class="rvm"></p></div>'}
     p.querySelectorAll('[data-key]').forEach(i=>{if(document.activeElement!==i&&!i.__d)i.value=KEYS[i.dataset.key]||''});
-    put(p.querySelector('.rvs'),WHO.map(w=>{const v=VOCI[w.id],live=sampling&&sampling.who===w.id;
-      return '<div class="rvr" style="--c:'+w.c+'"><i'+(w.th?' style="background-image:url('+w.th+')"':'')+'></i><span><b>'+esc(w.n)+'</b><small>'+(v&&v.d?'registrata il '+day(v.at):'manca')+'</small></span>'+
+    put(p.querySelector('.rvs'),WHO.map(w=>{const v=VOCI[w.id],live=sampling&&sampling.who===w.id,nx=v&&v.ex?v.ex.length:0;
+      return '<div class="rvr" style="--c:'+w.c+'"><i'+(w.th?' style="background-image:url('+w.th+')"':'')+'></i><span><b>'+esc(w.n)+'</b><small>'+(v&&v.d?'registrata il '+day(v.at):'manca')+(nx?' · affinata da '+nx+(nx===1?' correzione':' correzioni'):'')+'</small></span>'+
         '<button type="button" class="bt'+(live?' live':'')+'" data-vrec="'+w.id+'"'+(sampling&&!live?' disabled':'')+'>'+(live?'Parla…':v&&v.d?'Rifai':'Registra 10 s')+'</button><button type="button" class="bt ghost" data-vplay="'+w.id+'"'+(v&&v.d?'':' disabled')+' aria-label="Ascolta la voce di '+esc(w.n)+'">▶</button></div>'}).join(''));
     const m=p.querySelector('.rvm');m.textContent=msgSet;m.hidden=!msgSet}
 
   /* ---------------- azioni ---------------- */
+  function openSes(sid){const t=$('#regtoast');if(t)t.hidden=true;if(window.__ecoOpenSes)window.__ecoOpenSes(sid);
+    setTimeout(()=>{const d=document.querySelector('.rg[data-sid="'+CSS.escape(sid)+'"] .rgdr')||document.querySelector('.rg[data-sid="'+CSS.escape(sid)+'"]');if(d)d.scrollIntoView({block:'start',behavior:'smooth'})},250)}
   document.addEventListener('click',async e=>{const t=e.target;
     if(!t.closest('#rgmenu')&&!t.closest('.rwho'))closeMenu();
+    if(t.closest('#regtop')){quick();return}
     if(t.id==='regbtn'){const p=$('#regset');p.hidden=!p.hidden;paintSet();return}
+    const op=t.closest('[data-rgopen]');if(op){openSes(op.dataset.rgopen);return}
+    if(t.closest('[data-rgx]')){const x=$('#regtoast');if(x)x.hidden=true;return}
     const rs=t.closest('[data-rset]');if(rs){const m=$('#rgmenu'),tg=m&&m.__t;closeMenu();if(tg)setWho(tg,rs.dataset.rset);return}
-    const rw=t.closest('.rwho');if(rw){$('#rgmenu')&&$('#rgmenu').__btn===rw?closeMenu():(menu(rw),$('#rgmenu').__btn=rw);return}
+    const rw=t.closest('.rwho');if(rw){const m=$('#rgmenu');if(m&&m.__btn===rw)closeMenu();else menu(rw);return}
     const pl=t.closest('[data-rply]');if(pl){const [n,s,en]=pl.dataset.rply.split(':').map(Number);playSeg(pl.closest('.rg').dataset.sid,n,s,en).catch(()=>{});return}
     const vr=t.closest('[data-vrec]');if(vr){sample(vr.dataset.vrec);return}
     const vp=t.closest('[data-vplay]');if(vp){const v=VOCI[vp.dataset.vplay];if(v&&v.d)playBlob(new Blob([b64u8(v.d)],{type:v.mime})).catch(()=>{});return}
-    const bn=t.closest('[data-bn]');if(bn){const sid=bn.closest('.rg').dataset.sid,i=+bn.dataset.bn,bz=REG[sid]&&REG[sid].bozza;if(!bz||!window.__cxDraft)return;const v=bz.nuovi[i],sel=bn.parentNode.querySelector('select');
-      const id=window.__cxDraft({t:v.nome,c:sel?sel.value:v.c,x:v.x});if(id){v.ok=true;F.setDoc(Q('reg',sid),{bozza:{nuovi:bz.nuovi}},{merge:true}).catch(()=>{});paintSes(sid)}return}
     const b=t.closest('[data-rg]');if(!b)return;const a=b.dataset.rg,box=b.closest('.rg'),sid=box?box.dataset.sid:R.sid;
     if(a==='keys'){const p=$('#regset'),o={at:Date.now()};p.querySelectorAll('[data-key]').forEach(i=>{o[i.dataset.key]=i.value.trim();i.__d=0});const sv=p.querySelector('.rgk .sv');sv.textContent='…';
       F.setDoc(Q('meta','reg'),o,{merge:true}).then(()=>{sv.textContent='salvate'}).catch(()=>{sv.textContent='non salvate'});if(o.groq){noGroq=false;LS.s('eco-reg-nogroq','0')}return}
@@ -431,27 +551,23 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
     if(a==='sum')return summarize(sid);
     if(a==='open'){const u=ui(sid);u.open=!u.open;paintSes(sid);return}
     if(a==='copy')return copyChat(sid);
-    if(a==='txt')return download(sid,text(sid),'trascrizione');
+    if(a==='txt')return download(new Blob([text(sid)],{type:'text/plain;charset=utf-8'}),sesName(sid)+' - trascrizione.txt');
+    if(a==='ogg')return fullAudio(sid);
     if(a==='del'){if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma: l’audio non si recupera';setTimeout(()=>{b.classList.remove('armed');b.textContent='Cancella l’audio'},4000);return}return dropAudio(sid)}
-    if(a==='use'||a==='add'){const art=box.closest('.ss'),rs2=art&&art.querySelector('.rs'),tx=box.querySelector('.rgtx'),ti=box.querySelector('.rgti');if(!rs2||!tx)return;
-      if(a==='use'&&rs2.value.trim()&&!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma: sostituisce il riassunto';setTimeout(()=>{b.classList.remove('armed');b.textContent='Metti nel riassunto'},4000);return}
-      rs2.value=a==='add'&&rs2.value.trim()?rs2.value.replace(/\s+$/,'')+'\n\n'+tx.value.trim():tx.value.trim();
-      const tt=art.querySelector('.tt'),x=ses(sid);if(tt&&ti&&ti.value.trim()&&(!tt.value.trim()||/^Sessione \d+$/.test(tt.value.trim())||tt.value.trim()===('Sessione '+(x.n||''))))tt.value=ti.value.trim();
-      rs2.dispatchEvent(new Event('input',{bubbles:true}));const sv=box.querySelector('.rga .sv');if(sv)sv.textContent='messo nel riassunto';rs2.scrollIntoView({block:'center',behavior:'smooth'});return}
-    if(a==='notes'){const bz=REG[sid]&&REG[sid].bozza;if(!bz||!window.__cxNote)return;let k=0;
-      for(const c of box.querySelectorAll('[data-bv]:checked:not(:disabled)')){const v=bz.voci[+c.dataset.bv],id=window.__cxFind&&window.__cxFind(v.voce);if(!id)continue;
-        try{await window.__cxNote(id,sid,v.appunto);v.ok=true;k++}catch(x){}}
-      if(k)F.setDoc(Q('reg',sid),{bozza:{voci:bz.voci}},{merge:true}).catch(()=>{});ui(sid).msg=k===1?'Aggiunto un appunto al Codex.':k?'Aggiunti '+k+' appunti al Codex.':'Nessun appunto scelto.';paintSes(sid);return}
+    if(a==='pub')return publish(sid,box,b);
+    if(a==='add'){const art=box.closest('.ss'),rs2=art&&art.querySelector('.rs'),tx=box.querySelector('.rgtx');if(!rs2||!tx)return;
+      rs2.value=rs2.value.trim()?rs2.value.replace(/\s+$/,'')+'\n\n'+tx.value.trim():tx.value.trim();rs2.dispatchEvent(new Event('input',{bubbles:true}));
+      const sv=box.querySelector('.rga .sv');if(sv)sv.textContent='aggiunta in fondo al riassunto';return}
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#rgmenu')){const b=$('#rgmenu').__btn;closeMenu();if(b)b.focus()}});
   document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('#regset [data-key]')){t.__d=1;return}
     if(!t.closest||!t.closest('.rgdr'))return;const sid=t.closest('.rg').dataset.sid;
     if(t.matches('.rgtx')){t.style.height='auto';t.style.height=Math.max(240,t.scrollHeight+2)+'px'}
     if(t.matches('.rgtx,.rgti')){dr[sid]=1;clearTimeout(drT[sid]);drT[sid]=setTimeout(()=>{const box=t.closest('.rg'),bz=REG[sid]&&REG[sid].bozza;if(!bz)return;
-      bz.riassunto=box.querySelector('.rgtx').value;bz.titolo=box.querySelector('.rgti').value;F.setDoc(Q('reg',sid),{bozza:{riassunto:bz.riassunto,titolo:bz.titolo}},{merge:true}).then(()=>{dr[sid]=0}).catch(()=>{})},800)}});
+      bz.riassunto=box.querySelector('.rgtx').value;bz.titolo=box.querySelector('.rgti').value;bz.ed=true;F.setDoc(Q('reg',sid),{bozza:{riassunto:bz.riassunto,titolo:bz.titolo,ed:true}},{merge:true}).then(()=>{dr[sid]=0}).catch(()=>{})},800)}});
   document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-bnc]');if(!s)return;const sid=s.closest('.rg').dataset.sid,bz=REG[sid]&&REG[sid].bozza;if(bz&&bz.nuovi[+s.dataset.bnc])bz.nuovi[+s.dataset.bnc].c=s.value});
   addEventListener('online',()=>pump());
 
-  onKey(listen);listen();head();
+  onKey(listen);listen();head();paintTop();
   window.__reg={fill,drop};
 }
