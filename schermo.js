@@ -4,6 +4,7 @@
 import {ready,table} from './sync.js';
 import {plain} from './codex.js';
 import {left} from './scena.js';
+import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js';
 const PG=window.PG||[],$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}},d(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -33,8 +34,14 @@ function next(){const it=Q.shift();if(!it){busy=false;return}busy=true;const el=
 const fxScene=(t,s)=>fx((s?'<small>'+esc(s)+'</small>':'')+'<b>'+esc(t)+'</b><i></i>','fx-scene',4200);
 const fxBig=(t,s,c)=>fx('<b>'+esc(t)+'</b>'+(s?'<small>'+esc(s)+'</small>':''),'fx-big '+(c||''),2900);
 const fxCrit=(n,l)=>fx('<b>'+n+'</b><small>'+esc(l)+'</small>','fx-crit '+(n===20?'hi':'lo'),2300);
-function fxTurn(e){const p=e.id.startsWith('pg:')&&pgOf(e.id.slice(3)),al=e.id.startsWith('al:');
-  fx('<div class="band"></div>'+(p?'<div class="face" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></div>':'<div class="medal"><b>'+esc(ini(e.n))+'</b></div>')+'<div class="tx"><small>'+(p?'Tocca a':al?'Tocca all’alleato':'Tocca al nemico')+'</small><b>'+esc(p?p.short:e.n)+'</b></div>','fx-turn'+(p?'':al?' al':' en'),1900,'--c:'+(p?p.accent:al?'#4f9e6b':'#c4473a'))}
+// le condizioni di chi combatte: per i personaggi quelle della scheda, per gli altri quelle messe dal master
+function condList(e){const out=[],cd=e.cd||[];
+  if(e.id.startsWith('pg:')){const d=PGD[e.id.slice(3)],s=d&&d.sum||{};(s.cond||[]).forEach(c=>out.push({c,x:cd.find(x=>x.c===c)}));if(s.exh)out.push({c:'Indebolimento '+s.exh});
+    if(s.conc)out.push({c:'Concentrazione',l:s.conc});cd.filter(x=>!SHEET.has(x.c)&&!(x.c==='Concentrazione'&&s.conc)).forEach(x=>out.push({c:x.c,x,l:x.src}))}
+  else cd.forEach(x=>out.push({c:x.c,x,l:x.src}));return out}
+const nameOfId=id=>{const e=FT&&(FT.order||[]).find(x=>x.id===id),p=id&&id.startsWith('pg:')&&pgOf(id.slice(3));return p?p.short:e?e.n:'?'};
+function fxTurn(e){const p=e.id.startsWith('pg:')&&pgOf(e.id.slice(3)),al=e.id.startsWith('al:'),cs=condList(e).map(o=>o.c);
+  fx('<div class="band"></div>'+(p?'<div class="face" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></div>':'<div class="medal"><b>'+esc(ini(e.n))+'</b></div>')+'<div class="tx"><small>'+(p?'Tocca a':al?'Tocca all’alleato':'Tocca al nemico')+'</small><b>'+esc(p?p.short:e.n)+'</b>'+(cs.length?'<i class="cnds">'+cs.map(c=>'<span style="--k:'+colOf(c)+'">'+icon(c,22)+esc(c)+'</span>').join('')+'</i>':'')+'</div>','fx-turn'+(p?'':al?' al':' en'),1900,'--c:'+(p?p.accent:al?'#4f9e6b':'#c4473a'))}
 let noteT=0;function note(html){const n=$('#note');n.innerHTML=html;n.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>{n.hidden=true},9000)}
 window.__regNote=note;
 
@@ -131,13 +138,26 @@ function roll(id,t){const p=pgOf(id);if(!p)return;const box=$('#rolls'),n20=t.n=
 function drawTl(){const tl=$('#tl'),o=FT&&FT.on&&FT.order||[];if(!o.length){tl.hidden=true;return}tl.hidden=false;
   tl.querySelector('.rd').textContent='Round '+(FT.round||1);const t=Math.min(FT.turn||0,o.length-1),fit=Math.max(4,Math.min(9,Math.floor((innerWidth-240)/84))),rot=o.slice(t).concat(o.slice(0,t)).slice(0,fit);
   const h=rot.map((e,i)=>{const p=e.id.startsWith('pg:')&&pgOf(e.id.slice(3)),sd=side(e),ko=e.st==='ko';
-    return '<li class="'+sd+(i===0?' cur':'')+(ko?' ko':'')+'" style="--c:'+SIDE_C[sd]+'"><div class="av"'+(p?' style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"':'')+'>'+(p?'':'<b>'+esc(ini(e.n))+'</b>')+'</div><div class="nm">'+esc(p?p.short:e.n)+'</div>'+(!p&&e.st?'<span class="sv s-'+e.st+'">'+stName(e)+'</span>':'')+'</li>'}).join('');
+    return '<li data-id="'+esc(e.id)+'" class="'+sd+(i===0?' cur':'')+(ko?' ko':'')+'" style="--c:'+SIDE_C[sd]+'"><div class="av"'+(p?' style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"':'')+'>'+(p?'':'<b>'+esc(ini(e.n))+'</b>')+'</div><div class="nm">'+esc(p?p.short:e.n)+'</div>'+(!p&&e.st?'<span class="sv s-'+e.st+'">'+stName(e)+'</span>':'')+ciHTML(e)+'</li>'}).join('');
   const ol=tl.querySelector('ol');if(ol.__h!==h){ol.__h=h;ol.innerHTML=h}}
+function ciHTML(e){const L=condList(e);if(!L.length)return '';const sh=L.slice(0,4);
+  return '<div class="ci">'+sh.map(o=>'<i style="--k:'+colOf(o.c)+'" title="'+esc(o.c)+'">'+icon(o.c,15)+'</i>').join('')+(L.length>4?'<i class="more">+'+(L.length-4)+'</i>':'')+'</div>'}
+// toccando qualcuno nell'ordine dei turni: le sue condizioni, con la regola in breve
+let tlpT=0;function tlPop(id){const e=FT&&(FT.order||[]).find(x=>x.id===id),box=$('#tlp');if(!e){box.hidden=true;return}const L=condList(e),nm=nameOfId(id);
+  box.innerHTML='<b class="tn">'+esc(nm)+'</b>'+(L.length?L.map(o=>{const r=RULE[o.c]||(/^Indebolimento/.test(o.c)?'Livello di indebolimento dalla scheda.':''),du=o.x?durTxt(o.x,nameOfId,false):'';
+    return '<div class="tc" style="--k:'+colOf(o.c)+'"><i>'+icon(o.c,20)+'</i><div><b>'+esc(o.c)+(o.l?' <small>'+esc(o.l)+'</small>':'')+'</b>'+(r?'<p>'+esc(r)+'</p>':'')+(du?'<p class="du">'+esc(du)+'</p>':'')+'</div></div>'}).join(''):'<p class="none">Nessuna condizione.</p>');
+  const tb=$('#tl').getBoundingClientRect();box.style.top=Math.round(tb.bottom+12)+'px';box.hidden=false;box.classList.remove('in');void box.offsetWidth;box.classList.add('in');clearTimeout(tlpT);tlpT=setTimeout(()=>{box.hidden=true},9000)}
+// cosa cambia nelle condizioni mentre si combatte finisce anche nella colonna dei tiri
+let condSeen=null;function condFeed(){if(!FT||!FT.on){condSeen=null;return}const now={};(FT.order||[]).forEach(e=>{now[e.id]=new Set(condList(e).map(o=>o.c))});
+  if(condSeen)Object.keys(now).forEach(id=>{const was=condSeen[id];if(!was)return;now[id].forEach(c=>{if(!was.has(c))feedCond(id,c,true)});was.forEach(c=>{if(!now[id].has(c))feedCond(id,c,false)})});condSeen=now}
+function feedCond(id,c,on){if(/^Indebolimento/.test(c))return;const box=$('#rolls'),el=document.createElement('div');el.className='rl win cn'+(on?'':' off');el.style.setProperty('--c',colOf(c));
+  el.innerHTML='<i class="ic">'+icon(c,24)+'</i><div><b>'+esc(nameOfId(id))+'</b><span>'+(on?esc(c):esc(c)+' termina')+'</span></div><em></em>';
+  box.appendChild(el);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>el.classList.add('old'),24000);setTimeout(()=>el.remove(),25000)}
 function onFight(ft){const was=prevFT&&prevFT.on,is=ft&&ft.on;
   if(seen.ft){if(is&&!was)fxBig('Scontro!','Tirate l’iniziativa','war');
     else if(!is&&was){const en=(prevFT.order||[]).filter(x=>x.id.startsWith('np:')),win=en.length>0&&en.every(x=>x.st==='ko');fxBig(win?'Vittoria':'Fine dello scontro','Al round '+(prevFT.round||1),win?'vit':'')}
     else if(is&&was&&ft.order&&ft.order[ft.turn]&&(prevFT.round!==ft.round||prevFT.turn!==ft.turn))fxTurn(ft.order[ft.turn])}
-  seen.ft=1;FT=ft;prevFT=ft?JSON.parse(JSON.stringify(ft)):null;drawTl();drawParty()}
+  seen.ft=1;FT=ft;prevFT=ft?JSON.parse(JSON.stringify(ft)):null;drawTl();drawParty();condFeed()}
 
 /* ---------------- avvio, riassunto, impostazioni ---------------- */
 function drawStart(){const cur=sesNow(),n=cur?cur.n:Math.max(0,...Object.values(SES).map(s=>s.n||0))+1;
@@ -160,6 +180,8 @@ function drawMenu(){const m=$('#menu .mb'),s=window.__reg&&window.__reg.state(),
 document.addEventListener('click',async e=>{const t=e.target;
   if(document.body.classList.contains('clean')&&!t.closest('#menu,#start,#recap')){document.body.classList.remove('clean');return}
   if(t.closest('#where')){document.body.classList.add('clean');return}
+  const li=t.closest('#tl li[data-id]');if(li){tlPop(li.dataset.id);return}
+  if(t.closest('#tlp')){$('#tlp').hidden=true;return}
   if(t.closest('#npc')){if(PN&&PN.on&&PN.img){lz=true;drawZoom()}return}
   if(t.closest('#zoom')){lz=false;revealUntil=0;if(PN&&PN.z)zShut=String(PN.at);drawZoom();return}
   if(t.id==='go'){try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){}play();showRecap(sesPrev());return}
@@ -188,7 +210,7 @@ drawScene();drawStart();drawParty();
 const resume=LS.g(KON)===ymd(new Date());if(resume)$('#start').hidden=true;
 ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'tavoli',table,...p),C=(...p)=>F.collection(db,'tavoli',table,...p);
   F.onSnapshot(C('sessioni'),q=>{for(const k in SES)delete SES[k];q.docs.forEach(d=>{SES[d.id]=Object.assign({id:d.id},d.data())});drawStart()},()=>{});
-  F.onSnapshot(C('pg'),q=>{q.docs.forEach(d=>{const o=d.data();PGD[d.id]=o;const t=o.tiro;if(t&&t.at>T0&&rollsSeen[d.id]!==t.at){rollsSeen[d.id]=t.at;roll(d.id,t)}});drawParty()},()=>{});
+  F.onSnapshot(C('pg'),q=>{q.docs.forEach(d=>{const o=d.data();PGD[d.id]=o;const t=o.tiro;if(t&&t.at>T0&&rollsSeen[d.id]!==t.at){rollsSeen[d.id]=t.at;roll(d.id,t)}});drawParty();if(FT&&FT.on){drawTl();condFeed()}},()=>{});
   F.onSnapshot(D('scontro','stato'),s=>onFight(s.exists()?s.data():null),()=>{});
   F.onSnapshot(D('stato','scena'),d=>{const o=d.exists()?d.data():null,old=SC;SC=o;drawScene();
     if(seen.sc&&o&&o.t&&(!old||old.at!==o.at))fxScene(o.t,o.s);seen.sc=1},()=>{});

@@ -60,7 +60,7 @@ export function start({F,db,code,dev,E,LS}){
   const keepDone=()=>LS.s('eco-ans-'+code,JSON.stringify([...done].slice(-80)));
   const keepSeen=()=>LS.s('eco-msg-'+code+'-'+me,JSON.stringify([...seenM].slice(-200)));
   const AB={};E.AB.forEach(a=>{AB[a[0]]=a[1]});
-  const what=r=>r.t==='save'?'Tiro salvezza su '+(AB[r.ab]||''):r.t==='skill'?r.sk:r.t==='check'?'Prova di '+(AB[r.ab]||''):'Iniziativa';
+  const what=r=>(r.t==='save'?'Tiro salvezza su '+(AB[r.ab]||''):r.t==='skill'?r.sk:r.t==='check'?'Prova di '+(AB[r.ab]||''):'Iniziativa')+(r.why?' · '+r.why:'');
   // ogni tiro arriva allo schermo del tavolo; i 20 e gli 1 naturali hanno il loro momento
   const crit=n=>{const o=document.getElementById('crit');if(o)o.remove();const c=document.createElement('div');c.id='crit';c.className=n===20?'hi':'lo';c.setAttribute('aria-hidden','true');
     c.innerHTML='<b>'+n+'</b><small>'+(n===20?'20 naturale':'1 naturale')+'</small>';document.body.appendChild(c);setTimeout(()=>c.remove(),1700);vib(n===20?[30,30,30,30,140]:[180])};
@@ -104,6 +104,15 @@ export function start({F,db,code,dev,E,LS}){
     const k=stato&&stato.on?stato.round+':'+stato.turn:'';
     const mine=stato&&stato.on&&stato.order&&stato.order[stato.turn]&&stato.order[stato.turn].id==='pg:'+me;
     if(mine&&k!==lastTurn){vib([90,60,90,60,160]);if(Date.now()-(stato.at||0)<30000)cutin(stato.round)}lastTurn=mine?k:'';draw()},()=>{});
+
+  // --- condizioni messe o tolte dal master: si accendono e si spengono sulla scheda, con i loro effetti
+  const fxDone=new Set();try{JSON.parse(LS.g('eco-eff-'+code)||'[]').forEach(x=>fxDone.add(x))}catch(e){}
+  F.onSnapshot(F.collection(db,'tavoli',code,'effetti'),q=>{let any=false;
+    q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.pg===me&&!fxDone.has(x.id)&&Date.now()-(x.at||0)<6*3600e3).sort((a,b)=>a.at-b.at).forEach(x=>{
+      fxDone.add(x.id);any=true;const S=E.S?E.S():null;if(!S)return;
+      if(x.c==='Concentrazione'){if(!x.on&&S.conc)E.ACT.conc('')}
+      else if(!!x.on!==!!(S.cond||{})[x.c])E.ACT.cond(x.c)});
+    if(any){LS.s('eco-eff-'+code,JSON.stringify([...fxDone].slice(-120)));vib([60,40,60])}},()=>{});
 
   // --- messaggi dal master: a tutti, oppure riservati a questo personaggio
   const mview=src=>{const v=document.createElement('div');v.id='mview';v.innerHTML='<img alt="">';v.querySelector('img').src=src;v.addEventListener('click',()=>v.remove());document.body.appendChild(v)};
