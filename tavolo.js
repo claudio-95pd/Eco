@@ -121,11 +121,18 @@ export function start({F,db,code,dev,E,LS}){
     const before=new Set(reqs.map(r=>r.id));
     reqs=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>(r.a||[]).indexOf(me)>=0&&Date.now()-(r.at||0)<30*60e3).sort((a,b)=>b.at-a.at);
     if(reqs.some(r=>!before.has(r.id)&&!done.has(r.id))){vib([70,50,70]);snd('avviso')}draw()},()=>{});
+  // la scheda segue lo scontro del tavolo: entra in scontro, scala gli effetti a ogni tuo turno, ne esce quando il master lo chiude.
+  // All'inizio dello scontro e del tuo turno si apre la scheda Scontro, se eri sulla Scheda o sulla Storia
+  let fightOn=null;const toFight=()=>{const t=E.S().tab;if((t==='scheda'||t==='storia')&&E.tab)E.tab('scontro')};
   F.onSnapshot(F.doc(db,'tavoli',code,'scontro','stato'),s=>{
     stato=s.exists()?s.data():null;
-    const k=stato&&stato.on?stato.round+':'+stato.turn:'';
-    const mine=stato&&stato.on&&stato.order&&stato.order[stato.turn]&&stato.order[stato.turn].id==='pg:'+me;
-    if(mine&&k!==lastTurn){vib([90,60,90,60,160]);if(Date.now()-(stato.at||0)<30000){cutin(stato.round);snd('turno')}}lastTurn=mine?k:'';draw()},()=>{});
+    const on=!!(stato&&stato.on),inIt=on&&(stato.order||[]).some(x=>x.id==='pg:'+me);
+    const k=on?stato.round+':'+stato.turn:'';
+    const mine=on&&stato.order&&stato.order[stato.turn]&&stato.order[stato.turn].id==='pg:'+me;
+    if(E.combat){if(inIt&&fightOn!==true){E.combat('start',stato.round);if(fightOn===false||Date.now()-(stato.at||0)<60000)toFight()}
+      else if(!on&&(fightOn===true||(fightOn===null&&E.S().table)))E.combat('end')}
+    if(mine&&k!==lastTurn){if(E.combat)E.combat('turn',stato.round);vib([90,60,90,60,160]);if(Date.now()-(stato.at||0)<30000){cutin(stato.round);snd('turno');toFight()}}
+    fightOn=inIt?true:on?fightOn:false;lastTurn=mine?k:'';draw()},()=>{});
 
   // --- condizioni messe o tolte dal master: si accendono e si spengono sulla scheda, con i loro effetti
   const fxDone=new Set();try{JSON.parse(LS.g('eco-eff-'+code)||'[]').forEach(x=>fxDone.add(x))}catch(e){}

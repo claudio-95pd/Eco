@@ -476,7 +476,7 @@ function restNow(v){
   D.slots.forEach(s=>{if(s.rest==='short'&&usedSlot(s)){S.slots[s.id]=0;notes.push(s.n)}});
   const ended=[];for(const id in S.fx){const f=S.fx[id],d=FX[id];if(d.toggle||(f.r!=null&&f.r<=600)){ended.push(d.n);if(f.own&&f.conc){S.conc='';S.concR=null}delete S.fx[id]}}
   if(S.conc&&(S.concR==null||S.concR<=600)){ended.push(S.conc);S.conc='';S.concR=null}
-  S.round=0;S.mark=-1;S.restAt=Date.now();S.restBonus=!!C.restBonus;
+  S.round=0;S.mark=-1;S.table=0;S.restAt=Date.now();S.restBonus=!!C.restBonus;
   soft();const left=D.L-Math.min(S.hd,D.L);
   const s=[notes.length?'recuperi: '+notes.join(', '):'',ended.length?'terminano: '+ended.join(', '):'',C.restBonus&&left?'il primo Dado Vita: '+C.restBonus(D).map(x=>x[0]+' +'+x[1]).join(', '):''].filter(Boolean).join('<br>');
   say({rows:[{big:'☾',cls:'acc',l:'Riposo breve',s:s||'un’ora di sosta'}],btns:(left?[{t:'Spendi un Dado Vita · '+left,a:'hd',cls:'acc'}]:[]).concat([{t:'Annulla',a:'undo'}]),ms:14000});
@@ -484,28 +484,41 @@ function restNow(v){
  }else{
   D.res.forEach(r=>{if(r.rest!=='none')S.res[r.id]=0});
   S.slots={};S.hd=Math.max(0,Math.min(S.hd,D.L)-Math.max(1,Math.floor(D.L/2)));
-  S.fx={};S.conc='';S.concR=null;S.cond={};S.ko=false;S.stable=false;S.ds=[0,0];S.round=0;S.mark=-1;S.thp=0;S.fear=false;S.restBonus=false;
+  S.fx={};S.conc='';S.concR=null;S.cond={};S.ko=false;S.stable=false;S.ds=[0,0];S.round=0;S.mark=-1;S.table=0;S.thp=0;S.fear=false;S.restBonus=false;
   if(S.exh>0)S.exh--;derive();S.hp=D.hpMax;soft();
   say({rows:[{big:'☀',cls:'acc',l:'Riposo lungo',s:'punti ferita, slot e risorse al massimo · Dadi Vita recuperati: '+Math.max(1,Math.floor(D.L/2))+(S.exh?' · indebolimento '+S.exh:'')}],btns:[{t:'Annulla',a:'undo'}],ms:5000});
   emit('rest',{long:true});
  }
 }
+// k round passati: gli effetti a tempo scalano, la concentrazione pure, Eroismo ridà i PF temporanei
+function roundTick(k,notes){
+ for(const id in S.fx){const f=S.fx[id];if(f.r!=null){f.r-=k;if(f.r<=0){notes.push(FX[id].n+' termina');if(f.own&&f.conc&&S.conc){S.conc='';S.concR=null}delete S.fx[id]}}}
+ if(S.conc&&S.concR!=null){S.concR-=k;if(S.concR<=0){notes.push(S.conc+' termina');endConc()}}
+ if(on('hero')){const val=S.fx.hero.own?Math.max(1,D.m[C.cast]):FX.hero.thp;if(val>S.thp){S.thp=val;notes.push('Eroismo: '+val+' PF temporanei')}}}
+// fine dello scontro: si chiudono gli effetti che durano un minuto o meno
+function fightEnd(notes){S.round=0;S.mark=-1;S.table=0;
+ for(const id in S.fx){const f=S.fx[id],d=FX[id];if(d.toggle||(f.r!=null&&f.r<=10)){notes.push(d.n);if(f.own&&f.conc&&S.conc){S.conc='';S.concR=null}delete S.fx[id]}}
+ if(S.conc&&S.concR!=null&&S.concR<=10){notes.push(S.conc);S.conc='';S.concR=null}}
 ACT.round=v=>{
  if(v==='start'){commit();S.round=1;S.mark=-1;soft();test({k:'init',ab:'des',b:D.m.des,l:'Iniziativa · round 1'});emit('round',{n:1});return}
  commit();const notes=[];
  if(v==='next'){
-  S.round++;
-  for(const id in S.fx){const f=S.fx[id];if(f.r!=null){f.r--;if(f.r<=0){notes.push(FX[id].n+' termina');if(f.own&&f.conc&&S.conc){S.conc='';S.concR=null}delete S.fx[id]}}}
-  if(S.conc&&S.concR!=null){S.concR--;if(S.concR<=0){notes.push(S.conc+' termina');endConc()}}
-  if(on('hero')){const val=S.fx.hero.own?Math.max(1,D.m[C.cast]):FX.hero.thp;if(val>S.thp){S.thp=val;notes.push('Eroismo: '+val+' PF temporanei')}}
+  S.round++;roundTick(1,notes);
   soft();say({rows:[{big:S.round,cls:'acc',l:'Round '+S.round,s:notes.join(' · ')||'tocca a te'}],btns:[{t:'Annulla',a:'undo'}],ms:3200});emit('round',{n:S.round});
  }else{
-  S.round=0;S.mark=-1;
-  for(const id in S.fx){const f=S.fx[id],d=FX[id];if(d.toggle||(f.r!=null&&f.r<=10)){notes.push(d.n);if(f.own&&f.conc&&S.conc){S.conc='';S.concR=null}delete S.fx[id]}}
-  if(S.conc&&S.concR!=null&&S.concR<=10){notes.push(S.conc);S.conc='';S.concR=null}
+  fightEnd(notes);
   soft();say({rows:[{big:'—',l:'Fine dello scontro',s:notes.length?'terminano: '+notes.join(', '):'nessun effetto da chiudere'}],btns:[{t:'Annulla',a:'undo'}],ms:3200});
  }
 };
+// lo scontro del tavolo (tavolo.js): la scheda segue i round del master senza tirare di nuovo l'iniziativa.
+// 'start' quando lo scontro comincia, 'turn' all'inizio di ogni turno del personaggio, 'end' quando il master lo chiude
+function tableCombat(v,n){n=Math.max(1,n|0);
+ if(v==='start'){if(S.round&&S.table)return;S.round=n;S.mark=-1;S.table=1;soft();return}
+ if(v==='turn'){if(!S.round||!S.table){S.round=n;S.mark=-1;S.table=1;soft();return}if(n<=S.round)return;
+  commit();const notes=[];roundTick(n-S.round,notes);S.round=n;soft();emit('round',{n:n});
+  if(notes.length)say({rows:[{big:n,cls:'acc',l:'Round '+n,s:notes.join(' · ')}],btns:[{t:'Annulla',a:'undo'}],ms:4200});return}
+ if(v==='end'){if(!S.round)return;commit();const notes=[];fightEnd(notes);soft();
+  if(notes.length)say({rows:[{big:'—',l:'Fine dello scontro',s:'terminano: '+notes.join(', ')}],btns:[{t:'Annulla',a:'undo'}],ms:3600})}}
 ACT.level=v=>{
  const L=+v;if(L===S.L)return;commit();const old=D.hpMax;S.L=L;derive();
  if(D.hpMax>old)S.hp=Math.min(D.hpMax,S.hp+(D.hpMax-old));
@@ -611,7 +624,7 @@ function rScontro(){
  const ids=C.fxShow(D.L).filter(id=>FX[id]);
  const chips=ids.map(id=>{const f=S.fx[id];const r=f&&S.round&&f.r!=null&&f.r<=100?'<i>'+f.r+'</i>':'';return '<button class="chip'+(f?' on':'')+(f&&f.own&&f.conc?' own':'')+'" data-a="fx" data-v="'+id+'">'+FX[id].n+r+'</button>'}).join('');
  const concL=S.conc?'<div class="conc"><span>Concentrazione<b>'+S.conc+(S.round&&S.concR!=null&&S.concR<=100?' · '+S.concR+' round':'')+'</b></span><button class="btn sm" data-a="conc" data-v="">Interrompi</button></div>':'';
- const ctl=S.round?'<div class="duo"><button class="btn acc" data-a="round" data-v="next">Nuovo turno</button><button class="btn" data-a="round" data-v="end">Fine scontro</button></div>':'<button class="btn acc wide" data-a="round" data-v="start">Inizia lo scontro · iniziativa '+sg(D.m.des)+'</button>';
+ const ctl=S.round&&S.table?'<p class="note" style="margin-top:0">I round li segna il master: gli effetti scalano da soli all’inizio di ogni tuo turno.</p>':S.round?'<div class="duo"><button class="btn acc" data-a="round" data-v="next">Nuovo turno</button><button class="btn" data-a="round" data-v="end">Fine scontro</button></div>':'<button class="btn acc wide" data-a="round" data-v="start">Inizia lo scontro · iniziativa '+sg(D.m.des)+'</button>';
  h+=card(S.round?'Round '+S.round:'Scontro',ctl+concL+'<div class="chips">'+chips+'</div>',{cls:'turn'});
  if(C.calc)h+=calcCard();
  h+=card('Attacchi',D.atk.map(atkRow).join(''));
@@ -757,5 +770,5 @@ function askRoll(o){derive();let s=null;
  else if(o.t==='init')s={k:'init',ab:'des',b:D.m.des,l:'Iniziativa'};
  if(s)test(s);return !!s}
 function syncStress(n){n=Math.max(0,Math.floor(+n||0));if(n===(S.stress||0))return;commit();S.stress=n;soft();say({rows:[{big:n,cls:n?'lo':'',l:'Punti Stress'}],ms:3200})}
-window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,rest:v=>restNow(v==='long'?'long':'short'),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,AB:AB,SK:SK};
+window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,rest:v=>restNow(v==='long'?'long':'short'),combat:tableCombat,tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,AB:AB,SK:SK};
 })();

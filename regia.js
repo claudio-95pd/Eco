@@ -196,6 +196,8 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(i)o=dropIn(o,id,i,push);
     if(id.startsWith('pg:')){if(SHEET.has(c)&&!push.some(p=>p[1]===c))push.push([id.slice(3),c,false]);if(c==='Concentrazione'){push.push([id.slice(3),c,false]);o=dropLinked(o,id,push)}}
     commit(o,stato.pend||[],{});pushAll(push)}
+  // al tavolo: chi ha la scheda aperta da meno di dieci minuti (se nessuno, tutti: si sta provando)
+  const present=()=>{const h=PG.filter(p=>pg[p.id]&&pg[p.id].seen&&Date.now()-pg[p.id].seen<10*60e3);return h.length?h:PG};
   function fight(){
     const k=getKey();let h='<div class="pan">';
     if(stato&&stato.on){const o=stato.order||[];
@@ -205,10 +207,11 @@ export function start({F,db,table,PG,getKey,onKey}){
         else{const n=hpOf(e);if(n){sub=Math.max(0,n.hp)+' / '+n.hpM+' PF'+(n.ca?' · CA '+n.ca:'')}else if(!k)sub='i punti ferita si vedono con la parola del master'}
         const dead=!isPg&&hpOf(e)&&hpOf(e).hp<=0;
         h+='<div class="tr f-'+(isPg?'pg':isAl?'al':'en')+(i===stato.turn?' cur':'')+(dead?' dead':'')+'"><input type="number" value="'+(e.ini==null?'':e.ini)+'" data-ini="'+esc(e.id)+'" data-f="ini:'+esc(e.id)+'" aria-label="Iniziativa di '+esc(e.n)+'"><div class="nm"><b>'+esc(e.n)+(isPg?'':'<span class="tag">'+(isAl?'alleato':'nemico')+'</span>')+'</b>'+(sub?'<small class="'+cls.trim()+'">'+esc(sub)+'</small>':'')+chips(e)+'</div>';
-        if(!isPg&&k)h+='<div class="hp"><input type="number" min="1" placeholder="PF" data-hpv="'+esc(e.id)+'" data-f="hpv:'+esc(e.id)+'" aria-label="Punti ferita"><button class="bt" data-dmg="'+esc(e.id)+'" type="button">Danno</button><button class="bt ghost" data-heal="'+esc(e.id)+'" type="button">Cura</button></div>';
+        if(!isPg&&k)h+='<div class="hp"><input type="number" min="1" placeholder="Quanti" data-hpv="'+esc(e.id)+'" data-f="hpv:'+esc(e.id)+'" aria-label="Punti ferita"><button class="bt" data-dmg="'+esc(e.id)+'" type="button">Danno</button><button class="bt ghost" data-heal="'+esc(e.id)+'" type="button">Cura</button></div>';
         else h+='<span></span>';
         h+='<div class="act"><button class="cnd'+(comp&&comp.row===e.id?' on':'')+'" data-cnd="'+esc(e.id)+'" type="button">Condizione</button>'+(isPg?'':'<button class="sw" data-sw="'+esc(e.id)+'" type="button" title="'+(isAl?'Passa con i nemici':'Passa con gli alleati')+'">'+(isAl?'→ nemici':'→ alleati')+'</button>')+'<button class="x" data-rm="'+esc(e.id)+'" aria-label="Togli '+esc(e.n)+'" type="button">✕</button></div></div>';if(comp&&comp.row===e.id)h+=compHTML()});
-      h+='</div>'}
+      h+='</div>';const out=PG.filter(p=>!o.some(e=>e.id==='pg:'+p.id));
+      if(out.length)h+='<div class="fz">'+out.map(p=>'<button class="bt ghost" type="button" data-addpg="'+p.id+'">+ '+esc(p.short)+'</button>').join('')+'</div>'}
     else h+='<h3>Scontro</h3><p class="note">Aggiungi nemici e alleati, poi inizia: ai giocatori arriva la richiesta dell’iniziativa e l’ordine si compone da solo.</p>';
     const al=side==='al';
     h+='<div class="frm"><span class="ck side np'+(al?'':' on')+'" data-side="np">Nemici</span><span class="ck side al'+(al?' on':'')+'" data-side="al">Alleati</span><input class="grow" data-f="nn" list="cxnomi" placeholder="'+(al?'Alleato':'Nemico')+'" aria-label="'+(al?'Nome dell’alleato':'Nome del nemico')+'"><input type="number" data-f="np" placeholder="PF" min="1"><input type="number" data-f="nc" placeholder="CA" min="1"><input type="number" data-f="ni" placeholder="Iniz. +" aria-label="Modificatore di iniziativa"><input type="number" data-f="nq" placeholder="Quanti" min="1" max="12"><button class="bt" id="addn" type="button">Aggiungi</button>'+(stato&&stato.on?'':'<button class="bt gold" id="via" type="button">Inizia lo scontro</button>')+'</div>';
@@ -319,10 +322,12 @@ export function start({F,db,table,PG,getKey,onKey}){
       for(let i=0;i<q;i++){const id=side+':'+rid(),n=q>1?nm+' '+(i+1):nm;o.push({id,n,ini:1+Math.floor(Math.random()*20)+mod,st:hp?'ok':''});if(hp)saveNem(id.slice(3),{hp,hpM:hp,ca})}
       ['nn','np','nc','ni','nq'].forEach(f=>{R.querySelector('[data-f="'+f+'"]').value=''});
       setOrder(o,stato&&stato.on?undefined:{on:false});return}
-    if(t.id==='via'){const o=(stato&&stato.order||[]).filter(x=>!x.id.startsWith('pg:'));
-      PG.forEach(p=>{const s=pg[p.id]&&pg[p.id].sum,ok=s&&s.ini&&Date.now()-s.ini.t<20*60e3;o.push({id:'pg:'+p.id,n:p.short,ini:ok?parseInt(s.ini.v,10):null})});
-      const ir=rid();F.setDoc(D('richieste',ir),{t:'init',a:PG.map(p=>p.id),at:Date.now()}).catch(()=>{});
+    if(t.id==='via'){const o=(stato&&stato.order||[]).filter(x=>!x.id.startsWith('pg:')),who=present();
+      who.forEach(p=>{const s=pg[p.id]&&pg[p.id].sum,ok=s&&s.ini&&Date.now()-s.ini.t<20*60e3;o.push({id:'pg:'+p.id,n:p.short,ini:ok?parseInt(s.ini.v,10):null})});
+      const ir=rid();F.setDoc(D('richieste',ir),{t:'init',a:who.map(p=>p.id),at:Date.now()}).catch(()=>{});
       setOrder(o,{on:true,round:1,turn:0,ir});return}
+    if(t.dataset.addpg){const p=PG.find(x=>x.id===t.dataset.addpg);if(!p||!stato)return;const s=pg[p.id]&&pg[p.id].sum,ok=s&&s.ini&&Date.now()-s.ini.t<20*60e3;
+      setOrder((stato.order||[]).concat({id:'pg:'+p.id,n:p.short,ini:ok?parseInt(s.ini.v,10):null}));if(!ok)F.setDoc(D('richieste',rid()),{t:'init',a:[p.id],at:Date.now()}).catch(()=>{});return}
     if(t.dataset.c==='next')return step(1);if(t.dataset.c==='prev')return step(-1);
     if(t.dataset.c==='end'){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent='Conferma';setTimeout(()=>{t.classList.remove('armed');t.textContent='Fine dello scontro'},3500);return}
       const push=[];stato.order.forEach(e=>{if(e.id.startsWith('pg:'))(e.cd||[]).forEach(x=>{if(x.p&&(x.n||x.ts||x.fi||x.co))push.push([e.id.slice(3),x.c,false])})});

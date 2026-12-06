@@ -90,7 +90,7 @@ if(E&&E.id){
         if(d.state!==J()){try{E.apply(JSON.parse(d.state))}catch(e){}}
         meta={j:J(),at:d.at||0};keep();
       }
-      if(first){first=false;push();
+      if(first){first=false;if(J()===meta.j)seen();else push();
         F.onSnapshot(cref,c=>{if(!c.exists())return;const o=c.data();
           if(o.k&&o.k!==LS.g(CK)){LS.s(CK,o.k);if(typeof o.stress==='number')E.setStress(o.stress);window.__ecoPush()}},()=>{});
       }
