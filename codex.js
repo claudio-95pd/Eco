@@ -204,7 +204,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     '<div class="fl ntw"><span>Appunti per sessione<small>il diario della voce: un appunto ogni volta che la si ritrova</small></span><div class="nts"></div><button class="bt ntadd" type="button">Aggiungi un appunto</button></div>'+
     '<div class="fl"><span>Immagine<small>facoltativa</small></span><div class="cxim"><span class="pv"></span><label class="bt" style="cursor:pointer">Scegli<input type="file" accept="image/*" class="fi" hidden></label><button class="bt ghost rmi" type="button">Togli</button></div><div class="cxsimg"></div></div>'+
     '<div class="cxpv"><h3>Come la leggono i giocatori</h3><div class="pvt"></div><div class="pvc"></div></div>'+
-    '<div class="cxft"><span class="sv"></span><button class="bt cxshow" type="button">Mostra al tavolo</button><button class="bt cxzoom" type="button" hidden>A schermo intero</button><button class="bt cxdel" type="button">Elimina</button></div></div></div>';
+    '<div class="cxft"><span class="sv"></span><button class="bt cxshow" type="button">Mostra al tavolo</button><button class="bt cxmap" type="button" hidden>Sulla mappa</button><button class="bt cxzoom" type="button" hidden>A schermo intero</button><button class="bt cxdel" type="button">Elimina</button></div></div></div>';
   const ED=$('#cxe');
 
   function items(){const m=new Map();
@@ -213,7 +213,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
       seeds.forEach(s=>{if(!m.has(s.id)&&!via.has(s.id))m.set(s.id,{id:s.id,e:s,st:'seed'})})}
     return m}
   const cleanN=a=>(Array.isArray(a)?a:[]).filter(n=>n&&n.k).map(n=>{const r={k:String(n.k),s:n.s||'',x:String(n.x||''),at:n.at||Date.now()};if(n.sn)r.sn=n.sn;if(n.c)r.c=n.c;return r});
-  const clean=o=>{const r={};['t','c','g','al','x','img','rv','nt'].forEach(k=>{if(o[k]!==undefined&&o[k]!==null&&o[k]!=='')r[k]=o[k]});r.al=r.al||[];r.x=r.x||'';r.t=r.t||'';r.nt=cleanN(r.nt);if(!r.nt.length)delete r.nt;r.c=CN[r.c]?r.c:'altro';r.at=Date.now();return r};
+  const clean=o=>{const r={};['t','c','g','al','x','img','rv','nt','mp'].forEach(k=>{if(o[k]!==undefined&&o[k]!==null&&o[k]!=='')r[k]=o[k]});r.al=r.al||[];r.x=r.x||'';r.t=r.t||'';r.nt=cleanN(r.nt);if(!r.nt.length)delete r.nt;r.c=CN[r.c]?r.c:'altro';r.at=Date.now();return r};
   const pubSes=()=>ses.filter(s=>(s.riassunto||'').trim()).sort((a,b)=>(a.n||0)-(b.n||0));
   const asE=it=>Object.assign({},it.e,{id:it.id});
   const pubIx=()=>index(Object.keys(pub).map(id=>Object.assign({},pub[id],{id})));
@@ -339,13 +339,14 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     const pv=ED.querySelector('.pv');if(e.img&&/^data:image\//.test(e.img)){const im=pv.querySelector('img');if(!im||im.src!==e.img){pv.innerHTML='<img alt="">';pv.querySelector('img').src=e.img}}else pv.innerHTML='';
     ED.querySelector('.rmi').hidden=!e.img;
     const d=ED.querySelector('.cxdel');if(!d.classList.contains('armed'))d.textContent='Elimina';
+    const mb=ED.querySelector('.cxmap');if(mb){mb.hidden=!(it.e.c==='luoghi'||it.e.c==='attivita');mb.textContent=Array.isArray(it.e.mp)?'Sulla mappa':'Mettilo sulla mappa'}
     const sh=ED.querySelector('.cxshow');if(sh){const face=it.e.c==='personaggi'||it.e.c==='mostri';sh.hidden=!window.__scena;sh.textContent=face?'Mostra il volto al tavolo':'Mostra la scena al tavolo';sh.title=it.e.img?'':'Senza immagine si vede solo il nome'}
     const zb=ED.querySelector('.cxzoom');if(zb)zb.hidden=!(window.__scena&&it.e.img&&(it.e.c==='personaggi'||it.e.c==='mostri'));
     preview()}
   function growT(t){t.style.height='auto';t.style.height=Math.max(200,t.scrollHeight+2)+'px'}
   function render(){const all=[...items().values()];
     if(sel&&!items().has(sel)&&!held(sel))sel=null;
-    renderSide(all);renderList(all);renderEd();sesHints()}
+    renderSide(all);renderList(all);renderEd();sesHints();dispatchEvent(new Event('eco-cx'))}
   const mark=t=>{ED.querySelector('.sv').textContent=t};
   function write(it,o){const k=getKey();touch(it.id);
     if(it.st==='pub'){pub[it.id]=o;return F.setDoc(D('codex',it.id),o)}
@@ -370,7 +371,9 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   window.__cxDraft=o=>{const k=getKey();if(!k)return null;const id='v'+rid(),d=clean(Object.assign({al:[],x:''},o));touch(id);drafts[id]=d;F.setDoc(D('quaderni',k,'codex',id),d).catch(()=>{});render();return id};
   window.__cxFind=t=>{const id=lookup(index([...items().values()].map(asE)),t);return id||null};
   // dalla registrazione: l'elenco delle voci e un appunto nuovo nel diario di una voce
-  window.__cxAll=()=>[...items().values()].map(it=>({id:it.id,t:it.e.t||'',al:it.e.al||[],c:it.e.c,st:it.st,g:it.e.g||'',img:it.e.img||'',x:it.e.x||''}));
+  window.__cxAll=()=>[...items().values()].map(it=>({id:it.id,t:it.e.t||'',al:it.e.al||[],c:it.e.c,st:it.st,g:it.e.g||'',img:it.e.img||'',x:it.e.x||'',mp:Array.isArray(it.e.mp)?it.e.mp:null,rv:it.e.rv||0}));
+  // la posizione sulla mappa (mappa.js): sta nella voce, così una bozza resta del master finché non la sveli
+  window.__cxPin=(id,mp)=>{const it=items().get(id);if(!it)return;const o=Object.assign({},it.e);if(mp)o.mp=mp;else delete o.mp;write(it,clean(o)).then(render).catch(()=>{});render()};
   window.__cxNote=(id,sid,x)=>{const it=items().get(id);if(!it)return Promise.reject(new Error('voce'));if(sel===id)flush();
     const cur=items().get(id),sx=ses.find(z=>z.id===sid),n={k:rid(),s:sid||'',x:String(x||''),at:Date.now(),c:Date.now()};if(sx)n.sn=sx.n;
     const nt=(cur.e.nt||[]).concat(n).sort((a,b)=>((ses.find(z=>z.id===a.s)||{}).n||a.sn||1e9)-((ses.find(z=>z.id===b.s)||{}).n||b.sn||1e9));
@@ -413,6 +416,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
         await F.setDoc(D('codex',id),o).catch(()=>{});if(k)F.deleteDoc(D('quaderni',k,'codex',id)).catch(()=>{})}
       return}
     if(t.closest('.cxzoom')){flush();const cur=items().get(id);if(cur&&window.__scena){window.__scena.fromCodex(cur.id,{z:true});const b=t.closest('.cxzoom'),o=b.textContent;b.textContent='A schermo intero sul tablet';setTimeout(()=>{b.textContent=o},2000)}return}
+    if(t.closest('.cxmap')){flush();location.hash='mappa/'+id;return}
     if(t.closest('.cxshow')){flush();const cur=items().get(id);if(cur&&window.__scena){window.__scena.fromCodex(cur.id);const b=t.closest('.cxshow'),o=b.textContent;b.textContent='Mostrata al tavolo';setTimeout(()=>{b.textContent=o},2000)}return}
     if(t.closest('.cxdel')){const b=t.closest('.cxdel');
       if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Elimina'},3500);return}

@@ -120,6 +120,17 @@ body.narr #npc,body.narr #rolls{opacity:0;visibility:hidden}
 
 /* i momenti a schermo intero: titolo di scena, turno, critici, fine dello scontro */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+/* la mappa: sopra la scena, sotto il gruppo */
+#mapa{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:22px 26px 0;background:radial-gradient(ellipse at 50% 40%,rgba(14,13,11,.9),rgba(6,6,7,.97));opacity:0;transition:opacity .9s ease}
+#mapa.on{opacity:1}#mapa[hidden]{display:none}
+#mapa .mcap{padding:8px 22px 9px;text-align:center}#mapa .mcap small{display:block;font-size:15px;color:var(--gold);letter-spacing:.05em}#mapa .mcap small:empty{display:none}
+#mapa .mcap b{display:block;font:700 30px/1.1 "Alegreya SC",Georgia,serif}
+#mapa .mbox{width:100%;display:flex;justify-content:center}
+#mapa .mpz{overflow:hidden;border:1px solid var(--rim);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#mapa .mpi{width:min(calc(100vw - 52px),calc((100vh - 300px)*var(--ar,1.33)))}
+#mapa .mpp{font-size:15px}#mapa .mpp i{width:20px;height:20px}
+#mapa.disc .mpp.nw i{animation:mpnew 1.2s ease-in-out infinite,mpdrop .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes mpdrop{from{transform:translateY(-40px) scale(1.6);opacity:0}}
 /* il falò: il fuoco al centro, il gruppo resta in basso e si vede recuperare */
 #falo{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:150px;background:radial-gradient(ellipse at 50% 58%,rgba(90,38,8,.82),rgba(7,6,5,.94) 62%);opacity:0;transition:opacity 1.2s ease}
 #falo.on{opacity:1}#falo[hidden]{display:none}
@@ -278,6 +289,7 @@ body.clean #shade{opacity:.35}
 <section id="tl" class="win" hidden aria-label="Ordine dei turni"><span class="rd"></span><ol></ol></section>
 <aside id="npc" aria-live="polite"><div class="pf"></div><div class="nb win"><b></b><span></span></div></aside>
 <aside id="rolls" aria-live="polite"></aside>
+<div id="mapa" hidden aria-live="polite"><div class="mcap win"><small></small><b></b></div><div class="mbox"></div></div>
 <div id="falo" hidden aria-live="polite"></div>
 <footer id="party"></footer>
 <aside id="tlp" class="win" hidden aria-live="polite"></aside>

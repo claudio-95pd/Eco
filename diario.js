@@ -1,7 +1,7 @@
 // il diario della campagna, sulla scheda di ogni giocatore: cronache, Codex e messaggi del master in uno spazio a sé
 import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS} from './codex.js';
 const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi',inv:'Inventario',bib:'Manuale'};
-const secOf=v=>v==='bib'||/^b:/.test(v||'')?'bib':v==='inv'?'inv':v==='codex'||/^(e|cat):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^m:/.test(v||'')?'msg':null;
+const secOf=v=>v==='bib'||/^b:/.test(v||'')?'bib':v==='inv'?'inv':v==='codex'||/^(e|cat|map):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^m:/.test(v||'')?'msg':null;
 const AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+(s<172800?' giorno fa':' giorni fa')};
 const clip=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t};
 const DEF=/^Sessione\s+\d+$/i,STRIP=/^Sessione\s+\d+\s*[—–:-]\s*/i;
@@ -14,7 +14,7 @@ export function start({E,LS,code,ready}){
   const oldTK=+LS.g('eco-cron-'+code)||0;let seenCr=J('eco-cr-'+code,{});
   const keepCx=()=>{const k=Object.keys(seenCx);if(k.length>600)k.slice(0,k.length-600).forEach(x=>{delete seenCx[x]});LS.s('eco-cx-'+code,JSON.stringify(seenCx))},keepCr=()=>LS.s('eco-cr-'+code,JSON.stringify(seenCr));
   let L=[],by={},ix=index([]),ses=[],stack=[],q='',pending=null,loaded=false,fresh=[],upd=[],ft=0,ut=0;
-  let mode=LS.g('eco-cx-mode')==='s'?'s':'g',home=LS.g('eco-cx-home')==='chr'?'chr':'cat',ordNew=LS.g('eco-cx-ord')==='1';
+  let mode=LS.g('eco-cx-mode')==='s'?'s':'g',home=['chr','map'].includes(LS.g('eco-cx-home'))?LS.g('eco-cx-home'):'cat',ordNew=LS.g('eco-cx-ord')==='1';
   let lastSec=LS.g('eco-dia-'+code);if(!SN[lastSec])lastSec='cron';
   const Mx=()=>window.__ecoMsgs,msgs=()=>Mx()?Mx().all():[],msgNew=m=>Mx()?Mx().isNew(m.id):false;
   const pubSes=()=>ses.filter(s=>(s.riassunto||'').trim()).sort((a,b)=>(b.n||0)-(a.n||0));
@@ -161,9 +161,11 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
     if(!L.length)return '<p class="d0">Il Codex è ancora vuoto: si riempie man mano che scoprite il mondo.</p>';
     if(qq){const r=L.filter(e=>hay(e).includes(qq)),sc=e=>norm([e.t].concat(e.al||[]).join(' ')).includes(qq)?0:1;
       r.sort((a,b)=>sc(a)-sc(b)||byTitle(a,b));return r.length?r.map(e=>row(e,1)).join(''):'<p class="d0">Nessuna voce con «'+esc(q)+'».</p>'}
-    const nw=L.filter(cxNew).sort((a,b)=>stamp(b)-stamp(a));let h=seg('dhome',home,[['cat','Categorie'],['chr','Cronologia']]);
+    const M=window.__mappa&&window.__mappa.has(),hm=home==='map'&&!M?'cat':home;
+    const nw=L.filter(cxNew).sort((a,b)=>stamp(b)-stamp(a));let h=seg('dhome',hm,[['cat','Categorie'],['chr','Cronologia']].concat(M?[['map','Mappa']]:[]));
+    if(hm==='map')return h+'<div class="dmap">'+window.__mappa.body()+'</div>';
     if(nw.length)h+='<h3 class="dg">Da leggere</h3><div class="dj">'+nw.slice(0,10).map(chip).join('')+'</div>';
-    if(home==='chr')return h+cxChrono();
+    if(hm==='chr')return h+cxChrono();
     return h+'<div class="dcats">'+CATS.filter(c=>L.some(e=>catOf(e)===c[0])).map(c=>{const l=L.filter(e=>catOf(e)===c[0]);
       return '<button class="dcat" data-a="dv" data-v="cat:'+c[0]+'">'+icon(c[0])+'<b>'+c[1]+'</b><small>'+l.length+(l.length===1?' voce':' voci')+'</small>'+(l.some(cxNew)?'<i></i>':'')+'</button>'}).join('')+'</div>'}
   // la cronologia: sessione per sessione, chi compare per la prima volta e chi ritorna
@@ -200,6 +202,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
     if(String(e.x||'').trim())h+='<div class="dtx">'+paras(e.x,p=>rich(p,ix,{skip:e.id}))+'</div>';
     if(tl.length)h+='<div class="dtl"><div class="dtlh"><h3>Diario</h3>'+(tl.length>1?'<button data-a="dord">'+(ordNew?'Dal primo incontro':'Prima i più recenti')+'</button>':'')+'</div>'+(ordNew?tl.slice().reverse():tl).map(b=>tlBlock(b,prev,e.id)).join('')+'</div>';
     if(back.length)h+='<div class="dx"><h3>Se ne parla anche in</h3><div class="dj">'+back.map(chip).join('')+'</div></div>';
+    if(window.__mappa&&window.__mappa.at(e.id))h+='<div class="dx"><div class="dj"><button data-a="dv" data-v="map:'+esc(e.id)+'">'+icon('luoghi')+'Sulla mappa</button></div></div>';
     const mb=window.__bib?window.__bib.find([e.t].concat(e.al||[])):[];
     if(mb.length)h+='<div class="dx"><h3>Nel manuale</h3><div class="dj">'+mb.map(s=>'<button data-a="dv" data-v="b:'+esc(s.id)+'">'+esc(s.t)+'</button>').join('')+'</div></div>';
     return h+'</article>'}
@@ -233,6 +236,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
     const id=v.slice(v.indexOf(':')+1);
     if(v.startsWith('cat:'))return cxCat(id);
     if(v.startsWith('e:'))return by[id]?cxEntry(by[id]):gone;
+    if(v.startsWith('map:'))return window.__mappa&&window.__mappa.has()?'<div class="dmap">'+window.__mappa.body(id)+'</div>':gone;
     if(v.startsWith('s:')){const s=ses.find(x=>x.id===id&&(x.riassunto||'').trim());return s?crRead(s):gone}
     if(v.startsWith('m:')){const m=msgs().find(x=>x.id===id);return m?msRead(m):gone}
     return gone}
@@ -246,7 +250,10 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
     const y=dw.scrollTop;dwi.innerHTML=view(v);
     dwi.querySelectorAll('img[data-img]').forEach(im=>{const k=im.dataset.img,id=k.slice(2);
       const src=k[0]==='e'?(by[id]||{}).img:(msgs().find(m=>m.id===id)||{}).img;if(src){im.src=src;im.onclick=()=>zoom(src)}});
+    const dm=dwi.querySelector('.dmap');if(dm&&window.__mappa)window.__mappa.after(dm,v.startsWith('map:')?v.slice(4):null);
     dots();dw.scrollTop=reset?0:y}
+  // la mappa cambia (un luogo svelato, il gruppo che si sposta): si ridisegna solo se la stai guardando
+  window.__diaRefresh=()=>{if(ov.hidden||!stack.length)return;const v=stack[stack.length-1];if(/^map:/.test(v)||(v==='codex'&&home==='map'))render(false)};
 
   // navigazione: ogni passo è anche un passo della cronologia, così il tasto Indietro di Android torna dove eri
   const pushH=()=>{try{history.pushState({dia:stack.length},'')}catch(e){}};
@@ -265,7 +272,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
   E.ACT.dgo=v=>{stack[stack.length-1]=v;render(true)};
   E.ACT.dsec=s=>sec(s);
   E.ACT.dmode=v=>{mode=v==='s'?'s':'g';LS.s('eco-cx-mode',mode);render(false)};
-  E.ACT.dhome=v=>{home=v==='chr'?'chr':'cat';LS.s('eco-cx-home',home);render(false)};
+  E.ACT.dhome=v=>{home=['chr','map'].includes(v)?v:'cat';LS.s('eco-cx-home',home);render(false)};
   E.ACT.dord=()=>{ordNew=!ordNew;LS.s('eco-cx-ord',ordNew?'1':'0');render(false)};
   E.ACT.dback=()=>{if(history.state&&history.state.dia)history.back();else hide()};
   E.ACT.dclose=()=>{const n=history.state&&history.state.dia;if(n)history.go(-n);else hide()};

@@ -6,6 +6,8 @@ import {plain} from './codex.js';
 import {left} from './scena.js';
 import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js';
 import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js';
+import {MAP_CSS,PLACE,assemble,grpPos,stage,mount} from './mappa.js';
+{const c=document.createElement('style');c.textContent=MAP_CSS;document.head.appendChild(c)}
 {const c=document.createElement('style');c.textContent=SCREEN_CSS+FIRE_CSS;document.head.appendChild(c)}
 const PG=window.PG||[],$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -220,6 +222,22 @@ let faloT=0;function falo(o){const el=$('#falo'),t=restTxt(o.long);clearTimeout(
   const left=Math.max(4000,(o.long?16000:32000)-(Date.now()-(o.at||0)));
   faloT=setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('rest');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},1300)},left)}
 
+/* ---------------- la mappa ---------------- */
+// la mostra il master, oppure si apre da sola per qualche secondo quando svelate un luogo che vi è segnato
+let MM=null,MSRC='',MT=null,CXP={},disc=null,discT=0;
+const mapPins=()=>Object.keys(CXP).map(id=>Object.assign({id},CXP[id])).filter(e=>PLACE(e.c)&&Array.isArray(e.mp));
+function drawMap(){const el=$('#mapa'),want=!!(MM&&MSRC&&((MT&&MT.on)||disc));
+  if(!want){el.classList.remove('on');clearTimeout(drawMap.t);drawMap.t=setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},950);return}
+  const P=mapPins(),d=disc&&P.find(e=>e.id===disc),g=grpPos(MM,SC,P);
+  el.classList.toggle('disc',!!d);el.querySelector('.mcap small').textContent=d?'Nuovo luogo':'';el.querySelector('.mcap b').textContent=d?d.t:(SC&&SC.t?SC.t:'La mappa');
+  const box=el.querySelector('.mbox'),h=stage(MM,P.map(e=>({id:e.id,t:e.t,mp:e.mp,nw:e.id===disc,on:false})),g,{});
+  if(box.__h!==h){box.__h=h;box.innerHTML=h;mount(box,MSRC,null)}box.querySelector('.mpi').style.setProperty('--ar',(MM.w||4)/(MM.h||3));
+  el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'))}
+function onCodex(docs){const prev=CXP;CXP={};docs.forEach(d=>{CXP[d.id]=d.data()});
+  const last=+LS.g('eco-scr-map-rv')||0,now=Date.now(),fresh=mapPins().filter(e=>(e.rv||0)>last&&now-(e.rv||0)<5*60e3&&!(prev[e.id]&&prev[e.id].rv===e.rv&&prev[e.id].mp)).sort((a,b)=>b.rv-a.rv)[0];
+  const mx=Math.max(last,...mapPins().map(e=>e.rv||0));LS.s('eco-scr-map-rv',String(mx));
+  if(fresh&&MM&&MSRC&&MM.vis!==false){disc=fresh.id;clearTimeout(discT);discT=setTimeout(()=>{disc=null;drawMap()},9000)}drawMap()}
+
 /* ---------------- la fine della serata ---------------- */
 let SR=null;function drawFine(){const el=$('#fine');
   if(!SR||!SR.on||!SR.r||!SR.r.pg||Date.now()-(SR.at||0)>8*3600e3){el.hidden=true;el.__at=0;return}
@@ -233,7 +251,7 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(C('sessioni'),q=>{for(const k in SES)delete SES[k];q.docs.forEach(d=>{SES[d.id]=Object.assign({id:d.id},d.data())});drawStart()},()=>{});
   F.onSnapshot(C('pg'),q=>{q.docs.forEach(d=>{const o=d.data();PGD[d.id]=o;const t=o.tiro;if(t&&t.at>T0&&rollsSeen[d.id]!==t.at){rollsSeen[d.id]=t.at;roll(d.id,t)}});drawParty();if(FT&&FT.on){drawTl();condFeed()}},()=>{});
   F.onSnapshot(D('scontro','stato'),s=>onFight(s.exists()?s.data():null),()=>{});
-  F.onSnapshot(D('stato','scena'),d=>{const o=d.exists()?d.data():null,old=SC;SC=o;drawScene();if(o&&o.nar&&o.narAt&&o.narAt!==narSeen&&Date.now()-o.narAt<120000){narSeen=o.narAt;nar(o.nar)}
+  F.onSnapshot(D('stato','scena'),d=>{const o=d.exists()?d.data():null,old=SC;SC=o;drawScene();if(MM)drawMap();if(o&&o.nar&&o.narAt&&o.narAt!==narSeen&&Date.now()-o.narAt<120000){narSeen=o.narAt;nar(o.nar)}
     if(seen.sc&&o&&o.t&&(!old||old.at!==o.at))fxScene(o.t,o.s);seen.sc=1},()=>{});
   F.onSnapshot(D('stato','png'),d=>{const o=d.exists()?d.data():null,old=PN;PN=o;
     if(!o||!old||o.t!==old.t||o.img!==old.img){lz=false;zShut=''}
@@ -243,6 +261,9 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(D('stato','enigma'),d=>{EN=d.exists()?d.data():null;drawEn()},()=>{});
   F.onSnapshot(D('stato','falo'),d=>{const o=d.exists()?d.data():null;if(o&&o.id&&Date.now()-(o.at||0)<16000+60000&&LS.g('eco-scr-falo')!==o.id){LS.s('eco-scr-falo',o.id);falo(o)}},()=>{});
   F.onSnapshot(D('stato','serata'),d=>{SR=d.exists()?d.data():null;drawFine()},()=>{});
+  F.onSnapshot(C('mappa'),q=>{const a=assemble(q.docs);MM=a.meta;MSRC=a.src;drawMap()},()=>{});
+  F.onSnapshot(D('stato','mappa'),d=>{MT=d.exists()?d.data():null;drawMap()},()=>{});
+  F.onSnapshot(C('codex'),q=>onCodex(q.docs),()=>{});
   F.onSnapshot(C('tentativi'),q=>{TEN=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(EN&&EN.on)drawEn()},()=>{});
   window.__ecoNewSes=()=>{const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:ymd(new Date()),at:Date.now()};
     SES[id]=Object.assign({id},o);F.setDoc(D('sessioni',id),o).catch(()=>{});return id};
