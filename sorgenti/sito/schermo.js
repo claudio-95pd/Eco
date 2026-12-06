@@ -118,6 +118,7 @@ function tickEn(){const e=EN&&EN.on?EN:null;if(!e||!e.dur||EB.hidden)return;cons
     let lt=EB.querySelector('.lt');if(!lt){lt=document.createElement('p');lt.className='lt';lt.textContent='La candela si è spenta.';EB.querySelector('.tr').after(lt)}}
   else if(l>0&&enOut){enOut=false;const lt=EB.querySelector('.lt');if(lt)lt.remove()}}
 setInterval(tickEn,500);
+const offl=()=>{$('#offl').hidden=navigator.onLine};addEventListener('online',offl);addEventListener('offline',offl);offl();
 addEventListener('resize',()=>{if(EN&&EN.on)fitEn()});
 
 /* ---------------- il gruppo ---------------- */

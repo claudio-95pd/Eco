@@ -275,6 +275,8 @@ body.clean #shade{opacity:.35}
 #recap .bt button{font-size:19px;padding:11px 22px;border-radius:10px;border:1px solid var(--rim);background:rgba(0,0,0,.4)}
 #recap .bt button.go{background:linear-gradient(180deg,#f0d78f,#c9a752);color:#1a1408;border-color:var(--gold);font-weight:700}
 #menu{background:rgba(7,8,11,.7)}
+#offl{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:90;padding:8px 16px;border-radius:999px;background:rgba(20,16,12,.85);border:1px solid rgba(227,199,122,.35);color:#e3c77a;font:600 15px "Alegreya Sans",sans-serif;pointer-events:none}
+#offl[hidden]{display:none}
 #menu .win{padding:24px 28px;display:flex;flex-direction:column;gap:12px;min-width:340px}
 #menu h3{margin:0 0 4px;font:700 26px "Alegreya SC",Georgia,serif}
 #menu p{margin:0;color:var(--mut);font-size:15px}
@@ -283,6 +285,7 @@ body.clean #shade{opacity:.35}
 </style>
 </head>
 <body>
+<div id="offl" hidden role="status">Senza rete · lo schermo si aggiorna appena torna</div>
 <div id="bg"><div class="l"></div><div class="l"></div></div>
 <div id="shade"></div>
 <header id="top"><div id="where"><b>I segreti di Dorea</b><span></span></div><div id="meta"><span id="ses"></span><span id="rec" hidden><i></i><b>0:00:00</b></span><button id="gear" type="button" aria-label="Impostazioni">⋯</button></div></header>

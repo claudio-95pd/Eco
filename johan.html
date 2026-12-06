@@ -1057,9 +1057,11 @@ ACT.round=v=>{
 // lo scontro del tavolo (tavolo.js): la scheda segue i round del master senza tirare di nuovo l'iniziativa.
 // 'start' quando lo scontro comincia, 'turn' all'inizio di ogni turno del personaggio, 'end' quando il master lo chiude
 function tableCombat(v,n){n=Math.max(1,n|0);
+ if(v==='turn'&&S.round&&S.table&&n<=S.round&&S.hp<=0&&!S.stable&&S.ds[1]<3)return say({rows:[{big:'☠',cls:'lo',l:'A terra',s:'tocca a te: tiro salvezza contro la morte'}],btns:[{t:'Tira contro la morte',a:'death',cls:'acc'}],ms:20000});
  if(v==='start'){if(S.round&&S.table)return;S.round=n;S.mark=-1;S.table=1;soft();return}
  if(v==='turn'){if(!S.round||!S.table){S.round=n;S.mark=-1;S.table=1;soft();return}if(n<=S.round)return;
   commit();const notes=[];roundTick(n-S.round,notes);S.round=n;soft();emit('round',{n:n});
+  if(S.hp<=0&&!S.stable&&S.ds[1]<3)return say({rows:[{big:n,cls:'lo',l:'A terra · round '+n,s:(notes.length?notes.join(' · ')+'<br>':'')+'tocca a te: tiro salvezza contro la morte'}],btns:[{t:'Tira contro la morte',a:'death',cls:'acc'}],ms:20000});
   if(notes.length)say({rows:[{big:n,cls:'acc',l:'Round '+n,s:notes.join(' · ')}],btns:[{t:'Annulla',a:'undo'}],ms:4200});return}
  if(v==='end'){if(!S.round)return;commit();const notes=[];fightEnd(notes);soft();
   if(notes.length)say({rows:[{big:'—',l:'Fine dello scontro',s:'terminano: '+notes.join(', ')}],btns:[{t:'Annulla',a:'undo'}],ms:3600})}}

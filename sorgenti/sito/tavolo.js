@@ -102,17 +102,21 @@ export function start({F,db,code,dev,E,LS}){
   let lastTurn='';
   function draw(){
     let h='';
-    reqs.filter(r=>!done.has(r.id)).slice(0,2).forEach(r=>{h+='<div class="tvi"><div class="tx"><b>'+esc(what(r))+'</b><small>lo chiede il master</small></div><button data-a="tira" data-v="'+esc(r.id)+'">Tira</button></div>'});
+    // l'iniziativa chiesta non serve più se il master l'ha già nell'ordine, se lo scontro è andato avanti o è finito
+    const stale=r=>{if(r.t!=='init'||!stato)return false;const e=(stato.order||[]).find(x=>x.id==='pg:'+me);
+      return stato.on?((stato.round||1)>1||!!(e&&e.ini!=null)):(stato.at||0)>(r.at||0)};
+    reqs.filter(r=>!done.has(r.id)&&!stale(r)).slice(0,2).forEach(r=>{h+='<div class="tvi"><div class="tx"><b>'+esc(what(r))+'</b><small>lo chiede il master</small></div><button data-a="tira" data-v="'+esc(r.id)+'">Tira</button></div>'});
     if(stato&&stato.on&&stato.order&&stato.order.length){const o=stato.order,c=o[stato.turn],n=o[(stato.turn+1)%o.length];
       if(c&&c.id==='pg:'+me&&!stato._sent)h+='<div class="tvi turn"><div class="tx"><b>Tocca a te</b><small>Round '+(stato.round||1)+'</small></div><button class="gh" data-a="finturno">Fine del turno</button></div>';
       else if(n&&n.id==='pg:'+me&&o.length>1)h+='<div class="tvi soft"><div class="tx"><b>Dopo tocca a te</b><small>ora agisce '+esc(c?c.n:'')+'</small></div></div>'}
     const fresh=msgs.filter(m=>!seenM.has(m.id)&&!hideM.has(m.id)&&Date.now()-m.at<15*60e3);
     if(fresh.length&&!(window.__diaSec&&window.__diaSec()==='msg'))h+='<div class="tvi soft"><div class="tx"><b>Il master ti ha scritto</b><small>'+esc(fresh[0].titolo||'')+'</small></div><button data-a="leggi" data-v="'+esc(fresh[0].id)+'">Leggi</button><button class="gh" data-a="chiudimsg" data-v="'+esc(fresh[0].id)+'" aria-label="Chiudi">✕</button></div>';
+    if(!navigator.onLine)h+='<div class="tvi soft"><div class="tx"><b>Senza rete</b><small>la scheda funziona: il tavolo si aggiorna appena torna la connessione</small></div></div>';
     if(window.__tvExtra)h+=window.__tvExtra();
     tv.innerHTML=h;pos();const mn=document.getElementById('main');if(mn)mn.style.paddingTop=h?(tv.offsetHeight+18)+'px':'';
 }
 
-  window.__tvDraw=()=>draw();
+  window.__tvDraw=()=>draw();addEventListener('online',draw);addEventListener('offline',draw);
   // il proprio turno entra in scena come in un JRPG: fascia del colore del personaggio, ritratto e «Tocca a te»
   function cutin(r){const o=document.getElementById('cutin');if(o)o.remove();const c=document.createElement('div');c.id='cutin';c.setAttribute('role','alert');
     c.innerHTML='<div class="cb"></div><div class="cp" style="background-image:url(ritratti/'+encodeURIComponent(me)+'.jpg)"></div><div class="ct"><b>Tocca a te</b><small>Round '+(r||1)+'</small></div>';
