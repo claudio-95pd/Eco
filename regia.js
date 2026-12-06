@@ -177,6 +177,14 @@ export function start({F,db,table,PG,getKey,onKey}){
       '<div class="crow"><label class="rd"><input type="checkbox" data-f="cts">Tiro salvezza a fine turno su</label><select data-f="cab" aria-label="Caratteristica">'+CAB.map(a=>'<option value="'+a[0]+'">'+a[1]+'</option>').join('')+'</select><input type="number" data-f="ccd" placeholder="CD" min="1" max="40" aria-label="CD"></div>'+
       '<div class="crow"><label class="rd"><input type="checkbox" data-f="cco">Dura finché chi la causa si concentra</label><label class="rd"><input type="checkbox" data-f="cdm">Finisce se subisce danni</label></div>'+
       '<div class="crow end"><button type="button" class="bt ghost" data-cclose>Annulla</button><button type="button" class="bt gold" data-capply>Applica</button></div></div>'}
+  // i nemici già incontrati: PF, CA e iniziativa tornano da soli quando se ne riscrive il nome (restano su questo computer)
+  const NK='eco-nemici',nkey=n=>String(n||'').trim().toLowerCase().replace(/\s+\d+$/,'');
+  const known=()=>{try{return JSON.parse(localStorage.getItem(NK)||'{}')||{}}catch(e){return {}}};
+  function remember(n,x){if(!x.hp&&!x.ca&&!x.mod)return;const k=known();k[nkey(n)]=Object.assign({n:String(n).trim().replace(/\s+\d+$/,'')},x);try{localStorage.setItem(NK,JSON.stringify(k))}catch(e){}}
+  function recall(){const k=known()[nkey(getF('nn'))];
+    [['np','hp'],['nc','ca'],['ni','mod']].forEach(([f,x])=>{const e=R.querySelector('[data-f="'+f+'"]');if(!e)return;
+      if(k&&k[x]&&(!e.value||e.dataset.auto)){e.value=k[x];e.dataset.auto='1'}else if(!k&&e.dataset.auto){e.value='';delete e.dataset.auto}})}
+  R.addEventListener('input',e=>{const f=e.target.dataset.f;if(f==='nn')recall();else if(f==='np'||f==='nc'||f==='ni')delete e.target.dataset.auto});
   function setF(f,v){const e=R.querySelector('[data-f="'+f+'"]');if(!e)return;if(e.type==='checkbox')e.checked=!!v;else e.value=v}
   function getF(f){const e=R.querySelector('[data-f="'+f+'"]');return e?(e.type==='checkbox'?e.checked:e.value.trim()):''}
   function preset(n){const p=PRESET.find(x=>x.n===n);if(!p||!comp)return;comp.c=new Set(p.c);comp.du=p.r?'rnd':p.fi?'fi':'sem';
@@ -218,7 +226,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(!(stato&&stato.on)&&stato&&stato.order&&stato.order.length){const w=pre=>stato.order.filter(e=>e.id.startsWith(pre)).map(e=>esc(e.n)).join(', '),en=w('np:'),aa=w('al:');
       h+='<p class="note">In attesa: '+[en&&'nemici '+en,aa&&'alleati '+aa].filter(Boolean).join(' · ')+'</p>'}
     // i nomi del Codex (personaggi e mostri) come suggerimenti
-    const nomi=(window.__cxAll?window.__cxAll():[]).filter(x=>x.t&&(x.c==='personaggi'||x.c==='mostri')).map(x=>x.t);
+    const nomi=(window.__cxAll?window.__cxAll():[]).filter(x=>x.t&&(x.c==='personaggi'||x.c==='mostri')).map(x=>x.t).concat(Object.values(known()).map(x=>x.n).filter(Boolean));
     if(nomi.length)h+='<datalist id="cxnomi">'+[...new Set(nomi)].map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist>';
     return h+'</div>'}
   function posta(){
@@ -318,7 +326,7 @@ export function start({F,db,table,PG,getKey,onKey}){
       const r={t:ty,a:[...tgt],at:Date.now()};if(ty==='save'||ty==='check')r.ab=v('ab');if(ty==='skill')r.sk=v('sk');if(v('cd'))r.dc=+v('cd');
       const id=rid();reqs.unshift(Object.assign({id},r));draw();F.setDoc(D('richieste',id),r).catch(()=>{});return}
     if(t.id==='addn'){const v=f=>R.querySelector('[data-f="'+f+'"]').value.trim();const nm=v('nn');if(!nm)return;
-      const q=Math.max(1,Math.min(12,+v('nq')||1)),hp=+v('np')||0,ca=+v('nc')||0,mod=+v('ni')||0,o=(stato&&stato.order||[]).slice();
+      const q=Math.max(1,Math.min(12,+v('nq')||1)),hp=+v('np')||0,ca=+v('nc')||0,mod=+v('ni')||0,o=(stato&&stato.order||[]).slice();remember(nm,{hp,ca,mod});
       for(let i=0;i<q;i++){const id=side+':'+rid(),n=q>1?nm+' '+(i+1):nm;o.push({id,n,ini:1+Math.floor(Math.random()*20)+mod,st:hp?'ok':''});if(hp)saveNem(id.slice(3),{hp,hpM:hp,ca})}
       ['nn','np','nc','ni','nq'].forEach(f=>{R.querySelector('[data-f="'+f+'"]').value=''});
       setOrder(o,stato&&stato.on?undefined:{on:false});return}
