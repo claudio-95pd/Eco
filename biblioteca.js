@@ -275,7 +275,7 @@ export function master({F,db,table,getKey,onKey,root,SES}){
           if(c&&c.ok&&j.img)msg.pon='Collegato: scarica il manuale e disegna le immagini. Ecco la prova:<br><img src="'+j.img+'" alt="" style="width:120px;border-radius:8px;margin-top:6px">';
           else if(/Workers AI|binding/i.test(j.errore||''))msg.pon='Il manuale passa già dal ponte, ma il ponte non è collegato a Workers AI: nel Worker su Cloudflare apri Bindings, aggiungi «Workers AI» con nome AI e fai Deploy, poi riprova qui.';
           else if(c&&c.status===429)msg.pon='Collegato. Per oggi però le immagini gratuite sono finite: domani ripartono.';
-          else msg.pon='Il manuale passa già dal ponte; le immagini per ora non rispondono'+(j.errore?': '+esc(j.errore):'.')+' Riprova tra qualche minuto.'}}
+          else msg.pon='Il manuale passa già dal ponte; le immagini per ora non rispondono'+(j.errore?': '+esc(j.errore):'.')+(j.dettaglio?' <small>('+esc(j.dettaglio)+')</small>':'')+' Riprova tra qualche minuto.'}}
       catch(x){msg.pon='A questo indirizzo il ponte non risponde: controlla di averlo copiato tutto.'}busy='';drawSrc();return}
     if(t.dataset.bpaste!==undefined){const x=$b('#bmp').value;if(x.trim().length>200)useManual(x,'incollato');return}
     if(t.dataset.bsv){const s=byId(t.dataset.bsv);if(!s)return;const on=svOn(s.id),L=on?SVL.filter(x=>x.id!==s.id):SVL.concat([{id:s.id,h:s.h,t:s.t,x:s.x,at:Date.now()}]);SVL=L;

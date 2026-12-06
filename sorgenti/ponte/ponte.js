@@ -30,12 +30,14 @@ export default {
       const prompt = String(d.prompt || '').slice(0, 2000).trim();
       if (!prompt) return errore(o, 'Manca la descrizione.');
       try {
-        const r = await env.AI.run(MODELLO, { prompt, steps: Math.max(1, Math.min(8, d.steps | 0 || 6)), seed: d.seed | 0 || Math.floor(Math.random() * 1e9) });
+        // FLUX schnell accetta solo prompt e steps: ogni chiamata dà già un'immagine diversa
+        const r = await env.AI.run(MODELLO, { prompt, steps: Math.max(1, Math.min(8, d.steps | 0 || 6)) });
         if (!r || !r.image) return errore(o, 'Il modello non ha restituito l’immagine.', 502);
         return risposta(o, JSON.stringify({ img: 'data:image/jpeg;base64,' + r.image }));
       } catch (e) {
         const m = String(e && e.message || e);
-        return errore(o, /neuron|limit|quota|429|capacity/i.test(m) ? 'Per oggi le immagini gratuite sono finite: riprova domani.' : 'Il modello non risponde: riprova tra poco.', /limit|quota|429/i.test(m) ? 429 : 502);
+        const fine = /3036|neuron|daily free/i.test(m), pieno = /3040|capacity/i.test(m);
+        return risposta(o, JSON.stringify({ errore: fine ? 'Per oggi le immagini gratuite sono finite: riprova domani.' : pieno ? 'Il modello è affollato: riprova tra un minuto.' : 'Il modello ha rifiutato la richiesta.', dettaglio: m.slice(0, 240) }), fine || pieno ? 429 : 502);
       }
     }
 
