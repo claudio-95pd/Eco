@@ -204,7 +204,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     '<div class="fl ntw"><span>Appunti per sessione<small>il diario della voce: un appunto ogni volta che la si ritrova</small></span><div class="nts"></div><button class="bt ntadd" type="button">Aggiungi un appunto</button></div>'+
     '<div class="fl"><span>Immagine<small>facoltativa</small></span><div class="cxim"><span class="pv"></span><label class="bt" style="cursor:pointer">Scegli<input type="file" accept="image/*" class="fi" hidden></label><button class="bt ghost rmi" type="button">Togli</button></div></div>'+
     '<div class="cxpv"><h3>Come la leggono i giocatori</h3><div class="pvt"></div><div class="pvc"></div></div>'+
-    '<div class="cxft"><span class="sv"></span><button class="bt cxdel" type="button">Elimina</button></div></div></div>';
+    '<div class="cxft"><span class="sv"></span><button class="bt cxshow" type="button">Mostra al tavolo</button><button class="bt cxdel" type="button">Elimina</button></div></div></div>';
   const ED=$('#cxe');
 
   function items(){const m=new Map();
@@ -327,6 +327,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     const pv=ED.querySelector('.pv');if(e.img&&/^data:image\//.test(e.img)){const im=pv.querySelector('img');if(!im||im.src!==e.img){pv.innerHTML='<img alt="">';pv.querySelector('img').src=e.img}}else pv.innerHTML='';
     ED.querySelector('.rmi').hidden=!e.img;
     const d=ED.querySelector('.cxdel');if(!d.classList.contains('armed'))d.textContent='Elimina';
+    const sh=ED.querySelector('.cxshow');if(sh){const face=it.e.c==='personaggi'||it.e.c==='mostri';sh.hidden=!window.__scena;sh.textContent=face?'Mostra il volto al tavolo':'Mostra la scena al tavolo';sh.title=it.e.img?'':'Senza immagine si vede solo il nome'}
     preview()}
   function growT(t){t.style.height='auto';t.style.height=Math.max(200,t.scrollHeight+2)+'px'}
   function render(){const all=[...items().values()];
@@ -356,7 +357,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   window.__cxDraft=o=>{const k=getKey();if(!k)return null;const id='v'+rid(),d=clean(Object.assign({al:[],x:''},o));touch(id);drafts[id]=d;F.setDoc(D('quaderni',k,'codex',id),d).catch(()=>{});render();return id};
   window.__cxFind=t=>{const id=lookup(index([...items().values()].map(asE)),t);return id||null};
   // dalla registrazione: l'elenco delle voci e un appunto nuovo nel diario di una voce
-  window.__cxAll=()=>[...items().values()].map(it=>({id:it.id,t:it.e.t||'',al:it.e.al||[],c:it.e.c,st:it.st}));
+  window.__cxAll=()=>[...items().values()].map(it=>({id:it.id,t:it.e.t||'',al:it.e.al||[],c:it.e.c,st:it.st,g:it.e.g||'',img:it.e.img||''}));
   window.__cxNote=(id,sid,x)=>{const it=items().get(id);if(!it)return Promise.reject(new Error('voce'));if(sel===id)flush();
     const cur=items().get(id),sx=ses.find(z=>z.id===sid),n={k:rid(),s:sid||'',x:String(x||''),at:Date.now(),c:Date.now()};if(sx)n.sn=sx.n;
     const nt=(cur.e.nt||[]).concat(n).sort((a,b)=>((ses.find(z=>z.id===a.s)||{}).n||a.sn||1e9)-((ses.find(z=>z.id===b.s)||{}).n||b.sn||1e9));
@@ -398,6 +399,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
       else{const o=clean(Object.assign({},cur.e,{rv:Date.now()}));pub[id]=o;delete drafts[id];render();
         await F.setDoc(D('codex',id),o).catch(()=>{});if(k)F.deleteDoc(D('quaderni',k,'codex',id)).catch(()=>{})}
       return}
+    if(t.closest('.cxshow')){flush();const cur=items().get(id);if(cur&&window.__scena){window.__scena.fromCodex(cur.id);const b=t.closest('.cxshow'),o=b.textContent;b.textContent='Mostrata al tavolo';setTimeout(()=>{b.textContent=o},2000)}return}
     if(t.closest('.cxdel')){const b=t.closest('.cxdel');
       if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Elimina'},3500);return}
       b.classList.remove('armed');clearTimeout(timer);timer=0;touch(id);delete pub[id];delete drafts[id];sel=null;F.deleteDoc(D('codex',id)).catch(()=>{});

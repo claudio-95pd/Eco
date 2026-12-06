@@ -32,12 +32,13 @@ for k,h in SHEETS.items():
     h=h.replace('</head>','<link rel="manifest" href="manifest.webmanifest">\n<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&display=swap" rel="stylesheet">\n<script>window.ECO_PG='+mini+';</script>\n</head>',1).replace('</body>','<script type="module" src="sync.js"></script>\n</body>',1)
     h=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,h,1)
     open(f'{DST}/{k}.html','w').write(h)
-for page in ['index.html','master.html']:
+for page in ['index.html','master.html','schermo.html']:
     t=open(f'{SRC}/{page}').read()
-    t=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,t,1)
+    if page!='schermo.html':t=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,t,1)
     t=t.replace('__FONTS__','&'.join(fonts)).replace('__PG__',json.dumps(pj,ensure_ascii=False).replace('<','\\u003c'))
     open(f'{DST}/{page}','w').write(t)
-for f in ['sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
+for f in ['sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
+for d in ['ritratti','scene']:shutil.copytree(f'{SRC}/{d}',f'{DST}/{d}',dirs_exist_ok=True)
 open(f'{DST}/.nojekyll','w').write('')
 json.dump({'name':'I segreti di Dorea','short_name':'Dorea','start_url':'./','scope':'./','display':'standalone','background_color':'#0b0d10','theme_color':'#0b0d10',
   'icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'},{'src':'icon-maskable-192.png','sizes':'192x192','type':'image/png','purpose':'maskable'},{'src':'icon-maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open(f'{DST}/manifest.webmanifest','w'),ensure_ascii=False)

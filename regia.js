@@ -54,7 +54,7 @@ export function start({F,db,table,PG,getKey,onKey}){
 
   // ------- disegno
   function draw(){
-    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button></div>';
+    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">Scena</button></div>';
     if(stato&&stato.on||panel==='scontro')h+=fight();
     if(panel==='tiro')h+=tiro();
     if(panel==='msg')h+=posta();
@@ -124,7 +124,7 @@ export function start({F,db,table,PG,getKey,onKey}){
       const id=rid();reqs.unshift(Object.assign({id},r));draw();F.setDoc(D('richieste',id),r).catch(()=>{});return}
     if(t.id==='addn'){const v=f=>R.querySelector('[data-f="'+f+'"]').value.trim();const nm=v('nn');if(!nm)return;
       const q=Math.max(1,Math.min(12,+v('nq')||1)),hp=+v('np')||0,ca=+v('nc')||0,mod=+v('ni')||0,o=(stato&&stato.order||[]).slice();
-      for(let i=0;i<q;i++){const id='np:'+rid(),n=q>1?nm+' '+(i+1):nm;o.push({id,n,ini:1+Math.floor(Math.random()*20)+mod});if(hp)saveNem(id.slice(3),{hp,hpM:hp,ca})}
+      for(let i=0;i<q;i++){const id='np:'+rid(),n=q>1?nm+' '+(i+1):nm;o.push({id,n,ini:1+Math.floor(Math.random()*20)+mod,st:hp?'ok':''});if(hp)saveNem(id.slice(3),{hp,hpM:hp,ca})}
       ['nn','np','nc','ni','nq'].forEach(f=>{R.querySelector('[data-f="'+f+'"]').value=''});
       setOrder(o,stato&&stato.on?undefined:{on:false});return}
     if(t.id==='via'){const o=(stato&&stato.order||[]).filter(x=>!x.id.startsWith('pg:'));
@@ -156,7 +156,9 @@ export function start({F,db,table,PG,getKey,onKey}){
   function step(d,fh){const o=stato.order||[];if(!o.length)return;let t=stato.turn,r=stato.round||1;
     for(let k=0;k<o.length;k++){t+=d;if(t>=o.length){t=0;r++}if(t<0){t=o.length-1;r=Math.max(1,r-1)}const e=o[t];if(e.id.startsWith('pg:')||!(hpOf(e)&&hpOf(e).hp<=0))break}
     write(fh?{turn:t,round:r,fh,moved:true}:{turn:t,round:r,moved:true})}
-  function saveNem(id,v){nem[id]=v;const k=getKey();if(k)F.setDoc(D('quaderni',k,'nemici',id),v).catch(()=>{});else{try{localStorage.setItem('eco-nem-'+table,JSON.stringify(nem))}catch(e){}}draw()}
+  // per lo schermo e i telefoni: come sta un nemico, a parole e senza numeri
+  const stOf=n=>!n||!n.hpM?'':n.hp<=0?'ko':n.hp>=n.hpM?'ok':n.hp/n.hpM>.5?'fer':n.hp/n.hpM>.25?'mal':'str';
+  function saveNem(id,v){nem[id]=v;if(stato&&stato.order&&stato.order.some(x=>x.id==='np:'+id&&x.st!==stOf(v))){stato.order=stato.order.map(x=>x.id==='np:'+id?Object.assign({},x,{st:stOf(v)}):x);write({order:stato.order})}const k=getKey();if(k)F.setDoc(D('quaderni',k,'nemici',id),v).catch(()=>{});else{try{localStorage.setItem('eco-nem-'+table,JSON.stringify(nem))}catch(e){}}draw()}
 
   // ------- ascolto
   try{nem=JSON.parse(localStorage.getItem('eco-nem-'+table)||'{}')||{}}catch(e){}

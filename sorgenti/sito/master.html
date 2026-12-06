@@ -230,6 +230,7 @@ ready.then(x=>{if(!x)return;F=x.F;db=x.db;
   import('./moduli.js').then(m=>{m.start({F,db,table,getKey:()=>qkey,PREP});renderS()}).catch(e=>console.warn('moduli',e));
   import('./regia.js').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regia',e));
   import('./inventario.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('inventario',e));
+  import('./scena.js').then(m=>m.master({F,db,table})).catch(e=>console.warn('scena',e));
   import('./registro.js').then(m=>{m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES});renderS()}).catch(e=>console.warn('registro',e));
   import('./codex.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-codex')});route()}).catch(e=>console.warn('codex',e));
   F.onSnapshot(F.collection(db,'tavoli',table,'pg'),q=>{live=!q.metadata.fromCache;q.docs.forEach(d=>{docs[d.id]=d.data()});render()},()=>{live=false;render()});

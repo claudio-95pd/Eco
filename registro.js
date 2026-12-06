@@ -109,7 +109,7 @@ function ogg(packets,pre){const serial=(Math.random()*0xffffffff)>>>0,out=[];let
     cur.push(p.b);segs+=ns;gran+=p.n;if(i===packets.length-1)out.push(page(cur,gran,4))});
   return new Blob(out,{type:'audio/ogg'})}
 
-export function start({F,db,table,PG,getKey,onKey,SES}){
+export function start({F,db,table,PG,getKey,onKey,SES,headless}){
   const $=s=>document.querySelector(s);
   const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
   let dev=LS.g('eco-dev');if(!dev){dev=Math.random().toString(36).slice(2,12);LS.s('eco-dev',dev)}
@@ -216,7 +216,7 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
   function quick(){if(R.on||!getKey())return;const today=ymd(new Date());
     let x=Object.values(SES||{}).filter(s=>s.dt===today).sort((a,b)=>(b.n||0)-(a.n||0))[0],sid=x&&x.id;
     if(!sid&&window.__ecoNewSes)sid=window.__ecoNewSes();if(sid)startRec(sid)}
-  async function startRec(sid){if(R.on||!getKey())return;const u=ui(sid);u.err='';u.msg='';
+  async function startRec(sid){if(R.on||!getKey())return;const u=ui(sid);u.err='';u.msg='';await ensure(sid);if(R.on)return;
     let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}})}
     catch(e){u.err='Il browser non dà il microfono: controlla il permesso del sito e riprova.';paintSes(sid);toast(esc(u.err));return}
     Object.assign(R,{on:true,sid,stream,base:stats(sid).ms,acc:0,startAt:Date.now(),lastLoud:Date.now()});
@@ -445,11 +445,11 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
     for(const r of await idb.all().catch(()=>[]))if(r.sid===sid&&r.tb===table)await idb.del(r.k).catch(()=>{});refreshLoc()}
 
   /* ---------------- avvisi ---------------- */
-  function toast(html,sid){let t=$('#regtoast');if(!t){t=document.createElement('div');t.id='regtoast';t.setAttribute('role','status');document.body.appendChild(t)}
+  function toast(html,sid){if(headless){if(window.__regNote)window.__regNote(html);return}let t=$('#regtoast');if(!t){t=document.createElement('div');t.id='regtoast';t.setAttribute('role','status');document.body.appendChild(t)}
     t.innerHTML='<span>'+html+'</span>'+(sid?'<button type="button" class="bt gold" data-rgopen="'+esc(sid)+'">Leggila</button>':'')+'<button type="button" class="bt ghost" data-rgx aria-label="Chiudi">×</button>';t.hidden=false;
     clearTimeout(toast.tm);if(!sid)toast.tm=setTimeout(()=>{t.hidden=true},9000)}
   // una bozza nuova, da questo dispositivo o da un altro: lo si sa subito
-  function news(){Object.keys(REG).forEach(sid=>{const b=REG[sid].bozza;if(!b||!b.at||b.pub||Date.now()-b.at>3*864e5)return;const k='eco-rgb-'+table.slice(0,6)+'-'+sid;
+  function news(){if(headless)return;Object.keys(REG).forEach(sid=>{const b=REG[sid].bozza;if(!b||!b.at||b.pub||Date.now()-b.at>3*864e5)return;const k='eco-rgb-'+table.slice(0,6)+'-'+sid;
     if(LS.g(k)===String(b.at))return;LS.s(k,String(b.at));toast('La cronaca di «'+esc(sesName(sid))+'» è pronta da rileggere'+(b.vc?'.':', senza ancora le voci.'),sid)})}
 
   /* ---------------- disegno ---------------- */
@@ -503,16 +503,16 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
     if(ti&&ae!==ti&&!dr[sid]&&ti.value!==(bz.titolo||''))ti.value=bz.titolo||'';
     if(tx&&ae!==tx&&!dr[sid]&&tx.value!==(bz.riassunto||'')){tx.value=bz.riassunto||''}
     if(tx&&tx.offsetParent){tx.style.height='auto';tx.style.height=Math.max(240,tx.scrollHeight+2)+'px'}}
-  function paintBar(){let b=$('#regbar');if(!b){b=document.createElement('div');b.id='regbar';b.hidden=true;document.body.appendChild(b)}
+  function paintBar(){if(headless)return;let b=$('#regbar');if(!b){b=document.createElement('div');b.id='regbar';b.hidden=true;document.body.appendChild(b)}
     b.hidden=!R.on;if(R.on)put(b,'<b class="rgrec">●</b><button type="button" class="bt ghost" data-rgopen="'+esc(R.sid)+'" title="Apri la sessione">'+esc(sesName(R.sid))+'</button><span class="rgclock">'+clock(R.base+R.acc+Date.now()-R.t0)+'</span><button type="button" class="bt" data-rg="stop">Ferma</button>');
     const rb=$('#regbtn');if(rb)rb.classList.toggle('on',R.on)}
   // il tasto in alto, su ogni pagina del master
-  function paintTop(){const top=$('.top');if(!top)return;let b=$('#regtop');
+  function paintTop(){if(headless)return;const top=$('.top');if(!top)return;let b=$('#regtop');
     if(!b){b=document.createElement('button');b.id='regtop';b.type='button';b.className='bt';top.insertBefore(b,$('#lock'))}
     const o=otherRec();b.hidden=!getKey()||R.on;b.disabled=!!o;put(b,o?'<b class="rgrec">●</b> Si registra':'<b class="rgrec">●</b> Registra');
     b.title=o?'Si sta registrando da un altro dispositivo':'Registra la sessione di oggi; se non c’è, la crea'}
   // il pannello «Registrazione»: chiavi e voci del tavolo
-  function head(){const sh=$('#ses .sh');if(!sh||$('#regbtn'))return;const b=document.createElement('button');b.className='bt';b.id='regbtn';b.type='button';b.textContent='Registrazione';sh.insertBefore(b,$('#nuova'));
+  function head(){if(headless)return;const sh=$('#ses .sh');if(!sh||$('#regbtn'))return;const b=document.createElement('button');b.className='bt';b.id='regbtn';b.type='button';b.textContent='Registrazione';sh.insertBefore(b,$('#nuova'));
     const p=document.createElement('div');p.id='regset';p.hidden=true;sh.after(p)}
   function paintSet(){head();const p=$('#regset'),b=$('#regbtn');if(!p)return;b.disabled=!getKey();b.title=getKey()?'':'Serve la parola del master';if(!getKey())p.hidden=true;if(p.hidden)return;
     if(!p.querySelector('.rgk')){p.innerHTML='<div class="rgk"><h3>Le chiavi dei servizi gratuiti</h3><p>Servono una volta sola. Restano nel quaderno del master: le leggono solo i dispositivi con la parola.</p>'+
@@ -569,5 +569,5 @@ export function start({F,db,table,PG,getKey,onKey,SES}){
   addEventListener('online',()=>pump());
 
   onKey(listen);listen();head();paintTop();
-  window.__reg={fill,drop};
+  window.__reg={fill,drop,quick,stop:()=>stopRec(),state:()=>({on:R.on,sid:R.sid,ms:R.on?R.base+R.acc+Date.now()-R.t0:0,keys:!!(KEYS.groq||KEYS.gemini)})};
 }

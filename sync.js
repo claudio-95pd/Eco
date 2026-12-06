@@ -57,6 +57,7 @@ if(E&&E.id){
   // il diario (cronache, Codex, messaggi) è pronto subito, i contenuti arrivano quando il tavolo è collegato
   if(code)import('./diario.js').then(m=>m.start({E,LS,code,ready})).catch(e=>console.warn('diario',e));
   if(code)import('./inventario.js').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('inventario',e));
+  if(code)import('./scena.js').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('scena',e));
   E.refresh();
   try{if(sessionStorage.getItem('eco-scelto')===E.id){sessionStorage.removeItem('eco-scelto');
     setTimeout(()=>E.say({rows:[{big:'',l:esc(metaOf(E.id).name||E.id),s:'il tuo posto al tavolo'}],btns:[{t:'Cambia posto',a:'posto'}],ms:7000}),500)}}catch(e){}

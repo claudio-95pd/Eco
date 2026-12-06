@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080b">
+<title>Lo schermo del tavolo · I segreti di Dorea</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&__FONTS__&display=swap" rel="stylesheet">
+<script>window.PG=__PG__;</script>
+<style>
+:root{--ink:#f2ead6;--mut:#b9ad92;--gold:#e3c77a;--gold2:#f3d98c;--blood:#c4473a;--bg:#07080b;--win:rgba(9,11,15,.74);--rim:rgba(227,199,122,.55);--rim2:rgba(227,199,122,.16)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+/* finestra in stile JRPG: vetro scuro, doppio filo d'oro */
+.win{background:var(--win);border:1px solid var(--rim);border-radius:12px;box-shadow:inset 0 0 0 3px rgba(9,11,15,.6),inset 0 0 0 4px var(--rim2),0 14px 40px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+#bg{position:fixed;inset:0;overflow:hidden}
+#bg .l{position:absolute;inset:-4%;background:#0b0d10 center/cover;opacity:0;transition:opacity 1.6s ease;animation:drift 80s ease-in-out infinite alternate}
+#bg .l.on{opacity:1}
+@keyframes drift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.1) translate(-1.5%,-1%)}}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,8,11,.78) 0,rgba(7,8,11,0) 18%,rgba(7,8,11,0) 52%,rgba(7,8,11,.86) 84%),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
+
+#top{position:fixed;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:18px 26px 0}
+#where b{display:block;font:700 clamp(26px,3vw,38px)/1.05 "Alegreya SC",Georgia,serif;color:var(--ink);text-shadow:0 2px 14px rgba(0,0,0,.85)}
+#where span{display:block;margin-top:4px;font-size:16px;color:var(--gold);letter-spacing:.03em;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+#meta{display:flex;align-items:center;gap:14px;font-size:16px;color:var(--mut);text-shadow:0 1px 8px rgba(0,0,0,.9);padding-top:6px}
+#rec{display:flex;align-items:center;gap:7px;color:var(--ink)}#rec[hidden]{display:none}
+#rec i{width:10px;height:10px;border-radius:50%;background:#ef5b4c;box-shadow:0 0 10px #ef5b4c;animation:pulse 1.6s ease-in-out infinite}
+#rec b{font-variant-numeric:tabular-nums;font-weight:500}
+@keyframes pulse{50%{opacity:.3}}
+#gear{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);font-size:20px;line-height:1;color:var(--mut)}
+
+/* l'ordine dei turni, come una timeline da JRPG */
+#tl{position:fixed;top:96px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:10px 18px 12px;max-width:calc(100vw - 40px)}
+#tl[hidden]{display:none}
+#tl .rd{font:700 18px "Alegreya SC",Georgia,serif;color:var(--gold);white-space:nowrap;padding-right:4px}
+#tl ol{list-style:none;margin:-18px -10px;padding:18px 10px;display:flex;align-items:flex-start;gap:12px;overflow:hidden}
+#tl li{width:70px;display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;transition:opacity .3s}
+#tl .av{width:58px;height:58px;border-radius:50%;background:#1a1f27 center 16%/cover;border:2px solid var(--c,#555);box-shadow:0 4px 14px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font:700 20px "Alegreya SC",Georgia,serif;color:#f2d6cf}
+#tl .en .av{background:radial-gradient(circle at 35% 30%,#5b2620,#250e0c);border-color:var(--blood)}
+#tl li.cur{width:96px}#tl li.cur .av{width:84px;height:84px;border-width:3px;box-shadow:0 0 0 4px rgba(227,199,122,.25),0 0 26px var(--c,#e3c77a)}
+#tl .nm{font-size:13.5px;line-height:1.15;text-align:center;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tl li.cur .nm{font-size:15px;font-weight:700}
+#tl .sv{font-size:12px;line-height:1;padding:3px 7px;border-radius:9px;background:rgba(0,0,0,.5)}
+#tl .ko{opacity:.38}#tl .ko .av{filter:grayscale(1)}#tl .ko .nm{text-decoration:line-through}
+.s-ok{color:#9fd8a8}.s-fer{color:#e3c77a}.s-mal{color:#e6995a}.s-str{color:#ef6b5c}.s-ko{color:#8d8d8d}
+
+/* il volto del PNG che sta parlando */
+#npc{position:fixed;left:26px;bottom:206px;display:flex;align-items:flex-end;gap:0;transform:translateX(-120%);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s}
+#npc.on{transform:none;opacity:1}
+#npc .pf{width:178px;height:238px;border-radius:12px;background:#1a1f27 center 16%/cover;border:1px solid var(--rim);box-shadow:inset 0 0 0 3px rgba(9,11,15,.5),0 16px 40px rgba(0,0,0,.6)}
+#npc .pf.none{display:flex;align-items:center;justify-content:center;font:700 64px "Alegreya SC",Georgia,serif;color:var(--gold)}
+#npc .nb{margin-left:-14px;margin-bottom:18px;padding:12px 20px 12px 26px;max-width:380px}
+#npc .nb b{display:block;font:700 30px/1.05 "Alegreya SC",Georgia,serif}
+#npc .nb span{display:block;margin-top:4px;font-size:15.5px;color:var(--gold)}
+
+/* i tiri appena fatti */
+#rolls{position:fixed;right:26px;bottom:206px;display:flex;flex-direction:column-reverse;gap:9px;width:330px}
+#rolls .rl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 14px 8px 8px;animation:rin .5s cubic-bezier(.2,.8,.2,1) both;transition:opacity .8s}
+#rolls .rl.old{opacity:0}
+#rolls .rl i{width:44px;height:44px;border-radius:9px;background:#1a1f27 center 16%/cover;border:1px solid var(--c)}
+#rolls .rl b{display:block;font-size:15px;color:var(--c);line-height:1.1}#rolls .rl span{display:block;font-size:14px;color:var(--mut);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rolls .rl em{font:700 32px/1 "Alegreya SC",Georgia,serif;font-style:normal;font-variant-numeric:tabular-nums}
+#rolls .rl.n20{border-color:var(--gold2);box-shadow:0 0 22px rgba(243,217,140,.35)}#rolls .rl.n20 em{color:var(--gold2)}
+#rolls .rl.n1 em{color:#ef6b5c}
+@keyframes rin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+
+/* il gruppo */
+#party{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:0 26px 22px}
+.pc{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:stretch;padding:10px 16px 12px 10px;min-height:150px;transition:box-shadow .4s,transform .4s}
+.pc .pt{border-radius:9px;background:#1a1f27 center 14%/cover;border:1px solid color-mix(in srgb,var(--a) 70%,transparent)}
+.pc .pn{font:700 23px/1.05 var(--f),"Alegreya SC",Georgia,serif;color:var(--a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .hp{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.pc .hv{font:700 38px/1 "Alegreya Sans",sans-serif;font-variant-numeric:tabular-nums}
+.pc .hm{font-size:18px;color:var(--mut)}.pc .tp{font-size:16px;font-weight:700;color:#8fc7ff;margin-left:2px}
+.pc .bar{position:relative;height:9px;border-radius:5px;background:rgba(0,0,0,.55);margin-top:7px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.pc .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;transition:width .8s cubic-bezier(.2,.8,.2,1),background .5s}
+.pc .cd{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pc .cd span{font-size:13px;line-height:1;padding:4px 8px;border-radius:8px;background:rgba(196,71,58,.25);color:#f2c3bb}
+.pc .cd span.cc{background:rgba(143,199,255,.16);color:#cfe6ff}.pc .cd span.in{background:rgba(227,199,122,.18);color:var(--gold2)}
+.pc.now{box-shadow:inset 0 0 0 3px rgba(9,11,15,.6),inset 0 0 0 4px var(--rim2),0 0 0 2px var(--a),0 0 34px color-mix(in srgb,var(--a) 55%,transparent);transform:translateY(-6px)}
+.pc.down{background:rgba(40,8,8,.78)}.pc.down .hv{color:#ef6b5c}
+.pc .ds{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--mut)}.pc .ds b{width:11px;height:11px;border-radius:50%;border:1px solid currentColor;display:inline-block}.pc .ds b.s{background:#9fd8a8;border-color:#9fd8a8}.pc .ds b.f{background:#ef6b5c;border-color:#ef6b5c}
+.pc.away{opacity:.5}.pc .aw{font-size:14px;color:var(--mut);margin-top:10px}
+@media (orientation:portrait){#party{grid-template-columns:repeat(2,minmax(0,1fr))}#npc,#rolls{bottom:360px}#rolls{width:290px}}
+@media (max-width:1100px) and (orientation:landscape){.pc{grid-template-columns:72px minmax(0,1fr);min-height:130px}.pc .hv{font-size:32px}.pc .pn{font-size:20px}}
+
+/* i momenti a schermo intero: titolo di scena, turno, critici, fine dello scontro */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+.fxi{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:fin .45s ease both}
+.fxi.out{animation:fout .45s ease both}
+@keyframes fin{from{opacity:0}}@keyframes fout{to{opacity:0}}
+.fx-scene{background:radial-gradient(ellipse at center,rgba(7,8,11,.55),rgba(7,8,11,.15) 70%);flex-direction:column;text-align:center;padding:0 6vw}
+.fx-scene small{font-size:20px;color:var(--gold);letter-spacing:.12em;animation:up .8s .3s ease both}
+.fx-scene b{font:700 clamp(48px,7vw,96px)/1.02 "Alegreya SC",Georgia,serif;text-shadow:0 4px 30px rgba(0,0,0,.9);margin-top:10px;animation:track 1.4s .1s cubic-bezier(.2,.7,.2,1) both}
+.fx-scene i{display:block;width:260px;height:1px;margin-top:22px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:up .8s .6s ease both}
+@keyframes track{from{opacity:0;letter-spacing:.2em;transform:translateY(10px)}to{opacity:1;letter-spacing:.01em;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fx-turn .band{position:absolute;left:-6%;right:-6%;top:34%;height:32%;transform:skewY(-5deg);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 80%,#000),color-mix(in srgb,var(--c) 35%,#000) 70%,rgba(0,0,0,.2));box-shadow:0 0 0 2px var(--c),0 30px 80px rgba(0,0,0,.6);animation:sweep .55s cubic-bezier(.2,.8,.2,1) both}
+.fx-turn .face{position:absolute;right:6%;top:10%;height:80%;aspect-ratio:2/3;background:center 12%/cover;-webkit-mask-image:radial-gradient(ellipse 62% 58% at 52% 40%,#000 52%,transparent 100%);mask-image:radial-gradient(ellipse 62% 58% at 52% 40%,#000 52%,transparent 100%);animation:face .65s .08s cubic-bezier(.2,.8,.2,1) both}
+.fx-turn .medal{position:absolute;right:14%;top:31%;width:38vh;height:38vh;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 16vh "Alegreya SC",Georgia,serif;color:#f2d6cf;background:radial-gradient(circle at 35% 30%,#6b2a22,#200b0a);border:4px solid var(--blood);animation:face .65s .08s cubic-bezier(.2,.8,.2,1) both}
+.fx-turn .tx{position:absolute;left:9%;top:41%;animation:txin .55s .12s cubic-bezier(.2,.8,.2,1) both}
+.fx-turn .tx small{display:block;font-size:22px;font-weight:700;color:rgba(255,255,255,.85)}
+.fx-turn .tx b{display:block;font:700 clamp(54px,7.5vw,104px)/1 "Alegreya SC",Georgia,serif;text-shadow:0 3px 20px rgba(0,0,0,.6)}
+@keyframes sweep{from{transform:skewY(-5deg) translateX(-100%)}to{transform:skewY(-5deg)}}
+@keyframes face{from{opacity:0;transform:translateX(25%)}to{opacity:1;transform:none}}
+@keyframes txin{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.fx-crit{flex-direction:column}
+.fx-crit::before{content:'';position:absolute;width:90vh;height:90vh;background:repeating-conic-gradient(from 0deg,rgba(243,217,140,0) 0 8deg,rgba(243,217,140,.25) 8deg 11deg);-webkit-mask-image:radial-gradient(circle,#000 18%,transparent 66%);mask-image:radial-gradient(circle,#000 18%,transparent 66%);animation:rot 2.4s linear both}
+.fx-crit b{position:relative;font:700 30vh/1 "Alegreya SC",Georgia,serif;color:var(--gold2);text-shadow:0 0 40px rgba(243,217,140,.85),0 0 100px rgba(227,199,122,.5);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+.fx-crit small{position:relative;font-size:28px;font-weight:700;color:var(--gold2);text-shadow:0 2px 12px #000}
+.fx-crit.lo::before{display:none}.fx-crit.lo b{color:#ef6b5c;text-shadow:0 0 30px rgba(0,0,0,.9);animation:pop .5s both,shake .5s .45s both}.fx-crit.lo small{color:#f0a196}
+@keyframes rot{to{transform:rotate(45deg)}}@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{20%{transform:translateX(-14px) rotate(-3deg)}40%{transform:translateX(12px) rotate(2deg)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+.fx-big{flex-direction:column;background:radial-gradient(ellipse at center,rgba(7,8,11,.6),rgba(7,8,11,.1) 70%);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.fx-big b{font:700 clamp(64px,10vw,140px)/1 "Alegreya SC",Georgia,serif;animation:track 1.2s cubic-bezier(.2,.7,.2,1) both;text-shadow:0 4px 30px rgba(0,0,0,.9)}
+.fx-big small{font-size:24px;margin-top:12px;color:var(--mut);animation:up .8s .4s ease both}
+.fx-big.vit b{color:var(--gold2)}.fx-big.war b{color:#ef7b6a}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* avvio, riassunto della volta prima, impostazioni */
+.ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:4vh 5vw}
+.ov[hidden]{display:none}
+#start{background:linear-gradient(180deg,rgba(7,8,11,.35),rgba(7,8,11,.88)),url(dorea.jpg) center/cover;flex-direction:column;text-align:center}
+#start h1{margin:0;font:700 clamp(48px,7vw,92px)/1 "Alegreya SC",Georgia,serif;text-shadow:0 4px 30px #000}
+#start .sub{margin:14px 0 34px;font-size:22px;color:var(--gold)}
+#go{font:700 30px "Alegreya SC",Georgia,serif;padding:16px 56px;border-radius:14px;border:1px solid var(--gold);background:linear-gradient(180deg,#f0d78f,#c9a752);color:#1a1408;box-shadow:0 10px 40px rgba(227,199,122,.35)}
+#start .rq{margin-top:26px;font-size:17px;color:var(--mut);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+#start .rq i{width:10px;height:10px;border-radius:50%;background:#ef5b4c}
+#start .rq input{font:inherit;font-size:17px;color:var(--ink);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);border-radius:9px;padding:9px 12px;width:220px;user-select:text}
+#start .rq button,#menu button{font-size:17px;padding:9px 16px;border-radius:9px;border:1px solid var(--rim);background:rgba(0,0,0,.45)}
+#recap{background:rgba(7,8,11,.82)}
+#recap .win{max-width:980px;width:100%;max-height:86vh;display:flex;flex-direction:column;padding:30px 40px 26px}
+#recap small{font-size:18px;color:var(--gold);letter-spacing:.08em}
+#recap h2{margin:6px 0 16px;font:700 44px/1.05 "Alegreya SC",Georgia,serif}
+#recap .tx{overflow:auto;font-size:23px;line-height:1.6;color:#efe7d2;padding-right:8px}
+#recap .tx p{margin:0 0 14px}
+#recap .bt{display:flex;gap:12px;justify-content:flex-end;margin-top:18px}
+#recap .bt button{font-size:19px;padding:11px 22px;border-radius:10px;border:1px solid var(--rim);background:rgba(0,0,0,.4)}
+#recap .bt button.go{background:linear-gradient(180deg,#f0d78f,#c9a752);color:#1a1408;border-color:var(--gold);font-weight:700}
+#menu{background:rgba(7,8,11,.7)}
+#menu .win{padding:24px 28px;display:flex;flex-direction:column;gap:12px;min-width:340px}
+#menu h3{margin:0 0 4px;font:700 26px "Alegreya SC",Georgia,serif}
+#menu p{margin:0;color:var(--mut);font-size:15px}
+#note{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:25;padding:10px 18px;font-size:16px;max-width:80vw}
+#note[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="bg"><div class="l"></div><div class="l"></div></div>
+<div id="shade"></div>
+<header id="top"><div id="where"><b>I segreti di Dorea</b><span></span></div><div id="meta"><span id="ses"></span><span id="rec" hidden><i></i><b>0:00:00</b></span><button id="gear" type="button" aria-label="Impostazioni">⋯</button></div></header>
+<section id="tl" class="win" hidden aria-label="Ordine dei turni"><span class="rd"></span><ol></ol></section>
+<aside id="npc" aria-live="polite"><div class="pf"></div><div class="nb win"><b></b><span></span></div></aside>
+<aside id="rolls" aria-live="polite"></aside>
+<footer id="party"></footer>
+<div id="fx" aria-live="polite"></div>
+<div id="note" class="win" hidden role="status"></div>
+<div id="start" class="ov"><h1>I segreti di Dorea</h1><p class="sub"></p><button id="go" type="button">Si gioca</button><div class="rq"></div></div>
+<div id="recap" class="ov" hidden><div class="win"><small>Nella puntata precedente</small><h2></h2><div class="tx"></div><div class="bt"><button type="button" id="voice">Leggi ad alta voce</button><button type="button" class="go" id="recgo">Si comincia</button></div></div></div>
+<div id="menu" class="ov" hidden><div class="win"><h3>Lo schermo del tavolo</h3><div class="mb"></div></div></div>
+<script type="module" src="schermo.js"></script>
+</body>
+</html>

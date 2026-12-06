@@ -20,7 +20,28 @@ export function start({F,db,code,dev,E,LS}){
 @keyframes tvin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#tv .tvi{animation:none}}
 #mview{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:14px}
-#mview img{max-width:100%;max-height:100%;border-radius:6px}`;
+#mview img{max-width:100%;max-height:100%;border-radius:6px}
+#cutin{position:fixed;inset:0;z-index:97;overflow:hidden;cursor:pointer;background:rgba(5,6,8,.55);animation:ciin .25s ease both}
+#cutin .cb{position:absolute;left:-10%;right:-10%;top:30%;height:40%;transform:skewY(-8deg);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 85%,#000),color-mix(in srgb,var(--accent) 40%,#000));box-shadow:0 0 0 2px var(--accent),0 20px 60px rgba(0,0,0,.6);animation:cisweep .5s cubic-bezier(.2,.8,.2,1) both}
+#cutin .cp{position:absolute;right:-4%;bottom:22%;height:62%;aspect-ratio:2/3;background:center top/cover;-webkit-mask-image:radial-gradient(ellipse 62% 58% at 52% 40%,#000 52%,transparent 100%);mask-image:radial-gradient(ellipse 62% 58% at 52% 40%,#000 52%,transparent 100%);animation:ciface .6s .08s cubic-bezier(.2,.8,.2,1) both}
+#cutin .ct{position:absolute;left:7%;top:38%;z-index:1;color:var(--bg);animation:citx .5s .12s cubic-bezier(.2,.8,.2,1) both}
+#cutin .ct b{display:block;font:700 clamp(40px,12vw,64px)/1 "Alegreya SC",Georgia,serif;letter-spacing:.01em}
+#cutin .ct small{display:block;font-size:17px;font-weight:700;margin-top:6px;opacity:.85}
+#cutin.out{animation:ciout .35s ease both}
+@keyframes ciin{from{opacity:0}}@keyframes ciout{to{opacity:0}}
+@keyframes cisweep{from{transform:skewY(-8deg) translateX(-100%)}to{transform:skewY(-8deg)}}
+@keyframes ciface{from{opacity:0;transform:translateX(30%)}to{opacity:1;transform:none}}
+@keyframes citx{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+#crit{position:fixed;inset:0;z-index:97;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:crf 1.6s ease both}
+#crit b{font:700 120px/1 "Alegreya SC",Georgia,serif;font-variant-numeric:tabular-nums}
+#crit small{font-size:20px;font-weight:700;margin-top:6px}
+#crit.hi::before{content:'';position:absolute;width:min(110vw,620px);aspect-ratio:1;background:repeating-conic-gradient(from 0deg,rgba(227,199,122,.0) 0 9deg,rgba(227,199,122,.28) 9deg 12deg);-webkit-mask-image:radial-gradient(circle,#000 20%,transparent 68%);mask-image:radial-gradient(circle,#000 20%,transparent 68%);animation:crrot 1.6s linear both}
+#crit.hi b{color:#f3d98c;text-shadow:0 0 24px rgba(243,217,140,.85),0 0 60px rgba(227,199,122,.55)}#crit.hi small{color:#f3d98c}
+#crit.lo b{color:#e2594a;text-shadow:0 0 18px rgba(0,0,0,.9);animation:crshake .45s .1s both}#crit.lo small{color:#e98a7e}
+@keyframes crf{0%{opacity:0;transform:scale(.7)}15%{opacity:1;transform:scale(1.04)}25%{transform:none}80%{opacity:1}100%{opacity:0}}
+@keyframes crrot{to{transform:rotate(40deg)}}
+@keyframes crshake{20%{transform:translateX(-8px) rotate(-3deg)}40%{transform:translateX(7px) rotate(2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){#cutin,#cutin *,#crit,#crit *,#crit::before{animation:none!important}}`;
   document.head.appendChild(st);
   const tv=document.createElement('div');tv.id='tv';document.body.appendChild(tv);
   const hd=document.querySelector('header');
@@ -40,7 +61,13 @@ export function start({F,db,code,dev,E,LS}){
   const keepSeen=()=>LS.s('eco-msg-'+code+'-'+me,JSON.stringify([...seenM].slice(-200)));
   const AB={};E.AB.forEach(a=>{AB[a[0]]=a[1]});
   const what=r=>r.t==='save'?'Tiro salvezza su '+(AB[r.ab]||''):r.t==='skill'?r.sk:r.t==='check'?'Prova di '+(AB[r.ab]||''):'Iniziativa';
+  // ogni tiro arriva allo schermo del tavolo; i 20 e gli 1 naturali hanno il loro momento
+  const crit=n=>{const o=document.getElementById('crit');if(o)o.remove();const c=document.createElement('div');c.id='crit';c.className=n===20?'hi':'lo';c.setAttribute('aria-hidden','true');
+    c.innerHTML='<b>'+n+'</b><small>'+(n===20?'20 naturale':'1 naturale')+'</small>';document.body.appendChild(c);setTimeout(()=>c.remove(),1700);vib(n===20?[30,30,30,30,140]:[180])};
   window.__ecoOn=(ev,d)=>{
+    if(ev==='roll'){const d20=d.k!=='raw'&&d.k!=='dmg'&&typeof d.nat==='number';
+      F.setDoc(ref,{tiro:{l:String(d.label||''),v:d.total,n:d20?d.nat:null,k:String(d.k||''),at:Date.now()}},{merge:true}).catch(()=>{});
+      if(d20&&(d.nat===20||d.nat===1))setTimeout(()=>crit(d.nat),350)}
     if(ev!=='roll'||!pend||Date.now()-pend.t>90000)return;
     if(pend.l&&d.label!==pend.l)return;pend.l=d.label;
     F.setDoc(F.doc(db,'tavoli',code,'risposte',pend.id),{[me]:{v:d.total,n:d.nat,at:Date.now()}},{merge:true}).catch(()=>{});
@@ -59,9 +86,15 @@ export function start({F,db,code,dev,E,LS}){
       else if(n&&n.id==='pg:'+me&&o.length>1)h+='<div class="tvi soft"><div class="tx"><b>Dopo tocca a te</b><small>ora agisce '+esc(c?c.n:'')+'</small></div></div>'}
     const fresh=msgs.filter(m=>!seenM.has(m.id)&&!hideM.has(m.id)&&Date.now()-m.at<15*60e3);
     if(fresh.length&&!(window.__diaSec&&window.__diaSec()==='msg'))h+='<div class="tvi soft"><div class="tx"><b>Il master ti ha scritto</b><small>'+esc(fresh[0].titolo||'')+'</small></div><button data-a="leggi" data-v="'+esc(fresh[0].id)+'">Leggi</button><button class="gh" data-a="chiudimsg" data-v="'+esc(fresh[0].id)+'" aria-label="Chiudi">✕</button></div>';
+    if(window.__tvExtra)h+=window.__tvExtra();
     tv.innerHTML=h;pos();const mn=document.getElementById('main');if(mn)mn.style.paddingTop=h?(tv.offsetHeight+18)+'px':'';
 }
 
+  window.__tvDraw=()=>draw();
+  // il proprio turno entra in scena come in un JRPG: fascia del colore del personaggio, ritratto e «Tocca a te»
+  function cutin(r){const o=document.getElementById('cutin');if(o)o.remove();const c=document.createElement('div');c.id='cutin';c.setAttribute('role','alert');
+    c.innerHTML='<div class="cb"></div><div class="cp" style="background-image:url(ritratti/'+encodeURIComponent(me)+'.jpg)"></div><div class="ct"><b>Tocca a te</b><small>Round '+(r||1)+'</small></div>';
+    const close=()=>{if(!c.isConnected)return;c.classList.add('out');setTimeout(()=>c.remove(),340)};c.addEventListener('click',close);document.body.appendChild(c);setTimeout(close,1900)}
   F.onSnapshot(F.collection(db,'tavoli',code,'richieste'),q=>{
     const before=new Set(reqs.map(r=>r.id));
     reqs=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>(r.a||[]).indexOf(me)>=0&&Date.now()-(r.at||0)<30*60e3).sort((a,b)=>b.at-a.at);
@@ -70,7 +103,7 @@ export function start({F,db,code,dev,E,LS}){
     stato=s.exists()?s.data():null;
     const k=stato&&stato.on?stato.round+':'+stato.turn:'';
     const mine=stato&&stato.on&&stato.order&&stato.order[stato.turn]&&stato.order[stato.turn].id==='pg:'+me;
-    if(mine&&k!==lastTurn)vib([90,60,90,60,160]);lastTurn=mine?k:'';draw()},()=>{});
+    if(mine&&k!==lastTurn){vib([90,60,90,60,160]);if(Date.now()-(stato.at||0)<30000)cutin(stato.round)}lastTurn=mine?k:'';draw()},()=>{});
 
   // --- messaggi dal master: a tutti, oppure riservati a questo personaggio
   const mview=src=>{const v=document.createElement('div');v.id='mview';v.innerHTML='<img alt="">';v.querySelector('img').src=src;v.addEventListener('click',()=>v.remove());document.body.appendChild(v)};
