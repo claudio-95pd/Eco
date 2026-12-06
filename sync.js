@@ -58,6 +58,7 @@ if(E&&E.id){
   if(code)import('./diario.js').then(m=>m.start({E,LS,code,ready})).catch(e=>console.warn('diario',e));
   if(code)import('./inventario.js').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('inventario',e));
   if(code)import('./scena.js').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('scena',e));
+  if(code)import('./biblioteca.js').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('biblioteca',e));
   E.refresh();
   try{if(sessionStorage.getItem('eco-scelto')===E.id){sessionStorage.removeItem('eco-scelto');
     setTimeout(()=>E.say({rows:[{big:'',l:esc(metaOf(E.id).name||E.id),s:'il tuo posto al tavolo'}],btns:[{t:'Cambia posto',a:'posto'}],ms:7000}),500)}}catch(e){}

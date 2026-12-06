@@ -101,10 +101,11 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <div class="top"><h1>I segreti di Dorea</h1><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><span id="lock"></span><a href="index.html#scegli">Cambia posto</a></div>
-<nav class="mtabs" aria-label="Sezioni"><a href="#tavolo" data-p="tavolo">Tavolo</a><a href="#sessioni" data-p="sessioni">Sessioni</a><a href="#codex" data-p="codex">Codex</a></nav>
+<nav class="mtabs" aria-label="Sezioni"><a href="#tavolo" data-p="tavolo">Tavolo</a><a href="#sessioni" data-p="sessioni">Sessioni</a><a href="#codex" data-p="codex">Codex</a><a href="#biblioteca" data-p="biblioteca">Biblioteca</a></nav>
 <div class="pane" id="p-tavolo"><main class="grid" id="grid"></main></div>
 <div class="pane" id="p-sessioni" hidden><section class="ses" id="ses"><div class="sh"><h2>Sessioni</h2><button class="bt gold" id="nuova" type="button">Nuova sessione</button></div><div id="slist"></div></section></div>
 <div class="pane" id="p-codex" hidden></div>
+<div class="pane" id="p-biblioteca" hidden></div>
 <script>window.PG=__PG__;</script>
 <script type="module">
 import {ready,table} from './sync.js';
@@ -218,9 +219,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='parol
 async function openPrep(){if(!F||!word||!crypto.subtle)return;qkey=await keyOf(word);lockUI();keyCbs.forEach(f=>f());
   if(unPrep)unPrep();unPrep=F.onSnapshot(F.collection(db,'tavoli',table,'quaderni',qkey,'prep'),q=>{q.docs.forEach(d=>{PREP[d.id]=d.data()});renderS()},()=>{});renderS()}
 /* tre pagine: il tavolo, le sessioni, il Codex. L'indirizzo ricorda dove sei (#sessioni, #codex/dorea) */
-function route(){const h=location.hash.slice(1).split('/'),p=['tavolo','sessioni','codex'].includes(h[0])?h[0]:'tavolo';
+function route(){const h=location.hash.slice(1).split('/'),p=['tavolo','sessioni','codex','biblioteca'].includes(h[0])?h[0]:'tavolo';
   document.querySelectorAll('.pane').forEach(x=>{x.hidden=x.id!=='p-'+p});document.querySelectorAll('.mtabs a').forEach(a=>{a.classList.toggle('on',a.dataset.p===p);if(a.dataset.p===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  document.title=(p==='tavolo'?'Il tavolo':p==='sessioni'?'Le sessioni':'Il Codex')+' · I segreti di Dorea';
+  document.title=(p==='tavolo'?'Il tavolo':p==='sessioni'?'Le sessioni':p==='codex'?'Il Codex':'La Biblioteca')+' · I segreti di Dorea';
   dispatchEvent(new CustomEvent('eco-pane',{detail:{p,arg:h[1]||''}}))}
 addEventListener('hashchange',route);route();
 lockUI();
@@ -233,6 +234,7 @@ ready.then(x=>{if(!x)return;F=x.F;db=x.db;
   import('./scena.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('scena',e));
   import('./registro.js').then(m=>{m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES});renderS()}).catch(e=>console.warn('registro',e));
   import('./codex.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-codex')});route()}).catch(e=>console.warn('codex',e));
+  import('./biblioteca.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-biblioteca'),SES});route()}).catch(e=>console.warn('biblioteca',e));
   F.onSnapshot(F.collection(db,'tavoli',table,'pg'),q=>{live=!q.metadata.fromCache;q.docs.forEach(d=>{docs[d.id]=d.data()});render()},()=>{live=false;render()});
   F.onSnapshot(F.collection(db,'tavoli',table,'cmd'),q=>{q.docs.forEach(d=>{cmds[d.id]=d.data()});render()},()=>{});
   F.onSnapshot(F.collection(db,'tavoli',table,'sessioni'),q=>{const seen=new Set();q.docs.forEach(d=>{seen.add(d.id);SES[d.id]=Object.assign({id:d.id},d.data())});for(const k in SES)if(!seen.has(k)&&!dirty[k+':s'])delete SES[k];renderS()},()=>{});

@@ -1,7 +1,7 @@
 // il diario della campagna, sulla scheda di ogni giocatore: cronache, Codex e messaggi del master in uno spazio a sé
 import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS} from './codex.js';
-const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi',inv:'Inventario'};
-const secOf=v=>v==='inv'?'inv':v==='codex'||/^(e|cat):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^m:/.test(v||'')?'msg':null;
+const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi',inv:'Inventario',bib:'Manuale'};
+const secOf=v=>v==='bib'||/^b:/.test(v||'')?'bib':v==='inv'?'inv':v==='codex'||/^(e|cat):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^m:/.test(v||'')?'msg':null;
 const AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+(s<172800?' giorno fa':' giorni fa')};
 const clip=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t};
 const DEF=/^Sessione\s+\d+$/i,STRIP=/^Sessione\s+\d+\s*[—–:-]\s*/i;
@@ -40,8 +40,8 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 #dia .db{width:48px;height:42px;font-size:26px;line-height:1;color:var(--muted);border-radius:var(--r);text-align:center}
 #dia .dw{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #dia .dwi{max-width:660px;margin:0 auto;padding:16px 16px calc(44px + var(--tvh,0px))}
-#dia .dn{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--navbg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-#dia .dn button{position:relative;padding:12px 2px 11px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;border-top:2px solid transparent;margin-top:-1px;text-align:center}
+#dia .dn{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--navbg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#dia .dn button{position:relative;padding:12px 2px 11px;font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:700;border-top:2px solid transparent;margin-top:-1px;text-align:center}
 #dia .dn button.on{color:var(--accent);border-top-color:var(--accent)}
 #dia .dn button i{position:absolute;top:7px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--accent);display:none}
 #dia .dn button.un i{display:block}
@@ -142,7 +142,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 
   const ov=document.createElement('div');ov.id='dia';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Diario della campagna');
   ov.innerHTML='<div class="dh"><button class="db" data-a="dback" aria-label="Torna alla scheda">‹</button><h2></h2><button class="db" data-a="dclose" aria-label="Chiudi il diario">✕</button></div><div class="dw"><div class="dwi"></div></div>'+
-    '<div class="dn" role="navigation" aria-label="Sezioni del diario">'+['cron','codex','msg','inv'].map(s=>'<button data-a="dsec" data-v="'+s+'">'+SN[s]+'<i></i></button>').join('')+'</div>';
+    '<div class="dn" role="navigation" aria-label="Sezioni del diario">'+['cron','codex','msg','inv','bib'].map(s=>'<button data-a="dsec" data-v="'+s+'">'+SN[s]+'<i></i></button>').join('')+'</div>';
   document.body.appendChild(ov);
   const title=ov.querySelector('.dh h2'),dw=ov.querySelector('.dw'),dwi=ov.querySelector('.dwi'),backB=ov.querySelector('[data-a=dback]');
 
@@ -200,6 +200,8 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
     if(String(e.x||'').trim())h+='<div class="dtx">'+paras(e.x,p=>rich(p,ix,{skip:e.id}))+'</div>';
     if(tl.length)h+='<div class="dtl"><div class="dtlh"><h3>Diario</h3>'+(tl.length>1?'<button data-a="dord">'+(ordNew?'Dal primo incontro':'Prima i più recenti')+'</button>':'')+'</div>'+(ordNew?tl.slice().reverse():tl).map(b=>tlBlock(b,prev,e.id)).join('')+'</div>';
     if(back.length)h+='<div class="dx"><h3>Se ne parla anche in</h3><div class="dj">'+back.map(chip).join('')+'</div></div>';
+    const mb=window.__bib?window.__bib.find([e.t].concat(e.al||[])):[];
+    if(mb.length)h+='<div class="dx"><h3>Nel manuale</h3><div class="dj">'+mb.map(s=>'<button data-a="dv" data-v="b:'+esc(s.id)+'">'+esc(s.t)+'</button>').join('')+'</div></div>';
     return h+'</article>'}
   // ---- Cronache
   const sesTitle=s=>{const n=sesName(s);return DEF.test(n)?n:n.replace(STRIP,'')};
@@ -225,6 +227,8 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 
   const gone='<p class="d0">Questa pagina non c’è più.</p>';
   function view(v){if(v==='inv')return window.__inv?window.__inv.section():'<p class="d0">L’inventario arriva appena il tavolo è collegato.</p>';
+    if(v==='bib')return window.__bib?window.__bib.home():'<p class="d0">Il manuale arriva appena il tavolo è collegato.</p>';
+    if(v.startsWith('b:'))return window.__bib?window.__bib.read(v.slice(2)):gone;
     if(v==='codex')return cxHome();if(v==='cron')return crList();if(v==='msg')return msList();
     const id=v.slice(v.indexOf(':')+1);
     if(v.startsWith('cat:'))return cxCat(id);
@@ -237,6 +241,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
     if(lastSec!==s){lastSec=s;LS.s('eco-dia-'+code,s)}
     title.textContent=SN[s];backB.setAttribute('aria-label',stack.length>1?'Indietro':'Torna alla scheda');
     const ae=document.activeElement;
+    if(!reset&&v==='bib'&&ae&&ae.id==='bq'){const r=dwi.querySelector('#bres');if(r&&window.__bib)r.innerHTML=window.__bib.results(ae.value);dots();return}
     if(!reset&&v==='codex'&&ae&&ae.id==='dq'){const r=dwi.querySelector('#dres');if(r)r.innerHTML=cxBody();dots();return}
     const y=dw.scrollTop;dwi.innerHTML=view(v);
     dwi.querySelectorAll('img[data-img]').forEach(im=>{const k=im.dataset.img,id=k.slice(2);
@@ -264,9 +269,11 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
   E.ACT.dord=()=>{ordNew=!ordNew;LS.s('eco-cx-ord',ordNew?'1':'0');render(false)};
   E.ACT.dback=()=>{if(history.state&&history.state.dia)history.back();else hide()};
   E.ACT.dclose=()=>{const n=history.state&&history.state.dia;if(n)history.go(-n);else hide()};
-  ov.addEventListener('input',e=>{if(e.target.id==='dq'){q=e.target.value;const r=dwi.querySelector('#dres');if(r)r.innerHTML=cxBody()}});
+  ov.addEventListener('input',e=>{if(e.target.id==='bq'&&window.__bib){const r=dwi.querySelector('#bres');if(r)r.innerHTML=window.__bib.results(e.target.value);return}
+    if(e.target.id==='dq'){q=e.target.value;const r=dwi.querySelector('#dres');if(r)r.innerHTML=cxBody()}});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)E.ACT.dclose();
     if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('cxl')){e.preventDefault();e.target.click()}});
+  window.__diaBib=()=>{const v=stack[stack.length-1];if(!ov.hidden&&secOf(v)==='bib')render(false)};
   window.__diaMsgs=()=>{dots();const v=stack[stack.length-1];if(!ov.hidden&&secOf(v)==='msg')render(false)};
 
   // le voci svelate insieme arrivano in un solo avviso
