@@ -264,7 +264,9 @@ export function master({F,db,table,getKey,onKey,root,SES}){
       const x=await fetchHB(id,PONTE,table);busy='';if(x){useManual(x,'sito');return}
       msg.man='Homebrewery non lascia scaricare il testo da qui. Apri <a href="https://homebrewery.naturalcrit.com/source/'+esc(id)+'" target="_blank" rel="noopener">il testo del manuale</a>, selezionalo tutto e copialo nel riquadro qui sotto (oppure salvalo come file .txt e caricalo).';drawSrc();return}
     if(t.dataset.bpn!==undefined){let u=$b('#bpn').value.trim().replace(/\/+$/,'');if(u&&!/^https?:\/\//.test(u))u='https://'+u;if(!u){msg.pon='Incolla l’indirizzo del ponte.';drawSrc();return}msg.pon='';busy='Provo il ponte…';drawSrc();
-      try{const a=await fetch(u+'/');const tx=await a.text();if(!/acceso/i.test(tx))throw new Error('x');
+      try{const a=await fetch(u+'/');const tx=(await a.text()).trim();
+        if(/const\s+TAVOLO|export\s+default/.test(tx)){msg.pon='A questo indirizzo il ponte mostra il suo codice invece di eseguirlo: va ricreato su Cloudflare partendo da «Hello World», non caricando il file.';busy='';drawSrc();return}
+        if(!/^Il ponte di Dorea è acceso/.test(tx))throw new Error('x');
         const b=await fetch(u+'/manuale?id='+encodeURIComponent(HB_ID),{headers:{'X-Tavolo':table}});
         if(b.status===403)msg.pon='Il ponte risponde, ma non riconosce questo tavolo: controlla il codice del tavolo nel codice del ponte.';
         else{await F.setDoc(F.doc(db,'tavoli',table,'stato','ponte'),{url:u,at:Date.now()});busy='Provo a fargli disegnare una lanterna…';drawSrc();
