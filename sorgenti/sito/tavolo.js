@@ -53,6 +53,23 @@ export function start({F,db,code,dev,E,LS}){
   window.__tvPos=pos;
   if(hd&&window.ResizeObserver)new ResizeObserver(pos).observe(hd);addEventListener('resize',pos);pos();
 
+  // --- il registro della serata: tiri, ferite, cure, incantesimi. Serve al riepilogo di fine serata
+  const EK='eco-ev-'+code+'-'+me,eref=F.doc(db,'tavoli',code,'eventi',me);let EV=[],evT=0;
+  try{EV=JSON.parse(LS.g(EK)||'[]')||[]}catch(e){}
+  const evKey=x=>x.t+'|'+x.e,trim=()=>{const lim=Date.now()-48*3600e3;EV=EV.filter(x=>x&&x.t>lim).sort((a,b)=>a.t-b.t).slice(-500)};
+  function logEv(o){o.t=Date.now();EV.push(o);trim();LS.s(EK,JSON.stringify(EV));clearTimeout(evT);evT=setTimeout(()=>F.setDoc(eref,{ev:EV,at:Date.now()}).catch(()=>{}),2500)}
+  // un altro dispositivo dello stesso giocatore: i due registri si sommano
+  F.onSnapshot(eref,d=>{if(d.metadata.hasPendingWrites||!d.exists())return;const R=d.data().ev||[],k=new Set(EV.map(evKey));let add=false;
+    R.forEach(x=>{if(x&&!k.has(evKey(x))){EV.push(x);add=true}});if(add){trim();LS.s(EK,JSON.stringify(EV))}},()=>{});
+  function note(ev,d){
+    if(ev==='roll'){const d20=d.k!=='raw'&&d.k!=='dmg'&&d.k!=='heal'&&typeof d.nat==='number';
+      if(d20)logEv({e:'d',k:String(d.k||''),v:+d.total||0,n:d.nat,l:String(d.label||'').slice(0,60),dm:+d.dmg||0});
+      else if(d.k==='dmg'||d.k==='heal')logEv({e:'x',k:d.k,v:+d.total||0})}
+    else if(ev==='hp'&&d.n)logEv({e:'h',n:d.kind==='dmg'?-Math.abs(d.n):Math.abs(d.n)});
+    else if(ev==='down')logEv({e:'k'});
+    else if(ev==='cast')logEv({e:'c',l:String(d.name||'').slice(0,60),lv:d.lv|0});
+    else if(ev==='rest')logEv({e:'r',lg:d.long?1:0})}
+
   // --- tiri chiesti dal master
   let reqs=[],done=new Set(),pend=null,stato=null,msgs=[],seenM=new Set(),hideM=new Set();
   try{JSON.parse(LS.g('eco-ans-'+code)||'[]').forEach(x=>done.add(x))}catch(e){}
@@ -65,6 +82,7 @@ export function start({F,db,code,dev,E,LS}){
   const crit=n=>{const o=document.getElementById('crit');if(o)o.remove();const c=document.createElement('div');c.id='crit';c.className=n===20?'hi':'lo';c.setAttribute('aria-hidden','true');
     c.innerHTML='<b>'+n+'</b><small>'+(n===20?'20 naturale':'1 naturale')+'</small>';document.body.appendChild(c);setTimeout(()=>c.remove(),1700);vib(n===20?[30,30,30,30,140]:[180])};
   window.__ecoOn=(ev,d)=>{
+    try{note(ev,d)}catch(e){}
     if(ev==='roll'){const d20=d.k!=='raw'&&d.k!=='dmg'&&typeof d.nat==='number';
       F.setDoc(ref,{tiro:{l:String(d.label||''),v:d.total,n:d20?d.nat:null,k:String(d.k||''),at:Date.now()}},{merge:true}).catch(()=>{});
       if(d20&&(d.nat===20||d.nat===1))setTimeout(()=>crit(d.nat),350)}
@@ -113,6 +131,32 @@ export function start({F,db,code,dev,E,LS}){
       if(x.c==='Concentrazione'){if(!x.on&&S.conc)E.ACT.conc('')}
       else if(!!x.on!==!!(S.cond||{})[x.c])E.ACT.cond(x.c)});
     if(any){LS.s('eco-eff-'+code,JSON.stringify([...fxDone].slice(-120)));vib([60,40,60])}},()=>{});
+
+  // --- il falò: il master lo accende, la scheda riposa da sola. Un solo riposo per falò, anche con due dispositivi
+  const FK='eco-falo-'+code+'-'+me;let S_=null;
+  const lazy=()=>S_||(S_=import('./serata.js').then(m=>{if(!document.getElementById('fscss')){const c=document.createElement('style');c.id='fscss';c.textContent=m.PHONE_CSS+m.FIRE_CSS+FALO_CSS;document.head.appendChild(c)}return m}));
+  const FALO_CSS=`#falo{position:fixed;inset:0;z-index:97;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 62%,rgba(70,30,8,.88),rgba(5,4,3,.96) 70%);color:#f6e7c6;text-align:center;cursor:pointer;animation:fsin .5s ease both}
+#falo b{margin-top:22px;font:700 clamp(34px,10vw,46px)/1 "Alegreya SC",Georgia,serif;color:#ffd58a;text-shadow:0 0 22px rgba(255,150,50,.55)}#falo small{font-size:16px;color:#d9c29a}
+#falo.out{animation:fsout .5s ease both}@keyframes fsout{to{opacity:0}}`;
+  function fire(long){lazy().then(m=>{const o=document.getElementById('falo');if(o)o.remove();const t=m.restTxt(long),c=document.createElement('div');c.id='falo';c.setAttribute('role','status');
+    c.innerHTML=m.fireHTML(150)+'<b>'+esc(t[0])+'</b><small>'+esc(t[1])+'</small>';
+    const close=()=>{if(!c.isConnected)return;c.classList.add('out');setTimeout(()=>c.remove(),480)};c.addEventListener('click',close);document.body.appendChild(c);setTimeout(close,3800)}).catch(()=>{})}
+  F.onSnapshot(F.doc(db,'tavoli',code,'stato','falo'),async s=>{const o=s.exists()?s.data():null;if(!o||!o.id||LS.g(FK)===o.id)return;LS.s(FK,o.id);
+    if(Date.now()-(o.at||0)>20*60e3||(o.a||[]).indexOf(me)<0)return;
+    try{const d=await F.getDoc(ref);if(d.exists()&&d.data().falo===o.id){fire(o.long);return}}catch(e){}
+    F.setDoc(ref,{falo:o.id},{merge:true}).catch(()=>{});
+    const v=o.long?'long':'short';if(E.rest)E.rest(v);else{E.ACT.rest(v);E.ACT.rest(v)}
+    vib([40,60,40,60,120]);fire(o.long)},()=>{});
+
+  // --- la fine della serata: il riepilogo arriva dal master, si chiude con «Alla prossima»
+  const SK='eco-fsr-'+code+'-'+me;let SR=null;
+  const shut=()=>{const o=document.getElementById('fsr');if(o)o.remove()};
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-fsr]')){if(SR)LS.s(SK,String(SR.at));shut()}});
+  F.onSnapshot(F.doc(db,'tavoli',code,'stato','serata'),s=>{SR=s.exists()?s.data():null;
+    if(!SR||!SR.on||!SR.r||!SR.r.pg||!SR.r.pg[me]||Date.now()-(SR.at||0)>8*3600e3){shut();return}
+    if(LS.g(SK)===String(SR.at))return;
+    lazy().then(m=>{shut();const c=document.createElement('div');c.id='fsr';c.setAttribute('role','dialog');c.setAttribute('aria-label','Fine della serata');
+      const meta=(window.ECO_PG||[]).find(p=>p.id===me)||{};c.innerHTML=m.phoneHTML(SR.r,me,meta.name||meta.short||me);document.body.appendChild(c);m.countUp(c);vib([30,40,30,40,90])}).catch(()=>{})},()=>{});
 
   // --- messaggi dal master: a tutti, oppure riservati a questo personaggio
   const mview=src=>{const v=document.createElement('div');v.id='mview';v.innerHTML='<img alt="">';v.querySelector('img').src=src;v.addEventListener('click',()=>v.remove());document.body.appendChild(v)};

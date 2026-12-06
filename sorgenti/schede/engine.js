@@ -239,7 +239,7 @@ function attack(a,force,nn){
  last={kind:'atk',a:a,a0:a0,n:nn,force:force,md:md,w:[w].concat(gw).concat(br.map(x=>x+' termina')).filter(Boolean).join(' · '),beams:beams,extra:[],markWas:markWas,hexOn:hexOn};
  sayAtk(true);
  logRoll(a.n,beams.map(b=>b.tot).join(' · '),beams.map(b=>'danni '+b.dt).join(' · '));
- emit('roll',{k:'atk',label:a.n,total:beams[0].tot,nat:beams[0].nat,crit:beams.some(b=>b.crit),hit:beams.some(b=>b.hit!==false)});
+ emit('roll',{k:'atk',label:a.n,total:beams[0].tot,nat:beams[0].nat,crit:beams.some(b=>b.crit),hit:beams.some(b=>b.hit!==false),dmg:beams.reduce((t,b)=>t+(b.hit===false?0:(+b.dt||0)),0)});
 }
 function beamDmg(a,b,hexOn,mark){
  const x=rollE(a.dmg,{crit:b.crit,gwf:a.gwf});b.dt=x.tot;b.dtxt=ex(a.dmg)+(b.crit?' critico':'')+' → '+x.txt;b.parts=[a.type+' '+x.tot];
@@ -467,8 +467,9 @@ ACT.hd=()=>{
 };
 let armed=null,armT=0;
 function arm(k){if(armed!==k){armed=k;clearTimeout(armT);armT=setTimeout(()=>{armed=null;soft()},3500);soft();return false}armed=null;clearTimeout(armT);return true}
-ACT.rest=v=>{
- if(!arm(v))return;
+ACT.rest=v=>{if(arm(v))restNow(v)};
+// il riposo vero e proprio: dalla scheda con doppio tocco, oppure dal falò acceso dal master (tavolo.js)
+function restNow(v){
  commit();const notes=[];
  if(v==='short'){
   D.res.forEach(r=>{if(r.rest==='short'&&usedRes(r)){S.res[r.id]=0;notes.push(r.n)}else if(r.rest==='short1'&&usedRes(r)){S.res[r.id]=usedRes(r)-1;notes.push(r.n+' (un uso)')}});
@@ -488,7 +489,7 @@ ACT.rest=v=>{
   say({rows:[{big:'☀',cls:'acc',l:'Riposo lungo',s:'punti ferita, slot e risorse al massimo · Dadi Vita recuperati: '+Math.max(1,Math.floor(D.L/2))+(S.exh?' · indebolimento '+S.exh:'')}],btns:[{t:'Annulla',a:'undo'}],ms:5000});
   emit('rest',{long:true});
  }
-};
+}
 ACT.round=v=>{
  if(v==='start'){commit();S.round=1;S.mark=-1;soft();test({k:'init',ab:'des',b:D.m.des,l:'Iniziativa · round 1'});emit('round',{n:1});return}
  commit();const notes=[];
@@ -756,5 +757,5 @@ function askRoll(o){derive();let s=null;
  else if(o.t==='init')s={k:'init',ab:'des',b:D.m.des,l:'Iniziativa'};
  if(s)test(s);return !!s}
 function syncStress(n){n=Math.max(0,Math.floor(+n||0));if(n===(S.stress||0))return;commit();S.stress=n;soft();say({rows:[{big:n,cls:n?'lo':'',l:'Punti Stress'}],ms:3200})}
-window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,AB:AB,SK:SK};
+window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,rest:v=>restNow(v==='long'?'long':'short'),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,AB:AB,SK:SK};
 })();

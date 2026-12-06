@@ -1,6 +1,7 @@
 // la regia del master: tiri da chiedere, turni di combattimento, messaggi ai giocatori
 import {seal,can} from './cripta.js';
 import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js';
+import {calc,empty,dayTxt} from './serata.js';
 export function start({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -77,16 +78,26 @@ export function start({F,db,table,PG,getKey,onKey}){
 .pi{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px 10px;border-radius:9px;background:rgba(140,200,240,.07);border:1px solid rgba(140,200,240,.35)}
 .pi .tx{flex:1;min-width:220px;font-size:14.5px}.pi .tx small{display:block;color:var(--muted);font-size:12.5px}
 .pi input{width:76px;font:inherit;font-size:14.5px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px 8px}
-.pq .note{margin:0}`;
+.pq .note{margin:0}
+.fz{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.fz .ck input{display:none}
+.fzst{margin-top:10px;font-size:14px;color:var(--muted)}.fzst b{color:var(--ink);font-weight:600}
+.srt{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.srt th,.srt td{padding:7px 8px;border-top:1px solid rgba(255,255,255,.07);text-align:left;vertical-align:top}
+.srt th{font-weight:600;color:var(--muted);font-size:12.5px}.srt td b{color:#e3c77a;font-weight:600}.srt td small{display:block;color:var(--muted);font-size:12.5px}
+.srx{margin-top:10px;font-size:14px;line-height:1.5}.srx b{color:var(--muted);font-weight:500}
+.frm input[type=time]{width:132px}`;
   document.head.appendChild(css);
   const R=document.createElement('section');R.id='regia';$('#grid').before(R);
 
   // ------- disegno
   function draw(){
-    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">Scena</button></div>';
+    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">Scena</button><button class="bt'+(panel==='falo'?' on':'')+'" data-p="falo" type="button">Falò</button><button class="bt'+(panel==='fine'||(SER&&SER.on)?' on':'')+'" data-p="fine" type="button">Fine serata</button></div>';
     if(stato&&stato.on||panel==='scontro')h+=fight();
     if(panel==='tiro')h+=tiro();
     if(panel==='msg')h+=posta();
+    if(panel==='falo')h+=falo();
+    if(panel==='fine'){wantSer();h+=fine()}
     const keep=saveForm();R.innerHTML=h;restoreForm(keep);
     dispatchEvent(new CustomEvent('eco-regia',{detail:{panel}}));
   }
@@ -215,6 +226,54 @@ export function start({F,db,table,PG,getKey,onKey}){
       return '<div class="mi"><div class="tx"><b>'+esc(t||'Messaggio')+'</b><small>'+(m.to==='tutti'?'a tutti':'solo a '+esc(short(m.to)))+' · '+ago(m.at)+' · '+esc(stt)+'</small></div><button class="bt ghost" data-del="'+esc(m.id)+'" type="button">Elimina</button></div>'}).join('')+'</div>';
     if(!k)h+='<p class="note">Dei messaggi riservati qui resta solo il destinatario. Con la parola del master ne conservi anche il testo.</p>';
     return h+'</div>'}
+  // ------- il falò: un riposo per tutto il gruppo, ogni scheda recupera da sola
+  let fzT=new Set(PG.map(p=>p.id)),fzL=false,FZ=null;
+  function falo(){
+    let h='<div class="pan"><h3>Il falò</h3>';
+    if(stato&&stato.on)return h+'<p class="note">Durante lo scontro non si riposa: chiudi prima lo scontro.</p></div>';
+    h+='<div class="frm"><button type="button" class="ck'+(fzL?'':' on')+'" data-fz="s">Riposo breve</button><button type="button" class="ck'+(fzL?' on':'')+'" data-fz="l">Riposo lungo</button></div>';
+    h+='<div class="fz">'+PG.map(p=>'<button type="button" class="ck'+(fzT.has(p.id)?' on':'')+'" data-fzt="'+p.id+'">'+esc(p.short)+'</button>').join('')+'<button class="bt gold" id="fzgo" type="button">Accendi il falò</button></div>';
+    if(FZ&&FZ.id&&Date.now()-(FZ.at||0)<3*3600e3){const done=(FZ.a||[]).filter(id=>pg[id]&&pg[id].falo===FZ.id).map(short),wait=(FZ.a||[]).filter(id=>!(pg[id]&&pg[id].falo===FZ.id)).map(short);
+      h+='<p class="fzst">'+(FZ.long?'Riposo lungo':'Riposo breve')+' delle '+new Date(FZ.at).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+(done.length?' · hanno riposato <b>'+esc(done.join(', '))+'</b>':'')+(wait.length?' · in attesa: '+esc(wait.join(', '))+' (riposeranno appena aprono la scheda, entro venti minuti)':'')+'</p>'}
+    return h+'</div>'}
+  function lightFire(){const a=[...fzT];if(!a.length)return;const o={id:rid(),long:fzL,a,at:Date.now()};FZ=o;draw();F.setDoc(D('stato','falo'),o).catch(()=>note('Il falò non si è acceso: riprova.',1))}
+  F.onSnapshot(D('stato','falo'),d=>{FZ=d.exists()?d.data():null;if(panel==='falo')draw()},()=>{});
+
+  // ------- la fine della serata: il riepilogo si calcola qui e va su telefoni e schermo
+  let SER=null,SD=null,srFrom='';const SRC={ev:{},m:[],cx:[],inv:[],ten:[],ses:[]};
+  F.onSnapshot(D('stato','serata'),d=>{SER=d.exists()?d.data():null;draw()},()=>{});
+  function wantSer(){if(SD)return;SD=1;const re=()=>{if(panel==='fine')draw()};
+    F.onSnapshot(Cl('eventi'),q=>{SRC.ev={};SRC.m=[];q.docs.forEach(d=>{const e=d.data().ev||[];if(d.id==='_m')SRC.m=e;else SRC.ev[d.id]=e});re()},()=>{});
+    F.onSnapshot(Cl('codex'),q=>{SRC.cx=q.docs.map(d=>Object.assign({id:d.id},d.data()));re()},()=>{});
+    F.onSnapshot(Cl('inventario'),q=>{SRC.inv=q.docs.map(d=>Object.assign({id:d.id},d.data()));re()},()=>{});
+    F.onSnapshot(Cl('tentativi'),q=>{SRC.ten=q.docs.map(d=>d.data());re()},()=>{});
+    F.onSnapshot(Cl('sessioni'),q=>{SRC.ses=q.docs.map(d=>d.data());re()},()=>{})}
+  // la serata comincia dall'ora scelta (di base: dalla fine della serata precedente, al massimo dieci ore fa)
+  function window_(){const now=Date.now();let da=Math.max(SER&&SER.fine&&SER.fine<now-60e3?SER.fine:0,now-10*3600e3);
+    if(srFrom){const [H,M]=srFrom.split(':').map(Number),d=new Date();d.setHours(H,M,0,0);let t=d.getTime();if(t>now)t-=86400e3;da=t}
+    return {da,fine:now}}
+  const hm=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+  function sesTitle(){const d=new Date(),td=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const x=SRC.ses.filter(s=>s.dt===td).sort((a,b)=>(b.n||0)-(a.n||0))[0];return x?x.titolo||'':''}
+  function serata(){const w=window_();return Object.assign(calc({PG,ev:SRC.ev,m:SRC.m,cx:SRC.cx,inv:SRC.inv,ten:SRC.ten,da:w.da,fine:w.fine}),{tt:sesTitle()})}
+  function fine(){const w=window_(),r=serata();
+    let h='<div class="pan"><h3>Fine della serata</h3><div class="frm"><label class="note">Dalle <input type="time" data-f="srfrom" value="'+(srFrom||hm(w.da))+'"></label><span class="note">alle '+hm(w.fine)+'</span>';
+    h+='<button class="bt gold" id="srgo" type="button">'+(SER&&SER.on?'Aggiorna e mostra':'Mostra a tutti')+'</button>'+(SER&&SER.on?'<button class="bt ghost" id="srhide" type="button">Nascondi</button>':'')+'</div>';
+    if(SER&&SER.on)h+='<p class="fzst">Sui telefoni e sullo schermo dalle <b>'+hm(SER.at)+'</b>.</p>';
+    if(empty(r))return h+'<p class="note">In questo intervallo le schede non hanno registrato niente.</p></div>';
+    h+='<table class="srt"><tr><th></th><th>Riconoscimento</th><th>Tiri</th><th>20 / 1</th><th>Danni tirati</th><th>Subiti</th><th>Cure</th><th>Trovato</th></tr>';
+    PG.forEach(p=>{const o=r.pg[p.id];h+='<tr><td>'+esc(p.short)+'</td><td>'+(o.tit?'<b>'+esc(o.tit.n)+'</b><small>'+esc(o.tit.s)+'</small>':'—')+'</td><td>'+o.d+'</td><td>'+o.h20+' / '+o.h1+'</td><td>'+o.out+'</td><td>'+o.sub+'</td><td>'+(o.ric+o.cure)+'</td><td>'+esc(o.ogg.join(', ')||'—')+'</td></tr>'});
+    h+='</table><div class="srx">';
+    if(r.cx.length)h+='<div><b>Scoperte:</b> '+esc(r.cx.map(c=>c.t).join(', '))+'</div>';
+    if(r.sc.n)h+='<div><b>Scontri:</b> '+r.sc.n+(r.sc.k?' · nemici sconfitti '+r.sc.k:'')+(r.sc.foes.length?' ('+esc(r.sc.foes.join(', '))+')':'')+'</div>';
+    if(r.top)h+='<div><b>Il tiro della serata:</b> '+esc(short(r.top.pg)+' · '+r.top.l+' · '+r.top.v)+'</div>';
+    if(r.com.length)h+='<div><b>In comune:</b> '+esc(r.com.join(', '))+'</div>';
+    return h+'</div></div>'}
+  // gli scontri finiscono nel registro del master: quanti, e chi è caduto
+  const gone=[];
+  function logFight(){if(!stato)return;const foes=(stato.order||[]).filter(x=>x.id.startsWith('np:')),ko=foes.filter(x=>x.st==='ko').map(x=>x.n).concat(gone.splice(0));
+    if(!foes.length&&!ko.length)return;F.setDoc(D('eventi','_m'),{ev:F.arrayUnion({t:Date.now(),e:'f',r:stato.round||1,k:ko.length,nn:ko.slice(0,20)}),at:Date.now()},{merge:true}).catch(()=>{})}
+
   function note(t,bad){const n=$('#mnote');if(n){n.textContent=t;n.className='note'+(bad?' bad':'')}}
 
   // ------- azioni
@@ -224,6 +283,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     return out}
   R.addEventListener('change',async e=>{
     if(e.target.dataset.f==='tt')syncDet();
+    if(e.target.dataset.f==='srfrom'){srFrom=e.target.value;draw();return}
     if(e.target.dataset.cdu&&comp){comp.du=e.target.dataset.cdu;draw();return}
     if(e.target.dataset.f==='cpre'){preset(e.target.value);return}
     if(e.target.dataset.f==='cby'&&getF('cts')&&!getF('ccd')){const s=sumOf(e.target.value);if(s&&s.dc)setF('ccd',s.dc)}
@@ -231,6 +291,12 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(e.target.dataset.ini!==undefined&&stato){const o=stato.order.map(x=>x.id===e.target.dataset.ini?Object.assign({},x,{ini:e.target.value===''?null:+e.target.value}):x);setOrder(o)}});
   R.addEventListener('click',async e=>{const t=e.target.closest('button,.ck');if(!t)return;
     if(t.dataset.p){panel=panel===t.dataset.p?'':t.dataset.p;draw();return}
+    if(t.dataset.fz){fzL=t.dataset.fz==='l';draw();return}
+    if(t.dataset.fzt){fzT.has(t.dataset.fzt)?fzT.delete(t.dataset.fzt):fzT.add(t.dataset.fzt);draw();return}
+    if(t.id==='fzgo'){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent=fzL?'Conferma il riposo lungo':'Conferma il riposo breve';setTimeout(()=>{if(t.isConnected){t.classList.remove('armed');t.textContent='Accendi il falò'}},3500);return}
+      lightFire();return}
+    if(t.id==='srgo'){const r=serata(),w=window_();SER={on:true,da:w.da,fine:w.fine,r,at:Date.now()};draw();F.setDoc(D('stato','serata'),SER).catch(()=>note('Il riepilogo non è partito: riprova.',1));return}
+    if(t.id==='srhide'){SER=Object.assign({},SER,{on:false});draw();F.setDoc(D('stato','serata'),{on:false},{merge:true}).catch(()=>{});return}
     if(t.dataset.t){tgt.has(t.dataset.t)?tgt.delete(t.dataset.t):tgt.add(t.dataset.t);t.classList.toggle('on');return}
     if(t.dataset.cnd){comp=comp&&comp.row===t.dataset.cnd?null:{row:t.dataset.cnd,t:new Set([t.dataset.cnd]),c:new Set(),du:'sem'};draw();return}
     if(t.dataset.ct&&comp){comp.t.has(t.dataset.ct)?comp.t.delete(t.dataset.ct):comp.t.add(t.dataset.ct);draw();return}
@@ -259,8 +325,8 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(t.dataset.c==='next')return step(1);if(t.dataset.c==='prev')return step(-1);
     if(t.dataset.c==='end'){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent='Conferma';setTimeout(()=>{t.classList.remove('armed');t.textContent='Fine dello scontro'},3500);return}
       const push=[];stato.order.forEach(e=>{if(e.id.startsWith('pg:'))(e.cd||[]).forEach(x=>{if(x.p&&(x.n||x.ts||x.fi||x.co))push.push([e.id.slice(3),x.c,false])})});
-      comp=null;clog=[];write({on:false,order:[],round:0,turn:0,pend:[]});pushAll(push);return}
-    if(t.dataset.rm){const push=[];const o=dropLinked(cl(),t.dataset.rm,push).filter(x=>x.id!==t.dataset.rm);pushAll(push);if(comp&&comp.row===t.dataset.rm)comp=null;let turn=stato.turn;const i=stato.order.findIndex(x=>x.id===t.dataset.rm);if(i<turn)turn--;write({order:o,pend:cleanPend(o,stato.pend||[]),turn:Math.max(0,Math.min(turn,o.length-1))});return}
+      logFight();comp=null;clog=[];write({on:false,order:[],round:0,turn:0,pend:[]});pushAll(push);return}
+    if(t.dataset.rm){const push=[];if(stato&&stato.on&&t.dataset.rm.startsWith('np:')){const x=(stato.order||[]).find(y=>y.id===t.dataset.rm);if(x)gone.push(x.n)}const o=dropLinked(cl(),t.dataset.rm,push).filter(x=>x.id!==t.dataset.rm);pushAll(push);if(comp&&comp.row===t.dataset.rm)comp=null;let turn=stato.turn;const i=stato.order.findIndex(x=>x.id===t.dataset.rm);if(i<turn)turn--;write({order:o,pend:cleanPend(o,stato.pend||[]),turn:Math.max(0,Math.min(turn,o.length-1))});return}
     if(t.dataset.dmg||t.dataset.heal){const id=t.dataset.dmg||t.dataset.heal,inp=R.querySelector('[data-hpv="'+id+'"]'),v=+inp.value;if(!v)return;inp.value='';const n=hpOf({id})||{hp:0,hpM:0};
       const hp=Math.max(0,Math.min(n.hpM||9999,n.hp+(t.dataset.heal?v:-v)));saveNem(id.slice(3),Object.assign({},n,{hp}));if(t.dataset.dmg)afterDamage(id,v,hp);return}
     if(t.id==='invia'){const v=f=>R.querySelector('[data-f="'+f+'"]').value,to=v('to'),tit=v('mt').trim(),tx=v('mx').trim();if(!tit&&!tx&&!img)return;

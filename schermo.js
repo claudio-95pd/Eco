@@ -5,6 +5,8 @@ import {ready,table} from './sync.js';
 import {plain} from './codex.js';
 import {left} from './scena.js';
 import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js';
+import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js';
+{const c=document.createElement('style');c.textContent=SCREEN_CSS+FIRE_CSS;document.head.appendChild(c)}
 const PG=window.PG||[],$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}},d(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -211,6 +213,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='pw'|
 setInterval(()=>{const s=window.__reg&&window.__reg.state(),r=$('#rec');r.hidden=!(s&&s.on);if(s&&s.on)r.querySelector('b').textContent=clock(s.ms)},1000);
 setInterval(drawParty,60000);
 
+/* ---------------- il falò ---------------- */
+// il fuoco resta acceso finché il gruppo recupera: mezzo minuto per il riposo breve (si spendono i Dadi Vita), un quarto d'ora di gioco per quello lungo
+let faloT=0;function falo(o){const el=$('#falo'),t=restTxt(o.long);clearTimeout(faloT);
+  el.innerHTML=fireHTML(230)+'<b>'+esc(t[0])+'</b><small>'+esc(t[1])+'</small>';el.hidden=false;document.body.classList.add('rest');requestAnimationFrame(()=>el.classList.add('on'));
+  const left=Math.max(4000,(o.long?16000:32000)-(Date.now()-(o.at||0)));
+  faloT=setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('rest');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},1300)},left)}
+
+/* ---------------- la fine della serata ---------------- */
+let SR=null;function drawFine(){const el=$('#fine');
+  if(!SR||!SR.on||!SR.r||!SR.r.pg||Date.now()-(SR.at||0)>8*3600e3){el.hidden=true;el.__at=0;return}
+  if(el.__at===SR.at&&!el.hidden)return;el.__at=SR.at;el.innerHTML=screenHTML(SR.r,PG,SR.r.tt||'');el.hidden=false;countUp(el)}
+
 /* ---------------- dati ---------------- */
 drawScene();drawStart();drawParty();
 // se la pagina si è chiusa a metà serata, si riparte da soli
@@ -227,6 +241,8 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
     if(o&&old&&old.om&&!o.om&&o.t===old.t&&o.rv&&Date.now()-o.rv<20000)reveal();
     drawNpc()},()=>{});
   F.onSnapshot(D('stato','enigma'),d=>{EN=d.exists()?d.data():null;drawEn()},()=>{});
+  F.onSnapshot(D('stato','falo'),d=>{const o=d.exists()?d.data():null;if(o&&o.id&&Date.now()-(o.at||0)<16000+60000&&LS.g('eco-scr-falo')!==o.id){LS.s('eco-scr-falo',o.id);falo(o)}},()=>{});
+  F.onSnapshot(D('stato','serata'),d=>{SR=d.exists()?d.data():null;drawFine()},()=>{});
   F.onSnapshot(C('tentativi'),q=>{TEN=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(EN&&EN.on)drawEn()},()=>{});
   window.__ecoNewSes=()=>{const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:ymd(new Date()),at:Date.now()};
     SES[id]=Object.assign({id},o);F.setDoc(D('sessioni',id),o).catch(()=>{});return id};

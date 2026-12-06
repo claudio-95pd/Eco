@@ -120,6 +120,12 @@ body.narr #npc,body.narr #rolls{opacity:0;visibility:hidden}
 
 /* i momenti a schermo intero: titolo di scena, turno, critici, fine dello scontro */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+/* il falò: il fuoco al centro, il gruppo resta in basso e si vede recuperare */
+#falo{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:150px;background:radial-gradient(ellipse at 50% 58%,rgba(90,38,8,.82),rgba(7,6,5,.94) 62%);opacity:0;transition:opacity 1.2s ease}
+#falo.on{opacity:1}#falo[hidden]{display:none}
+#falo b{margin-top:34px;font:700 clamp(44px,5vw,66px)/1 "Alegreya SC",Georgia,serif;color:#ffd58a;text-shadow:0 0 30px rgba(255,150,50,.5)}
+#falo small{margin-top:10px;font:italic 500 24px "Alegreya",Georgia,serif;color:#e2cba0}
+body.rest #party .pc{box-shadow:0 0 0 1px rgba(255,170,80,.35),0 0 40px rgba(255,130,40,.18)}
 .fxi{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:fin .45s ease both}
 .fxi.out{animation:fout .45s ease both}
 @keyframes fin{from{opacity:0}}@keyframes fout{to{opacity:0}}
@@ -272,12 +278,14 @@ body.clean #shade{opacity:.35}
 <section id="tl" class="win" hidden aria-label="Ordine dei turni"><span class="rd"></span><ol></ol></section>
 <aside id="npc" aria-live="polite"><div class="pf"></div><div class="nb win"><b></b><span></span></div></aside>
 <aside id="rolls" aria-live="polite"></aside>
+<div id="falo" hidden aria-live="polite"></div>
 <footer id="party"></footer>
 <aside id="tlp" class="win" hidden aria-live="polite"></aside>
 <aside id="nar" class="win" hidden aria-live="polite"></aside>
 <div id="zoom" role="dialog" aria-label="Il volto in grande"><div class="zb"></div><figure><div class="zi"><img alt=""></div><figcaption class="win"><b></b><span></span></figcaption></figure></div>
 <section id="en" hidden aria-live="polite" aria-label="Indovinello"></section>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ruvido" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>
+<section id="fine" hidden aria-live="polite" aria-label="Fine della serata"></section>
 <div id="fx" aria-live="polite"></div>
 <div id="note" class="win" hidden role="status"></div>
 <div id="start" class="ov"><h1>I segreti di Dorea</h1><p class="sub"></p><button id="go" type="button">Si gioca</button><div class="rq"></div></div>
