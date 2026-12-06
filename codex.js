@@ -204,7 +204,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     '<div class="fl ntw"><span>Appunti per sessione<small>il diario della voce: un appunto ogni volta che la si ritrova</small></span><div class="nts"></div><button class="bt ntadd" type="button">Aggiungi un appunto</button></div>'+
     '<div class="fl"><span>Immagine<small>facoltativa</small></span><div class="cxim"><span class="pv"></span><label class="bt" style="cursor:pointer">Scegli<input type="file" accept="image/*" class="fi" hidden></label><button class="bt ghost rmi" type="button">Togli</button></div></div>'+
     '<div class="cxpv"><h3>Come la leggono i giocatori</h3><div class="pvt"></div><div class="pvc"></div></div>'+
-    '<div class="cxft"><span class="sv"></span><button class="bt cxshow" type="button">Mostra al tavolo</button><button class="bt cxdel" type="button">Elimina</button></div></div></div>';
+    '<div class="cxft"><span class="sv"></span><button class="bt cxshow" type="button">Mostra al tavolo</button><button class="bt cxzoom" type="button" hidden>A schermo intero</button><button class="bt cxdel" type="button">Elimina</button></div></div></div>';
   const ED=$('#cxe');
 
   function items(){const m=new Map();
@@ -328,6 +328,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     ED.querySelector('.rmi').hidden=!e.img;
     const d=ED.querySelector('.cxdel');if(!d.classList.contains('armed'))d.textContent='Elimina';
     const sh=ED.querySelector('.cxshow');if(sh){const face=it.e.c==='personaggi'||it.e.c==='mostri';sh.hidden=!window.__scena;sh.textContent=face?'Mostra il volto al tavolo':'Mostra la scena al tavolo';sh.title=it.e.img?'':'Senza immagine si vede solo il nome'}
+    const zb=ED.querySelector('.cxzoom');if(zb)zb.hidden=!(window.__scena&&it.e.img&&(it.e.c==='personaggi'||it.e.c==='mostri'));
     preview()}
   function growT(t){t.style.height='auto';t.style.height=Math.max(200,t.scrollHeight+2)+'px'}
   function render(){const all=[...items().values()];
@@ -399,6 +400,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
       else{const o=clean(Object.assign({},cur.e,{rv:Date.now()}));pub[id]=o;delete drafts[id];render();
         await F.setDoc(D('codex',id),o).catch(()=>{});if(k)F.deleteDoc(D('quaderni',k,'codex',id)).catch(()=>{})}
       return}
+    if(t.closest('.cxzoom')){flush();const cur=items().get(id);if(cur&&window.__scena){window.__scena.fromCodex(cur.id,{z:true});const b=t.closest('.cxzoom'),o=b.textContent;b.textContent='A schermo intero sul tablet';setTimeout(()=>{b.textContent=o},2000)}return}
     if(t.closest('.cxshow')){flush();const cur=items().get(id);if(cur&&window.__scena){window.__scena.fromCodex(cur.id);const b=t.closest('.cxshow'),o=b.textContent;b.textContent='Mostrata al tavolo';setTimeout(()=>{b.textContent=o},2000)}return}
     if(t.closest('.cxdel')){const b=t.closest('.cxdel');
       if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Elimina'},3500);return}

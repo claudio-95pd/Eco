@@ -3,6 +3,7 @@
 // la parola del master qui serve soltanto per registrare, e la pagina del master su questo tablet la chiede comunque.
 import {ready,table} from './sync.js';
 import {plain} from './codex.js';
+import {left} from './scena.js';
 const PG=window.PG||[],$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}},d(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -14,7 +15,7 @@ const ini=n=>{const w=String(n||'?').trim().split(/\s+/);return (w[0][0]+(w[1]?(
 const url=u=>'url("'+String(u).replace(/"/g,'%22')+'")';
 const KQ='eco-scr-'+(table||''),KON='eco-scr-on-'+(table||'');
 let qk=LS.g(KQ);const kcbs=[];
-const SES={};let F=null,db=null,PGD={},SC=null,PN=null,FT=null,prevFT=null,seen={ft:0,sc:0,pn:0},rollsSeen={},T0=Date.now(),recapOf=null;
+const SES={};let F=null,db=null,PGD={},SC=null,PN=null,EN=null,TEN=[],FT=null,prevFT=null,seen={ft:0,sc:0,pn:0},rollsSeen={},T0=Date.now(),recapOf=null;
 
 async function keyOf(w){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(table+':'+w));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
 const sesNow=()=>{const td=ymd(new Date());return Object.values(SES).filter(s=>s.dt===td).sort((a,b)=>(b.n||0)-(a.n||0))[0]||null};
@@ -38,11 +39,64 @@ let bgi=0;
 function setBg(u){const L=document.querySelectorAll('#bg .l'),nx=L[bgi^1],src=u||'dorea.jpg';if(setBg.cur===src)return;setBg.cur=src;
   const im=new Image();im.onload=im.onerror=()=>{if(setBg.cur!==src)return;nx.style.backgroundImage=url(src);L[bgi].classList.remove('on');nx.classList.add('on');bgi^=1};im.src=src}
 function drawScene(){const s=SC&&SC.t?SC:null;$('#where b').textContent=s?s.t:'I segreti di Dorea';$('#where span').textContent=s?(s.s||''):'';setBg(s&&s.img)}
-function drawNpc(){const box=$('#npc'),p=PN&&PN.on&&PN.t?PN:null;if(!p){box.classList.remove('on');return}
-  const pf=box.querySelector('.pf'),k=p.t+'|'+p.at;if(box.__k===k&&box.classList.contains('on'))return;box.__k=k;
-  const fill=()=>{pf.className='pf'+(p.img?'':' none');pf.style.backgroundImage=p.img?url(p.img):'';pf.textContent=p.img?'':ini(p.t).slice(0,1);
-    box.querySelector('.nb b').textContent=p.t;box.querySelector('.nb span').textContent=p.s||'';box.classList.add('on')};
-  if(box.classList.contains('on')){box.classList.remove('on');setTimeout(fill,450)}else fill()}
+// un volto nell'ombra mostra solo una sagoma e «???»: il nome arriva quando il master lo svela
+function drawNpc(){const box=$('#npc'),p=PN&&PN.on&&PN.t?PN:null;if(!p){box.classList.remove('on');box.__k='';drawZoom();return}
+  const pf=box.querySelector('.pf'),k=p.t+'|'+p.img;
+  const fill=()=>{const q=PN&&PN.on&&PN.t?PN:p;pf.className='pf'+(q.img?'':' none');pf.style.backgroundImage=q.img?url(q.img):'';pf.textContent=q.img?'':q.om?'?':ini(q.t).slice(0,1);
+    box.querySelector('.nb b').textContent=q.om?'???':q.t;box.querySelector('.nb span').textContent=q.om?'Nell’ombra':(q.s||'');box.classList.toggle('om',!!q.om);box.classList.add('on')};
+  if(box.__k===k&&box.classList.contains('on'))fill();
+  else{box.__k=k;if(box.classList.contains('on')){box.classList.remove('on');setTimeout(fill,450)}else fill()}
+  drawZoom()}
+
+/* ---------------- il volto in grande ---------------- */
+// si apre quando il master tocca «Ingrandisci», quando qualcuno tocca il ritratto qui sul tablet, e da solo per lo svelamento
+const Z=$('#zoom');let lz=false,zShut='',revealT=0,revealUntil=0;
+function drawZoom(){const p=PN&&PN.on&&PN.t&&PN.img?PN:null,want=!!p&&(lz||Date.now()<revealUntil||(p.z&&zShut!==String(p.at)));
+  if(!want){Z.classList.remove('on');return}
+  const img=Z.querySelector('img');if(img.__src!==p.img){img.__src=p.img;img.src=p.img;Z.querySelector('.zb').style.backgroundImage=url(p.img);img.style.animation='none';void img.offsetWidth;img.style.animation=''}
+  Z.classList.toggle('om',!!p.om);Z.querySelector('figcaption b').textContent=p.om?'???':p.t;Z.querySelector('figcaption span').textContent=p.om?'':(p.s||'');
+  Z.classList.add('on')}
+function reveal(){const b=$('#npc');[Z,b].forEach(x=>{x.classList.remove('rv');void x.offsetWidth;x.classList.add('rv')});clearTimeout(revealT);
+  if(PN&&PN.img&&!PN.z)revealUntil=Date.now()+5600;drawZoom();
+  revealT=setTimeout(()=>{Z.classList.remove('rv');b.classList.remove('rv');drawZoom()},5800)}
+
+/* ---------------- l'indovinello ---------------- */
+// una pergamena: i versi si scrivono uno alla volta, gli indizi arrivano quando il master li dà,
+// i tentativi sbagliati restano barrati, la candela si consuma col tempo. La risposta compare solo a indovinello risolto.
+const EB=$('#en');let enK='',enSt='',enHints=0,enOut=false;const enSeen=new Set();
+const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+// il testo si fa più piccolo solo quanto basta perché tutto stia sulla pergamena
+function fitEn(){const pp=EB.querySelector('.pp');if(!pp)return;let fs=Math.round(Math.min(44,Math.max(26,innerWidth/30))),n=0;
+  const over=()=>{const r=pp.getBoundingClientRect(),pb=(parseFloat(getComputedStyle(pp).paddingBottom)||0)*r.height/(pp.offsetHeight||1);let m=0;
+    for(const c of pp.children){if(c.hidden||c.matches('.paper,.seal,.cdl'))continue;m=Math.max(m,c.getBoundingClientRect().bottom)}return m>r.bottom-pb+1};
+  pp.style.setProperty('--fs',fs+'px');while(over()&&fs>18&&n++<26){fs-=2;pp.style.setProperty('--fs',fs+'px')}}
+function drawEn(){const e=EN&&EN.on?EN:null;document.body.classList.toggle('enig',!!e);
+  if(!e){if(!EB.hidden&&!EB.classList.contains('out')){EB.classList.add('out');setTimeout(()=>{if(!(EN&&EN.on)){EB.hidden=true;EB.classList.remove('out');EB.innerHTML='';enK=''}},700)}drawZoom();return}
+  EB.classList.remove('out');EB.hidden=false;
+  if(enK!==e.k){enK=e.k;enSt='';enHints=0;enOut=false;enSeen.clear();
+    EB.innerHTML='<div class="pp"><div class="paper"></div><div class="seal">?</div><div class="hd"><h2>'+esc(e.tit||'Un indovinello')+'</h2>'+(e.src?'<p>'+esc(e.src)+'</p>':'')+'</div>'+
+      '<div class="x">'+String(e.x||'').split('\n').map((l,i)=>'<span class="ln" style="--i:'+i+'">'+esc(l)+'</span>').join('')+'</div><div class="hs"></div><div class="tr"></div><div class="ans" hidden></div>'+
+      '<div class="cdl" hidden><div class="cd"><div class="fl"></div><div class="wk"></div><div class="wx"></div></div><div class="base"></div><div class="tm"></div></div></div>';setTimeout(fitEn,1300)}
+  const pp=EB.querySelector('.pp'),ind=e.ind||[],done=e.st==='risolto'||e.st==='svelato';let fit=enSt==='';
+  if(ind.length!==enHints){EB.querySelector('.hs').innerHTML=ind.map((h,i)=>'<p class="hi"'+(i<enHints?' style="animation:none"':'')+'><b>Indizio '+(i+1)+'.</b>'+esc(h)+'</p>').join('');enHints=ind.length;fit=true}
+  const T=TEN.filter(t=>t.e===e.k&&!t.ok).slice(-8),tr=EB.querySelector('.tr'),tk=T.map(t=>t.id).join(',');
+  if(tr.__k!==tk){tr.__k=tk;tr.innerHTML=T.map(t=>{const p=pgOf(t.pg);return '<span style="--c:'+(p?p.accent:'#6b4c25')+(enSeen.has(t.id)?';animation:none':'')+'">'+esc(p?p.short:'?')+' <s>'+esc(t.x)+'</s></span>'}).join('');T.forEach(t=>enSeen.add(t.id));fit=true}
+  pp.classList.toggle('done',done);pp.classList.toggle('ok',e.st==='risolto');pp.classList.toggle('nt',!e.dur||done);
+  if(done&&enSt!==e.st){const a=EB.querySelector('.ans'),p=e.st==='risolto'&&e.by&&pgOf(e.by);a.hidden=false;a.style.setProperty('--c',p?p.accent:'#6b4c25');
+    a.innerHTML='<small>'+(e.st==='risolto'?(p?'Risolto da '+esc(p.short):'Risolto!'):'La risposta')+'</small><b>'+esc(e.ans||'')+'</b>';fit=true;
+    if(e.st==='risolto'&&enSt==='aperto'){const b=document.createElement('div');b.className='burst';EB.prepend(b);setTimeout(()=>b.remove(),3500)}}
+  else if(done&&e.ans){const b=EB.querySelector('.ans b');if(b&&b.textContent!==e.ans)b.textContent=e.ans}
+  if(!done){const a=EB.querySelector('.ans');if(!a.hidden){a.hidden=true;a.innerHTML='';fit=true}}
+  EB.querySelector('.cdl').hidden=!e.dur||done;enSt=e.st;tickEn();if(fit)fitEn();drawZoom()}
+function tickEn(){const e=EN&&EN.on?EN:null;if(!e||!e.dur||EB.hidden)return;const c=EB.querySelector('.cdl');if(!c||c.hidden)return;
+  const l=left(e),f=Math.max(0,Math.min(1,l/(e.dur*1000))),cd=c.querySelector('.cd'),pp=EB.querySelector('.pp');
+  cd.style.setProperty('--h',(5+f*95)+'%');c.classList.toggle('low',l>0&&f<.2);c.classList.toggle('out',l<=0);pp.classList.toggle('late',l<=0);
+  c.querySelector('.tm').textContent=mmss(l);
+  if(l<=0&&!enOut){enOut=true;const k=document.createElement('i');k.className='smk';cd.appendChild(k);setTimeout(()=>k.remove(),2500);
+    let lt=EB.querySelector('.lt');if(!lt){lt=document.createElement('p');lt.className='lt';lt.textContent='La candela si è spenta.';EB.querySelector('.tr').after(lt)}}
+  else if(l>0&&enOut){enOut=false;const lt=EB.querySelector('.lt');if(lt)lt.remove()}}
+setInterval(tickEn,500);
+addEventListener('resize',()=>{if(EN&&EN.on)fitEn()});
 
 /* ---------------- il gruppo ---------------- */
 const party=$('#party');
@@ -100,6 +154,10 @@ function drawMenu(){const m=$('#menu .mb'),s=window.__reg&&window.__reg.state(),
     (p?'<button type="button" data-m="recap">Il riassunto della volta prima</button>':'')+'<button type="button" data-m="fs">Schermo intero</button><button type="button" data-m="end">Fine della serata</button>'+
     (qk?'<button type="button" data-m="forget">Dimentica la parola su questo tablet</button>':'')+'<button type="button" data-m="seat">Cambia posto</button><button type="button" data-m="close">Chiudi</button>'}
 document.addEventListener('click',async e=>{const t=e.target;
+  if(document.body.classList.contains('clean')&&!t.closest('#menu,#start,#recap')){document.body.classList.remove('clean');return}
+  if(t.closest('#where')){document.body.classList.add('clean');return}
+  if(t.closest('#npc')){if(PN&&PN.on&&PN.img){lz=true;drawZoom()}return}
+  if(t.closest('#zoom')){lz=false;revealUntil=0;if(PN&&PN.z)zShut=String(PN.at);drawZoom();return}
   if(t.id==='go'){try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){}play();showRecap(sesPrev());return}
   if(t.id==='pwok'){await setWord($('#pw').value);return}
   if(t.id==='voice'){voice();return}
@@ -130,7 +188,13 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(D('scontro','stato'),s=>onFight(s.exists()?s.data():null),()=>{});
   F.onSnapshot(D('stato','scena'),d=>{const o=d.exists()?d.data():null,old=SC;SC=o;drawScene();
     if(seen.sc&&o&&o.t&&(!old||old.at!==o.at))fxScene(o.t,o.s);seen.sc=1},()=>{});
-  F.onSnapshot(D('stato','png'),d=>{PN=d.exists()?d.data():null;drawNpc()},()=>{});
+  F.onSnapshot(D('stato','png'),d=>{const o=d.exists()?d.data():null,old=PN;PN=o;
+    if(!o||!old||o.t!==old.t||o.img!==old.img){lz=false;zShut=''}
+    if(old&&old.z&&o&&!o.z)lz=false;
+    if(o&&old&&old.om&&!o.om&&o.t===old.t&&o.rv&&Date.now()-o.rv<20000)reveal();
+    drawNpc()},()=>{});
+  F.onSnapshot(D('stato','enigma'),d=>{EN=d.exists()?d.data():null;drawEn()},()=>{});
+  F.onSnapshot(C('tentativi'),q=>{TEN=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(EN&&EN.on)drawEn()},()=>{});
   window.__ecoNewSes=()=>{const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:ymd(new Date()),at:Date.now()};
     SES[id]=Object.assign({id},o);F.setDoc(D('sessioni',id),o).catch(()=>{});return id};
   import('./registro.js').then(m=>{m.start({F,db,table,PG,getKey:()=>qk,onKey:cb=>kcbs.push(cb),SES,headless:true});
