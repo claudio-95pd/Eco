@@ -11,7 +11,8 @@ export function start({F,db,table,PG,getKey,onKey}){
   const SK=['Acrobazia','Addestrare Animali','Arcano','Atletica','Furtività','Indagare','Inganno','Intimidire','Intrattenere','Intuizione','Medicina','Natura','Percezione','Persuasione','Rapidità di Mano','Religione','Sopravvivenza','Storia'];
   const ABN={};AB.forEach(a=>{ABN[a[0]]=a[1]});
   const what=r=>r.t==='save'?'Tiro salvezza su '+ABN[r.ab]:r.t==='skill'?r.sk:r.t==='check'?'Prova di '+ABN[r.ab]:'Iniziativa';
-  let pg={},reqs=[],ans={},stato=null,nem={},msgs=[],letti={},copie={},panel='',unNem=null,unCop=null;
+  let pg={},reqs=[],ans={},stato=null,nem={},msgs=[],letti={},copie={},panel='',unNem=null,unCop=null,side='np';
+  // nello scontro: pg: i personaggi, np: i nemici, al: gli alleati del gruppo mossi dal master
 
   const css=document.createElement('style');css.textContent=`
 #regia{padding:4px max(2.4vw,14px) 10px}
@@ -34,6 +35,11 @@ export function start({F,db,table,PG,getKey,onKey}){
 .trk{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}
 .tr{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:#0e1217;border:1px solid rgba(255,255,255,.06)}
 .tr.cur{border:2px solid #e3c77a;background:rgba(227,199,122,.08)}
+.tr.f-pg{border-left:4px solid #e3c77a}.tr.f-en{border-left:4px solid #d0574a}.tr.f-al{border-left:4px solid #6fbf8a}
+.tr .tag{display:inline-block;margin-left:7px;font-size:12px;font-weight:500;padding:1px 7px;border-radius:9px;vertical-align:2px}.tr.f-en .tag{background:rgba(208,87,74,.18);color:#f0a99f}.tr.f-al .tag{background:rgba(111,191,138,.18);color:#a8e0bb}
+.tr .sw{background:none;border:1px solid rgba(255,255,255,.14);border-radius:7px;color:var(--muted);font-size:13px;cursor:pointer;padding:4px 8px;min-width:86px}
+.ck.side.on.al{border-color:#6fbf8a;color:#a8e0bb}.ck.side.on.np{border-color:#d0574a;color:#f0a99f}
+.tr .act{display:flex;align-items:center;gap:4px}
 .tr.dead{opacity:.45}.tr.dead .nm{text-decoration:line-through}
 .tr input{width:56px;font:inherit;font-size:16px;text-align:center;color:var(--ink);background:#12161b;border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:6px 4px}
 .tr .nm b{display:block}.tr .nm small{display:block;color:var(--muted);font-size:13px}
@@ -48,7 +54,7 @@ export function start({F,db,table,PG,getKey,onKey}){
 .mi .tx{flex:1;min-width:0}.mi .tx b{display:block}.mi .tx small{color:var(--muted);font-size:13px}
 .note{font-size:13px;color:var(--muted)}.note.bad{color:var(--danger)}
 .prev img{max-width:160px;max-height:120px;border-radius:6px;display:block}
-@media(max-width:640px){.tr{grid-template-columns:52px minmax(0,1fr) auto}.tr .x{grid-column:3}}`;
+@media(max-width:640px){.tr{grid-template-columns:52px minmax(0,1fr) auto}.tr .act{grid-column:3}}`;
   document.head.appendChild(css);
   const R=document.createElement('section');R.id='regia';$('#grid').before(R);
 
@@ -84,18 +90,23 @@ export function start({F,db,table,PG,getKey,onKey}){
     const k=getKey();let h='<div class="pan">';
     if(stato&&stato.on){const o=stato.order||[];
       h+='<div class="rnd"><b>Round '+(stato.round||1)+'</b><button class="bt" data-c="prev" type="button">Indietro</button><button class="bt gold" data-c="next" type="button">Turno successivo</button><button class="bt ghost" data-c="end" type="button">Fine dello scontro</button></div><div class="trk">';
-      o.forEach((e,i)=>{const isPg=e.id.startsWith('pg:');let sub='',cls='';
+      o.forEach((e,i)=>{const isPg=e.id.startsWith('pg:'),isAl=e.id.startsWith('al:');let sub='',cls='';
         if(isPg){const s=pg[e.id.slice(3)]&&pg[e.id.slice(3)].sum;if(s){sub=Math.max(0,s.hp|0)+' / '+s.hpM+' PF · CA '+s.ac+((s.cond||[]).length?' · '+s.cond.join(', '):'');if(s.hp<=0)cls=' bad'}}
         else{const n=hpOf(e);if(n){sub=Math.max(0,n.hp)+' / '+n.hpM+' PF'+(n.ca?' · CA '+n.ca:'')}else if(!k)sub='i punti ferita si vedono con la parola del master'}
         const dead=!isPg&&hpOf(e)&&hpOf(e).hp<=0;
-        h+='<div class="tr'+(i===stato.turn?' cur':'')+(dead?' dead':'')+'"><input type="number" value="'+(e.ini==null?'':e.ini)+'" data-ini="'+esc(e.id)+'" data-f="ini:'+esc(e.id)+'" aria-label="Iniziativa di '+esc(e.n)+'"><div class="nm"><b>'+esc(e.n)+'</b>'+(sub?'<small class="'+cls.trim()+'">'+esc(sub)+'</small>':'')+'</div>';
+        h+='<div class="tr f-'+(isPg?'pg':isAl?'al':'en')+(i===stato.turn?' cur':'')+(dead?' dead':'')+'"><input type="number" value="'+(e.ini==null?'':e.ini)+'" data-ini="'+esc(e.id)+'" data-f="ini:'+esc(e.id)+'" aria-label="Iniziativa di '+esc(e.n)+'"><div class="nm"><b>'+esc(e.n)+(isPg?'':'<span class="tag">'+(isAl?'alleato':'nemico')+'</span>')+'</b>'+(sub?'<small class="'+cls.trim()+'">'+esc(sub)+'</small>':'')+'</div>';
         if(!isPg&&k)h+='<div class="hp"><input type="number" min="1" placeholder="PF" data-hpv="'+esc(e.id)+'" data-f="hpv:'+esc(e.id)+'" aria-label="Punti ferita"><button class="bt" data-dmg="'+esc(e.id)+'" type="button">Danno</button><button class="bt ghost" data-heal="'+esc(e.id)+'" type="button">Cura</button></div>';
         else h+='<span></span>';
-        h+='<button class="x" data-rm="'+esc(e.id)+'" aria-label="Togli '+esc(e.n)+'" type="button">✕</button></div>'});
+        h+='<div class="act">'+(isPg?'':'<button class="sw" data-sw="'+esc(e.id)+'" type="button" title="'+(isAl?'Passa con i nemici':'Passa con gli alleati')+'">'+(isAl?'→ nemici':'→ alleati')+'</button>')+'<button class="x" data-rm="'+esc(e.id)+'" aria-label="Togli '+esc(e.n)+'" type="button">✕</button></div></div>'});
       h+='</div>'}
-    else h+='<h3>Scontro</h3><p class="note">Aggiungi i nemici, poi inizia: ai giocatori arriva la richiesta dell’iniziativa e l’ordine si compone da solo.</p>';
-    h+='<div class="frm"><input class="grow" data-f="nn" placeholder="Nemico" aria-label="Nome del nemico"><input type="number" data-f="np" placeholder="PF" min="1"><input type="number" data-f="nc" placeholder="CA" min="1"><input type="number" data-f="ni" placeholder="Iniz. +" aria-label="Modificatore di iniziativa"><input type="number" data-f="nq" placeholder="Quanti" min="1" max="12"><button class="bt" id="addn" type="button">Aggiungi</button>'+(stato&&stato.on?'':'<button class="bt gold" id="via" type="button">Inizia lo scontro</button>')+'</div>';
-    if(!(stato&&stato.on)&&stato&&stato.order&&stato.order.length)h+='<p class="note">In attesa: '+stato.order.filter(e=>!e.id.startsWith('pg:')).map(e=>esc(e.n)).join(', ')+'</p>';
+    else h+='<h3>Scontro</h3><p class="note">Aggiungi nemici e alleati, poi inizia: ai giocatori arriva la richiesta dell’iniziativa e l’ordine si compone da solo.</p>';
+    const al=side==='al';
+    h+='<div class="frm"><span class="ck side np'+(al?'':' on')+'" data-side="np">Nemici</span><span class="ck side al'+(al?' on':'')+'" data-side="al">Alleati</span><input class="grow" data-f="nn" list="cxnomi" placeholder="'+(al?'Alleato':'Nemico')+'" aria-label="'+(al?'Nome dell’alleato':'Nome del nemico')+'"><input type="number" data-f="np" placeholder="PF" min="1"><input type="number" data-f="nc" placeholder="CA" min="1"><input type="number" data-f="ni" placeholder="Iniz. +" aria-label="Modificatore di iniziativa"><input type="number" data-f="nq" placeholder="Quanti" min="1" max="12"><button class="bt" id="addn" type="button">Aggiungi</button>'+(stato&&stato.on?'':'<button class="bt gold" id="via" type="button">Inizia lo scontro</button>')+'</div>';
+    if(!(stato&&stato.on)&&stato&&stato.order&&stato.order.length){const w=pre=>stato.order.filter(e=>e.id.startsWith(pre)).map(e=>esc(e.n)).join(', '),en=w('np:'),aa=w('al:');
+      h+='<p class="note">In attesa: '+[en&&'nemici '+en,aa&&'alleati '+aa].filter(Boolean).join(' · ')+'</p>'}
+    // i nomi del Codex (personaggi e mostri) come suggerimenti
+    const nomi=(window.__cxAll?window.__cxAll():[]).filter(x=>x.t&&(x.c==='personaggi'||x.c==='mostri')).map(x=>x.t);
+    if(nomi.length)h+='<datalist id="cxnomi">'+[...new Set(nomi)].map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist>';
     return h+'</div>'}
   function posta(){
     const k=getKey();let h='<div class="pan"><h3>Messaggio</h3><div class="frm"><select data-f="to"><option value="tutti">A tutti</option>'+PG.map(p=>'<option value="'+p.id+'">Solo a '+esc(p.short)+'</option>').join('')+'</select><input class="grow" data-f="mt" placeholder="Titolo"><textarea data-f="mx" placeholder="Il testo, una lettera, un indizio"></textarea><label class="bt" style="cursor:pointer">Immagine<input type="file" accept="image/*" id="mimg" hidden></label><span class="prev" id="mprev"></span><button class="bt gold" id="invia" type="button">Invia</button></div><p class="note" id="mnote"></p>';
@@ -119,12 +130,14 @@ export function start({F,db,table,PG,getKey,onKey}){
   R.addEventListener('click',async e=>{const t=e.target.closest('button,.ck');if(!t)return;
     if(t.dataset.p){panel=panel===t.dataset.p?'':t.dataset.p;draw();return}
     if(t.dataset.t){tgt.has(t.dataset.t)?tgt.delete(t.dataset.t):tgt.add(t.dataset.t);t.classList.toggle('on');return}
+    if(t.dataset.side){side=t.dataset.side;draw();const i=R.querySelector('[data-f="nn"]');if(i)i.focus();return}
+    if(t.dataset.sw&&stato){const id=t.dataset.sw,o=stato.order.map(x=>x.id===id?Object.assign({},x,{id:(x.id.startsWith('al:')?'np:':'al:')+x.id.slice(3)}):x);write({order:o});return}
     if(t.id==='chiedi'){const v=f=>R.querySelector('[data-f="'+f+'"]').value,ty=v('tt');if(!tgt.size)return;
       const r={t:ty,a:[...tgt],at:Date.now()};if(ty==='save'||ty==='check')r.ab=v('ab');if(ty==='skill')r.sk=v('sk');if(v('cd'))r.dc=+v('cd');
       const id=rid();reqs.unshift(Object.assign({id},r));draw();F.setDoc(D('richieste',id),r).catch(()=>{});return}
     if(t.id==='addn'){const v=f=>R.querySelector('[data-f="'+f+'"]').value.trim();const nm=v('nn');if(!nm)return;
       const q=Math.max(1,Math.min(12,+v('nq')||1)),hp=+v('np')||0,ca=+v('nc')||0,mod=+v('ni')||0,o=(stato&&stato.order||[]).slice();
-      for(let i=0;i<q;i++){const id='np:'+rid(),n=q>1?nm+' '+(i+1):nm;o.push({id,n,ini:1+Math.floor(Math.random()*20)+mod,st:hp?'ok':''});if(hp)saveNem(id.slice(3),{hp,hpM:hp,ca})}
+      for(let i=0;i<q;i++){const id=side+':'+rid(),n=q>1?nm+' '+(i+1):nm;o.push({id,n,ini:1+Math.floor(Math.random()*20)+mod,st:hp?'ok':''});if(hp)saveNem(id.slice(3),{hp,hpM:hp,ca})}
       ['nn','np','nc','ni','nq'].forEach(f=>{R.querySelector('[data-f="'+f+'"]').value=''});
       setOrder(o,stato&&stato.on?undefined:{on:false});return}
     if(t.id==='via'){const o=(stato&&stato.order||[]).filter(x=>!x.id.startsWith('pg:'));
@@ -158,7 +171,8 @@ export function start({F,db,table,PG,getKey,onKey}){
     write(fh?{turn:t,round:r,fh,moved:true}:{turn:t,round:r,moved:true})}
   // per lo schermo e i telefoni: come sta un nemico, a parole e senza numeri
   const stOf=n=>!n||!n.hpM?'':n.hp<=0?'ko':n.hp>=n.hpM?'ok':n.hp/n.hpM>.5?'fer':n.hp/n.hpM>.25?'mal':'str';
-  function saveNem(id,v){nem[id]=v;if(stato&&stato.order&&stato.order.some(x=>x.id==='np:'+id&&x.st!==stOf(v))){stato.order=stato.order.map(x=>x.id==='np:'+id?Object.assign({},x,{st:stOf(v)}):x);write({order:stato.order})}const k=getKey();if(k)F.setDoc(D('quaderni',k,'nemici',id),v).catch(()=>{});else{try{localStorage.setItem('eco-nem-'+table,JSON.stringify(nem))}catch(e){}}draw()}
+  const npc=(x,id)=>!x.id.startsWith('pg:')&&x.id.slice(3)===id;
+  function saveNem(id,v){nem[id]=v;if(stato&&stato.order&&stato.order.some(x=>npc(x,id)&&x.st!==stOf(v))){stato.order=stato.order.map(x=>npc(x,id)?Object.assign({},x,{st:stOf(v)}):x);write({order:stato.order})}const k=getKey();if(k)F.setDoc(D('quaderni',k,'nemici',id),v).catch(()=>{});else{try{localStorage.setItem('eco-nem-'+table,JSON.stringify(nem))}catch(e){}}draw()}
 
   // ------- ascolto
   try{nem=JSON.parse(localStorage.getItem('eco-nem-'+table)||'{}')||{}}catch(e){}
