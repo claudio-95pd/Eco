@@ -59,6 +59,12 @@ function drawNpc(){const box=$('#npc'),p=PN&&PN.on&&PN.t?PN:null;if(!p){box.clas
   else{box.__k=k;if(box.classList.contains('on')){box.classList.remove('on');setTimeout(fill,450)}else fill()}
   drawZoom()}
 
+/* ---------------- il testo da leggere ---------------- */
+// quando il master manda la descrizione della scena, compare in basso, una frase dopo l'altra
+let narSeen=0,narT=0;function nar(t){const b=$('#nar'),F_=String(t||'').match(/[^.!?…]+[.!?…]+["»”]?|[^.!?…]+$/g)||[t];
+  b.innerHTML='<p>'+F_.map((f,i)=>'<span style="--i:'+i+'">'+esc(f.trim())+' </span>').join('')+'</p>';b.hidden=false;document.body.classList.add('narr');b.classList.remove('in');void b.offsetWidth;b.classList.add('in');
+  clearTimeout(narT);narT=setTimeout(()=>{b.hidden=true;document.body.classList.remove('narr')},Math.min(70000,12000+String(t).split(/\s+/).length*450))}
+
 /* ---------------- il volto in grande ---------------- */
 // si apre quando il master tocca «Ingrandisci», quando qualcuno tocca il ritratto qui sul tablet, e da solo per lo svelamento
 const Z=$('#zoom');let lz=false,zShut='',revealT=0,revealUntil=0;
@@ -182,6 +188,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#where')){document.body.classList.add('clean');return}
   const li=t.closest('#tl li[data-id]');if(li){tlPop(li.dataset.id);return}
   if(t.closest('#tlp')){$('#tlp').hidden=true;return}
+  if(t.closest('#nar')){$('#nar').hidden=true;document.body.classList.remove('narr');return}
   if(t.closest('#npc')){if(PN&&PN.on&&PN.img){lz=true;drawZoom()}return}
   if(t.closest('#zoom')){lz=false;revealUntil=0;if(PN&&PN.z)zShut=String(PN.at);drawZoom();return}
   if(t.id==='go'){try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){}play();showRecap(sesPrev());return}
@@ -212,7 +219,7 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(C('sessioni'),q=>{for(const k in SES)delete SES[k];q.docs.forEach(d=>{SES[d.id]=Object.assign({id:d.id},d.data())});drawStart()},()=>{});
   F.onSnapshot(C('pg'),q=>{q.docs.forEach(d=>{const o=d.data();PGD[d.id]=o;const t=o.tiro;if(t&&t.at>T0&&rollsSeen[d.id]!==t.at){rollsSeen[d.id]=t.at;roll(d.id,t)}});drawParty();if(FT&&FT.on){drawTl();condFeed()}},()=>{});
   F.onSnapshot(D('scontro','stato'),s=>onFight(s.exists()?s.data():null),()=>{});
-  F.onSnapshot(D('stato','scena'),d=>{const o=d.exists()?d.data():null,old=SC;SC=o;drawScene();
+  F.onSnapshot(D('stato','scena'),d=>{const o=d.exists()?d.data():null,old=SC;SC=o;drawScene();if(o&&o.nar&&o.narAt&&o.narAt!==narSeen&&Date.now()-o.narAt<120000){narSeen=o.narAt;nar(o.nar)}
     if(seen.sc&&o&&o.t&&(!old||old.at!==o.at))fxScene(o.t,o.s);seen.sc=1},()=>{});
   F.onSnapshot(D('stato','png'),d=>{const o=d.exists()?d.data():null,old=PN;PN=o;
     if(!o||!old||o.t!==old.t||o.img!==old.img){lz=false;zShut=''}

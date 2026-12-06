@@ -141,6 +141,10 @@ export function master({F,db,table,getKey,onKey,root,SES}){
   const SV=F.doc(db,'tavoli',table,'biblioteca','svelate');
   let MAN=[],MM=null,QUA=[],QM=null,SVL=[],ix=null,dirty=true,src='all',onlyNew=false,q='',cur='',vis=false,unQ=null,busy='',msg={man:'',qua:''},openSrc=false;
   const SRCN={man:'Manuale',qua:'Quaderno del master',cx:'Codex',cr:'Cronache'};
+  const SMODE=[['domanda','Domanda sul mondo'],['nomi','Nomi'],['libero','Testo libero']],SCR={};let mode='domanda';
+  const SCFG={domanda:{kind:'domanda',label:'Chiedi',field:'Per esempio: chi comanda i Custodes a Dorea?',input:v=>v?{q:v}:null},
+    nomi:{kind:'nomi',label:'Proponi nomi',field:'Per chi? Per esempio: una locandiera di Veltania',input:v=>v?{per:v}:null},
+    libero:{kind:'libero',label:'Scrivi',field:'Cosa ti serve? Per esempio: il menù di una locanda di Dorea',input:v=>v?{q:v}:null}};
   const css=document.createElement('style');css.textContent=`
 #bib{display:block;padding:6px max(2.4vw,14px) 30px;max-width:1400px;margin:0 auto}
 #bib .bh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
@@ -178,9 +182,10 @@ export function master({F,db,table,getKey,onKey,root,SES}){
 #bib .bsrc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 #bib .bsrc input[type=text]{flex:1;min-width:200px;font:inherit;font-size:14.5px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 10px}
 #bib .bsrc textarea{width:100%;min-height:70px;font:inherit;font-size:13.5px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 10px;margin-top:8px}
+#bib .bscr h2{margin:0 0 4px}#bib .bscr .bf{margin:12px 0 4px}
 #bib .bsrc label.bt{cursor:pointer}#bib a.bt{text-decoration:none}#bib .bsrc a{color:#e3c77a}`;
   document.head.appendChild(css);
-  root.innerHTML='<section id="bib"><div class="bh"><input id="bq" type="search" autocomplete="off" placeholder="Cerca nel manuale, nel quaderno, nel Codex e nelle cronache" aria-label="Cerca nella Biblioteca"><button type="button" class="bt ghost" data-bsrcs>Le fonti</button></div><div class="bf"></div><div class="bsw"></div><div class="bgrid"><div class="bl"></div><article class="br" aria-live="polite"></article></div></section>';
+  root.innerHTML='<section id="bib"><div class="bh"><input id="bq" type="search" autocomplete="off" placeholder="Cerca nel manuale, nel quaderno, nel Codex e nelle cronache" aria-label="Cerca nella Biblioteca"><button type="button" class="bt" data-bscr>Chiedi allo Scriba</button><button type="button" class="bt ghost" data-bsrcs>Le fonti</button></div><div class="bf"></div><div class="bsw"></div><div class="bgrid"><div class="bl"></div><article class="br" aria-live="polite"></article></div></section>';
   const B=root.querySelector('#bib'),$b=s=>B.querySelector(s);
 
   // tutte le sezioni da cercare, ognuna con la sua fonte
@@ -204,7 +209,10 @@ export function master({F,db,table,getKey,onKey,root,SES}){
     L.innerHTML=books.map(([k,S])=>{if(k==='cx'||k==='cr')return S.map(s=>item(s,'')).join('');const g=[];S.forEach(s=>{const c=s.h[0]||s.t;let x=g.find(y=>y.c===c);if(!x)g.push(x={c,s:[]});x.s.push(s)});
       return (src==='all'?'<p class="bk">'+SRCN[k]+'</p>':'')+g.map(x=>'<details class="ch"'+(x.s.some(s=>s.id===cur)?' open':'')+'><summary>'+esc(x.c)+'<small>'+x.s.length+'</small></summary>'+x.s.map(s=>'<button type="button" class="bi'+(s.id===cur?' on':'')+'" data-bo="'+esc(s.id)+'"><b>'+esc(s.t)+(s.dup?' <span class="tg dup">anche nel manuale</span>':'')+(svOn(s.id)?' <span class="tg svl">ai giocatori</span>':'')+'</b></button>').join('')+'</details>').join('')}).join('')}
   function drawRead(){const R=$b('.br'),s=cur&&byId(cur);B.classList.toggle('rd',!!s);
-    if(!s){R.innerHTML='<p class="b0">'+(ALL.length?'Scegli una sezione a sinistra, o cerca un nome.':'')+'</p>';return}
+    if(!s){R.innerHTML='<div class="bscr"><h2>Chiedi allo Scriba</h2><p class="bk">Risponde e scrive partendo dal manuale, dal quaderno, dal Codex e dalle cronache, e dice sempre cosa ha inventato.</p><div class="bf">'+
+        SMODE.map(([k,l])=>'<button type="button" data-bm="'+k+'" class="'+(mode===k?'on':'')+'">'+l+'</button>').join('')+'</div><div data-scr></div></div>';
+      const ph=R.querySelector('[data-scr]');if(window.__scriba&&ph){let el=SCR[mode];if(!el){el=SCR[mode]=document.createElement('div');window.__scriba.box(el,SCFG[mode])}ph.replaceWith(el)}
+      else if(ph)ph.outerHTML='<p class="b0">Lo Scriba arriva appena la pagina è pronta.</p>';return}
     const same=ALL.filter(x=>x.src===s.src),i=same.indexOf(s),pv=same[i-1],nx=same[i+1];
     let a='';if(s.src==='qua')a+='<button type="button" class="bt'+(svOn(s.id)?'':' gold')+'" data-bsv="'+esc(s.id)+'">'+(svOn(s.id)?'Togli ai giocatori':'Mostra ai giocatori')+'</button>';
     if(s.src==='man'||s.src==='qua')a+='<button type="button" class="bt" data-bcx="'+esc(s.id)+'">Porta nel Codex</button>';
@@ -239,8 +247,11 @@ export function master({F,db,table,getKey,onKey,root,SES}){
       try{const S=/\.docx$/i.test(f.name)?await fromDocx(await f.arrayBuffer()):fromMarkdown(await f.text());if(S.length<2)throw new Error('vuoto');
         busy='Salvo il quaderno…';drawSrc();await saveBook(F,QR,S,{file:f.name});markDup(S,MAN);msg.qua='Fatto: '+S.length+' sezioni'+(S.some(s=>s.dup)?', di cui '+S.filter(s=>s.dup).length+' ripetono il manuale.':'.')}
       catch(x){msg.qua='Questo file non si legge: serve un .docx (o un testo con i titoli).'}busy='';drawSrc()}});
-  B.addEventListener('click',async e=>{const t=e.target.closest('button,[data-bo]');if(!t)return;
+  B.addEventListener('click',async e=>{const a=e.target.closest('.scro .src a');if(a){e.preventDefault();open(decodeURIComponent(a.getAttribute('href').split('/')[1]||''));return}
+    const t=e.target.closest('button,[data-bo]');if(!t)return;
     if(t.dataset.bo){open(t.dataset.bo);return}
+    if(t.dataset.bm){mode=t.dataset.bm;drawRead();const f=SCR[mode]&&SCR[mode].querySelector('.scri');if(f)f.focus();return}
+    if(t.dataset.bscr!==undefined){cur='';try{history.replaceState(null,'','#biblioteca')}catch(x){}drawList();drawRead();const f=SCR[mode]&&SCR[mode].querySelector('.scri');if(f)f.focus();return}
     if(t.dataset.bs){src=t.dataset.bs;drawFilters();drawList();return}
     if(t.dataset.bsrcs!==undefined){openSrc=!openSrc;drawSrc();return}
     if(t.dataset.bback!==undefined){cur='';try{history.replaceState(null,'','#biblioteca')}catch(x){}drawList();drawRead();return}
@@ -261,6 +272,7 @@ export function master({F,db,table,getKey,onKey,root,SES}){
   function keyed(){if(unQ){unQ();unQ=null}QUA=[];QM=null;const k=getKey();if(k)unQ=watchBook(F,QR,'qua:'+table+':'+k,(S,m)=>{QUA=S;QM=m;dirty=true;draw()});dirty=true;draw()}
   if(onKey)onKey(keyed);keyed();
   window.__bibDirty=()=>{dirty=true;if(vis){drawFilters();drawList()}};
+  window.__bibCtx=(qq,n)=>{if(dirty)reindex();return search(ix,qq,n||8).map(r=>r.s)};
 }
 
 /* ---------------- il manuale nel Diario dei giocatori ---------------- */

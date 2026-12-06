@@ -122,7 +122,8 @@ export function master({F,db,table,PG,getKey,onKey}){
       '<h4>Luoghi</h4><div class="sg">'+places.map((o,i)=>tile(o,i)).join('')+'</div>'+
       (faces.length?'<h4>Volti<label><input type="checkbox" data-omb'+(omb?' checked':'')+'> entrano nell’ombra, senza nome</label></h4><div class="sg">'+faces.map((o,i)=>tile(o,places.length+i)).join('')+'</div>':'')+
       '<div class="sf"><input class="sft" name="sft" placeholder="Una scena senza immagine: scrivi il nome del luogo" aria-label="Nome della scena"><button type="button" class="bt" data-sfree>Mostra</button></div>'+
-      '<p class="note">Quello che tocchi compare sullo schermo del tavolo e, per un attimo, sui telefoni. Una bozza mostra solo nome e immagine: la voce resta nascosta.</p>'}
+      '<p class="note">Quello che tocchi compare sullo schermo del tavolo e, per un attimo, sui telefoni. Una bozza mostra solo nome e immagine: la voce resta nascosta.</p>';
+    P.querySelector('.snow').insertAdjacentHTML('afterend',(sc?'<div data-scr="desc"></div>':'')+(pn?'<div data-scr="bat"></div>':''));scr(P)}
   function liveHTML(){if(!EN||!EN.on)return '';const L=libOf(),done=EN.st==='risolto'||EN.st==='svelato',l=left(EN),T=TEN.filter(t=>t.e===EN.k);
     return '<div class="live"><h5><span>«'+esc(EN.tit||'Indovinello')+'» al tavolo</span><small class="'+(done?'ok':'')+'">'+(EN.st==='risolto'?'risolto'+(EN.by&&pg(EN.by)?' da '+esc(pg(EN.by).short):''):EN.st==='svelato'?'risposta mostrata':'aperto')+(EN.dur&&!done?' · <span class="tl">'+(l>0?'tempo: '+mmss(l):'il tempo è scaduto')+'</span>':'')+'</small></h5>'+
       (L&&L.ans?'<small style="color:var(--muted)">Risposta: <b style="color:var(--ink)">'+esc(L.ans)+'</b></small>':'')+
@@ -138,7 +139,7 @@ export function master({F,db,table,PG,getKey,onKey}){
   function drawEnigmi(P){const e=sel&&sel!=='new'?LIB[sel]:null,nw=sel==='new';
     if(!getKey||!getKey()){P.innerHTML='<p class="note">Gli indovinelli si scrivono con la parola del master.</p>'+liveHTML();return}
     const f=e||{tit:'',x:'',src:'',ans:'',alt:'',ind:[],dur:0,tel:true};
-    P.innerHTML=liveHTML()+'<div class="eg"><div class="el">'+listHTML()+'</div>'+
+    P.innerHTML=liveHTML()+'<div data-scr="en"></div><div class="eg"><div class="el">'+listHTML()+'</div>'+
       (e||nw?'<div class="fi"><label>Titolo<input name="tit" value="'+esc(f.tit)+'" placeholder="L’iscrizione sulla porta"></label>'+
         '<label>L’indovinello<textarea name="x" placeholder="Un verso per riga">'+esc(f.x)+'</textarea></label>'+
         '<label>Da dove viene (facoltativo)<input name="src" value="'+esc(f.src)+'" placeholder="Inciso sull’architrave della cripta"></label>'+
@@ -147,7 +148,19 @@ export function master({F,db,table,PG,getKey,onKey}){
         '<div class="row"><label>Tempo<select name="dur">'+[[0,'Senza tempo'],[60,'1 minuto'],[120,'2 minuti'],[180,'3 minuti'],[300,'5 minuti'],[600,'10 minuti']].map(([v,t])=>'<option value="'+v+'"'+(+f.dur===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
         '<label class="ck"><input type="checkbox" name="tel"'+(f.tel!==false?' checked':'')+'> si può rispondere dal telefono</label></div>'+
         '<div class="bts"><button type="button" class="bt gold" data-eshow>Mostra al tavolo</button><button type="button" class="bt" data-esave>Salva</button>'+(e?'<button type="button" class="bt ghost" data-edel>Elimina</button>':'')+'<span class="sv"></span></div>'+
-        '<p class="note">La risposta non arriva mai ai telefoni: controllano solo se quella proposta è giusta. Maiuscole, accenti, articoli e punteggiatura non contano.</p></div>':'<p class="note">Scegli un indovinello per modificarlo e mostrarlo, o scrivine uno nuovo.</p>')+'</div>'}
+        '<p class="note">La risposta non arriva mai ai telefoni: controllano solo se quella proposta è giusta. Maiuscole, accenti, articoli e punteggiatura non contano.</p></div>':'<p class="note">Scegli un indovinello per modificarlo e mostrarlo, o scrivine uno nuovo.</p>')+'</div>';scr(P)}
+  // lo Scriba: propone indovinelli, descrive la scena in corso, fa parlare il volto in scena
+  const SCR={};const SCFG={
+    en:()=>({kind:'indovinello',label:'Proponi un indovinello',field:'Tema, risposta o luogo (facoltativo)',input:v=>({tema:v,diff:'media'}),
+      render:r=>'<p><b>'+esc(r.titolo||'Indovinello')+'</b>'+(r.provenienza?' <i>— '+esc(r.provenienza)+'</i>':'')+'</p><p style="white-space:pre-line;font-style:italic">'+esc(r.testo||'')+'</p><p>Risposta: <b>'+esc(r.risposta||'')+'</b>'+((r.altre||[]).length?' · vale anche: '+esc(r.altre.join(', ')):'')+'</p>'+((r.indizi||[]).length?'<ol>'+r.indizi.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':''),
+      actions:[{t:'Usa questo indovinello',fn:r=>fillRiddle(r)}]}),
+    desc:()=>({kind:'scena',label:'Descrivi la scena',field:'Indicazioni (facoltative): ora del giorno, tempo, cosa c’è',input:v=>SC&&SC.t?{luogo:SC.t,s:SC.s,note:v}:null,
+      actions:[{t:'Mostra al tavolo',fn:r=>F.setDoc(D('scena'),{nar:r.testo||'',narAt:Date.now()},{merge:true}).catch(()=>{}),close:false}]}),
+    bat:()=>({kind:'battute',label:'Fai parlare il volto in scena',field:'La situazione (facoltativa)',input:v=>PN&&PN.on&&PN.t&&!PN.om?{chi:PN.t,sit:v}:PN&&PN.t?{chi:PN.t,sit:v}:null})};
+  function scr(P){if(!window.__scriba)return;P.querySelectorAll('[data-scr]').forEach(ph=>{const k=ph.dataset.scr;let el=SCR[k];if(!el){el=SCR[k]=document.createElement('div');window.__scriba.box(el,SCFG[k]())}
+    const key=k==='desc'?SC&&SC.t:k==='bat'?PN&&PN.t:'';if(el.__k!==key){el.__k=key;const o=el.querySelector('.scrout');if(o)o.innerHTML=''}ph.replaceWith(el)})}
+  async function fillRiddle(r){await flush();tab='enigmi';sel='new';dirty=false;draw();const fi=S.querySelector('.fi');if(!fi)return;const set=(n,v)=>{const e=fi.querySelector('[name="'+n+'"]');if(e)e.value=v};
+    set('tit',r.titolo||'');set('x',r.testo||'');set('src',r.provenienza||'');set('ans',r.risposta||'');set('alt',(r.altre||[]).join(', '));set('ind',(r.indizi||[]).join('\n'));dirty=true;later()}
   function form(){const fi=S.querySelector('.fi'),v=n=>fi.querySelector('[name="'+n+'"]');
     return {tit:v('tit').value.trim(),x:v('x').value.replace(/\s+$/,''),src:v('src').value.trim(),ans:v('ans').value.trim(),alt:v('alt').value.trim(),ind:v('ind').value.split('\n').map(s=>s.trim()).filter(Boolean),dur:+v('dur').value,tel:v('tel').checked}}
   async function save(quiet){const o=form();if(!o.x){if(!quiet)S.querySelector('.fi [name=x]').focus();return null}const id=sel&&sel!=='new'?sel:'e'+Date.now().toString(36)+rid().slice(0,3);
