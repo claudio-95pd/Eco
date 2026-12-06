@@ -123,7 +123,7 @@ export function master({F,db,table,PG,getKey,onKey}){
       (faces.length?'<h4>Volti<label><input type="checkbox" data-omb'+(omb?' checked':'')+'> entrano nell’ombra, senza nome</label></h4><div class="sg">'+faces.map((o,i)=>tile(o,places.length+i)).join('')+'</div>':'')+
       '<div class="sf"><input class="sft" name="sft" placeholder="Una scena senza immagine: scrivi il nome del luogo" aria-label="Nome della scena"><button type="button" class="bt" data-sfree>Mostra</button></div>'+
       '<p class="note">Quello che tocchi compare sullo schermo del tavolo e, per un attimo, sui telefoni. Una bozza mostra solo nome e immagine: la voce resta nascosta.</p>';
-    P.querySelector('.snow').insertAdjacentHTML('afterend',(sc?'<div data-scr="desc"></div>':'')+(pn?'<div data-scr="bat"></div>':''));scr(P)}
+    P.querySelector('.snow').insertAdjacentHTML('afterend',(sc?'<div data-scr="desc"></div><div data-scr="dimg"></div>':'')+(pn?'<div data-scr="bat"></div><div data-scr="pimg"></div>':''));scr(P)}
   function liveHTML(){if(!EN||!EN.on)return '';const L=libOf(),done=EN.st==='risolto'||EN.st==='svelato',l=left(EN),T=TEN.filter(t=>t.e===EN.k);
     return '<div class="live"><h5><span>«'+esc(EN.tit||'Indovinello')+'» al tavolo</span><small class="'+(done?'ok':'')+'">'+(EN.st==='risolto'?'risolto'+(EN.by&&pg(EN.by)?' da '+esc(pg(EN.by).short):''):EN.st==='svelato'?'risposta mostrata':'aperto')+(EN.dur&&!done?' · <span class="tl">'+(l>0?'tempo: '+mmss(l):'il tempo è scaduto')+'</span>':'')+'</small></h5>'+
       (L&&L.ans?'<small style="color:var(--muted)">Risposta: <b style="color:var(--ink)">'+esc(L.ans)+'</b></small>':'')+
@@ -156,9 +156,14 @@ export function master({F,db,table,PG,getKey,onKey}){
       actions:[{t:'Usa questo indovinello',fn:r=>fillRiddle(r)}]}),
     desc:()=>({kind:'scena',label:'Descrivi la scena',field:'Indicazioni (facoltative): ora del giorno, tempo, cosa c’è',input:v=>SC&&SC.t?{luogo:SC.t,s:SC.s,note:v}:null,
       actions:[{t:'Mostra al tavolo',fn:r=>F.setDoc(D('scena'),{nar:r.testo||'',narAt:Date.now()},{merge:true}).catch(()=>{}),close:false}]}),
+    dimg:()=>({img:1,label:'Crea l’immagine del luogo',field:'Indicazioni per l’immagine (facoltative)',input:v=>SC&&SC.t?{soggetto:SC.t+(SC.s?', '+SC.s:''),tipo:'luogo',note:v,descr:(cxText(SC.t)||'')}:null,
+      actions:[{t:'Mostra al tavolo',fn:img=>{if(SC&&SC.t)show({k:'scena',t:SC.t,s:SC.s,img,cx:SC.cx||''})}}]}),
+    pimg:()=>({img:1,label:'Crea il ritratto del volto',field:'Indicazioni per il ritratto (facoltative)',input:v=>PN&&PN.t?{soggetto:PN.t,tipo:'volto',note:v,descr:(cxText(PN.t)||'')}:null,
+      actions:[{t:'Mostra al tavolo',fn:img=>{if(PN&&PN.t)show({k:'png',t:PN.t,s:PN.s,img,cx:PN.cx||'',om:PN.om})}}]}),
     bat:()=>({kind:'battute',label:'Fai parlare il volto in scena',field:'La situazione (facoltativa)',input:v=>PN&&PN.on&&PN.t&&!PN.om?{chi:PN.t,sit:v}:PN&&PN.t?{chi:PN.t,sit:v}:null})};
-  function scr(P){if(!window.__scriba)return;P.querySelectorAll('[data-scr]').forEach(ph=>{const k=ph.dataset.scr;let el=SCR[k];if(!el){el=SCR[k]=document.createElement('div');window.__scriba.box(el,SCFG[k]())}
-    const key=k==='desc'?SC&&SC.t:k==='bat'?PN&&PN.t:'';if(el.__k!==key){el.__k=key;const o=el.querySelector('.scrout');if(o)o.innerHTML=''}ph.replaceWith(el)})}
+  const cxText=t=>{const e=cxAll().find(x=>x.t===t);return e?e.x:''};
+  function scr(P){if(!window.__scriba)return;P.querySelectorAll('[data-scr]').forEach(ph=>{const k=ph.dataset.scr;let el=SCR[k];if(!el){el=SCR[k]=document.createElement('div');const c=SCFG[k]();if(c.img)window.__scriba.imgBox(el,c);else window.__scriba.box(el,c)}
+    const key=k==='desc'||k==='dimg'?SC&&SC.t:k==='bat'||k==='pimg'?PN&&PN.t:'';if(el.__k!==key){el.__k=key;const o=el.querySelector('.scrout');if(o)o.innerHTML=''}ph.replaceWith(el)})}
   async function fillRiddle(r){await flush();tab='enigmi';sel='new';dirty=false;draw();const fi=S.querySelector('.fi');if(!fi)return;const set=(n,v)=>{const e=fi.querySelector('[name="'+n+'"]');if(e)e.value=v};
     set('tit',r.titolo||'');set('x',r.testo||'');set('src',r.provenienza||'');set('ans',r.risposta||'');set('alt',(r.altre||[]).join(', '));set('ind',(r.indizi||[]).join('\n'));dirty=true;later()}
   function form(){const fi=S.querySelector('.fi'),v=n=>fi.querySelector('[name="'+n+'"]');

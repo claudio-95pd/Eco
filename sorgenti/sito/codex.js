@@ -202,7 +202,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     '<div class="cxrw3"><label class="fl"><span>Categoria</span><select class="ca">'+opts+'</select></label><label class="fl"><span>Gruppo<small>per esempio «Dorea»</small></span><input class="gr" list="cxgl" autocomplete="off"></label><label class="fl"><span>Altri nomi<small>separati da virgole</small></span><input class="al" autocomplete="off"></label></div><datalist id="cxgl"></datalist>'+
     '<label class="fl"><span>Descrizione<small>cosa si sa in generale</small></span><textarea class="tx" placeholder="Cosa si sa, cosa si dice in giro"></textarea></label><div class="cxscr"></div>'+
     '<div class="fl ntw"><span>Appunti per sessione<small>il diario della voce: un appunto ogni volta che la si ritrova</small></span><div class="nts"></div><button class="bt ntadd" type="button">Aggiungi un appunto</button></div>'+
-    '<div class="fl"><span>Immagine<small>facoltativa</small></span><div class="cxim"><span class="pv"></span><label class="bt" style="cursor:pointer">Scegli<input type="file" accept="image/*" class="fi" hidden></label><button class="bt ghost rmi" type="button">Togli</button></div></div>'+
+    '<div class="fl"><span>Immagine<small>facoltativa</small></span><div class="cxim"><span class="pv"></span><label class="bt" style="cursor:pointer">Scegli<input type="file" accept="image/*" class="fi" hidden></label><button class="bt ghost rmi" type="button">Togli</button></div><div class="cxsimg"></div></div>'+
     '<div class="cxpv"><h3>Come la leggono i giocatori</h3><div class="pvt"></div><div class="pvc"></div></div>'+
     '<div class="cxft"><span class="sv"></span><button class="bt cxshow" type="button">Mostra al tavolo</button><button class="bt cxzoom" type="button" hidden>A schermo intero</button><button class="bt cxdel" type="button">Elimina</button></div></div></div>';
   const ED=$('#cxe');
@@ -319,7 +319,12 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     if(!el.__o)window.__scriba.box(el,{kind:'voce',label:'Scrivi la descrizione con lo Scriba',
       input:()=>{const t=ED.querySelector('.tt').value.trim();return t?{t,c:CN[ED.querySelector('.ca').value]||'',g:ED.querySelector('.gr').value.trim(),al:ED.querySelector('.al').value.split(',').map(s=>s.trim()).filter(Boolean),x:ED.querySelector('.tx').value.trim()}:null},
       actions:[{t:'Sostituisci la descrizione',fn:r=>setTx(r.testo||'')},{t:'Aggiungi in fondo',fn:r=>setTx((ED.querySelector('.tx').value.trim()+'\n\n'+(r.testo||'')).trim())}]});
-    if(el.__id!==sel){el.__id=sel;const o=el.querySelector('.scrout');if(o)o.innerHTML=''}}
+    if(el.__id!==sel){el.__id=sel;const o=el.querySelector('.scrout');if(o)o.innerHTML=''}
+    const im=ED.querySelector('.cxsimg');if(!im)return;
+    if(!im.__o)window.__scriba.imgBox(im,{label:'Crea l’immagine con lo Scriba',field:'Indicazioni per l’immagine (facoltative)',
+      input:v=>{const t=ED.querySelector('.tt').value.trim(),c=ED.querySelector('.ca').value;return t?{soggetto:t,descr:ED.querySelector('.tx').value.trim(),note:v,tipo:c==='personaggi'||c==='mostri'?'volto':c==='luoghi'?'luogo':c==='oggetti'?'oggetto':'scena'}:null},
+      actions:[{t:'Usa come immagine della voce',fn:img=>{const it=items().get(sel);if(!it)return;flush();write(it,clean(Object.assign({},it.e,{img}))).then(()=>{mark('salvato');render()}).catch(()=>mark('non salvato'));render()}}]});
+    if(im.__id!==sel){im.__id=sel;const o=im.querySelector('.scrout');if(o)o.innerHTML=''}}
   function renderEd(){const it=sel&&items().get(sel);
     $('#cxe0').hidden=!!it;ED.hidden=!it;if(!it)return;scriba();
     const e=it.e,k=getKey(),ae=document.activeElement;

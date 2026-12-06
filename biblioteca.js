@@ -121,8 +121,9 @@ function watchBook(F,ref,ck,cb){let tries=0;
   return F.onSnapshot(ref(null),async d=>{if(!d.exists()){cb([],null);return}const m=d.data(),c=await cGet(ck);if(c&&c.v===m.v){cb(c.secs,m);return}
     const load=async()=>{const secs=[];for(let i=0;i<m.n;i++){const x=await F.getDoc(ref(i));if(!x.exists()||x.data().v!==m.v){if(tries++<5)setTimeout(load,1500);return}secs.push(...JSON.parse(x.data().s))}
       tries=0;cPut(ck,{v:m.v,secs});cb(secs,m)};load()},()=>{})}
-export async function fetchHB(id){for(const u of ['https://homebrewery.naturalcrit.com/source/'+id,'https://homebrewery.naturalcrit.com/download/'+id]){
-  try{const r=await fetch(u);if(!r.ok)continue;let t=await r.text();
+export async function fetchHB(id,ponte,table){const L=(ponte?[[ponte.replace(/\/$/,'')+'/manuale?id='+encodeURIComponent(id),{headers:{'X-Tavolo':table}}]]:[]).concat([['https://homebrewery.naturalcrit.com/source/'+id],['https://homebrewery.naturalcrit.com/download/'+id]]);
+  for(const [u,op] of L){
+  try{const r=await fetch(u,op);if(!r.ok)continue;let t=await r.text();
     if(/<html|<body|<pre/i.test(t.slice(0,3000))){const d=new DOMParser().parseFromString(t,'text/html'),pre=d.querySelector('pre,textarea,code');t=pre?pre.textContent:d.body.textContent}
     if(t&&t.length>500)return t}catch(e){}}
   return null}
@@ -139,7 +140,7 @@ export function master({F,db,table,getKey,onKey,root,SES}){
   const MR=i=>F.doc(db,'tavoli',table,'biblioteca',i==null?'manuale':'manuale-'+i);
   const QR=i=>F.doc(db,'tavoli',table,'quaderni',getKey(),'biblioteca',i==null?'quaderno':'quaderno-'+i);
   const SV=F.doc(db,'tavoli',table,'biblioteca','svelate');
-  let MAN=[],MM=null,QUA=[],QM=null,SVL=[],ix=null,dirty=true,src='all',onlyNew=false,q='',cur='',vis=false,unQ=null,busy='',msg={man:'',qua:''},openSrc=false;
+  let PONTE='',MAN=[],MM=null,QUA=[],QM=null,SVL=[],ix=null,dirty=true,src='all',onlyNew=false,q='',cur='',vis=false,unQ=null,busy='',msg={man:'',qua:'',pon:''},openSrc=false;
   const SRCN={man:'Manuale',qua:'Quaderno del master',cx:'Codex',cr:'Cronache'};
   const SMODE=[['domanda','Domanda sul mondo'],['nomi','Nomi'],['libero','Testo libero']],SCR={};let mode='domanda';
   const SCFG={domanda:{kind:'domanda',label:'Chiedi',field:'Per esempio: chi comanda i Custodes a Dorea?',input:v=>v?{q:v}:null},
@@ -176,7 +177,7 @@ export function master({F,db,table,getKey,onKey,root,SES}){
 #bib .ba{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#bib .bn{display:flex;justify-content:space-between;gap:10px;margin-top:22px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px}
 #bib .bn button{max-width:48%;text-align:left}#bib .bn button:last-child{text-align:right;margin-left:auto}
 #bib .b0{color:var(--muted);padding:26px 6px;line-height:1.55}
-#bib .bsrc{background:#12161b;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#bib .bsrc{background:#12161b;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 @media(max-width:860px){#bib .bsrc{grid-template-columns:minmax(0,1fr)}}
 #bib .bsrc h3{margin:0 0 6px;font:700 18px "Alegreya SC",Georgia,serif}#bib .bsrc p{margin:4px 0;font-size:14px;color:var(--muted);line-height:1.45}#bib .bsrc p.ok{color:var(--good)}#bib .bsrc p.bad{color:var(--danger)}
 #bib .bsrc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
@@ -232,7 +233,10 @@ export function master({F,db,table,getKey,onKey,root,SES}){
       '<div><h3>Il quaderno del master</h3><p>Il testo di Notion, da un file Word. Resta dietro la parola del master: ai giocatori arriva solo quello che mostri tu, sezione per sezione.</p>'+
       (!k?'<p class="bad">Serve la parola del master.</p>':(QM?'<p class="ok">'+QM.c+' sezioni da «'+esc(QM.file||'')+'», caricato il '+d(QM.at)+'.'+(QUA.some(s=>s.dup)?' '+QUA.filter(s=>s.dup).length+' ripetono il manuale.':'')+'</p>':'<p>Non ancora caricato.</p>')+
         '<div class="row"><label class="bt gold">Carica il file Word<input type="file" id="bqf" accept=".docx,.md,.txt" hidden></label></div>')+
-      (msg.qua?'<p class="'+(/^Fatto/.test(msg.qua)?'ok':'bad')+'">'+msg.qua+'</p>':'')+(busy?'<p>'+esc(busy)+'</p>':'')+'</div></div>'}
+      (msg.qua?'<p class="'+(/^Fatto/.test(msg.qua)?'ok':'bad')+'">'+msg.qua+'</p>':'')+(busy?'<p>'+esc(busy)+'</p>':'')+'</div>'+
+      '<div><h3>Il ponte</h3><p>Il piccolo servizio gratuito su Cloudflare che disegna le immagini dello Scriba e scarica il manuale da Homebrewery.</p>'+
+      (PONTE?'<p class="ok">Collegato.</p>':'<p>Non ancora collegato.</p>')+'<div class="row"><input type="text" id="bpn" value="'+esc(PONTE)+'" placeholder="https://ponte-di-dorea.….workers.dev" aria-label="Indirizzo del ponte"><button type="button" class="bt gold" data-bpn>Salva e prova</button></div>'+
+      (msg.pon?'<p class="'+(/^Collegato/.test(msg.pon)?'ok':'bad')+'">'+msg.pon+'</p>':'')+'</div></div>'}
   function draw(){if(!vis)return;drawFilters();drawSrc();drawList();drawRead()}
   function open(id){cur=id;try{history.replaceState(null,'','#biblioteca/'+encodeURIComponent(id))}catch(e){}drawList();drawRead();if(innerWidth<=860)scrollTo(0,0);else $b('.br').scrollIntoView({block:'nearest'})}
 
@@ -257,8 +261,14 @@ export function master({F,db,table,getKey,onKey,root,SES}){
     if(t.dataset.bback!==undefined){cur='';try{history.replaceState(null,'','#biblioteca')}catch(x){}drawList();drawRead();return}
     if(t.dataset.bses){if(window.__ecoOpenSes)window.__ecoOpenSes(t.dataset.bses);return}
     if(t.dataset.bfetch!==undefined){const id=hbId($b('#bhb').value);if(!id){msg.man='Il link non sembra di Homebrewery.';drawSrc();return}busy='Scarico il manuale…';msg.man='';drawSrc();
-      const x=await fetchHB(id);busy='';if(x){useManual(x,'sito');return}
+      const x=await fetchHB(id,PONTE,table);busy='';if(x){useManual(x,'sito');return}
       msg.man='Homebrewery non lascia scaricare il testo da qui. Apri <a href="https://homebrewery.naturalcrit.com/source/'+esc(id)+'" target="_blank" rel="noopener">il testo del manuale</a>, selezionalo tutto e copialo nel riquadro qui sotto (oppure salvalo come file .txt e caricalo).';drawSrc();return}
+    if(t.dataset.bpn!==undefined){let u=$b('#bpn').value.trim().replace(/\/+$/,'');if(u&&!/^https?:\/\//.test(u))u='https://'+u;if(!u){msg.pon='Incolla l’indirizzo del ponte.';drawSrc();return}msg.pon='';busy='Provo il ponte…';drawSrc();
+      try{const a=await fetch(u+'/');const tx=await a.text();if(!/acceso/i.test(tx))throw new Error('x');
+        const b=await fetch(u+'/manuale?id='+encodeURIComponent(HB_ID),{headers:{'X-Tavolo':table}});
+        if(b.status===403)msg.pon='Il ponte risponde, ma non riconosce questo tavolo: controlla il codice del tavolo nel codice del ponte.';
+        else{await F.setDoc(F.doc(db,'tavoli',table,'stato','ponte'),{url:u,at:Date.now()});msg.pon='Collegato. Le immagini dello Scriba e «Aggiorna» del manuale passano dal ponte.'}}
+      catch(x){msg.pon='A questo indirizzo il ponte non risponde: controlla di averlo copiato tutto.'}busy='';drawSrc();return}
     if(t.dataset.bpaste!==undefined){const x=$b('#bmp').value;if(x.trim().length>200)useManual(x,'incollato');return}
     if(t.dataset.bsv){const s=byId(t.dataset.bsv);if(!s)return;const on=svOn(s.id),L=on?SVL.filter(x=>x.id!==s.id):SVL.concat([{id:s.id,h:s.h,t:s.t,x:s.x,at:Date.now()}]);SVL=L;
       F.setDoc(SV,{s:JSON.stringify(L),at:Date.now()}).catch(()=>{});drawList();drawRead();return}
@@ -268,6 +278,7 @@ export function master({F,db,table,getKey,onKey,root,SES}){
   // Ctrl+K (o ⌘K) da qualunque pagina del master porta alla ricerca
   addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(location.hash.slice(1).split('/')[0]!=='biblioteca')location.hash='biblioteca';setTimeout(()=>{const i=$b('#bq');if(i){i.focus();i.select()}},40)}});
   watchBook(F,MR,'man:'+table,(S,m)=>{MAN=S;MM=m;dirty=true;draw()});
+  F.onSnapshot(F.doc(db,'tavoli',table,'stato','ponte'),d=>{PONTE=d.exists()&&d.data().url||'';if(vis)drawSrc()},()=>{});
   F.onSnapshot(SV,d=>{try{SVL=d.exists()?JSON.parse(d.data().s||'[]'):[]}catch(e){SVL=[]}draw()},()=>{});
   function keyed(){if(unQ){unQ();unQ=null}QUA=[];QM=null;const k=getKey();if(k)unQ=watchBook(F,QR,'qua:'+table+':'+k,(S,m)=>{QUA=S;QM=m;dirty=true;draw()});dirty=true;draw()}
   if(onKey)onKey(keyed);keyed();

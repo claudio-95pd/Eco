@@ -26,12 +26,17 @@ const TASKS={
    'JSON: {"battute":["…","…","…","…"],"tono":"come parla, in una frase","fonti":["id"],"inventato":[]}'}),
  nomi:i=>({q:i.per,n:6,t:'Proponi 8 nomi per: «'+i.per+'». Devono suonare giusti per la cultura e la regione indicata secondo le fonti (lingua, stile dei nomi già presenti). Per ognuno una nota di poche parole.\n'+
    'JSON: {"nomi":[{"nome":"…","nota":"…"}],"fonti":["id"],"inventato":[]}'}),
+ immagine:i=>({q:i.soggetto+' '+String(i.descr||'').slice(0,200),n:5,t:'Prepara la descrizione per un generatore di immagini che non conosce Eco né i suoi nomi propri. Soggetto: «'+i.soggetto+'».'+(i.descr?' Quello che si sa: «'+String(i.descr).slice(0,1400)+'».':'')+(i.note?' Indicazioni del master: «'+i.note+'».':'')+'\n'+
+   'Scrivi la descrizione in inglese, massimo 80 parole, solo cose visibili: '+({volto:'head-and-shoulders portrait of one person, their age, build, face, hair, clothing and materials, expression; plain dark background',luogo:'wide establishing view of the place, architecture, materials, weather, time of day, light, a few figures for scale at most',oggetto:'a single object seen close, its materials, wear, details, on a dark neutral background',scena:'a wide view of the scene, setting, light, atmosphere'}[i.tipo]||'')+'. Rispetta l’aspetto descritto nelle fonti (colori, abiti, stemmi, materiali). Niente nomi propri, niente scritte, niente stili di artisti.\n'+
+   'JSON: {"prompt":"…","didascalia":"una frase in italiano su cosa mostra","fonti":["id"],"inventato":[]}'}),
  libero:i=>({q:i.q,n:8,t:'Richiesta del master: «'+i.q+'».\nScrivi quello che serve, breve e pronto da usare al tavolo.\nJSON: {"testo":"…","fonti":["id"],"inventato":[]}'})
 };
 function pj(t){t=String(t||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');try{return JSON.parse(t)}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)try{return JSON.parse(t.slice(a,b+1))}catch(x){}}return null}
 
+export const STILE='Painterly fantasy illustration in the manner of classic early-2000s western tabletop RPG rulebook art: traditional oil and gouache look with visible brushwork, muted earthy palette, warm candle and lantern light against cool shadows, grounded realistic anatomy and costume detail, a dark Renaissance world with early steampunk touches in brass and iron. Atmospheric depth, cinematic composition. No text, no letters, no watermark, no border. ';
 export function start({F,db,table,getKey,onKey,SES}){
-  let KEY='',un=null;
+  let KEY='',un=null,PONTE='';
+  F.onSnapshot(F.doc(db,'tavoli',table,'stato','ponte'),d=>{PONTE=d.exists()&&d.data().url||''},()=>{});
   function keyed(){if(un){un();un=null}KEY='';const k=getKey();if(!k)return;
     un=F.onSnapshot(F.doc(db,'tavoli',table,'quaderni',k,'meta','reg'),d=>{KEY=d.exists()&&d.data().gemini||'';document.querySelectorAll('.scrb').forEach(b=>paintIdle(b))},()=>{})}
   if(onKey)onKey(keyed);keyed();
@@ -65,6 +70,8 @@ export function start({F,db,table,getKey,onKey,SES}){
 .scrb .scro .act{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.scrb .scro .act .bt{font-size:14px;padding:7px 12px}
 .scrb .scro ol.bat{margin:0;padding-left:20px}.scrb .scro ol.bat li{margin-bottom:7px}
 .scrb.busy .scrgo{opacity:.6;pointer-events:none}
+.scrb .scim{display:block;max-width:min(100%,420px);border-radius:9px;border:1px solid rgba(255,255,255,.12)}
+.scrb .scped{margin-top:8px;display:flex;flex-direction:column;gap:6px}.scrb .scpt{width:100%;min-height:90px;font:inherit;font-size:13.5px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 10px}
 @keyframes scrp{0%,100%{opacity:.4}50%{opacity:1}}.scrb .scrn.wait{animation:scrp 1.4s ease-in-out infinite}`;
   document.head.appendChild(css);
   const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c4-1 7-4 10-9l3-6-6 3c-5 3-8 6-9 10z"/><path d="M4 20l7-7"/></svg>';
@@ -91,5 +98,30 @@ export function start({F,db,table,getKey,onKey,SES}){
       if(k==='again'){el.__go();return}if(k==='drop'){out.innerHTML='';el.__res=null;return}
       if(k==='copy'){const t=r.battute?r.battute.join('\n'):r.nomi?r.nomi.map(x=>x.nome+(x.nota?' — '+x.nota:'')).join('\n'):r.testo||'';try{navigator.clipboard.writeText(t);b.textContent='Copiato'}catch(e){}return}
       const a=(o.actions||[])[+k];if(a){a.fn(r);if(a.close!==false)out.innerHTML=''}}))}
-  window.__scriba={ask,box,ready:()=>!!KEY};
+  // le immagini: lo Scriba scrive la descrizione in inglese, il ponte su Cloudflare la dipinge
+  const small=(src,max)=>new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>ok(src);im.src=src});
+  async function paint(prompt){if(!PONTE)throw new Error('Manca il ponte per le immagini: Biblioteca → Le fonti.');let r;
+    try{r=await fetch(PONTE.replace(/\/$/,'')+'/immagine',{method:'POST',headers:{'Content-Type':'application/json','X-Tavolo':table},body:JSON.stringify({prompt:STILE+prompt,seed:Math.floor(Math.random()*1e9)})})}catch(e){throw new Error('Il ponte non risponde: controlla l’indirizzo o la rete.')}
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.img)throw new Error(j.errore||'Il ponte ha risposto '+r.status+'.');return small(j.img,900)}
+  function imgBox(el,o){if(!el)return;el.classList.add('scrb');el.__o=o;
+    el.innerHTML='<div class="scrr"><input class="scri" name="scr-img-'+(o.tipo||'')+'" autocomplete="off" placeholder="'+esc(o.field||'Indicazioni (facoltative)')+'" aria-label="Indicazioni per l’immagine"><button type="button" class="bt scrgo">'+PEN+esc(o.label||'Crea un’immagine')+'</button></div><span class="scrn"></span><div class="scrout"></div>';
+    paintIdle(el);const n=el.querySelector('.scrn'),out=el.querySelector('.scrout');
+    const run=async(prompt)=>{if(el.__busy)return;el.__busy=true;el.classList.add('busy');n.className='scrn wait';
+      try{let meta=el.__meta;if(!prompt){const inp=o.input(el.querySelector('.scri').value.trim());if(!inp){el.__busy=false;el.classList.remove('busy');n.textContent='';return}
+          n.textContent='Lo Scriba descrive l’immagine…';meta=await ask('immagine',Object.assign({tipo:o.tipo||'scena'},inp));prompt=meta.prompt}
+        n.textContent='Il ponte dipinge…';const img=await paint(prompt);el.__meta=Object.assign({},meta||{},{prompt});el.__img=img;n.className='scrn';n.textContent='';showImg(el)}
+      catch(e){n.className='scrn bad';n.textContent=e.message}el.__busy=false;el.classList.remove('busy')};
+    el.__run=run;el.querySelector('.scrgo').addEventListener('click',()=>run(''));el.querySelector('.scri').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run('')}})}
+  function showImg(el){const o=el.__o,m=el.__meta||{},out=el.querySelector('.scrout');
+    out.innerHTML='<div class="scro"><img class="scim" alt="'+esc(m.didascalia||'')+'" src="'+el.__img+'">'+(m.didascalia?'<p class="scrn">'+esc(m.didascalia)+'</p>':'')+
+      ((m.inventato||[]).length?'<div class="inv"><b>Inventato dallo Scriba</b><ul>'+m.inventato.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
+      '<div class="act">'+(o.actions||[]).map((a,i)=>'<button type="button" class="bt'+(i?'':' gold')+'" data-sa="'+i+'">'+esc(a.t)+'</button>').join('')+
+      '<button type="button" class="bt" data-sa="again">Rifai</button><button type="button" class="bt ghost" data-sa="edit">Ritocca la descrizione</button><button type="button" class="bt ghost" data-sa="drop">Scarta</button></div>'+
+      '<div class="scped" hidden><textarea class="scpt" aria-label="Descrizione per il disegno, in inglese">'+esc(m.prompt||'')+'</textarea><button type="button" class="bt" data-sa="redo">Rifai con questa descrizione</button></div></div>';
+    out.querySelectorAll('[data-sa]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.sa;
+      if(k==='again'){el.__run(m.prompt);return}if(k==='drop'){out.innerHTML='';return}
+      if(k==='edit'){out.querySelector('.scped').hidden=false;out.querySelector('.scpt').focus();return}
+      if(k==='redo'){el.__run(out.querySelector('.scpt').value.trim());return}
+      const a=(o.actions||[])[+k];if(a){a.fn(el.__img,m);b.textContent='Fatto';b.disabled=true}}))}
+  window.__scriba={ask,box,imgBox,paint,ready:()=>!!KEY,ponte:()=>PONTE};
 }
