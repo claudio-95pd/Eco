@@ -11,7 +11,8 @@ export const PRONTE=[
   {k:'lago',t:'Lago Chiana',s:'Dintorni di Dorea',img:'scene/lago.jpg'},
   {k:'mesina',t:'Le rovine di Mesina',s:'Lago Gran Occhio',img:'scene/mesina.jpg'},
   {k:'oniromante',t:'L’antro dell’oniromante',s:'Dorea',img:'scene/oniromante.jpg'}];
-const FACE=c=>c==='personaggi'||c==='mostri';
+const FACE=c=>c==='personaggi'||c==='mostri',PLACE=c=>c==='luoghi'||c==='attivita';
+const CATN={fazioni:'Fazioni',fede:'Fede',magia:'Magia',storia:'Storia',oggetti:'Oggetti',altro:'Altro'};
 // la risposta si confronta senza maiuscole, accenti, articoli iniziali e punteggiatura: «L’Eco!» vale «eco»
 export const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’`´]/g,"'").trim()
   .replace(/^(?:(?:il|lo|la|i|gli|le|un|uno|una)\s+|(?:l|un|gl)')/,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -111,9 +112,11 @@ export function master({F,db,table,PG,getKey,onKey}){
     if(keep){const i=S.querySelector(keep.n?'[name="'+keep.n+'"]':'.'+String(keep.c).split(' ')[0]);if(i){i.focus();try{if(keep.s!=null)i.setSelectionRange(keep.s,keep.s)}catch(x){}}}}
   function drawScena(P){const sc=SC&&SC.t?SC:null,pn=PN&&PN.on&&PN.t?PN:null,f=q.trim().toLowerCase(),hit=t=>!f||String(t).toLowerCase().includes(f);
     const all=cxAll().filter(e=>e.t),places=PRONTE.filter(p=>hit(p.t)).map(p=>({k:'scena',t:p.t,s:p.s,img:p.img,b:''}))
-      .concat(all.filter(e=>!FACE(e.c)&&e.img&&hit(e.t)&&!PRONTE.some(p=>p.t===e.t)).map(e=>({k:'scena',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?'':'bozza',id:e.id}))),
-      faces=all.filter(e=>FACE(e.c)&&hit(e.t)).sort((a,b)=>(b.img?1:0)-(a.img?1:0)).map(e=>({k:'png',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?'':'bozza',id:e.id}));
-    S.__L=places.concat(faces);
+      .concat(all.filter(e=>PLACE(e.c)&&e.img&&hit(e.t)&&!PRONTE.some(p=>p.t===e.t)).map(e=>({k:'scena',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?'':'bozza',id:e.id}))),
+      faces=all.filter(e=>FACE(e.c)&&hit(e.t)).sort((a,b)=>(b.img?1:0)-(a.img?1:0)).map(e=>({k:'png',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?'':'bozza',id:e.id})),
+      // il resto del Codex con un'immagine (fazioni, oggetti, magia…): si mostra come una scena, ma sta nel suo gruppo
+      other=all.filter(e=>!PLACE(e.c)&&!FACE(e.c)&&e.img&&hit(e.t)).sort((a,b)=>String(a.c).localeCompare(String(b.c))||String(a.t).localeCompare(String(b.t),'it')).map(e=>({k:'scena',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?(CATN[e.c]||''):'bozza',id:e.id}));
+    S.__L=places.concat(faces,other);
     const tile=(o,i)=>'<button type="button" class="sct'+(o.k==='png'?' face':'')+((o.k==='png'?pn:sc)&&(o.k==='png'?pn:sc).t===o.t?' cur':'')+'" data-si="'+i+'"'+bg(o.img)+'>'+(o.img?'':'<b class="sci">'+esc(String(o.t).trim().charAt(0))+'</b>')+'<span>'+esc(o.t)+'</span>'+(o.b?'<em>'+o.b+'</em>':'')+'</button>';
     P.innerHTML='<div class="snow"><div class="scc'+(sc?'':' empty')+'"><i'+bg(sc&&sc.img)+'></i><div><small>In scena</small><b>'+(sc?esc(sc.t):'Nessuna scena')+'</b>'+(sc&&sc.s?'<span>'+esc(sc.s)+'</span>':'')+'</div>'+(sc?'<div class="ac"><button type="button" class="bt ghost" data-sx="scena">Togli</button></div>':'')+'</div>'+
       '<div class="scc face'+(pn?'':' empty')+(pn&&pn.om?' om':'')+'"><i'+bg(pn&&pn.img)+'></i><div><small>Volto'+(pn&&pn.om?' · nell’ombra':'')+(pn&&pn.z?' · a schermo intero':'')+'</small><b>'+(pn?esc(pn.t):'Nessun volto')+'</b>'+(pn&&pn.s?'<span>'+esc(pn.s)+'</span>':'')+'</div>'+
@@ -121,6 +124,7 @@ export function master({F,db,table,PG,getKey,onKey}){
       '<input class="sq" name="sq" type="search" placeholder="Cerca un luogo o un volto" aria-label="Cerca un luogo o un volto" value="'+esc(q)+'">'+
       '<h4>Luoghi</h4><div class="sg">'+places.map((o,i)=>tile(o,i)).join('')+'</div>'+
       (faces.length?'<h4>Volti<label><input type="checkbox" data-omb'+(omb?' checked':'')+'> entrano nell’ombra, senza nome</label></h4><div class="sg">'+faces.map((o,i)=>tile(o,places.length+i)).join('')+'</div>':'')+
+      (other.length?'<h4>Dal Codex</h4><div class="sg">'+other.map((o,i)=>tile(o,places.length+faces.length+i)).join('')+'</div>':'')+
       '<div class="sf"><input class="sft" name="sft" placeholder="Una scena senza immagine: scrivi il nome del luogo" aria-label="Nome della scena"><button type="button" class="bt" data-sfree>Mostra</button></div>'+
       '<p class="note">Quello che tocchi compare sullo schermo del tavolo e, per un attimo, sui telefoni. Una bozza mostra solo nome e immagine: la voce resta nascosta.</p>';
     P.querySelector('.snow').insertAdjacentHTML('afterend',(sc?'<div data-scr="desc"></div><div data-scr="dimg"></div>':'')+(pn?'<div data-scr="bat"></div><div data-scr="pimg"></div>':''));scr(P)}

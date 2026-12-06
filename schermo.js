@@ -248,10 +248,19 @@ let SR=null;function drawFine(){const el=$('#fine');
 // il tablet è la cassa del tavolo: atmosfera scelta dal master, lo scontro e il falò la cambiano da soli, gli effetti sui momenti
 let AT=null,restOn=false,audioSaid=null;
 function fxs(k){if(AT&&AT.fx!==false)SND.sfx(k)}
-function atmoApply(){if(!AT){SND.atmo('');return}const au=AT.auto!==false;
-  SND.atmo(au&&restOn?'fuoco':au&&FT&&FT.on?'scontro':(AT.k||''));SND.volumes(AT.fx===false?0:.8,AT.vol==null?.6:AT.vol)}
+// il banco del master (banco.js): sottofondi sovrapposti, ripetizioni e ambiente; scontro e falò aggiungono tamburi e fuoco.
+// Se il master ha scelto di far suonare il suo computer, qui restano solo gli effetti sui momenti.
+function atmoApply(){const a=AT||{},pc=a.out==='pc',au=a.auto!==false;
+  const m=pc?{}:Object.assign({},a.mix||(a.k?{[a.k==='scontro'?'tamburi':a.k]:1}:{}));
+  if(au&&!pc&&FT&&FT.on)m.tamburi=Math.max(m.tamburi||0,.8);if(au&&!pc&&restOn)m.fuoco=Math.max(m.fuoco||0,.9);
+  SND.setMix(m);SND.setRnd(pc?{}:a.rnd||{});SND.room(a.room||'aperto');SND.volumes(a.fx===false?0:.8,a.vol==null?.6:a.vol,a.sv==null?.9:a.sv)}
+// gli effetti lanciati dal master: suonano solo quelli appena arrivati, mai quelli di prima dell'accensione
+let sfxAt=Date.now(),BKU=[],preT=0;
+function onSfx(q){if(!(AT&&AT.out==='pc'))q.filter(x=>x&&x.at>sfxAt&&Date.now()-x.at<8000).forEach(x=>SND.play(x.s,x));sfxAt=Math.max(sfxAt,...q.map(x=>x&&x.at||0))}
+// con l'audio sbloccato scarica piano tutta la libreria, così il primo tocco del master suona subito
+function preload(){if(preT||!SND.running())return;const ids=Object.keys(SND.BY);let i=0;preT=setInterval(()=>{if(i>=ids.length){clearInterval(preT);return}SND.ensure(ids[i++])},250)}
 function audioState(){const ok=SND.running();if(ok===audioSaid||!F)return;audioSaid=ok;F.setDoc(F.doc(db,'tavoli',table,'stato','schermo'),{audio:ok,at:Date.now()},{merge:true}).catch(()=>{})}
-setInterval(audioState,5000);SND.unlockOnTouch(()=>{atmoApply();audioState()});
+setInterval(()=>{audioState();preload()},5000);SND.unlockOnTouch(()=>{atmoApply();audioState();preload()});
 
 /* ---------------- dati ---------------- */
 drawScene();drawStart();drawParty();
@@ -272,6 +281,11 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(D('stato','falo'),d=>{const o=d.exists()?d.data():null;if(o&&o.id&&Date.now()-(o.at||0)<16000+60000&&LS.g('eco-scr-falo')!==o.id){LS.s('eco-scr-falo',o.id);falo(o)}},()=>{});
   F.onSnapshot(D('stato','serata'),d=>{SR=d.exists()?d.data():null;drawFine()},()=>{});
   F.onSnapshot(D('stato','atmo'),d=>{AT=d.exists()?d.data():null;atmoApply()},()=>{});
+  F.onSnapshot(D('stato','sfx'),d=>onSfx((d.exists()&&d.data().q)||[]),()=>{});
+  F.onSnapshot(D('stato','banco'),d=>{BKU=(d.exists()&&d.data().user)||[];SND.setUser(BKU)},()=>{});
+  SND.setUserLoader(async id=>{const u=BKU.find(x=>x.id===id);if(!u)throw new Error('sparito');const p=[];
+    for(let i=0;i<u.parts;i++){const x=await F.getDoc(D('suonifile',id+'-'+i));if(!x.exists())throw new Error('pezzo mancante');p.push(x.data().s)}
+    return (await fetch(p.join(''))).arrayBuffer()});
   F.onSnapshot(C('mappa'),q=>{const a=assemble(q.docs);MM=a.meta;MSRC=a.src;drawMap()},()=>{});
   F.onSnapshot(D('stato','mappa'),d=>{MT=d.exists()?d.data():null;drawMap()},()=>{});
   F.onSnapshot(C('codex'),q=>onCodex(q.docs),()=>{});

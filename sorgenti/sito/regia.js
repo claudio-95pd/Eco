@@ -2,7 +2,6 @@
 import {seal,can} from './cripta.js';
 import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js';
 import {calc,empty,dayTxt} from './serata.js';
-import * as SND from './suoni.js';
 export function start({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -93,12 +92,11 @@ export function start({F,db,table,PG,getKey,onKey}){
 
   // ------- disegno
   function draw(){
-    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">Scena</button><button class="bt'+(panel==='atmo'||(ATM&&ATM.k)?' on':'')+'" data-p="atmo" type="button">'+(ATM&&ATM.k?'♪ '+esc(atmoName(ATM.k)):'Atmosfera')+'</button><button class="bt'+(panel==='falo'?' on':'')+'" data-p="falo" type="button">Falò</button><button class="bt'+(panel==='fine'||(SER&&SER.on)?' on':'')+'" data-p="fine" type="button">Fine serata</button></div>';
+    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">Scena</button><button class="bt" data-sb type="button">Suoni</button><button class="bt'+(panel==='falo'?' on':'')+'" data-p="falo" type="button">Falò</button><button class="bt'+(panel==='fine'||(SER&&SER.on)?' on':'')+'" data-p="fine" type="button">Fine serata</button></div>';
     if(stato&&stato.on||panel==='scontro')h+=fight();
     if(panel==='tiro')h+=tiro();
     if(panel==='msg')h+=posta();
     if(panel==='falo')h+=falo();
-    if(panel==='atmo')h+=atmoPan();
     if(panel==='fine'){wantSer();h+=fine()}
     const keep=saveForm();R.innerHTML=h;restoreForm(keep);
     dispatchEvent(new CustomEvent('eco-regia',{detail:{panel}}));
@@ -228,21 +226,6 @@ export function start({F,db,table,PG,getKey,onKey}){
       return '<div class="mi"><div class="tx"><b>'+esc(t||'Messaggio')+'</b><small>'+(m.to==='tutti'?'a tutti':'solo a '+esc(short(m.to)))+' · '+ago(m.at)+' · '+esc(stt)+'</small></div><button class="bt ghost" data-del="'+esc(m.id)+'" type="button">Elimina</button></div>'}).join('')+'</div>';
     if(!k)h+='<p class="note">Dei messaggi riservati qui resta solo il destinatario. Con la parola del master ne conservi anche il testo.</p>';
     return h+'</div>'}
-  // ------- l'atmosfera: suona il tablet al centro del tavolo (e, se vuoi, anche questo computer)
-  let ATM=null,SCR=null,here=localStorage.getItem('eco-atmo-qui')==='1';
-  const atmoName=k=>(SND.ATMO.find(a=>a[0]===k)||['',k])[1];
-  function atmoPan(){const a=ATM||{},vol=Math.round((a.vol==null?.6:a.vol)*100);
-    let h='<div class="pan"><h3>Atmosfera</h3><div class="frm">'+SND.ATMO.map(([k,n])=>'<button type="button" class="ck'+((a.k||'')===k?' on':'')+'" data-atk="'+k+'">'+n+'</button>').join('')+'</div>';
-    h+='<div class="fz"><label class="note">Volume <input type="range" min="0" max="100" step="5" value="'+vol+'" data-f="atvol" style="vertical-align:middle;width:160px"></label>';
-    h+='<button type="button" class="ck'+(a.fx!==false?' on':'')+'" data-atx="fx">Effetti sui momenti</button><button type="button" class="ck'+(a.auto!==false?' on':'')+'" data-atx="auto">Scontro e falò cambiano l’atmosfera</button><button type="button" class="ck'+(here?' on':'')+'" data-atx="qui">Suona anche qui</button></div>';
-    const ok=SCR&&SCR.audio,fresh=SCR&&Date.now()-(SCR.at||0)<6*3600e3;
-    h+='<p class="fzst">'+(!fresh?'Lo schermo del tavolo non è acceso.':ok?'Il tablet suona.':'Il tablet aspetta un tocco sullo schermo per suonare.')+'</p>';
-    return h+'</div>'}
-  function atmoSet(p){ATM=Object.assign({k:'',vol:.6,fx:true,auto:true},ATM||{},p,{at:Date.now()});draw();F.setDoc(D('stato','atmo'),ATM).catch(()=>{});localAtmo()}
-  function localAtmo(){if(!here){SND.atmo('');return}const a=ATM||{};SND.atmo(a.auto!==false&&stato&&stato.on?'scontro':(a.k||''));SND.volumes(a.fx===false?0:.8,a.vol==null?.6:a.vol)}
-  F.onSnapshot(D('stato','atmo'),d=>{ATM=d.exists()?d.data():null;draw();localAtmo()},()=>{});
-  F.onSnapshot(D('stato','schermo'),d=>{SCR=d.exists()?d.data():null;if(panel==='atmo')draw()},()=>{});
-
   // ------- il falò: un riposo per tutto il gruppo, ogni scheda recupera da sola
   let fzT=new Set(PG.map(p=>p.id)),fzL=false,FZ=null;
   function falo(){
@@ -301,7 +284,6 @@ export function start({F,db,table,PG,getKey,onKey}){
   R.addEventListener('change',async e=>{
     if(e.target.dataset.f==='tt')syncDet();
     if(e.target.dataset.f==='srfrom'){srFrom=e.target.value;draw();return}
-    if(e.target.dataset.f==='atvol'){atmoSet({vol:(+e.target.value||0)/100});return}
     if(e.target.dataset.cdu&&comp){comp.du=e.target.dataset.cdu;draw();return}
     if(e.target.dataset.f==='cpre'){preset(e.target.value);return}
     if(e.target.dataset.f==='cby'&&getF('cts')&&!getF('ccd')){const s=sumOf(e.target.value);if(s&&s.dc)setF('ccd',s.dc)}
@@ -309,8 +291,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(e.target.dataset.ini!==undefined&&stato){const o=stato.order.map(x=>x.id===e.target.dataset.ini?Object.assign({},x,{ini:e.target.value===''?null:+e.target.value}):x);setOrder(o)}});
   R.addEventListener('click',async e=>{const t=e.target.closest('button,.ck');if(!t)return;
     if(t.dataset.p){panel=panel===t.dataset.p?'':t.dataset.p;draw();return}
-    if(t.dataset.atk!==undefined){atmoSet({k:t.dataset.atk});return}
-    if(t.dataset.atx){const x=t.dataset.atx,a=ATM||{};if(x==='qui'){here=!here;localStorage.setItem('eco-atmo-qui',here?'1':'0');draw();localAtmo();return}atmoSet({[x]:a[x]===false});return}
+    if(t.dataset.sb!==undefined){if(window.__banco)window.__banco.open();return}
     if(t.dataset.fz){fzL=t.dataset.fz==='l';draw();return}
     if(t.dataset.fzt){fzT.has(t.dataset.fzt)?fzT.delete(t.dataset.fzt):fzT.add(t.dataset.fzt);draw();return}
     if(t.id==='fzgo'){if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent=fzL?'Conferma il riposo lungo':'Conferma il riposo breve';setTimeout(()=>{if(t.isConnected){t.classList.remove('armed');t.textContent='Accendi il falò'}},3500);return}
@@ -391,7 +372,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(stato&&stato.on)(stato.pend||[]).forEach(p=>{if(!p.rq||!ans[p.rq])return;const a=ans[p.rq][p.who.slice(3)];if(a)resolve(p.id,a.v>=p.cd,'tiro '+a.v)});
     if(stato&&stato.on&&stato.ir&&ans[stato.ir]){const a=ans[stato.ir];let ch=false;const o=stato.order.map(x=>{const p=x.id.startsWith('pg:')&&a[x.id.slice(3)];if(p&&x.ini!==p.v){ch=true;return Object.assign({},x,{ini:p.v})}return x});if(ch)setOrder(o)}
     draw()},()=>{});
-  F.onSnapshot(D('scontro','stato'),s=>{if(s.metadata&&s.metadata.hasPendingWrites)return;const was=!!(stato&&stato.on);stato=s.exists()?s.data():null;draw();if(here&&was!==!!(stato&&stato.on))localAtmo()},()=>{});
+  F.onSnapshot(D('scontro','stato'),s=>{if(s.metadata&&s.metadata.hasPendingWrites)return;stato=s.exists()?s.data():null;draw()},()=>{});
   F.onSnapshot(D('scontro','fine'),s=>{if(!s.exists()||!stato||!stato.on)return;const f=s.data(),c=stato.order[stato.turn];
     if(stato.fh===f.at)return;if(c&&c.id==='pg:'+f.pg&&f.r===stato.round&&f.t===stato.turn)step(1,f.at)},()=>{});
   F.onSnapshot(Cl('messaggi'),q=>{msgs=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.at-a.at);draw()},()=>{});
