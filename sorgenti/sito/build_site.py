@@ -37,7 +37,7 @@ for page in ['index.html','master.html','schermo.html']:
     if page!='schermo.html':t=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,t,1)
     t=t.replace('__FONTS__','&'.join(fonts)).replace('__PG__',json.dumps(pj,ensure_ascii=False).replace('<','\\u003c'))
     open(f'{DST}/{page}','w').write(t)
-for f in ['sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
+for f in ['sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','suoni.js','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
 for d in ['ritratti','scene']:shutil.copytree(f'{SRC}/{d}',f'{DST}/{d}',dirs_exist_ok=True)
 open(f'{DST}/.nojekyll','w').write('')
 json.dump({'name':'I segreti di Dorea','short_name':'Dorea','start_url':'./','scope':'./','display':'standalone','background_color':'#0b0d10','theme_color':'#0b0d10',

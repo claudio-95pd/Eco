@@ -261,7 +261,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
     if(ov.hidden){ov.hidden=false;stack=[s];pushH();if(v&&v!==s){stack.push(v);pushH()}
       const t=document.getElementById('toast');if(t)t.classList.remove('on');render(true);if(window.__tvPos)window.__tvPos();return}
     if(!v||v===s)sec(s);else go(v)}
-  function go(v){if(stack[stack.length-1]===v)return;stack.push(v);pushH();render(true)}
+  function go(v){if(stack[stack.length-1]===v)return;stack.push(v);pushH();render(true);if(window.__sfx)window.__sfx('pagina')}
   function sec(s){if(stack.length<=1){stack=[s];render(true);return}pending=s;history.go(-(stack.length-1))}
   function hide(){if(ov.hidden)return;ov.hidden=true;stack=[];pending=null;dwi.innerHTML='';dots();if(window.__tvPos)window.__tvPos()}
   addEventListener('popstate',e=>{if(ov.hidden)return;const n=(e.state&&e.state.dia)||0;stack=stack.slice(0,n);

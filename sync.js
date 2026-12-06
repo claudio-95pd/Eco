@@ -45,7 +45,11 @@ if(E&&E.id){
       const away=!(g.seen&&Date.now()-g.seen<20*60e3);
       return '<div class="gm'+(down?' down':'')+(away?' away':'')+'"><i class="gt" style="background-image:url('+p.thumb+')"></i><div class="gn"><b>'+esc(p.short)+'</b>'+(t.length?'<small>'+esc(t.join(' · '))+'</small>':'')+'</div><div class="gh"><b>'+hp+'<span> / '+s.hpM+'</span>'+(s.thp?'<em>+'+s.thp+'</em>':'')+'</b><div class="gb"><i style="width:'+pct+'%;background:'+col+'"></i></div></div><span class="gc">CA '+s.ac+'</span></div>'}).join('');
     return rows?E.card('Il gruppo',rows,{id:'grp'}):''}
-  const postoHTML=()=>E.card('Il tavolo','<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="diario" data-v="">Diario</button><button class="btn" data-a="posto">Cambia posto</button></div>',{id:'posto'});
+  const sOn=()=>LS.g('eco-suoni')==='1';
+  const postoHTML=()=>E.card('Il tavolo','<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="diario" data-v="">Diario</button><button class="btn" data-a="posto">Cambia posto</button><button class="btn" data-a="suoni" style="grid-column:1/-1">'+(sOn()?'Suoni accesi':'Suoni spenti')+'</button></div>',{id:'posto'});
+  // i suoni del telefono: spenti finché non li accendi tu, e valgono solo su questo dispositivo
+  E.ACT.suoni=()=>{const on=!sOn();LS.s('eco-suoni',on?'1':'0');place('posto',postoHTML(),sec('storia'),'end');
+    if(on)import('./suoni.js').then(m=>{m.ac();setTimeout(()=>m.sfx('dado'),60)}).catch(()=>{})};
   function place(id,html,sec,where){const el=document.getElementById(id);
     if(el){if(html)el.outerHTML=html;else el.remove();return}
     if(!html||!sec)return;

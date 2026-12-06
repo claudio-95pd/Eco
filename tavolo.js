@@ -3,6 +3,9 @@ import {deviceKey,open,can} from './cripta.js';
 export function start({F,db,code,dev,E,LS}){
   const esc=E.esc,me=E.id,AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
   const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+  // i suoni, se il giocatore li ha accesi (sync.js): sintetizzati al momento, niente da scaricare
+  let SM=null;const snd=k=>{if(LS.g('eco-suoni')!=='1')return;(SM||(SM=import('./suoni.js'))).then(m=>{m.ac();m.sfx(k)}).catch(()=>{})};
+  window.__sfx=snd;if(LS.g('eco-suoni')==='1')(SM=import('./suoni.js')).then(m=>m.unlockOnTouch()).catch(()=>{});
   const ref=F.doc(db,'tavoli',code,'pg',me);
   // la chiave di questo dispositivo, perché il master possa scrivergli in riservato
   if(can)deviceKey().then(kp=>{const K='eco-pk-'+code+'-'+me;if(LS.g(K))return;
@@ -85,7 +88,8 @@ export function start({F,db,code,dev,E,LS}){
     try{note(ev,d)}catch(e){}
     if(ev==='roll'){const d20=d.k!=='raw'&&d.k!=='dmg'&&typeof d.nat==='number';
       F.setDoc(ref,{tiro:{l:String(d.label||''),v:d.total,n:d20?d.nat:null,k:String(d.k||''),at:Date.now()}},{merge:true}).catch(()=>{});
-      if(d20&&(d.nat===20||d.nat===1))setTimeout(()=>crit(d.nat),350)}
+      if(d20&&(d.nat===20||d.nat===1)){setTimeout(()=>crit(d.nat),350);setTimeout(()=>snd(d.nat===20?'critico':'fallimento'),380)}
+      snd('dado')}
     if(ev!=='roll'||!pend||Date.now()-pend.t>90000)return;
     if(pend.l&&d.label!==pend.l)return;pend.l=d.label;
     F.setDoc(F.doc(db,'tavoli',code,'risposte',pend.id),{[me]:{v:d.total,n:d.nat,at:Date.now()}},{merge:true}).catch(()=>{});
@@ -116,12 +120,12 @@ export function start({F,db,code,dev,E,LS}){
   F.onSnapshot(F.collection(db,'tavoli',code,'richieste'),q=>{
     const before=new Set(reqs.map(r=>r.id));
     reqs=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>(r.a||[]).indexOf(me)>=0&&Date.now()-(r.at||0)<30*60e3).sort((a,b)=>b.at-a.at);
-    if(reqs.some(r=>!before.has(r.id)&&!done.has(r.id)))vib([70,50,70]);draw()},()=>{});
+    if(reqs.some(r=>!before.has(r.id)&&!done.has(r.id))){vib([70,50,70]);snd('avviso')}draw()},()=>{});
   F.onSnapshot(F.doc(db,'tavoli',code,'scontro','stato'),s=>{
     stato=s.exists()?s.data():null;
     const k=stato&&stato.on?stato.round+':'+stato.turn:'';
     const mine=stato&&stato.on&&stato.order&&stato.order[stato.turn]&&stato.order[stato.turn].id==='pg:'+me;
-    if(mine&&k!==lastTurn){vib([90,60,90,60,160]);if(Date.now()-(stato.at||0)<30000)cutin(stato.round)}lastTurn=mine?k:'';draw()},()=>{});
+    if(mine&&k!==lastTurn){vib([90,60,90,60,160]);if(Date.now()-(stato.at||0)<30000){cutin(stato.round);snd('turno')}}lastTurn=mine?k:'';draw()},()=>{});
 
   // --- condizioni messe o tolte dal master: si accendono e si spengono sulla scheda, con i loro effetti
   const fxDone=new Set();try{JSON.parse(LS.g('eco-eff-'+code)||'[]').forEach(x=>fxDone.add(x))}catch(e){}
@@ -140,7 +144,7 @@ export function start({F,db,code,dev,E,LS}){
 #falo.out{animation:fsout .5s ease both}@keyframes fsout{to{opacity:0}}`;
   function fire(long){lazy().then(m=>{const o=document.getElementById('falo');if(o)o.remove();const t=m.restTxt(long),c=document.createElement('div');c.id='falo';c.setAttribute('role','status');
     c.innerHTML=m.fireHTML(150)+'<b>'+esc(t[0])+'</b><small>'+esc(t[1])+'</small>';
-    const close=()=>{if(!c.isConnected)return;c.classList.add('out');setTimeout(()=>c.remove(),480)};c.addEventListener('click',close);document.body.appendChild(c);setTimeout(close,3800)}).catch(()=>{})}
+    const close=()=>{if(!c.isConnected)return;c.classList.add('out');setTimeout(()=>c.remove(),480)};c.addEventListener('click',close);document.body.appendChild(c);snd('fuoco');setTimeout(close,3800)}).catch(()=>{})}
   F.onSnapshot(F.doc(db,'tavoli',code,'stato','falo'),async s=>{const o=s.exists()?s.data():null;if(!o||!o.id||LS.g(FK)===o.id)return;LS.s(FK,o.id);
     if(Date.now()-(o.at||0)>20*60e3||(o.a||[]).indexOf(me)<0)return;
     try{const d=await F.getDoc(ref);if(d.exists()&&d.data().falo===o.id){fire(o.long);return}}catch(e){}
@@ -156,7 +160,7 @@ export function start({F,db,code,dev,E,LS}){
     if(!SR||!SR.on||!SR.r||!SR.r.pg||!SR.r.pg[me]||Date.now()-(SR.at||0)>8*3600e3){shut();return}
     if(LS.g(SK)===String(SR.at))return;
     lazy().then(m=>{shut();const c=document.createElement('div');c.id='fsr';c.setAttribute('role','dialog');c.setAttribute('aria-label','Fine della serata');
-      const meta=(window.ECO_PG||[]).find(p=>p.id===me)||{};c.innerHTML=m.phoneHTML(SR.r,me,meta.name||meta.short||me);document.body.appendChild(c);m.countUp(c);vib([30,40,30,40,90])}).catch(()=>{})},()=>{});
+      const meta=(window.ECO_PG||[]).find(p=>p.id===me)||{};c.innerHTML=m.phoneHTML(SR.r,me,meta.name||meta.short||me);document.body.appendChild(c);m.countUp(c);vib([30,40,30,40,90]);snd('fanfara')}).catch(()=>{})},()=>{});
 
   // --- messaggi dal master: a tutti, oppure riservati a questo personaggio
   const mview=src=>{const v=document.createElement('div');v.id='mview';v.innerHTML='<img alt="">';v.querySelector('img').src=src;v.addEventListener('click',()=>v.remove());document.body.appendChild(v)};
@@ -169,7 +173,7 @@ export function start({F,db,code,dev,E,LS}){
       if(m.to==='tutti')out.push({id:d.id,titolo:m.titolo,testo:m.testo,img:m.img,at:m.at||0});
       else if(m.to===me&&m.enc&&can){try{const o=await open(m.enc,dev);if(o)out.push({id:d.id,titolo:o.titolo,testo:o.testo,img:o.img,at:m.at||0,priv:1})}catch(e){}}}
     const nw=out.some(m=>!seenM.has(m.id)&&!msgs.find(x=>x.id===m.id));
-    msgs=out.sort((a,b)=>b.at-a.at);if(nw)vib([40,40,40]);
+    msgs=out.sort((a,b)=>b.at-a.at);if(nw){vib([40,40,40]);snd('messaggio')}
     if(window.__diaMsgs)window.__diaMsgs();draw()},()=>{});
   setInterval(draw,60000);
 }

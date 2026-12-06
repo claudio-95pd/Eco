@@ -7,6 +7,7 @@ import {left} from './scena.js';
 import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js';
 import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js';
 import {MAP_CSS,PLACE,assemble,grpPos,stage,mount} from './mappa.js';
+import * as SND from './suoni.js';
 {const c=document.createElement('style');c.textContent=MAP_CSS;document.head.appendChild(c)}
 {const c=document.createElement('style');c.textContent=SCREEN_CSS+FIRE_CSS;document.head.appendChild(c)}
 const PG=window.PG||[],$=s=>document.querySelector(s);
@@ -142,7 +143,7 @@ function roll(id,t){const p=pgOf(id);if(!p)return;const box=$('#rolls'),n20=t.n=
   el.innerHTML='<i style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></i><div><b>'+esc(p.short)+'</b><span>'+esc(t.l||'Tiro')+(n20||n1?' · '+t.n+' naturale':'')+'</span></div><em>'+esc(t.v)+'</em>';
   box.appendChild(el);while(box.children.length>4)box.firstChild.remove();
   setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},n20||n1?45000:30000);
-  if(n20||n1)fxCrit(t.n,p.short+' · '+(t.l||'tiro'))}
+  if(n20||n1)fxCrit(t.n,p.short+' · '+(t.l||'tiro'));fxs(n20?'critico':n1?'fallimento':'dado')}
 
 /* ---------------- gli scontri ---------------- */
 function drawTl(){const tl=$('#tl'),o=FT&&FT.on&&FT.order||[];if(!o.length){tl.hidden=true;return}tl.hidden=false;
@@ -164,10 +165,10 @@ function feedCond(id,c,on){if(/^Indebolimento/.test(c))return;const box=$('#roll
   el.innerHTML='<i class="ic">'+icon(c,24)+'</i><div><b>'+esc(nameOfId(id))+'</b><span>'+(on?esc(c):esc(c)+' termina')+'</span></div><em></em>';
   box.appendChild(el);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>el.classList.add('old'),24000);setTimeout(()=>el.remove(),25000)}
 function onFight(ft){const was=prevFT&&prevFT.on,is=ft&&ft.on;
-  if(seen.ft){if(is&&!was)fxBig('Scontro!','Tirate l’iniziativa','war');
-    else if(!is&&was){const en=(prevFT.order||[]).filter(x=>x.id.startsWith('np:')),win=en.length>0&&en.every(x=>x.st==='ko');fxBig(win?'Vittoria':'Fine dello scontro','Al round '+(prevFT.round||1),win?'vit':'')}
-    else if(is&&was&&ft.order&&ft.order[ft.turn]&&(prevFT.round!==ft.round||prevFT.turn!==ft.turn))fxTurn(ft.order[ft.turn])}
-  seen.ft=1;FT=ft;prevFT=ft?JSON.parse(JSON.stringify(ft)):null;drawTl();drawParty();condFeed()}
+  if(seen.ft){if(is&&!was){fxBig('Scontro!','Tirate l’iniziativa','war');fxs('turno')}
+    else if(!is&&was){const en=(prevFT.order||[]).filter(x=>x.id.startsWith('np:')),win=en.length>0&&en.every(x=>x.st==='ko');fxBig(win?'Vittoria':'Fine dello scontro','Al round '+(prevFT.round||1),win?'vit':'');if(win)fxs('fanfara')}
+    else if(is&&was&&ft.order&&ft.order[ft.turn]&&(prevFT.round!==ft.round||prevFT.turn!==ft.turn)){fxTurn(ft.order[ft.turn]);fxs('turno')}}
+  seen.ft=1;FT=ft;if(!!was!==!!is)atmoApply();prevFT=ft?JSON.parse(JSON.stringify(ft)):null;drawTl();drawParty();condFeed()}
 
 /* ---------------- avvio, riassunto, impostazioni ---------------- */
 function drawStart(){const cur=sesNow(),n=cur?cur.n:Math.max(0,...Object.values(SES).map(s=>s.n||0))+1;
@@ -195,7 +196,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#nar')){$('#nar').hidden=true;document.body.classList.remove('narr');return}
   if(t.closest('#npc')){if(PN&&PN.on&&PN.img){lz=true;drawZoom()}return}
   if(t.closest('#zoom')){lz=false;revealUntil=0;if(PN&&PN.z)zShut=String(PN.at);drawZoom();return}
-  if(t.id==='go'){try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){}play();showRecap(sesPrev());return}
+  if(t.id==='go'){SND.ac();setTimeout(()=>{atmoApply();audioState()},200);try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){}play();showRecap(sesPrev());return}
   if(t.id==='pwok'){await setWord($('#pw').value);return}
   if(t.id==='voice'){voice();return}
   if(t.id==='recgo'||t.id==='recap'){stopVoice();$('#recap').hidden=true;return}
@@ -219,8 +220,8 @@ setInterval(drawParty,60000);
 // il fuoco resta acceso finché il gruppo recupera: mezzo minuto per il riposo breve (si spendono i Dadi Vita), un quarto d'ora di gioco per quello lungo
 let faloT=0;function falo(o){const el=$('#falo'),t=restTxt(o.long);clearTimeout(faloT);
   el.innerHTML=fireHTML(230)+'<b>'+esc(t[0])+'</b><small>'+esc(t[1])+'</small>';el.hidden=false;document.body.classList.add('rest');requestAnimationFrame(()=>el.classList.add('on'));
-  const left=Math.max(4000,(o.long?16000:32000)-(Date.now()-(o.at||0)));
-  faloT=setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('rest');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},1300)},left)}
+  const left=Math.max(4000,(o.long?16000:32000)-(Date.now()-(o.at||0)));restOn=true;atmoApply();
+  faloT=setTimeout(()=>{restOn=false;atmoApply();el.classList.remove('on');document.body.classList.remove('rest');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},1300)},left)}
 
 /* ---------------- la mappa ---------------- */
 // la mostra il master, oppure si apre da sola per qualche secondo quando svelate un luogo che vi è segnato
@@ -236,12 +237,21 @@ function drawMap(){const el=$('#mapa'),want=!!(MM&&MSRC&&((MT&&MT.on)||disc));
 function onCodex(docs){const prev=CXP;CXP={};docs.forEach(d=>{CXP[d.id]=d.data()});
   const last=+LS.g('eco-scr-map-rv')||0,now=Date.now(),fresh=mapPins().filter(e=>(e.rv||0)>last&&now-(e.rv||0)<5*60e3&&!(prev[e.id]&&prev[e.id].rv===e.rv&&prev[e.id].mp)).sort((a,b)=>b.rv-a.rv)[0];
   const mx=Math.max(last,...mapPins().map(e=>e.rv||0));LS.s('eco-scr-map-rv',String(mx));
-  if(fresh&&MM&&MSRC&&MM.vis!==false){disc=fresh.id;clearTimeout(discT);discT=setTimeout(()=>{disc=null;drawMap()},9000)}drawMap()}
+  if(fresh&&MM&&MSRC&&MM.vis!==false){disc=fresh.id;fxs('scoperta');clearTimeout(discT);discT=setTimeout(()=>{disc=null;drawMap()},9000)}drawMap()}
 
 /* ---------------- la fine della serata ---------------- */
 let SR=null;function drawFine(){const el=$('#fine');
   if(!SR||!SR.on||!SR.r||!SR.r.pg||Date.now()-(SR.at||0)>8*3600e3){el.hidden=true;el.__at=0;return}
-  if(el.__at===SR.at&&!el.hidden)return;el.__at=SR.at;el.innerHTML=screenHTML(SR.r,PG,SR.r.tt||'');el.hidden=false;countUp(el)}
+  if(el.__at===SR.at&&!el.hidden)return;el.__at=SR.at;el.innerHTML=screenHTML(SR.r,PG,SR.r.tt||'');el.hidden=false;countUp(el);fxs('fanfara')}
+
+/* ---------------- suoni e atmosfera ---------------- */
+// il tablet è la cassa del tavolo: atmosfera scelta dal master, lo scontro e il falò la cambiano da soli, gli effetti sui momenti
+let AT=null,restOn=false,audioSaid=null;
+function fxs(k){if(AT&&AT.fx!==false)SND.sfx(k)}
+function atmoApply(){if(!AT){SND.atmo('');return}const au=AT.auto!==false;
+  SND.atmo(au&&restOn?'fuoco':au&&FT&&FT.on?'scontro':(AT.k||''));SND.volumes(AT.fx===false?0:.8,AT.vol==null?.6:AT.vol)}
+function audioState(){const ok=SND.running();if(ok===audioSaid||!F)return;audioSaid=ok;F.setDoc(F.doc(db,'tavoli',table,'stato','schermo'),{audio:ok,at:Date.now()},{merge:true}).catch(()=>{})}
+setInterval(audioState,5000);SND.unlockOnTouch(()=>{atmoApply();audioState()});
 
 /* ---------------- dati ---------------- */
 drawScene();drawStart();drawParty();
@@ -252,7 +262,7 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(C('pg'),q=>{q.docs.forEach(d=>{const o=d.data();PGD[d.id]=o;const t=o.tiro;if(t&&t.at>T0&&rollsSeen[d.id]!==t.at){rollsSeen[d.id]=t.at;roll(d.id,t)}});drawParty();if(FT&&FT.on){drawTl();condFeed()}},()=>{});
   F.onSnapshot(D('scontro','stato'),s=>onFight(s.exists()?s.data():null),()=>{});
   F.onSnapshot(D('stato','scena'),d=>{const o=d.exists()?d.data():null,old=SC;SC=o;drawScene();if(MM)drawMap();if(o&&o.nar&&o.narAt&&o.narAt!==narSeen&&Date.now()-o.narAt<120000){narSeen=o.narAt;nar(o.nar)}
-    if(seen.sc&&o&&o.t&&(!old||old.at!==o.at))fxScene(o.t,o.s);seen.sc=1},()=>{});
+    if(seen.sc&&o&&o.t&&(!old||old.at!==o.at)){fxScene(o.t,o.s);fxs('scena')}seen.sc=1},()=>{});
   F.onSnapshot(D('stato','png'),d=>{const o=d.exists()?d.data():null,old=PN;PN=o;
     if(!o||!old||o.t!==old.t||o.img!==old.img){lz=false;zShut=''}
     if(old&&old.z&&o&&!o.z)lz=false;
@@ -261,6 +271,7 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(D('stato','enigma'),d=>{EN=d.exists()?d.data():null;drawEn()},()=>{});
   F.onSnapshot(D('stato','falo'),d=>{const o=d.exists()?d.data():null;if(o&&o.id&&Date.now()-(o.at||0)<16000+60000&&LS.g('eco-scr-falo')!==o.id){LS.s('eco-scr-falo',o.id);falo(o)}},()=>{});
   F.onSnapshot(D('stato','serata'),d=>{SR=d.exists()?d.data():null;drawFine()},()=>{});
+  F.onSnapshot(D('stato','atmo'),d=>{AT=d.exists()?d.data():null;atmoApply()},()=>{});
   F.onSnapshot(C('mappa'),q=>{const a=assemble(q.docs);MM=a.meta;MSRC=a.src;drawMap()},()=>{});
   F.onSnapshot(D('stato','mappa'),d=>{MT=d.exists()?d.data():null;drawMap()},()=>{});
   F.onSnapshot(C('codex'),q=>onCodex(q.docs),()=>{});
