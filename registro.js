@@ -58,9 +58,11 @@ async function groqTx(key,blob,prompt){const fd=new FormData();fd.append('file',
   const j=await r.json();
   return (j.segments||[]).filter(s=>!(s.no_speech_prob>.6&&s.avg_logprob<-.7)&&!(s.compression_ratio>2.6)&&!HALL.test(s.text||'')).map(s=>({s:+(+s.start).toFixed(2),e:+(+s.end).toFixed(2),x:String(s.text||'').trim()})).filter(s=>s.x)}
 async function gemini(key,models,parts,json){let last=null;
-  for(const m of models){
-    const r=await fetch(GEM+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:json?{responseMimeType:'application/json'}:{}})});
-    if([404,429,500,503].includes(r.status)){last=Object.assign(new Error(r.status===429?'Gemini: limite gratuito di oggi raggiunto':'Gemini '+r.status),{http:r.status});continue}
+  for(const m of models){let r;
+    // quando Google è sovraccarico (500, 503) si riprova due volte con calma prima di passare al modello dopo
+    for(let a=0;a<3;a++){r=await fetch(GEM+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:json?{responseMimeType:'application/json'}:{}})});
+      if((r.status===500||r.status===503)&&a<2){await new Promise(ok=>setTimeout(ok,a?6000:2500));continue}break}
+    if([404,429,500,503].includes(r.status)){if(r.status!==404||!last)last=Object.assign(new Error(r.status===429?'Gemini: limite gratuito di oggi raggiunto':r.status===404?'Gemini non trova il modello':'Gemini è sovraccarico in questo momento (errore '+r.status+' dai server di Google, non dall’app): riprova tra qualche minuto.'),{http:r.status});continue}
     if(!r.ok){const t=await r.text().catch(()=>'');throw Object.assign(new Error(/API_KEY|API key/i.test(t)?'Gemini: la chiave non è valida':'Gemini '+r.status+': '+t.slice(0,200)),{http:r.status})}
     const j=await r.json(),c=j.candidates&&j.candidates[0],t=c&&c.content&&c.content.parts?c.content.parts.filter(p=>!p.thought).map(p=>p.text||'').join(''):'';
     if(!t){last=new Error('Gemini non ha risposto'+(c&&c.finishReason?' ('+c.finishReason+')':''));continue}

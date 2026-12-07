@@ -47,8 +47,11 @@ export function start({F,db,table,getKey,onKey,SES}){
   const fmt=L=>L.map(s=>'['+(TAG[s.src]||'FONTE')+' · '+s.id+'] '+(s.h||[]).concat([s.t]).filter(Boolean).join(' › ')+(s.st&&s.st!=='pub'&&s.src==='cx'?' (bozza)':'')+'\n'+String(s.x||'').slice(0,2600)).join('\n\n---\n\n');
   async function ask(kind,input){if(!KEY)throw new Error('Serve la chiave Gemini: Sessioni → Registrazione.');const T=TASKS[kind](input),L=ctxOf(T.q,T.n);
     const body={systemInstruction:{parts:[{text:BASE}]},contents:[{role:'user',parts:[{text:'FONTI:\n\n'+(fmt(L)||'(nessuna)')+'\n\n=====\n\n'+T.t}]}],generationConfig:{responseMimeType:'application/json'}};let last=null;
-    for(const m of MODELS){let r;try{r=await fetch(GEM+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify(body)})}catch(e){last=new Error('Gemini non risponde: controlla la rete.');continue}
-      if([404,429,500,503].includes(r.status)){last=new Error(r.status===429?'Lo Scriba ha finito le richieste gratuite: riprova più tardi.':'Gemini '+r.status);continue}
+    // quando Google è sovraccarico (500, 503) si riprova due volte con calma prima di passare al modello dopo
+    for(const m of MODELS){let r;for(let a=0;a<3;a++){try{r=await fetch(GEM+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify(body)})}catch(e){r=null;break}
+        if((r.status===500||r.status===503)&&a<2){await new Promise(ok=>setTimeout(ok,a?5000:2000));continue}break}
+      if(!r){last=new Error('Gemini non risponde: controlla la rete.');continue}
+      if([404,429,500,503].includes(r.status)){if(r.status!==404||!last)last=new Error(r.status===429?'Lo Scriba ha finito le richieste gratuite: riprova più tardi.':r.status===404?'Gemini non trova il modello: avvisa chi cura l’app.':'Gemini è sovraccarico in questo momento (errore '+r.status+' dai server di Google, non dall’app): riprova tra qualche minuto.');continue}
       if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(/API_KEY|API key/i.test(t)?'La chiave Gemini non è valida.':'Gemini '+r.status)}
       const j=await r.json(),c=j.candidates&&j.candidates[0],t=c&&c.content&&c.content.parts?c.content.parts.filter(p=>!p.thought).map(p=>p.text||'').join(''):'',o=pj(t);
       if(!o){last=new Error('Lo Scriba ha risposto male: riprova.');continue}
