@@ -14,25 +14,25 @@ export function start({F,db,table,getKey,PREP}){
 .pcol{display:flex;flex-direction:column;gap:12px;min-width:0}
 .mods{display:flex;flex-direction:column;gap:10px}
 .mods[hidden]{display:none}
-.md{background:#0f1318;border:1px solid rgba(255,255,255,.1);border-left:3px solid #82c4f2;border-radius:9px}
+.md{background:var(--m-in,#0f1318);border:1px solid rgba(var(--m-lr,255,255,255),.1);border-left:3px solid #82c4f2;border-radius:9px}
 .md[data-t=negozio]{border-left-color:#e8c76a}.md[data-t=png]{border-left-color:#86d394}.md[data-t=luogo]{border-left-color:#82c4f2}.md[data-t=incontro]{border-left-color:#ef7d6c}.md[data-t=indizio]{border-left-color:#c9a4f0}
 .mdh{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 10px}
 .mdt{font-size:12px;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
 .mdh .mdn{flex:1;min-width:0;font:700 17px "Alegreya SC",Georgia,serif;color:var(--ink);background:none;border:1px solid transparent;border-radius:7px;padding:4px 7px}
-.mdh .mdn:hover{border-color:rgba(255,255,255,.12)}.mdh .mdn:focus{outline:none;border-color:#e3c77a;background:#0b0e12}
+.mdh .mdn:hover{border-color:rgba(var(--m-lr,255,255,255),.12)}.mdh .mdn:focus{outline:none;border-color:#e3c77a;background:var(--m-bg,#0b0e12)}
 .mdh button{background:none;border:0;color:var(--muted);font:inherit;font-size:13.5px;cursor:pointer;padding:5px 7px;border-radius:6px}
-.mdh button:hover{color:var(--ink);background:#1a2029}.mdh .mdd.armed{color:var(--danger)}
+.mdh button:hover{color:var(--ink);background:var(--m-s2,#1a2029)}.mdh .mdd.armed{color:var(--danger)}
 .mdb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 12px 12px}
 .md.shut .mdb{display:none}
 .mdb label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
 .mdb label.w{grid-column:1/-1}
-.mdb input,.mdb textarea{font:inherit;font-size:15px;font-weight:400;color:var(--ink);background:#0b0e12;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:8px 10px}
+.mdb input,.mdb textarea{font:inherit;font-size:15px;font-weight:400;color:var(--ink);background:var(--m-bg,#0b0e12);border:1px solid rgba(var(--m-lr,255,255,255),.12);border-radius:7px;padding:8px 10px}
 .mdb textarea{min-height:64px;resize:vertical;line-height:1.5}
 .mdb input:focus,.mdb textarea:focus{outline:none;border-color:#e3c77a}
 .mda{grid-column:1/-1;display:flex;align-items:center;gap:10px}.mda .sv{flex:1;font-size:12.5px;color:var(--muted)}
 .mda .bt{padding:7px 12px;font-size:14px}
 .madd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}
-.madd button{font:inherit;font-size:13.5px;color:var(--ink);background:none;border:1px dashed rgba(255,255,255,.22);border-radius:20px;padding:4px 11px;cursor:pointer}
+.madd button{font:inherit;font-size:13.5px;color:var(--ink);background:none;border:1px dashed rgba(var(--m-lr,255,255,255),.22);border-radius:20px;padding:4px 11px;cursor:pointer}
 .madd button:hover{border-style:solid;border-color:#e3c77a}`;
   document.head.appendChild(css);
   const shut=new Set(),timers={},dirty={};

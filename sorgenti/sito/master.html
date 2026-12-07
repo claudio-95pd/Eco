@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0d10">
+<meta name="theme-color" content="#15121b">
 <title>Il tavolo · I segreti di Dorea</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -13,12 +13,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&__FONTS__&display=swap" rel="stylesheet">
 <style>
 /* il tavolo del master: le quattro schede posate una accanto all'altra, ognuna con i suoi colori */
-:root{--bg:#0b0d10;--ink:#e8ecef;--muted:#8d97a3;--line:rgba(255,255,255,.09);--danger:#e0766b;--good:#8fcf9a;color-scheme:dark}
+:root{
+/* Dorea al crepuscolo: la notte viola sul lago, la luce delle lanterne, la pergamena */
+--m-bg:#15121b;--m-in:#110e16;--m-s1:#1d1824;--m-s1b:#231d2b;--m-s2:#2b2433;--m-mu:#ab9f8d;--m-dim:#5f5569;--m-ink:#efe5d1;--m-lr:236,214,170;
+--gold:#e3c77a;--gold-hi:#f4dfa0;--gold-lo:#b8914a;
+--bg:var(--m-bg);--ink:var(--m-ink);--muted:var(--m-mu);--line:rgba(var(--m-lr),.11);--danger:#e2786b;--good:#93cf9d;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Alegreya Sans","Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit}
 .top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px max(2.4vw,14px) 10px}
-#lock{display:flex;align-items:center;gap:6px}#lock input{font:inherit;font-size:14.5px;background:#0e1217;color:var(--ink);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px 10px;width:170px}
+#lock{display:flex;align-items:center;gap:6px}#lock input{font:inherit;font-size:14.5px;background:var(--m-in,#0e1217);color:var(--ink);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;padding:7px 10px;width:170px}
 #lock input:focus{outline:none;border-color:#e3c77a}#lock .bt{padding:7px 12px;font-size:14px}#lock .ok{font-size:13px;color:var(--good)}
 .mtabs{position:sticky;top:0;z-index:30;display:flex;gap:4px;padding:0 max(2.4vw,14px);background:rgba(11,13,16,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .mtabs a{font:700 17px "Alegreya SC",Georgia,serif;letter-spacing:.02em;color:var(--muted);text-decoration:none;padding:13px 16px 11px;border-bottom:2px solid transparent;margin-bottom:-1px}
@@ -28,7 +32,7 @@ button{font:inherit;color:inherit}
 .top h1{font:700 26px/1.1 "Alegreya SC",Georgia,serif;margin:0;letter-spacing:.02em}
 .top .rd{font:700 15px "Alegreya SC",Georgia,serif;color:#e3c77a;border:1px solid rgba(227,199,122,.45);border-radius:20px;padding:3px 12px}
 .top .net{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
-.top .net i{width:8px;height:8px;border-radius:50%;background:#55606b}.top .net.ok i{background:var(--good)}
+.top .net i{width:8px;height:8px;border-radius:50%;background:var(--m-dim,#55606b)}.top .net.ok i{background:var(--good)}
 .top a{font-size:13px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:6px max(2.4vw,14px) 24px}
 @media(max-width:1180px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -41,13 +45,13 @@ button{font:inherit;color:inherit}
 .hd h2{padding-right:58px;margin:0;font:600 23px/1.05 var(--f),Georgia,serif;color:var(--a)}
 .hd p{margin:3px 0 0;font-size:13px;color:var(--mu);line-height:1.25}
 .dot{position:absolute;top:14px;right:14px;font-size:12px;color:var(--mu);display:flex;align-items:center;gap:6px}
-.dot i{width:8px;height:8px;border-radius:50%;background:#55606b}.dot.on i{background:var(--good);box-shadow:0 0 8px var(--good)}
+.dot i{width:8px;height:8px;border-radius:50%;background:var(--m-dim,#55606b)}.dot.on i{background:var(--good);box-shadow:0 0 8px var(--good)}
 .hp{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:4px 12px}
 .hp b{font:600 44px/1 var(--f),Georgia,serif}.hp b span{font-size:20px;color:var(--mu);font-weight:400}
 .hp em{font-style:normal;font-size:14px;color:var(--a);justify-self:end}
 .bar{grid-column:1/-1;height:8px;border-radius:5px;background:rgba(0,0,0,.35);position:relative;overflow:hidden}
 .bar i,.bar u{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
-.bar i{background:var(--hc)}.bar u{background:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 4px,rgba(255,255,255,.2) 4px 8px);mix-blend-mode:screen}
+.bar i{background:var(--hc)}.bar u{background:repeating-linear-gradient(45deg,rgba(var(--m-lr,255,255,255),.55) 0 4px,rgba(var(--m-lr,255,255,255),.2) 4px 8px);mix-blend-mode:screen}
 .ko{display:flex;align-items:center;gap:14px;font:600 26px var(--f),Georgia,serif;color:var(--danger)}
 .ko small{font:14px "Alegreya Sans",sans-serif;color:var(--mu);display:flex;gap:4px;align-items:center}
 .vit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0}
@@ -73,18 +77,18 @@ button{font:inherit;color:inherit}
 .ses{padding:8px max(2.4vw,14px) 48px;max-width:1500px}
 .sh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
 .sh h2{margin:0;font:700 24px "Alegreya SC",Georgia,serif;margin-right:auto}
-.sh input{font:inherit;font-size:16px;background:#0e1217;color:var(--ink);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:9px 12px;width:210px}
-.bt{font:inherit;font-size:15px;color:var(--ink);background:#1a2029;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:9px 14px;cursor:pointer}
+.sh input{font:inherit;font-size:16px;background:var(--m-in,#0e1217);color:var(--ink);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;padding:9px 12px;width:210px}
+.bt{font:inherit;font-size:15px;color:var(--ink);background:var(--m-s2,#1a2029);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;padding:9px 14px;cursor:pointer}
 .bt:hover,.bt:focus-visible{border-color:#e3c77a;outline:none}.bt.gold{background:#e3c77a;color:#15120a;border-color:#e3c77a;font-weight:700}
 .bt.ghost{background:none;color:var(--muted)}
-.ss{background:#12161b;border:1px solid rgba(255,255,255,.09);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.ss{background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.09);border-radius:12px;margin-bottom:12px;overflow:hidden}
 .sr{display:flex;align-items:center;gap:8px;padding:10px 12px}
 .sr .tg2{width:34px;height:34px;flex:none;border-radius:8px;border:0;background:none;color:#e3c77a;font-size:16px;cursor:pointer}
 .sr .tt{flex:1;font:700 20px "Alegreya SC",Georgia,serif;color:var(--ink);background:none;border:1px solid transparent;border-radius:6px;padding:4px 6px}
-.sr .tt:focus{border-color:rgba(255,255,255,.2);outline:none;background:#0e1217}
+.sr .tt:focus{border-color:rgba(var(--m-lr,255,255,255),.2);outline:none;background:var(--m-in,#0e1217)}
 .sr .sv{font-size:13px;color:var(--muted);min-width:64px;text-align:right}
 .sr{flex-wrap:wrap}.sr .dl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-.sr .dl input{font:inherit;font-size:14.5px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:6px 9px;color-scheme:dark}
+.sr .dl input{font:inherit;font-size:14.5px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.12);border-radius:7px;padding:6px 9px;color-scheme:dark}
 .sr .dl input:focus{outline:none;border-color:#e3c77a}.sr .dm{width:190px}
 .sr .del{font-size:13px;padding:6px 10px}.sr .del.armed{border-color:var(--danger);color:var(--danger)}
 .sb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 14px 14px}
@@ -92,11 +96,62 @@ button{font:inherit;color:inherit}
 @media(max-width:900px){.sb{grid-template-columns:minmax(0,1fr)}}
 .fl{display:flex;flex-direction:column;gap:6px}
 .fl span{font-size:14px;font-weight:700}.fl small{font-weight:400;color:var(--muted);margin-left:6px}
-.pw{display:flex;flex-direction:column}.fl textarea{width:100%;box-sizing:border-box;font:16px/1.55 "Alegreya Sans",sans-serif;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:10px 12px;min-height:150px;resize:vertical}
+.pw{display:flex;flex-direction:column}.fl textarea{width:100%;box-sizing:border-box;font:16px/1.55 "Alegreya Sans",sans-serif;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.12);border-radius:9px;padding:10px 12px;min-height:150px;resize:vertical}
 .fl textarea:focus{outline:none;border-color:#e3c77a}
 .fl.prv textarea{border-color:rgba(224,118,107,.35)}
 .lockd{display:flex;align-items:center;justify-content:center;min-height:150px;border:1px dashed rgba(224,118,107,.35);border-radius:9px;color:var(--muted);font-size:14px;text-align:center;padding:10px}
 
+/* ——— il tavolo del master, a lume di lanterna ——— */
+html{background:var(--m-bg)}
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .84 0 0 0 0 .67 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(1100px 560px at 8% -180px,rgba(232,170,88,.16),transparent 70%),radial-gradient(900px 640px at 105% -60px,rgba(120,96,180,.13),transparent 70%),var(--m-bg);background-attachment:fixed;min-height:100vh}
+::selection{background:rgba(227,199,122,.32);color:#fff8e6}
+*{scrollbar-color:rgba(227,199,122,.28) transparent;scrollbar-width:thin}
+/* l'intestazione: Dorea sul lago dietro al titolo */
+.top{position:relative;isolation:isolate;padding-top:26px;padding-bottom:22px;min-height:100px}
+.top::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--m-bg) 8%,rgba(21,18,27,.5) 30%,rgba(21,18,27,.16) 50%,rgba(21,18,27,.1) 64%,rgba(21,18,27,.82) 92%),linear-gradient(0deg,var(--m-bg) 0,rgba(21,18,27,0) 58%),url(dorea.jpg) center 33%/cover no-repeat}
+.top h1{font:700 34px/1 "Alegreya SC",Georgia,serif;letter-spacing:.035em;background:linear-gradient(180deg,var(--gold-hi) 8%,var(--gold) 52%,var(--gold-lo) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.65))}
+.top .net,.top a,#lock .ok{text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.top a{color:var(--ink);opacity:.8}.top a:hover{opacity:1}
+.top .rd{background:rgba(21,18,27,.7);backdrop-filter:blur(4px)}
+#lock input{background:rgba(17,14,22,.85)}
+/* le schede: un nastro con il rombo dorato sotto quella aperta */
+.mtabs{background:rgba(21,18,27,.9);border-bottom:1px solid rgba(var(--m-lr),.14);box-shadow:0 8px 22px -16px rgba(0,0,0,.9)}
+.mtabs a{position:relative;letter-spacing:.05em;transition:color .15s}
+.mtabs a.on{border-bottom-color:transparent;color:var(--gold-hi)}
+.mtabs a.on::after{content:'';position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 22%,var(--gold) 78%,transparent)}
+.mtabs a.on::before{content:'';position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 10px rgba(227,199,122,.7)}
+/* pulsanti: velluto scuro, l'oro come le lanterne */
+body .bt{background:linear-gradient(180deg,rgba(var(--m-lr),.07),rgba(var(--m-lr),.02)),var(--m-s2);border-color:rgba(var(--m-lr),.17);box-shadow:inset 0 1px 0 rgba(var(--m-lr),.06);transition:border-color .15s,box-shadow .15s}
+body .bt:hover,body .bt:focus-visible{border-color:var(--gold);box-shadow:inset 0 1px 0 rgba(var(--m-lr),.08),0 0 0 3px rgba(227,199,122,.12)}
+body .bt.gold{background:linear-gradient(180deg,var(--gold-hi),var(--gold) 45%,#c99d4f);color:#231806;border-color:#f1d996;box-shadow:inset 0 1px 0 rgba(255,250,230,.6),0 2px 10px -2px rgba(227,170,88,.45);text-shadow:0 1px 0 rgba(255,240,200,.4)}
+body .bt.ghost{background:none;box-shadow:none}
+body .rbar .bt.on,body .bt.on{border-color:var(--gold);color:var(--gold-hi);background:linear-gradient(180deg,rgba(227,199,122,.16),rgba(227,199,122,.05)),var(--m-s2)}
+/* i fogli: carta scura con un filo d'oro */
+body .pan,body .ss,body #regset,body .fi{background:linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) top 7px left 7px/11px 1px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) top 7px left 7px/1px 11px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) top 7px right 7px/11px 1px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) top 7px right 7px/1px 11px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) bottom 7px left 7px/11px 1px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) bottom 7px left 7px/1px 11px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) bottom 7px right 7px/11px 1px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) bottom 7px right 7px/1px 11px no-repeat,linear-gradient(180deg,rgba(var(--m-lr),.035),transparent 120px),var(--m-s1);border:1px solid rgba(var(--m-lr),.15);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 0 4px rgba(var(--m-lr),.03),0 14px 34px -22px rgba(0,0,0,.9);border-radius:14px}
+body .pan h3,body .sh h2{display:flex;align-items:center;gap:11px;color:var(--gold-hi);letter-spacing:.03em}
+body .pan h3::before,body .sh h2::before{content:'';width:7px;height:7px;flex:none;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 8px rgba(227,199,122,.55)}
+body .pan h3::after,body .sh h2::after{content:'';flex:1;height:1px;max-width:220px;background:linear-gradient(90deg,rgba(227,199,122,.4),transparent)}
+body .sh h2::after{max-width:none;margin-right:12px}
+/* campi */
+body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),body select,body textarea{border-color:rgba(var(--m-lr),.16)}
+body input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,body select:focus,body textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(227,199,122,.14);outline:none}
+input[type=range]{accent-color:var(--gold)}input[type=checkbox],input[type=radio]{accent-color:var(--gold)}
+/* lo scontro */
+body .tr{background:linear-gradient(90deg,rgba(var(--m-lr),.035),transparent 60%),var(--m-in);border-color:rgba(var(--m-lr),.08)}
+body .tr.cur{border:1px solid var(--gold);background:linear-gradient(90deg,rgba(227,199,122,.16),rgba(227,199,122,.04) 70%),var(--m-in);box-shadow:0 0 0 1px rgba(227,199,122,.35),0 0 26px -8px rgba(227,199,122,.55)}
+body .tr.f-pg{border-left:3px solid var(--gold)}body .tr.f-en{border-left:3px solid #c95a48}body .tr.f-al{border-left:3px solid #79bf8f}
+body .tr input{background:var(--m-s1);font-family:"Alegreya SC",Georgia,serif;font-weight:700}
+body .rnd b{color:var(--gold-hi);letter-spacing:.04em}
+body .ck.on{background:rgba(227,199,122,.1)}
+/* le schede dei personaggi posate sul tavolo */
+.pg{border-radius:16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 5px color-mix(in srgb,var(--a) 7%,transparent),0 18px 40px -26px rgba(0,0,0,.95);background:linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) top 7px left 7px/11px 1px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) top 7px left 7px/1px 11px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) top 7px right 7px/11px 1px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) top 7px right 7px/1px 11px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) bottom 7px left 7px/11px 1px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) bottom 7px left 7px/1px 11px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) bottom 7px right 7px/11px 1px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) bottom 7px right 7px/1px 11px no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--a) 9%,transparent),transparent 140px),var(--sf)}
+.pg::after{content:'';position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--a) 70%,transparent),transparent)}
+.th{border-radius:10px;box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 18%,transparent),0 6px 14px -6px rgba(0,0,0,.8)}
+.pg.idle{opacity:.72}
+.vit div{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--s2);border:1px solid color-mix(in srgb,var(--ln) 80%,transparent)}
+/* il banco dei suoni */
+body aside#banco{border-left:1px solid rgba(227,199,122,.28);box-shadow:-24px 0 48px -24px rgba(0,0,0,.9)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>

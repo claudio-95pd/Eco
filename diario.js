@@ -54,7 +54,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 #dia .dj button{display:inline-flex;align-items:center;gap:7px;font-size:15px;padding:7px 13px;border-radius:20px;border:1px solid var(--line);background:var(--s2);text-align:left}
 #dia .dj .ci{width:17px;height:17px;color:var(--accent)}
 #dia .dcats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
-#dia .dcat{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:14px 14px 12px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);text-align:left;min-height:104px}
+#dia .dcat{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:14px 14px 12px 18px;text-align:left;min-height:104px;margin:0}
 #dia .dcat:active{border-color:var(--accent)}
 #dia .dcat .ci{width:28px;height:28px;color:var(--accent)}
 #dia .dcat b{font-family:var(--display);font-weight:400;font-size:21px;line-height:1.1}
@@ -129,7 +129,26 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 #dia .dchh span{display:block;font-size:13.5px;color:var(--muted);margin-top:3px}
 #dia .dcl{font-size:13px;color:var(--muted);margin:12px 0 7px}
 #diav{position:fixed;left:0;top:0;right:0;bottom:0;z-index:95;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:14px}
-#diav img{max-width:100%;max-height:100%;border-radius:6px}`;
+#diav img{max-width:100%;max-height:100%;border-radius:6px}
+/* il diario veste i colori e gli ornamenti della scheda di chi lo apre */
+#dia .dh{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 10%,var(--hdr)),var(--hdr));border-bottom:0}
+#dia .dh::after{content:'';position:absolute;left:8%;right:8%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.75}
+#dia .dh h2{font-family:var(--display);display:flex;align-items:center;justify-content:center;gap:11px;letter-spacing:.03em}
+#dia .dh h2::before,#dia .dh h2::after{content:'';flex:none;width:6px;height:6px;transform:rotate(45deg);background:var(--accent);opacity:.7}
+#dia .dn button{transition:color .15s}
+#dia .dn button.on{border-top-color:transparent}
+#dia .dn button.on::before{content:'';position:absolute;left:16%;right:16%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--accent) 25%,var(--accent) 75%,transparent)}
+#dia .dn button.on::after{content:'';position:absolute;left:50%;top:-4px;width:7px;height:7px;margin-left:-3.5px;transform:rotate(45deg);background:var(--accent);box-shadow:0 0 8px color-mix(in srgb,var(--accent) 60%,transparent)}
+#dia .d0{position:relative;font-family:var(--display);font-size:18px;line-height:1.45;padding:62px 20px 30px;max-width:420px;margin:0 auto}
+#dia .d0::before{content:'';position:absolute;left:50%;top:32px;width:150px;height:1px;margin-left:-75px;background:linear-gradient(90deg,transparent,var(--accent) 38%,transparent 38% 62%,var(--accent) 62%,transparent);opacity:.65}
+#dia .d0::after{content:'';position:absolute;left:50%;top:28px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:var(--accent);opacity:.85}
+#dia .dg{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:17px;color:var(--accent);margin:26px 0 6px}
+#dia .dg::after{content:'';flex:1;min-width:24px;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+#dia .dg small{font-family:inherit;color:var(--muted);font-size:13px}
+#dia .dhd .ci{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--accent) 45%,transparent))}
+#dia .dhd h1,#dia .dread h1,#dia .dent h1{letter-spacing:.01em}
+#dia .dcat b{color:var(--ink)}
+#dia .dcat .ci{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 40%,transparent))}`;
   st.textContent+=FXCSS;document.head.appendChild(st);
   window.__cxRich=t=>paras(t,p=>rich(p,ix));
 
@@ -167,7 +186,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
     if(nw.length)h+='<h3 class="dg">Da leggere</h3><div class="dj">'+nw.slice(0,10).map(chip).join('')+'</div>';
     if(hm==='chr')return h+cxChrono();
     return h+'<div class="dcats">'+CATS.filter(c=>L.some(e=>catOf(e)===c[0])).map(c=>{const l=L.filter(e=>catOf(e)===c[0]);
-      return '<button class="dcat" data-a="dv" data-v="cat:'+c[0]+'">'+icon(c[0])+'<b>'+c[1]+'</b><small>'+l.length+(l.length===1?' voce':' voci')+'</small>'+(l.some(cxNew)?'<i></i>':'')+'</button>'}).join('')+'</div>'}
+      return '<button class="dcat card" data-a="dv" data-v="cat:'+c[0]+'">'+icon(c[0])+'<b>'+c[1]+'</b><small>'+l.length+(l.length===1?' voce':' voci')+'</small>'+(l.some(cxNew)?'<i></i>':'')+'</button>'}).join('')+'</div>'}
   // la cronologia: sessione per sessione, chi compare per la prima volta e chi ritorna
   function cxChrono(){const B=new Map(),base=[];
     L.forEach(e=>{const tl=timeline(e,ses).filter(b=>b.key!=='_'&&b.n>0);if(!tl.length){base.push(e);return}

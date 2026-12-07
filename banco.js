@@ -15,31 +15,31 @@ const FREQ=[['spesso',4,12],['ogni tanto',8,30],['di rado',25,70]];
 const STY=`
 #sbbtn{margin-left:auto;font:inherit;font-size:14px;font-weight:600;padding:6px 12px;border-radius:9px;border:1px solid rgba(227,199,122,.45);background:rgba(227,199,122,.08);color:#e3c77a;cursor:pointer}
 #sbbtn.on{background:#e3c77a;color:#15120a}#sbbtn + #lock{margin-left:10px}
-#banco{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);z-index:60;display:flex;flex-direction:column;background:#0f1318;border-left:1px solid rgba(255,255,255,.1);box-shadow:-20px 0 60px rgba(0,0,0,.55);color:#e9e4d8;font-size:14px}
+#banco{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);z-index:60;display:flex;flex-direction:column;background:var(--m-in,#0f1318);border-left:1px solid rgba(var(--m-lr,255,255,255),.1);box-shadow:-20px 0 60px rgba(0,0,0,.55);color:#e9e4d8;font-size:14px}
 #banco[hidden]{display:none}
-#banco header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+#banco header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(var(--m-lr,255,255,255),.08)}
 #banco header h2{margin:0;font:700 20px "Alegreya SC",Georgia,serif;color:#e3c77a;flex:1}
 #banco header button{font:inherit;font-size:20px;line-height:1;width:34px;height:34px;border-radius:8px;border:0;background:none;color:#aab0b8;cursor:pointer}
 #banco .bd{flex:1;overflow:auto;padding:10px 14px 30px}
-#banco h3{margin:14px 0 6px;font:700 13px system-ui,sans-serif;color:#9aa1ab;letter-spacing:.02em}
+#banco h3{margin:14px 0 6px;font:700 13px system-ui,sans-serif;color:var(--m-mu,#9aa1ab);letter-spacing:.02em}
 #banco .sg{display:flex;flex-wrap:wrap;gap:4px}
-#banco .sg button,#banco .cats button{font:inherit;font-size:13px;padding:5px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:#151a20;color:#cfd3d8;cursor:pointer}
+#banco .sg button,#banco .cats button{font:inherit;font-size:13px;padding:5px 9px;border-radius:7px;border:1px solid rgba(var(--m-lr,255,255,255),.12);background:var(--m-s1,#151a20);color:#cfd3d8;cursor:pointer}
 #banco .scb{display:inline-flex;align-items:center}#banco .scb .x{padding:0 6px;font-size:15px}
 #banco .sg button.on,#banco .cats button.on{border-color:#e3c77a;background:rgba(227,199,122,.14);color:#f3e3b4}
 #banco .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #banco input[type=range]{accent-color:#e3c77a;flex:1;min-width:90px}
-#banco input[type=search],#banco input[type=text],#banco select{font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0b0e12;color:#e9e4d8}
+#banco input[type=search],#banco input[type=text],#banco select{font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid rgba(var(--m-lr,255,255,255),.14);background:var(--m-bg,#0b0e12);color:#e9e4d8}
 #banco input[type=search]{width:100%;margin-top:10px}
 #banco .play{display:flex;flex-direction:column;gap:4px;margin-top:4px}
-#banco .play div{display:grid;grid-template-columns:minmax(0,1fr) 120px 28px;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:#151a20}
-#banco .play b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#banco .play select{font-size:12px;padding:2px 4px;margin-left:4px}#banco .play small{color:#9aa1ab;font-weight:400}
-#banco .play button,#banco .x{font:inherit;border:0;background:none;color:#9aa1ab;font-size:17px;cursor:pointer;line-height:1}
+#banco .play div{display:grid;grid-template-columns:minmax(0,1fr) 120px 28px;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:var(--m-s1,#151a20)}
+#banco .play b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#banco .play select{font-size:12px;padding:2px 4px;margin-left:4px}#banco .play small{color:var(--m-mu,#9aa1ab);font-weight:400}
+#banco .play button,#banco .x{font:inherit;border:0;background:none;color:var(--m-mu,#9aa1ab);font-size:17px;cursor:pointer;line-height:1}
 #banco .stop{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid rgba(239,91,76,.5);background:rgba(239,91,76,.1);color:#f19a90;cursor:pointer}
 #banco .cats{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
 #banco .pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-#banco .pad{position:relative;display:flex;min-height:58px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(#1a2028,#141920);overflow:hidden}
+#banco .pad{position:relative;display:flex;min-height:58px;border-radius:10px;border:1px solid rgba(var(--m-lr,255,255,255),.1);background:linear-gradient(#1a2028,var(--m-s1,#141920));overflow:hidden}
 #banco .pad .pm{flex:1;font:inherit;font-size:13.5px;font-weight:600;line-height:1.2;text-align:left;padding:9px 9px 18px;border:0;background:none;color:#e9e4d8;cursor:pointer}
-#banco .pad.lp .pm::after{content:'∞';position:absolute;left:9px;bottom:4px;font-size:12px;color:#7f8892;font-weight:400}
+#banco .pad.lp .pm::after{content:'∞';position:absolute;left:9px;bottom:4px;font-size:12px;color:var(--m-mu,#7f8892);font-weight:400}
 #banco .pad.on{border-color:#e3c77a;background:linear-gradient(rgba(227,199,122,.22),rgba(227,199,122,.08))}
 #banco .pad.rp{border-color:#8fb8e0}
 #banco .pad.hit{animation:sbhit .35s ease}
@@ -47,9 +47,9 @@ const STY=`
 #banco .pad .tb{position:absolute;right:3px;bottom:2px;display:flex;gap:1px}
 #banco .pad .tb button{font:inherit;font-size:13px;line-height:1;padding:2px 4px;border:0;background:none;color:#5f6770;cursor:pointer;border-radius:4px}
 #banco .pad .tb button.on{color:#e3c77a}#banco .pad .tb button.rp.on{color:#8fb8e0}
-#banco .pad kbd{position:absolute;right:5px;top:4px;font:600 11px system-ui;color:#7f8892}
+#banco .pad kbd{position:absolute;right:5px;top:4px;font:600 11px system-ui;color:var(--m-mu,#7f8892)}
 #banco .note{margin:6px 0 0;font-size:12.5px;color:#8d949c;line-height:1.4}
-#banco .up{display:grid;gap:6px;margin-top:8px;padding:10px;border-radius:9px;background:#151a20}
+#banco .up{display:grid;gap:6px;margin-top:8px;padding:10px;border-radius:9px;background:var(--m-s1,#151a20)}
 #banco .up label.f{position:relative;overflow:hidden;display:inline-block;padding:7px 12px;border-radius:8px;border:1px dashed rgba(227,199,122,.5);color:#e3c77a;cursor:pointer}
 #banco .up label.f input{position:absolute;inset:0;opacity:0;cursor:pointer}
 #banco .gold{font:inherit;font-weight:700;padding:7px 12px;border-radius:8px;border:1px solid #e3c77a;background:#e3c77a;color:#15120a;cursor:pointer}

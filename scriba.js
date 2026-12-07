@@ -58,7 +58,7 @@ export function start({F,db,table,getKey,onKey,SES}){
   const css=document.createElement('style');css.textContent=`
 .scrb{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .scrb .scrr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.scrb .scrr input{flex:1;min-width:180px;font:inherit;font-size:14.5px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 10px}
+.scrb .scrr input{flex:1;min-width:180px;font:inherit;font-size:14.5px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;padding:8px 10px}
 .scrb .scrgo{display:inline-flex;align-items:center;gap:7px}.scrb .scrgo svg{width:16px;height:16px}
 .scrb .scrn{font-size:13px;color:var(--muted)}.scrb .scrn.bad{color:var(--danger)}
 .scrb .scro{border:1px solid rgba(201,162,240,.45);background:rgba(201,162,240,.06);border-radius:11px;padding:12px 14px}
@@ -66,12 +66,12 @@ export function start({F,db,table,getKey,onKey,SES}){
 .scrb .scro .inv,.scrb .scro .dq{margin-top:8px;font-size:13.5px;padding:7px 10px;border-radius:8px}.scrb .scro .inv{background:rgba(240,176,107,.1);color:#f0c690}.scrb .scro .dq{background:rgba(224,118,107,.1);color:#f0a99f}
 .scrb .scro .inv b,.scrb .scro .dq b{display:block;margin-bottom:3px}.scrb .scro .inv ul,.scrb .scro .dq ul{margin:0;padding-left:18px}
 .scrb .scro .src{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;font-size:12.5px;color:var(--muted);align-items:center}
-.scrb .scro .src a{color:var(--muted);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:2px 8px;text-decoration:none}.scrb .scro .src a:hover{color:var(--ink)}
+.scrb .scro .src a{color:var(--muted);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:12px;padding:2px 8px;text-decoration:none}.scrb .scro .src a:hover{color:var(--ink)}
 .scrb .scro .act{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.scrb .scro .act .bt{font-size:14px;padding:7px 12px}
 .scrb .scro ol.bat{margin:0;padding-left:20px}.scrb .scro ol.bat li{margin-bottom:7px}
 .scrb.busy .scrgo{opacity:.6;pointer-events:none}
-.scrb .scim{display:block;max-width:min(100%,420px);border-radius:9px;border:1px solid rgba(255,255,255,.12)}
-.scrb .scped{margin-top:8px;display:flex;flex-direction:column;gap:6px}.scrb .scpt{width:100%;min-height:90px;font:inherit;font-size:13.5px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 10px}
+.scrb .scim{display:block;max-width:min(100%,420px);border-radius:9px;border:1px solid rgba(var(--m-lr,255,255,255),.12)}
+.scrb .scped{margin-top:8px;display:flex;flex-direction:column;gap:6px}.scrb .scpt{width:100%;min-height:90px;font:inherit;font-size:13.5px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;padding:8px 10px}
 @keyframes scrp{0%,100%{opacity:.4}50%{opacity:1}}.scrb .scrn.wait{animation:scrp 1.4s ease-in-out infinite}`;
   document.head.appendChild(css);
   const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c4-1 7-4 10-9l3-6-6 3c-5 3-8 6-9 10z"/><path d="M4 20l7-7"/></svg>';

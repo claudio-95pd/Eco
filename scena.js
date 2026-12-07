@@ -54,23 +54,23 @@ export function master({F,db,table,PG,getKey,onKey}){
 
   const css=document.createElement('style');css.textContent=`
 #scn{margin:0 0 18px;padding:4px max(2.4vw,14px) 10px}#scn[hidden]{display:none}
-#scn .tabs{display:inline-flex;gap:4px;background:#0e1217;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:3px;margin:0 0 12px}
-#scn .tabs button{font:inherit;font-size:15px;color:var(--muted);background:none;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}#scn .tabs button.on{background:#1f2630;color:var(--ink)}
+#scn .tabs{display:inline-flex;gap:4px;background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.1);border-radius:10px;padding:3px;margin:0 0 12px}
+#scn .tabs button{font:inherit;font-size:15px;color:var(--muted);background:none;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}#scn .tabs button.on{background:var(--m-s2,#1f2630);color:var(--ink)}
 #scn .snow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 @media(max-width:700px){#scn .snow{grid-template-columns:minmax(0,1fr)}}
-#scn .scc{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;background:#12161b;border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:9px 10px}
-#scn .scc i{width:72px;height:48px;border-radius:7px;background:#1a2029 center/cover}#scn .scc.face i{width:48px;height:60px;justify-self:center;background-position:center 18%}
+#scn .scc{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.1);border-radius:11px;padding:9px 10px}
+#scn .scc i{width:72px;height:48px;border-radius:7px;background:var(--m-s2,#1a2029) center/cover}#scn .scc.face i{width:48px;height:60px;justify-self:center;background-position:center 18%}
 #scn .scc small{display:block;font-size:12.5px;color:var(--muted)}#scn .scc b{display:block;font:700 17px "Alegreya SC",Georgia,serif;line-height:1.15}#scn .scc span{font-size:13px;color:var(--muted)}
 #scn .scc.empty b{font:400 14.5px "Alegreya Sans",sans-serif;color:var(--muted)}
 #scn .scc .ac{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}#scn .scc .ac .bt{font-size:13.5px;padding:6px 10px}
 #scn .scc.om i{filter:blur(3px) brightness(.45)}
-#scn .sq,#scn .fi input,#scn .fi textarea,#scn .fi select{font:inherit;font-size:15.5px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:9px 12px}
+#scn .sq,#scn .fi input,#scn .fi textarea,#scn .fi select{font:inherit;font-size:15.5px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.12);border-radius:8px;padding:9px 12px}
 #scn .sq{width:100%;max-width:420px;margin:2px 0 6px}
 #scn .sq:focus,#scn .fi input:focus,#scn .fi textarea:focus,#scn .fi select:focus{outline:none;border-color:#e3c77a}
 #scn h4{margin:12px 0 8px;font-size:14.5px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 #scn h4 label{font-size:13.5px;display:flex;align-items:center;gap:6px;color:var(--muted)}
 #scn .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
-#scn .sct{position:relative;height:96px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#161b22 center/cover;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:#fff}
+#scn .sct{position:relative;height:96px;border-radius:10px;border:1px solid rgba(var(--m-lr,255,255,255),.12);background:var(--m-s1b,#161b22) center/cover;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:#fff}
 #scn .sct.face{height:132px;background-position:center 18%}
 #scn .sct::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.85))}
 #scn .sct span{position:absolute;left:9px;right:9px;bottom:7px;z-index:1;font:700 14.5px/1.15 "Alegreya SC",Georgia,serif;text-shadow:0 1px 3px #000}
@@ -78,14 +78,14 @@ export function master({F,db,table,PG,getKey,onKey}){
 #scn .sct em{position:absolute;top:6px;right:6px;z-index:1;font-style:normal;font-size:11.5px;background:rgba(0,0,0,.65);border-radius:5px;padding:2px 6px;color:#e3c77a}
 #scn .sct.cur{outline:2px solid #e3c77a;outline-offset:1px}
 #scn .sct:focus-visible{outline:2px solid #e3c77a;outline-offset:2px}
-#scn .sf{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#scn .sf input{flex:1;min-width:200px;font:inherit;font-size:15px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 11px}
+#scn .sf{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#scn .sf input{flex:1;min-width:200px;font:inherit;font-size:15px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.12);border-radius:8px;padding:8px 11px}
 #scn .note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
 #scn .eg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
 @media(max-width:900px){#scn .eg{grid-template-columns:minmax(0,1fr)}}
 #scn .el{display:flex;flex-direction:column;gap:8px}
-#scn .ei{text-align:left;font:inherit;color:var(--ink);background:#12161b;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;cursor:pointer}
+#scn .ei{text-align:left;font:inherit;color:var(--ink);background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.1);border-radius:10px;padding:10px 12px;cursor:pointer}
 #scn .ei.on{border-color:#e3c77a}#scn .ei b{display:block;font:700 16px "Alegreya SC",Georgia,serif}#scn .ei span{display:block;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#scn .fi{display:flex;flex-direction:column;gap:9px;background:#12161b;border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:12px 14px}
+#scn .fi{display:flex;flex-direction:column;gap:9px;background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.1);border-radius:11px;padding:12px 14px}
 #scn .fi label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
 #scn .fi textarea{min-height:110px;resize:vertical;line-height:1.5}#scn .fi textarea.ind{min-height:70px}
 #scn .fi .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -95,7 +95,7 @@ export function master({F,db,table,PG,getKey,onKey}){
 #scn .live{border:1px solid rgba(227,199,122,.45);border-radius:12px;padding:12px 14px;margin:0 0 14px;background:#14130f}
 #scn .live h5{margin:0 0 4px;font:700 18px "Alegreya SC",Georgia,serif;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #scn .live h5 small{font:500 14px "Alegreya Sans",sans-serif;color:var(--muted)}#scn .live h5 small.ok{color:var(--good)}
-#scn .live .bts{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}#scn .live .bts .bt{font-size:14px;padding:7px 12px}#scn .live select{font:inherit;font-size:14px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 8px}
+#scn .live .bts{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}#scn .live .bts .bt{font-size:14px;padding:7px 12px}#scn .live select{font:inherit;font-size:14px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.12);border-radius:8px;padding:6px 8px}
 #scn .tn{display:flex;flex-direction:column;gap:4px;margin-top:10px}#scn .tn div{display:flex;align-items:center;gap:8px;font-size:14.5px}#scn .tn b{color:var(--c)}#scn .tn s{color:var(--muted)}#scn .tn .ok{color:var(--good)}#scn .tn .bt{font-size:12.5px;padding:3px 8px}`;
   document.head.appendChild(css);
   const S=document.createElement('section');S.id='scn';S.hidden=true;const G=document.getElementById('grid');if(G)G.before(S);else document.body.appendChild(S);
@@ -210,7 +210,7 @@ export async function giocatore({E,LS,code,ready}){
   const x=await ready;if(!x)return;const {F,db}=x,D=n=>F.doc(db,'tavoli',code,'stato',n),me=E.id;
   const css=document.createElement('style');css.textContent=`
 #scnc{position:fixed;inset:0;z-index:96;background:#050608;display:flex;align-items:flex-end;cursor:pointer;animation:scin .45s ease both}
-#scnc .sx-i{position:absolute;inset:0;background:#0b0d10 center/cover;animation:sczoom 4.2s ease-out both}
+#scnc .sx-i{position:absolute;inset:0;background:var(--m-bg,#0b0d10) center/cover;animation:sczoom 4.2s ease-out both}
 #scnc::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,8,.15) 30%,rgba(5,6,8,.92) 82%)}
 #scnc .sx-t{position:relative;z-index:1;width:100%;padding:0 26px calc(env(safe-area-inset-bottom,0px) + 64px);text-align:center}
 #scnc .sx-t small{display:block;color:#cdbb86;font:600 14px/1.2 "Alegreya Sans",system-ui,sans-serif;letter-spacing:.08em;margin-bottom:10px;animation:scup .7s .35s ease both}
@@ -221,7 +221,7 @@ export async function giocatore({E,LS,code,ready}){
 @keyframes sczoom{from{transform:scale(1.12)}to{transform:scale(1.02)}}
 @keyframes sctr{from{opacity:0;letter-spacing:.18em;transform:translateY(8px)}to{opacity:1;letter-spacing:.01em;transform:none}}
 @keyframes scup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-#tv .tvi.npc i,#tv .tvi.enx i{flex:none;width:44px;height:54px;border-radius:7px;background:#1a2029 center 18%/cover;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 22px "Alegreya SC",Georgia,serif;font-style:normal;color:var(--accent)}
+#tv .tvi.npc i,#tv .tvi.enx i{flex:none;width:44px;height:54px;border-radius:7px;background:var(--m-s2,#1a2029) center 18%/cover;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 22px "Alegreya SC",Georgia,serif;font-style:normal;color:var(--accent)}
 #tv .tvi.npc.om i{filter:blur(2px) brightness(.4)}
 #tv .tvi.enx i{background:linear-gradient(160deg,#efe2c4,#c9ad78);color:#3a2812;font-size:26px}
 /* l'indovinello sul telefono: una pergamena da leggere da vicino */
@@ -234,7 +234,7 @@ export async function giocatore({E,LS,code,ready}){
 #enig .hi{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:rgba(107,82,48,.12);font-size:15.5px}#enig .hi b{color:#7a4f12}
 #enig .tm{margin-top:12px;font-size:14px;color:#6b5230;font-weight:700}
 #enig .tr{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#enig .tr span{font-size:14px;padding:3px 8px;border-radius:7px;background:rgba(0,0,0,.08)}#enig .tr s{color:#7c6a52}
-#enig form{display:flex;gap:8px;margin-top:16px}#enig input{flex:1;min-width:0;font:inherit;font-size:17px;color:#2b1d0e;background:rgba(255,255,255,.55);border:1px solid #a88a58;border-radius:10px;padding:11px 12px}
+#enig form{display:flex;gap:8px;margin-top:16px}#enig input{flex:1;min-width:0;font:inherit;font-size:17px;color:#2b1d0e;background:rgba(var(--m-lr,255,255,255),.55);border:1px solid #a88a58;border-radius:10px;padding:11px 12px}
 #enig input:focus{outline:2px solid #7a4f12}
 #enig form button,#enig .go{font:700 17px "Alegreya Sans",sans-serif;border:0;border-radius:10px;padding:11px 18px;background:#3a2812;color:#f3e8cf;cursor:pointer}
 #enig .fb{margin:10px 0 0;font-weight:700;font-size:16px;min-height:22px}#enig .fb.no{color:#9b2c1f}#enig .fb.si{color:#2f6b2a}

@@ -149,40 +149,40 @@ export function master({F,db,table,getKey,onKey,root,SES}){
   const css=document.createElement('style');css.textContent=`
 #bib{display:block;padding:6px max(2.4vw,14px) 30px;max-width:1400px;margin:0 auto}
 #bib .bh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-#bib #bq{flex:1;min-width:260px;font:inherit;font-size:17px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:11px 14px}
+#bib #bq{flex:1;min-width:260px;font:inherit;font-size:17px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:10px;padding:11px 14px}
 #bib #bq:focus{outline:none;border-color:#e3c77a}
 #bib .bf{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#bib .bf button{font:inherit;font-size:14px;color:var(--muted);background:none;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:6px 12px;cursor:pointer}
+#bib .bf button{font:inherit;font-size:14px;color:var(--muted);background:none;border:1px solid rgba(var(--m-lr,255,255,255),.12);border-radius:18px;padding:6px 12px;cursor:pointer}
 #bib .bf button.on{color:#e3c77a;border-color:#e3c77a}#bib .bf button small{opacity:.7;margin-left:4px}
 #bib .bf label{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-left:6px}
 #bib .bgrid{display:grid;grid-template-columns:minmax(280px,400px) minmax(0,1fr);gap:18px;align-items:start}
 #bib .bl{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 210px);overflow:auto;padding-right:4px;position:sticky;top:12px}
-#bib .br{background:#12161b;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:22px 28px 26px;min-height:300px}
+#bib .br{background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.08);border-radius:12px;padding:22px 28px 26px;min-height:300px}
 @media(max-width:860px){#bib .bgrid{grid-template-columns:minmax(0,1fr)}#bib .bl{max-height:none;position:static}#bib.rd .bl{display:none}#bib:not(.rd) .br{display:none}}
-#bib .bi{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:#12161b;border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 12px;cursor:pointer}
+#bib .bi{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.07);border-radius:10px;padding:10px 12px;cursor:pointer}
 #bib .bi:hover,#bib .bi.on{border-color:rgba(227,199,122,.6)}#bib .bi b{display:block;font-size:15.5px}
 #bib .bi small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}#bib .bi span{display:block;font-size:13.5px;color:#cfc6b2;margin-top:5px;line-height:1.45}
 #bib mark{background:rgba(227,199,122,.28);color:inherit;border-radius:3px;padding:0 1px}
-#bib .tg{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:9px;margin-right:6px;vertical-align:1px;background:rgba(255,255,255,.07);color:var(--muted)}
+#bib .tg{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:9px;margin-right:6px;vertical-align:1px;background:rgba(var(--m-lr,255,255,255),.07);color:var(--muted)}
 #bib .tg.qua{background:rgba(201,162,240,.16);color:#d9bff5}#bib .tg.man{background:rgba(227,199,122,.16);color:#e9d39a}#bib .tg.cx{background:rgba(140,200,240,.15);color:#b9dcf3}#bib .tg.cr{background:rgba(143,209,143,.14);color:#b9e3b9}
-#bib .tg.dup{background:none;border:1px dashed rgba(255,255,255,.2)}#bib .tg.svl{background:rgba(143,209,143,.18);color:#bfe8c4}
-#bib details.ch{border-bottom:1px solid rgba(255,255,255,.06)}#bib details.ch summary{cursor:pointer;padding:9px 4px;font:700 16px "Alegreya SC",Georgia,serif;list-style:none}
+#bib .tg.dup{background:none;border:1px dashed rgba(var(--m-lr,255,255,255),.2)}#bib .tg.svl{background:rgba(143,209,143,.18);color:#bfe8c4}
+#bib details.ch{border-bottom:1px solid rgba(var(--m-lr,255,255,255),.06)}#bib details.ch summary{cursor:pointer;padding:9px 4px;font:700 16px "Alegreya SC",Georgia,serif;list-style:none}
 #bib details.ch summary::-webkit-details-marker{display:none}#bib details.ch summary::before{content:'›';display:inline-block;width:16px;color:var(--muted);transition:transform .2s}#bib details.ch[open] summary::before{transform:rotate(90deg)}
 #bib details.ch summary small{font:400 12.5px "Alegreya Sans",sans-serif;color:var(--muted);margin-left:6px}
 #bib details.ch .bi{margin:0 0 5px 16px;width:calc(100% - 16px);padding:7px 10px}
 #bib .bk{font-size:13.5px;color:var(--muted);margin:0 0 6px}#bib .br h2{margin:0 0 4px;font:700 30px/1.1 "Alegreya SC",Georgia,serif;color:#e3c77a}
 #bib .bt2{margin-top:16px;font-size:17px;line-height:1.65;max-width:72ch}#bib .bt2 p{margin:0 0 13px}#bib .bt2 ul,#bib .bt2 ol{margin:0 0 13px;padding-left:22px}#bib .bt2 li{margin-bottom:4px}
 #bib .bt2 blockquote{margin:0 0 13px;padding:8px 14px;border-left:3px solid #e3c77a;color:#d8cfb8;font-style:italic}
-#bib .btab{overflow:auto;margin:0 0 14px}#bib table{border-collapse:collapse;font-size:15px}#bib th,#bib td{border:1px solid rgba(255,255,255,.12);padding:6px 9px;text-align:left;vertical-align:top}#bib th{background:rgba(255,255,255,.05)}
-#bib .ba{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#bib .bn{display:flex;justify-content:space-between;gap:10px;margin-top:22px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px}
+#bib .btab{overflow:auto;margin:0 0 14px}#bib table{border-collapse:collapse;font-size:15px}#bib th,#bib td{border:1px solid rgba(var(--m-lr,255,255,255),.12);padding:6px 9px;text-align:left;vertical-align:top}#bib th{background:rgba(var(--m-lr,255,255,255),.05)}
+#bib .ba{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#bib .bn{display:flex;justify-content:space-between;gap:10px;margin-top:22px;border-top:1px solid rgba(var(--m-lr,255,255,255),.08);padding-top:14px}
 #bib .bn button{max-width:48%;text-align:left}#bib .bn button:last-child{text-align:right;margin-left:auto}
 #bib .b0{color:var(--muted);padding:26px 6px;line-height:1.55}
-#bib .bsrc{background:#12161b;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+#bib .bsrc{background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.08);border-radius:12px;padding:14px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 @media(max-width:860px){#bib .bsrc{grid-template-columns:minmax(0,1fr)}}
 #bib .bsrc h3{margin:0 0 6px;font:700 18px "Alegreya SC",Georgia,serif}#bib .bsrc p{margin:4px 0;font-size:14px;color:var(--muted);line-height:1.45}#bib .bsrc p.ok{color:var(--good)}#bib .bsrc p.bad{color:var(--danger)}
 #bib .bsrc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-#bib .bsrc input[type=text]{flex:1;min-width:200px;font:inherit;font-size:14.5px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 10px}
-#bib .bsrc textarea{width:100%;min-height:70px;font:inherit;font-size:13.5px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px 10px;margin-top:8px}
+#bib .bsrc input[type=text]{flex:1;min-width:200px;font:inherit;font-size:14.5px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;padding:8px 10px}
+#bib .bsrc textarea{width:100%;min-height:70px;font:inherit;font-size:13.5px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;padding:8px 10px;margin-top:8px}
 #bib .bscr h2{margin:0 0 4px}#bib .bscr .bf{margin:12px 0 4px}
 #bib .bsrc label.bt{cursor:pointer}#bib a.bt{text-decoration:none}#bib .bsrc a{color:#e3c77a}`;
   document.head.appendChild(css);

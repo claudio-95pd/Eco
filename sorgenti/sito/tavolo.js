@@ -17,7 +17,8 @@ export function start({F,db,code,dev,E,LS}){
 #tv .tvi.turn{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 26%,var(--surface)),var(--surface));border-width:2px}
 #tv .tvi.soft{border-color:var(--line);opacity:.95;padding:8px 12px}#tv .tvi.soft .tx b{font-size:14.5px}
 #tv .tx{flex:1;min-width:0}#tv .tx b{display:block;font-size:16px;line-height:1.2}#tv .tx small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-#tv .turn .tx b{font-size:20px;color:var(--accent)}
+#tv .turn .tx b{font-family:var(--display);font-size:21px;color:var(--accent);letter-spacing:.02em}
+#tv .tvi{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #tv button{flex:none;font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:10px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
 #tv button.gh{background:none;color:var(--muted);border-color:var(--line);font-weight:400;padding:10px 12px}
 @keyframes tvin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0d10">
+<meta name="theme-color" content="#15121b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,24 +25,30 @@
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500&family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&family=Caveat:wght@500;700&family=Grenze:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* quattro ritratti e una sedia per il master: si sceglie il proprio posto una volta sola */
-:root{--bg:#0b0d10;--ink:#e8ecef;--muted:#8d97a3;color-scheme:dark}
+:root{--bg:#15121b;--ink:#efe5d1;--muted:#ab9f8d;--gold:#e3c77a;--gold2:#f4dfa0;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "Alegreya Sans","Segoe UI",Roboto,Arial,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:max(6vh,28px) 16px 32px;display:flex;flex-direction:column;gap:22px}
-h1{margin:0;font:700 clamp(30px,6vw,46px)/1.05 "Alegreya SC",Georgia,serif;text-align:center;letter-spacing:.02em}
-.sub{margin:-12px 0 4px;text-align:center;color:var(--muted)}
-.pgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:760px){.pgs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.pg{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;border:1px solid var(--ln);background:var(--sf);text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
-.pg:hover,.pg:focus-visible{transform:translateY(-2px);border-color:var(--a);outline:none}
-.pg .pic{aspect-ratio:4/5;background:var(--s2) center top/cover}
-.pg .nm{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px}
-.pg b{font:600 22px/1.05 var(--f),Georgia,serif;color:var(--a)}
+html{background:var(--bg)}
+html,body{margin:0;min-height:100%;color:var(--ink);font:16px/1.4 "Alegreya Sans","Segoe UI",Roboto,Arial,sans-serif}
+/* Dorea sul lago, che sfuma nella notte */
+body{background:linear-gradient(180deg,rgba(21,18,27,.25) 0,rgba(21,18,27,.7) 200px,var(--bg) 380px),url(dorea.jpg) center top/max(100%,900px) auto no-repeat,var(--bg)}
+main{max-width:1080px;margin:0 auto;padding:max(9vh,52px) 16px 36px;display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font:700 clamp(32px,7vw,50px)/1.05 "Alegreya SC",Georgia,serif;text-align:center;letter-spacing:.035em;background:linear-gradient(180deg,#fbeec4 8%,var(--gold2) 42%,#c99d4f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px rgba(0,0,0,.9)) drop-shadow(0 0 2px rgba(0,0,0,.8))}
+.sub{margin:-10px 0 10px;text-align:center;color:var(--ink);font:500 17px "Alegreya SC",Georgia,serif;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;gap:12px;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.sub::before,.sub::after{content:'';width:56px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.sub::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.pgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.pgs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.pg{position:relative;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid color-mix(in srgb,var(--a) 38%,transparent);background:linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) top 7px left 7px/12px 1px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) top 7px left 7px/1px 12px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) top 7px right 7px/12px 1px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) top 7px right 7px/1px 12px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) bottom 7px left 7px/12px 1px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) bottom 7px left 7px/1px 12px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) bottom 7px right 7px/12px 1px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) bottom 7px right 7px/1px 12px no-repeat,var(--sf);text-decoration:none;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 16px 34px -20px rgba(0,0,0,.95);transition:transform .18s,border-color .18s,box-shadow .18s}
+.pg:hover,.pg:focus-visible{transform:translateY(-3px);border-color:var(--a);outline:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 0 0 3px color-mix(in srgb,var(--a) 22%,transparent),0 22px 40px -18px rgba(0,0,0,.95)}
+.pg .pic{position:relative;aspect-ratio:4/5;background:var(--s2) center top/cover}
+.pg .pic::after{content:'';position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(0deg,var(--sf),transparent)}
+.pg .nm{position:relative;padding:4px 14px 16px;margin-top:-18px;display:flex;flex-direction:column;gap:3px}
+.pg b{font:600 22px/1.05 var(--f),Georgia,serif;color:var(--a);text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .pg small{font-size:12.5px;color:var(--mu);line-height:1.25}
-.ms{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#12161b;color:var(--ink);text-decoration:none;font:700 20px "Alegreya SC",Georgia,serif}
-.ms:hover,.ms:focus-visible{border-color:#e3c77a;outline:none}
-.ms svg{width:26px;height:26px;color:#e3c77a}
-@media(prefers-reduced-motion:reduce){.pg{transition:none}}
+.ms{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;padding:18px;border-radius:14px;border:1px solid rgba(227,199,122,.32);background:linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) top 7px left 7px/12px 1px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) top 7px left 7px/1px 12px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) top 7px right 7px/12px 1px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) top 7px right 7px/1px 12px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) bottom 7px left 7px/12px 1px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) bottom 7px left 7px/1px 12px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) bottom 7px right 7px/12px 1px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) bottom 7px right 7px/1px 12px no-repeat,linear-gradient(180deg,rgba(236,214,170,.05),transparent),#1d1824;color:var(--ink);text-decoration:none;font:700 20px "Alegreya SC",Georgia,serif;letter-spacing:.03em;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 12px 28px -18px rgba(0,0,0,.95);transition:border-color .18s,box-shadow .18s}
+.ms:hover,.ms:focus-visible{border-color:var(--gold);outline:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 0 0 3px rgba(227,199,122,.14)}
+.ms svg{width:26px;height:26px;color:var(--gold)}
+@media(prefers-reduced-motion:reduce){.pg,.ms{transition:none}}
 </style>
 </head>
 <body>

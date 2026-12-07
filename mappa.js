@@ -34,7 +34,7 @@ export const MAP_CSS=`
 @keyframes mpgp{from{transform:scale(.6);opacity:.9}to{transform:scale(2.2);opacity:0}}
 .mpw{position:relative}
 .mpzb{position:absolute;top:8px;right:8px;z-index:5;display:flex;flex-direction:column;gap:6px;line-height:1}
-.mpzb button{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(10,11,13,.82);color:#f2ead6;font:600 22px/1 system-ui,sans-serif;cursor:pointer}
+.mpzb button{width:40px;height:40px;border-radius:10px;border:1px solid rgba(var(--m-lr,255,255,255),.18);background:rgba(10,11,13,.82);color:#f2ead6;font:600 22px/1 system-ui,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.mpp.nw i,.mpg::after{animation:none}}`;
 
 // la mappa con i suoi segnalini; o.act: l'attributo data dei luoghi (per aprirli o selezionarli), o.zoom: i tasti per ingrandire
@@ -72,18 +72,18 @@ export function master({F,db,table,getKey,onKey,root}){
 #mapm .mbar .sp{flex:1}#mapm .mbz{font-size:13.5px;color:var(--muted)}
 #mapm .mbar label.bt{position:relative;overflow:hidden}#mapm .mbar label.bt input{position:absolute;inset:0;opacity:0;cursor:pointer}
 #mapm .mwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
-#mapm .mpz{max-height:calc(100vh - 220px);border:1px solid rgba(255,255,255,.1)}
+#mapm .mpz{max-height:calc(100vh - 220px);border:1px solid rgba(var(--m-lr,255,255,255),.1)}
 #mapm .mpz.pick{cursor:crosshair}#mapm .mpz.pick .mpp{pointer-events:none}
-#mapm .mside{background:#12161b;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:12px;max-height:calc(100vh - 220px);overflow:auto}
+#mapm .mside{background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.09);border-radius:12px;padding:12px;max-height:calc(100vh - 220px);overflow:auto}
 #mapm .mside h3{margin:4px 0 8px;font:700 16px "Alegreya SC",Georgia,serif;color:#e3c77a}#mapm .mside h3+p{margin:-4px 0 8px;font-size:13px;color:var(--muted)}
 #mapm .ml{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
-#mapm .ml button{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-size:14.5px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:8px 10px;cursor:pointer}
+#mapm .ml button{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-size:14.5px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.08);border-radius:8px;padding:8px 10px;cursor:pointer}
 #mapm .ml button.on{border-color:#e3c77a;background:rgba(227,199,122,.08)}
-#mapm .ml button i{width:9px;height:9px;border-radius:50%;flex:none;background:#e3c77a}#mapm .ml button i.dr{background:none;border:1.5px dashed #9aa1ab}
+#mapm .ml button i{width:9px;height:9px;border-radius:50%;flex:none;background:#e3c77a}#mapm .ml button i.dr{background:none;border:1.5px dashed var(--m-mu,#9aa1ab)}
 #mapm .ml button small{margin-left:auto;font-size:12px;color:var(--muted)}
 #mapm .msel{margin-bottom:14px;padding:10px;border-radius:9px;border:1px solid rgba(227,199,122,.4);background:rgba(227,199,122,.06);font-size:14px}
 #mapm .msel b{display:block;font-size:15px;margin-bottom:4px}#mapm .msel .bt{margin-top:8px}
-#mapm .m0{padding:60px 20px;text-align:center;color:var(--muted);border:1px dashed rgba(255,255,255,.15);border-radius:12px}
+#mapm .m0{padding:60px 20px;text-align:center;color:var(--muted);border:1px dashed rgba(var(--m-lr,255,255,255),.15);border-radius:12px}
 @media (max-width:900px){#mapm .mwrap{grid-template-columns:1fr}}`;document.head.appendChild(st);
   root.innerHTML='<section id="mapm"></section>';const R=root.querySelector('#mapm');
   const places=()=>(window.__cxAll?window.__cxAll():[]).filter(e=>PLACE(e.c)).sort((a,b)=>String(a.t).localeCompare(String(b.t),'it'));

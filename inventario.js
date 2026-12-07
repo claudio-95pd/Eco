@@ -62,7 +62,8 @@ export function giocatore({E,LS,code,ready}){
 .zaino .za .zpic{font-size:13.5px;padding:7px 10px;border-radius:var(--r);border:1px dashed var(--line);color:var(--muted);cursor:pointer}
 .ivzoom{position:fixed;left:0;top:0;right:0;bottom:0;z-index:96;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}
 .ivzoom img{max-width:100%;max-height:100%;border-radius:6px}
-#dia .ivk{padding:13px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);margin-top:12px}
+#dia .ivk{padding:13px 14px 13px 18px;margin-top:12px}
+#dia .ivk h3{color:var(--accent)}
 #dia .ivk h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-family:var(--display);font-weight:400;font-size:20px;margin-bottom:6px}
 #dia .ivk h3 small{font-family:var(--body);font-size:13px;color:var(--muted)}
 #dia .ivk.ivke{border-color:var(--accent)}
@@ -105,15 +106,15 @@ export function giocatore({E,LS,code,ready}){
   const box=ctx=>'<div class="zaino" data-ctx="'+ctx+'"><div class="zl">'+listHTML(ctx)+'</div>'+addHTML(ctx)+'<div class="zgw">'+goneHTML(ctx)+'</div></div>';
   // la sezione Inventario del diario
   function others(){return META.filter(p=>p.id!==me).map(p=>{const l=live().filter(i=>i.o===p.id&&i.vis==='g'&&i.k!=='monete').sort(ord);
-    return '<div class="ivk"><h3>'+esc(p.short||p.name)+'<small>'+(l.length?l.length+(l.length===1?' oggetto':' oggetti')+' in vista':'niente in vista')+'</small></h3>'+(l.length?'<div class="zaino"><div class="zl">'+l.map(i=>rowHTML(i,'altri')).join('')+'</div></div>':'')+'</div>'}).join('')}
+    return '<div class="ivk card"><h3>'+esc(p.short||p.name)+'<small>'+(l.length?l.length+(l.length===1?' oggetto':' oggetti')+' in vista':'niente in vista')+'</small></h3>'+(l.length?'<div class="zaino"><div class="zl">'+l.map(i=>rowHTML(i,'altri')).join('')+'</div></div>':'')+'</div>'}).join('')}
   function evHTML(){const l=live().filter(i=>i.ev&&visible(i)&&i.k!=='monete').sort(ord);
     return l.length?'<div class="ivk ivke"><h3>Da non dimenticare</h3><div class="ivw">'+l.map(i=>'<div>'+esc(i.n)+'<span>'+esc(i.o===me?'nel tuo zaino':i.o==='comune'?'in comune':'ce l’ha '+nameOf(i.o))+'</span></div>').join('')+'</div></div>':''}
   const cassaHTML=()=>'<div class="ivcs">'+COINS.map((c,i)=>'<label>'+c[0]+'<input type="number" min="0" inputmode="numeric" data-cassa="'+i+'" value="'+(+cassa[i]||0)+'" aria-label="Cassa comune: '+c[0]+'"></label>').join('')+'</div>';
   function section(){seenAt=Date.now();LS.s(SK,String(seenAt));
     const pp=purseTxt(E.S().purse);
     return '<div class="ivx ivev">'+evHTML()+'</div>'+
-      '<div class="ivk"><h3>Il tuo zaino<small>'+(pp?esc(pp):'borsa vuota')+'</small></h3>'+box('mine')+'</div>'+
-      '<div class="ivk"><h3>In comune<small>la cassa e le cose del gruppo</small></h3><div class="ivx ivca">'+cassaHTML()+'</div>'+box('comune')+'</div>'+
+      '<div class="ivk card"><h3>Il tuo zaino<small>'+(pp?esc(pp):'borsa vuota')+'</small></h3>'+box('mine')+'</div>'+
+      '<div class="ivk card"><h3>In comune<small>la cassa e le cose del gruppo</small></h3><div class="ivx ivca">'+cassaHTML()+'</div>'+box('comune')+'</div>'+
       '<div class="ivx ivot">'+others()+'</div>'}
   // aggiorna solo le parti che cambiano: chi sta scrivendo nel campo «Aggiungi» non perde il testo
   function redraw(){
@@ -187,10 +188,10 @@ export function master({F,db,table,PG,getKey,onKey}){
 #inv[hidden]{display:none}
 .ivh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
 .ivh h2{font:700 22px "Alegreya SC",Georgia,serif;margin:0 auto 0 0}
-#inv input,#inv select,#inv textarea{font:inherit;font-size:15px;color:var(--ink);background:#0e1217;border:1px solid rgba(255,255,255,.13);border-radius:8px;padding:8px 10px}
+#inv input,#inv select,#inv textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.13);border-radius:8px;padding:8px 10px}
 #inv input:focus,#inv select:focus,#inv textarea:focus{outline:none;border-color:#e3c77a}
 #inv textarea{width:100%;min-height:76px;resize:vertical;line-height:1.5}
-.ivp{background:#12161b;border:1px solid rgba(227,199,122,.35);border-radius:12px;padding:14px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
+.ivp{background:var(--m-s1,#12161b);border:1px solid rgba(227,199,122,.35);border-radius:12px;padding:14px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
 .ivp[hidden]{display:none}
 .ivp label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:700}
 .ivp label small{font-weight:400;color:var(--muted)}
@@ -200,23 +201,23 @@ export function master({F,db,table,PG,getKey,onKey}){
 .ivp .row{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ivp .row .note{flex:1;font-size:13.5px;color:var(--muted)}
 .ivp .coins{display:flex;gap:8px}.ivp .coins label{flex:1}
-.ivpic{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ivpic .ivpv img{display:block;max-height:120px;max-width:220px;border-radius:8px;border:1px solid rgba(255,255,255,.12);cursor:zoom-in}.ivpic .ivpv:empty{display:none}
-.ivr .th{width:30px;height:30px;object-fit:cover;border-radius:5px;float:left;margin:0 8px 0 0;border:1px solid rgba(255,255,255,.12)}
+.ivpic{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ivpic .ivpv img{display:block;max-height:120px;max-width:220px;border-radius:8px;border:1px solid rgba(var(--m-lr,255,255,255),.12);cursor:zoom-in}.ivpic .ivpv:empty{display:none}
+.ivr .th{width:30px;height:30px;object-fit:cover;border-radius:5px;float:left;margin:0 8px 0 0;border:1px solid rgba(var(--m-lr,255,255,255),.12)}
 .ivzoom{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}.ivzoom img{max-width:100%;max-height:100%;border-radius:6px}
 .ivg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
-.ivc{background:#12161b;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 12px 12px}
+.ivc{background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.09);border-radius:12px;padding:10px 12px 12px}
 .ivch b{display:block;font:700 18px "Alegreya SC",Georgia,serif}
 .ivch small{display:block;color:var(--muted);font-size:13px;margin-top:2px;min-height:17px}
 .ivcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 4px}
 .ivcs label{display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;gap:2px}
 .ivcs input{width:100%;text-align:center;padding:6px 2px!important}
-.ivr{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.07);padding:8px 2px;color:var(--ink);font:inherit;cursor:pointer}
+.ivr{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(var(--m-lr,255,255,255),.07);padding:8px 2px;color:var(--ink);font:inherit;cursor:pointer}
 .ivr:first-of-type{border-top:0}
-.ivr:hover{background:#151a21}.ivr.on{background:#1a2029;outline:1px solid rgba(227,199,122,.45);border-radius:6px}
+.ivr:hover{background:#151a21}.ivr.on{background:var(--m-s2,#1a2029);outline:1px solid rgba(227,199,122,.45);border-radius:6px}
 .ivr b{font-weight:500;font-size:15px}.ivr.iev b{color:#e3c77a;font-weight:700}
 .ivr .qq{color:var(--muted);font-size:13.5px;margin-left:6px}
 .ivr .bb{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.ivr i{font-style:normal;font-size:11px;padding:0 7px;border-radius:20px;border:1px solid rgba(255,255,255,.16);color:var(--muted)}
+.ivr i{font-style:normal;font-size:11px;padding:0 7px;border-radius:20px;border:1px solid rgba(var(--m-lr,255,255,255),.16);color:var(--muted)}
 .ivr i.y{border-color:rgba(227,199,122,.5);color:#e3c77a}
 .iv0{color:var(--muted);font-size:14px;padding:8px 2px}
 .ivc details summary{color:var(--muted);font-size:13px;padding:10px 2px 2px;cursor:pointer}
