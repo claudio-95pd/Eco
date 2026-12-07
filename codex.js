@@ -1,6 +1,6 @@
 // il Codex: quello che i personaggi sanno del mondo. Il master lo scrive e lo svela un pezzo alla volta;
 // i nomi delle voci svelate diventano link nelle cronache, nei messaggi e nelle altre voci
-export const CATS=[['luoghi','Luoghi'],['attivita','Attività'],['personaggi','Personaggi'],['mostri','Mostri e creature'],['fazioni','Fazioni'],['fede','Fede'],['magia','Magia'],['storia','Storia'],['oggetti','Oggetti'],['altro','Altro']];
+export const CATS=[['luoghi','Luoghi'],['attivita','Attività'],['personaggi','Personaggi'],['missioni','Missioni'],['mostri','Mostri e creature'],['fazioni','Fazioni'],['fede','Fede'],['magia','Magia'],['storia','Storia'],['oggetti','Oggetti'],['altro','Altro']];
 export const CN={};CATS.forEach(c=>{CN[c[0]]=c[1]});
 const IP={luoghi:'M5 21V10l2-1.5L9 10V6h6v4l2-1.5 2 1.5v11M3 21h18M10 21v-3.5a2 2 0 0 1 4 0V21',
   attivita:'M5 8h10v8.5a3.5 3.5 0 0 1-3.5 3.5h-3A3.5 3.5 0 0 1 5 16.5zM15 10h1.5a2.5 2.5 0 0 1 0 5H15M8 5.5c0-1 1-1 1-2.5M12 5.5c0-1 1-1 1-2.5',
@@ -12,6 +12,11 @@ const IP={luoghi:'M5 21V10l2-1.5L9 10V6h6v4l2-1.5 2 1.5v11M3 21h18M10 21v-3.5a2 
   storia:'M7 4h11a2 2 0 0 1 0 4h-1v10a2 2 0 0 1-2 2H6a2 2 0 0 1 0-4h1zM7 16V6a2 2 0 0 0-2-2M10 9h4M10 12.5h4',
   oggetti:'M7 4h10l3.5 5L12 20 3.5 9zM3.5 9h17M10 4l2 16M14 4l-2 16',
   altro:'M5.5 12h1M11.5 12h1M17.5 12h1',
+  missioni:'M6 3h12v18l-6-3.5L6 21zM12 7v5.5M12 15.2v.3',
+  negozio:'M5 8h14l-1.2 12H6.2zM9 8V6.5a3 3 0 0 1 6 0V8',
+  locanda:'M5 8h10v8.5a3.5 3.5 0 0 1-3.5 3.5h-3A3.5 3.5 0 0 1 5 16.5zM15 10h1.5a2.5 2.5 0 0 1 0 5H15M8 5.5c0-1 1-1 1-2.5M12 5.5c0-1 1-1 1-2.5',
+  bottega:'M4 10h11l3-3M15 10v3H4zM7 13v4M12 13v4M5 17h9M17 4l3 3-2 2-3-3z',
+  servizi:'M14.5 4.5a4 4 0 1 0 1.9 7.5L21 16.6 19.6 18l-1.1-1.1-1.4 1.4-1.1-1.1-1.4 1.4-1.6-1.6 1.6-1.6A4 4 0 0 0 14.5 4.5zM8.5 8.5h.01',
   tutto:'M3 5.5c3-1.2 6-1.2 9 .5 3-1.7 6-1.7 9-.5V19c-3-1.2-6-1.2-9 .5-3-1.7-6-1.7-9-.5zM12 6v13.5'};
 export const icon=c=>'<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(IP[c]||IP.altro)+'"/></svg>';
 export const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -65,12 +70,87 @@ export function rich(s,ix,o){o=o||{};const used=o.used||new Set(),oo=Object.assi
       return '<span class="fx-n">'+esc(t.v)+'</span>'}
     const inner=rich(t.v,ix,oo);
     return t.k==='B'?'<strong>'+inner+'</strong>':t.k==='i'?'<em>'+inner+'</em>':'<span class="'+FXC[t.k]+'">'+inner+'</span>'}).join('')}
-export const FXCSS='.fx-o{color:#e8c76a;font-weight:600}.fx-r{color:#ef7d6c;font-weight:600}.fx-v{color:#86d394;font-weight:600}.fx-a{color:#82c4f2;font-weight:600}.fx-n{font-weight:700}.fx-m{color:#ef7d6c;font-weight:700;text-decoration:underline wavy rgba(239,125,108,.6);text-underline-offset:3px}.fx-d{color:#e8c76a;font-weight:700;text-decoration:underline dashed rgba(232,199,106,.6);text-underline-offset:3px}';
+export const FXCSS='.fx-o{color:#e8c76a;font-weight:600}.fx-r{color:#ef7d6c;font-weight:600}.fx-v{color:#86d394;font-weight:600}.fx-a{color:#82c4f2;font-weight:600}.fx-n{font-weight:700}.fx-m{color:#ef7d6c;font-weight:700;text-decoration:underline wavy rgba(239,125,108,.6);text-underline-offset:3px}.fx-d{color:#e8c76a;font-weight:700;text-decoration:underline dashed rgba(232,199,106,.6);text-underline-offset:3px}.cx-h{margin:1.15em 0 .45em;font:700 1.08em/1.2 var(--display,"Alegreya SC",Georgia,serif);color:var(--accent,#e3c77a);display:flex;align-items:center;gap:9px}.cx-h::after{content:\'\';flex:1;height:1px;background:linear-gradient(90deg,var(--line,rgba(255,255,255,.14)),transparent)}.cx-h.cx-h3{font-size:1em;color:inherit}.cx-h3::after{display:none}.cx-l{margin:.35em 0 .8em;padding-left:1.3em}.cx-l li{margin:.18em 0}.cx-l li::marker{color:var(--accent,#e3c77a)}ul.cx-l>li{list-style:none;position:relative}ul.cx-l>li::before{content:\'\';position:absolute;left:-1em;top:.62em;width:5px;height:5px;transform:rotate(45deg);background:var(--accent,#e3c77a);opacity:.85}ul.cx-l ul.cx-l>li::before{background:none;border:1px solid var(--accent,#e3c77a)}.cx-box{margin:.7em 0;padding:.7em .95em;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent,#e3c77a) 38%,transparent);border-left:3px solid var(--accent,#e3c77a);background:color-mix(in srgb,var(--accent,#e3c77a) 8%,transparent)}.cx-box>p:first-child{margin-top:0}.cx-box>:last-child{margin-bottom:0}.cx-box.al{border-color:rgba(226,120,107,.45);border-left-color:#e2786b;background:rgba(226,120,107,.08)}.cx-det{margin:.7em 0;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:10px;background:rgba(127,127,127,.06)}.cx-det>summary{cursor:pointer;padding:.6em .9em;font-weight:700;list-style:none;display:flex;align-items:center;gap:9px}.cx-det>summary::-webkit-details-marker{display:none}.cx-det>summary::before{content:\'\';width:7px;height:7px;flex:none;border-right:2px solid var(--accent,#e3c77a);border-bottom:2px solid var(--accent,#e3c77a);transform:rotate(-45deg);transition:transform .15s}.cx-det[open]>summary::before{transform:rotate(45deg)}.cx-det>div{padding:0 .95em .7em}.cx-hr{border:0;height:9px;margin:1em auto;width:60%;background:linear-gradient(90deg,transparent,var(--line,rgba(255,255,255,.2)) 45%,transparent 45% 55%,var(--line,rgba(255,255,255,.2)) 55%,transparent) center/100% 1px no-repeat,linear-gradient(45deg,transparent 40%,var(--accent,#e3c77a) 40% 60%,transparent 60%) center/9px 9px no-repeat}.cx-tw{overflow-x:auto;margin:.5em 0 .8em}.cx-tab{width:100%;border-collapse:collapse;font-size:.95em}.cx-tab th,.cx-tab td{padding:.42em .6em;text-align:left;border-bottom:1px solid var(--line,rgba(255,255,255,.12));vertical-align:top}.cx-tab th{font-size:.86em;color:var(--accent,#e3c77a);font-weight:700;border-bottom-color:color-mix(in srgb,var(--accent,#e3c77a) 45%,transparent)}.cx-tab tr:last-child td{border-bottom:0}.cx-lst td:nth-child(2){white-space:nowrap;color:var(--accent,#e3c77a);font-weight:600}.cx-lst td:first-child{font-weight:600}.cx-lb{color:var(--accent,#e3c77a)}.cx-meta{display:flex;flex-wrap:wrap;gap:8px;margin:.4em 0 1em;padding:0}.cx-meta div{padding:.4em .75em;border-radius:9px;border:1px solid var(--line,rgba(255,255,255,.14));background:rgba(127,127,127,.07)}.cx-meta dt{font-size:.8em;opacity:.72;margin:0}.cx-meta dd{margin:.1em 0 0;font-weight:600}.cx-st{display:inline-flex;align-items:center;gap:6px}.cx-st::before{content:\'\';width:8px;height:8px;border-radius:50%;background:var(--accent,#e3c77a)}.cx-st-conclusa::before{background:#86d394}.cx-st-fallita::before{background:#e2786b}.cx-st-aperta::before{background:#e8c76a;box-shadow:0 0 6px #e8c76a}.cx-fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:1em 0}.cx-f{padding:.75em .95em .5em;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.14));background:linear-gradient(180deg,color-mix(in srgb,var(--accent,#e3c77a) 6%,transparent),transparent 70px);min-width:0}.cx-f>h4{margin:0 0 .45em;font:700 1.02em/1.2 var(--display,"Alegreya SC",Georgia,serif);letter-spacing:.02em;color:var(--accent,#e3c77a);display:flex;align-items:center;gap:8px}.cx-f>h4::before{content:\'\';width:6px;height:6px;transform:rotate(45deg);background:var(--accent,#e3c77a);flex:none}.cx-f>p:first-of-type{margin-top:0}.cx-f.cx-f-offre{grid-column:1/-1}';
 export const sentences=t=>(String(t||'').match(/[^.!?…\n]+[.!?…]*["»”)]*/g)||[]).map(x=>x.trim()).filter(x=>x.length>2);
 export const hits=(re,t)=>{if(!re)return false;re.lastIndex=0;return re.test(t)};
 export function mentions(e,ses){const re=index([e]).re,out=[];if(!re)return out;
   ses.forEach(s=>sentences(s.riassunto).forEach(q=>{if(hits(re,q))out.push({s,q})}));return out}
-export const paras=(t,f)=>String(t||'').trim().split(/\n\s*\n/).filter(p=>p.trim()).map(p=>'<p>'+f(p.trim()).replace(/\n/g,'<br>')+'</p>').join('');
+// ---- i template: ogni categoria ha i suoi riquadri. [chiave, titolo, suggerimento, tipo ('line' = un dato breve in testa, 'tab' = listino), colonne]
+export const TPL={
+  attivita:{sel:['tp','Tipo',['Negozio','Locanda','Bottega','Servizi','Altro']],f:[
+    ['offre','Cosa offre','una riga per voce: Oggetto | prezzo | note','tab',['Oggetto','Prezzo','Note']],
+    ['rari','Oggetti particolari o rari','quello che non è in vetrina, e a che prezzo'],
+    ['gest','Chi la gestisce','[[Nome]] e due parole su di lui','line'],
+    ['dove','Dove e quando','indirizzo, orari, come ci si arriva'],
+    ['voci','Voci e dicerie','cosa si dice in giro di questo posto']]},
+  personaggi:{f:[['ruolo','Ruolo','chi è e cosa fa, in una riga','line'],['asp','Aspetto','come si presenta'],['tratti','Carattere e tratti','modi di fare, come parla'],
+    ['legami','Legami','- [[Nome]]: che rapporto'],['inv','Cosa porta con sé',''],['vuole','Cosa vuole','']]},
+  missioni:{sel:['ss','Stato',['Aperta','Conclusa','Fallita']],f:[['comm','Committente','[[Nome]] di chi l’ha affidata','line'],['ric','Ricompensa','','line'],
+    ['obj','Obiettivo','cosa c’è da fare'],['tappe','Indizi e tappe','- una tappa per riga'],['esito','Esito','come è andata a finire']]},
+  luoghi:{f:[['atm','Atmosfera','cosa si vede, si sente, si annusa'],['chi','Chi ci si trova',''],['punti','Cosa c’è da vedere',''],['peric','Pericoli','']]},
+  mostri:{f:[['asp','Aspetto',''],['comp','Comportamento',''],['deb','Punti deboli',''],['dove','Dove si trova','']]},
+  fazioni:{f:[['scopo','Scopo',''],['capi','Chi la guida','','line'],['membri','Membri noti',''],['rapp','Alleati e nemici',''],['simb','Simboli e segni','']]},
+  oggetti:{f:[['chi','Chi lo possiede','','line'],['asp','Aspetto',''],['prop','Proprietà',''],['orig','Provenienza','']]}};
+const has=v=>String(v==null?'':v).trim()!=='';
+// le categorie che si possono mettere sulla mappa
+export const MAPC=new Set(['luoghi','attivita','missioni','personaggi','fazioni','mostri','oggetti','fede']);
+export const kindIcon=e=>e&&e.c==='attivita'&&e.tp&&IP[String(e.tp).toLowerCase()]?String(e.tp).toLowerCase():e&&CN[e.c]?e.c:'altro';
+// la voce come la leggono tutti: i dati in testa, la descrizione, poi un riquadro per ogni parte del template
+export function entryHTML(e,f){f=f||esc;const T=TPL[e.c],F=e.f||{},meta=[];let h='';
+  if(T&&T.sel&&has(e[T.sel[0]]))meta.push([T.sel[1],'<span class="cx-st cx-st-'+esc(norm(e[T.sel[0]]))+'">'+esc(e[T.sel[0]])+'</span>']);
+  if(T)T.f.filter(x=>x[3]==='line'&&has(F[x[0]])).forEach(x=>meta.push([x[1],f(String(F[x[0]]).trim())]));
+  if(meta.length)h+='<dl class="cx-meta">'+meta.map(m=>'<div><dt>'+esc(m[0])+'</dt><dd>'+m[1]+'</dd></div>').join('')+'</dl>';
+  if(has(e.x))h+='<div class="cx-desc">'+paras(e.x,f)+'</div>';
+  const bx=T?T.f.filter(x=>x[3]!=='line'&&has(F[x[0]])):[];
+  if(bx.length)h+='<div class="cx-fs">'+bx.map(x=>'<div class="cx-f cx-f-'+x[0]+'"><h4>'+esc(x[1])+'</h4>'+paras(F[x[0]],f,x[3]==='tab'?{tab:1,cols:x[4]}:null)+'</div>').join('')+'</div>';
+  return h}
+export const hasBody=e=>has(e.x)||Object.values(e.f||{}).some(has);
+export const fieldText=e=>[e.x].concat(Object.values(e.f||{})).filter(has).join('\n');
+// due righe per la scheda della mappa
+export function summary(e){const T=TPL[e.c],F=e.f||{},out=[];
+  if(T&&T.sel&&has(e[T.sel[0]]))out.push([T.sel[1],String(e[T.sel[0]])]);
+  if(T)T.f.filter(x=>x[3]==='line'&&has(F[x[0]])).forEach(x=>out.push([x[1],plain(String(F[x[0]]).split('\n')[0]).trim()]));
+  if(e.c==='attivita'&&has(F.offre)){const it=String(F.offre).split('\n').map(l=>plain(l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').split('|')[0]).trim()).filter(Boolean);
+    if(it.length)out.push(['Offre',it.slice(0,4).join(', ')+(it.length>4?' e altro':'')])}
+  const src=has(e.x)?e.x:T?(T.f.filter(x=>x[3]!=='line').map(x=>F[x[0]]).find(v=>has(v)&&!/\|/.test(v))||''):'';
+  return {facts:out,txt:first(String(src).replace(/^\s*(?:#{1,6}|>+!?|[-*•]|\d+[.)])\s*/gm,''))}}
+// ---- la struttura del testo, la stessa ovunque (voci, appunti, cronache, messaggi):
+// ## Titolo · - elenco (rientro di due spazi per i sottopunti) · 1. elenco numerato · > riquadro · >! riquadro rosso
+// >> Titolo di una sezione a scomparsa … << · righe con « | » una tabella · --- un separatore · «Etichetta: valore» mette l'etichetta in grassetto
+const LI=/^(\s*)(?:[-*•–·▪◦]|(\d+)[.)])\s+(.*)$/,TBL=s=>/^\s*\|.*\|\s*$/.test(s)||/\S\s+\|\s+\S/.test(s),SEP=/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/,HR=/^\s*(?:-{3,}|\*{3,}|(?:\*\s){2,}\*|—{2,})\s*$/;
+const LABEL=/^([\p{Lu}][\p{L}'’ ]{1,28}):\s+(?=\S)/u;
+function lab(x,f){const m=x.match(LABEL);if(m&&m[1].split(' ').length<=4)return '<b class="cx-lb">'+esc(m[1])+':</b> '+f(x.slice(m[0].length));return f(x)}
+const cells=s=>s.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());
+export function paras(t,f,o){f=f||esc;o=o||{};const L=String(t||'').replace(/\r/g,'').replace(/\t/g,'  ').split('\n');let out='',i=0;
+  const start=s=>/^\s*#{1,6}\s+\S/.test(s)||/^\s*>/.test(s)||LI.test(s)||HR.test(s)||(o.tab?/\S/.test(s):TBL(s))||/^\s*<<\s*$/.test(s);
+  while(i<L.length){const s=L[i];
+    if(!s.trim()){i++;continue}
+    let m=s.match(/^\s*(#{1,6})\s+(.*)$/);if(m){out+='<h4 class="cx-h'+(m[1].length>2?' cx-h3':'')+'">'+f(m[2].replace(/\s*#+\s*$/,''))+'</h4>';i++;continue}
+    if(HR.test(s)&&!o.tab){out+='<hr class="cx-hr">';i++;continue}
+    if(/^\s*<<\s*$/.test(s)){i++;continue}
+    m=s.match(/^\s*>>\s*(.*)$/);if(m){const body=[];i++;while(i<L.length&&!/^\s*(?:>>|<<\s*$|#{1,2}\s)/.test(L[i]))body.push(L[i++]);if(i<L.length&&/^\s*<<\s*$/.test(L[i]))i++;
+      out+='<details class="cx-det"><summary>'+f(m[1]||'Altro')+'</summary><div>'+paras(body.join('\n'),f)+'</div></details>';continue}
+    if(/^\s*>/.test(s)){const body=[];let al=/^\s*>!/.test(s);while(i<L.length&&/^\s*>(?!>)/.test(L[i])){body.push(L[i].replace(/^\s*>!?\s?/,''));i++}
+      out+='<div class="cx-box'+(al?' al':'')+'">'+paras(body.join('\n'),f)+'</div>';continue}
+    if(LI.test(s)){const items=[];while(i<L.length&&(LI.test(L[i])||(L[i].trim()&&/^\s{2,}\S/.test(L[i])&&items.length&&!start(L[i].trim())))){
+        const mm=L[i].match(LI);if(mm)items.push({d:mm[1].length,n:!!mm[2],x:mm[3]});else items[items.length-1].x+='\n'+L[i].trim();i++}
+      out+=list(items,f);continue}
+    if(o.tab||TBL(s)){const rows=[];let head=false;while(i<L.length&&L[i].trim()&&(o.tab||TBL(L[i])||SEP.test(L[i]))){if(SEP.test(L[i])){if(rows.length===1)head=true}else rows.push(cells(o.tab?L[i].replace(/^\s*(?:[-*•–·]|\d+[.)])\s+/,''):L[i]));i++}
+      if(rows.length){const n=Math.max(...rows.map(r=>r.length)),cols=o.cols||[];
+        out+='<div class="cx-tw"><table class="cx-tab'+(o.tab?' cx-lst':'')+'">'+(cols.length?'<thead><tr>'+cols.slice(0,Math.max(n,1)).map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead>':'')+
+          rows.map((r,k)=>{const tag=head&&k===0?'th':'td';while(r.length<n)r.push('');return (head&&k===0?'<thead>':'')+'<tr>'+r.map(c=>'<'+tag+'>'+f(c)+'</'+tag+'>').join('')+'</tr>'+(head&&k===0?'</thead>':'')}).join('')+'</table></div>'}
+      continue}
+    const para=[];while(i<L.length&&L[i].trim()&&!(para.length&&start(L[i]))){para.push(L[i].trim());i++;if(para.length===1&&start(para[0]))break}
+    out+='<p>'+para.map(x=>lab(x,f)).join('<br>')+'</p>'}
+  return out}
+function list(items,f){let h='',stack=[];
+  items.forEach(it=>{const tag=it.n?'ol':'ul';
+    while(stack.length&&it.d<stack[stack.length-1].d){h+='</li></'+stack.pop().tag+'>'}
+    let top=stack[stack.length-1];
+    if(top&&it.d===top.d&&top.tag!==tag){h+='</li></'+stack.pop().tag+'>';top=stack[stack.length-1];if(top&&it.d<=top.d)h+='</li>'}
+    if(!top||it.d>top.d){stack.push({d:it.d,tag});h+='<'+tag+' class="cx-l">'}else if(stack[stack.length-1].tag===tag&&h.slice(-5)!=='</li>')h+='</li>';
+    h+='<li>'+it.x.split('\n').map(x=>lab(x,f)).join('<br>')});
+  while(stack.length)h+='</li></'+stack.pop().tag+'>';return h}
 export const first=t=>{const s=sentences(plain(t))[0]||'';return s.length>110?s.slice(0,107).replace(/\s+\S*$/,'')+'…':s};
 export const sesName=s=>(s.titolo||('Sessione '+(s.n||''))).trim();
 // le voci citate in un testo, nell'ordine in cui compaiono
@@ -92,7 +172,53 @@ export function timeline(e,ses){const byId={};ses.forEach(s=>{byId[s.id]=s});con
 export const firstSes=(e,ses)=>timeline(e,ses).find(b=>b.key!=='_'&&b.n>0)||null;
 export const stamp=e=>Math.max(e.rv||0,...liveNotes(e).map(n=>n.c||0));
 
+// ---- incollare senza perdere la struttura: da Notion, Word, Google Docs, pagine web o testo semplice
+export function tidy(t){return String(t||'').replace(/\r\n?/g,'\n').replace(/ /g,' ').split('\n').map(l=>l.replace(/\s+$/,'')
+    .replace(/^(\s*)[•◦▪▫●○■□➢➤►▶·∙⁃–](?=\s|$)\s*/,'$1- ').replace(/^(\s*)(\d+)\)\s+/,'$1$2. ').replace(/^(\s*)\*\s+/,'$1- '))
+  .join('\n').replace(/\*\*\s*\*\*/g,'').replace(/\n{3,}/g,'\n\n').trim()}
+const BLK='P,DIV,H1,H2,H3,H4,H5,H6,UL,OL,LI,TABLE,BLOCKQUOTE,ASIDE,DETAILS,HR,PRE,SECTION,ARTICLE,HEADER,FOOTER,MAIN,FIGURE,FIGCAPTION,DL,DT,DD';
+const BSET=new Set(BLK.split(','));
+export function fromHTML(html){let doc;try{doc=new DOMParser().parseFromString(String(html||''),'text/html')}catch(x){return ''}
+  const B=doc&&doc.body;if(!B)return '';B.querySelectorAll('style,script,meta,title,link,svg,img,button').forEach(n=>n.remove());
+  const isB=el=>{const w=el.style&&el.style.fontWeight;if(el.tagName==='B'&&w==='normal')return false;return /^(B|STRONG)$/.test(el.tagName)||w==='bold'||+w>=600};
+  const isI=el=>/^(I|EM)$/.test(el.tagName)||(el.style&&el.style.fontStyle==='italic');
+  const wrap=(x,m)=>{const r=x.match(/^(\s*)([\s\S]*?)(\s*)$/);return r[2]&&!/\n/.test(r[2])&&r[2].indexOf(m)<0?r[1]+m+r[2]+m+r[3]:x};
+  const sq=t=>t.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').trim();
+  function inl(n){if(n.nodeType===3)return n.nodeValue.replace(/\s+/g,' ');if(n.nodeType!==1)return '';
+    if(n.tagName==='BR')return '\n';if(/^(UL|OL|TABLE)$/.test(n.tagName))return '';
+    let x=[...n.childNodes].map(inl).join('');if(!x.trim())return x;
+    if(isB(n))x=wrap(x,'**');else if(isI(n))x=wrap(x,'_');return x}
+  const hasBlk=el=>!!el.querySelector(BLK);
+  function conv(root){const out=[];let buf='';
+    const flush=(gap)=>{const t=sq(buf);buf='';if(t)out.push(t);if(gap)out.push('')};
+    function list(el,d){[...el.children].filter(c=>c.tagName==='LI').forEach((li,k)=>{const cl=li.cloneNode(true);const subs=[...li.children].filter(c=>c.tagName==='UL'||c.tagName==='OL');
+        [...cl.children].filter(c=>c.tagName==='UL'||c.tagName==='OL').forEach(c=>c.remove());
+        const tx=sq([...cl.childNodes].map(c=>c.nodeType===1&&BSET.has(c.tagName)?inl(c)+' ':inl(c)).join('')).replace(/\n+/g,' ');
+        if(tx)out.push('  '.repeat(d)+(el.tagName==='OL'?(k+1)+'. ':'- ')+tx);subs.forEach(c=>list(c,d+1))})}
+    function walk(el){for(const c of el.childNodes){
+      if(c.nodeType!==1){buf+=inl(c);continue}const tg=c.tagName;
+      if(!BSET.has(tg)){if(hasBlk(c)){flush();walk(c);flush()}else buf+=inl(c);continue}
+      flush();
+      if(/^H[1-3]$/.test(tg)){const t=sq(inl(c)).replace(/\*\*/g,'');if(t){out.push('');out.push('## '+t.replace(/\n/g,' '));out.push('')}continue}
+      if(/^H[4-6]$/.test(tg)){const t=sq(inl(c)).replace(/\*\*/g,'');if(t){out.push('');out.push('### '+t.replace(/\n/g,' '));out.push('')}continue}
+      if(tg==='UL'||tg==='OL'){list(c,0);out.push('');continue}
+      if(tg==='TABLE'){const rows=[...c.querySelectorAll('tr')].filter(r=>r.closest('table')===c);rows.forEach((r,k)=>{const cs=[...r.children].filter(x=>/^T[DH]$/.test(x.tagName));
+          out.push('| '+cs.map(x=>sq(inl(x)).replace(/\n+/g,' ').replace(/\|/g,'/')).join(' | ')+' |');if(k===0&&cs.some(x=>x.tagName==='TH'))out.push('|'+cs.map(()=>'---').join('|')+'|')});out.push('');continue}
+      if(tg==='BLOCKQUOTE'||tg==='ASIDE'){const sub=conv(c);if(sub){out.push('');sub.split('\n').forEach(l=>out.push(l.trim()?'> '+l:'>'));out.push('')}continue}
+      if(tg==='DETAILS'){const sm=[...c.children].find(x=>x.tagName==='SUMMARY'),t=sm?sq(inl(sm)).replace(/\*\*/g,''):'Altro';const cl=c.cloneNode(true);const s2=[...cl.children].find(x=>x.tagName==='SUMMARY');if(s2)s2.remove();
+        out.push('');out.push('>> '+(t||'Altro'));const sub=conv(cl);if(sub)out.push(sub);out.push('<<');out.push('');continue}
+      if(tg==='HR'){out.push('');out.push('---');out.push('');continue}
+      if(tg==='PRE'){out.push(c.textContent.replace(/\s+$/,''));out.push('');continue}
+      if(hasBlk(c)){walk(c);flush();continue}
+      buf=inl(c);flush(tg==='P'||tg==='DD')}
+      flush()}
+    walk(root);return out.join('\n')}
+  return tidy(conv(B))}
+
 // ---------------------------------------------------------------- la pagina del Codex per il master
+const FMT=[['h','Titolo','Titolo di sezione: ## all’inizio della riga'],['ul','Elenco','Elenco puntato: - all’inizio della riga'],['ol','1. 2. 3.','Elenco numerato'],['b','<b>G</b>','Grassetto: **testo**'],
+  ['box','Riquadro','Riquadro in evidenza: > all’inizio della riga'],['al','Avviso','Riquadro rosso: >! all’inizio della riga'],['det','A scomparsa','Sezione che si apre con un tocco: >> Titolo … <<'],
+  ['tab','Tabella','Tabella: colonne separate da |'],['hr','Separatore','Una riga ornata: ---'],['cx','[[Voce]]','Collegamento a una voce del Codex']];
 export function master({F,db,table,getKey,onKey,root}){
   const $=s=>root.querySelector(s);
   const D=(...p)=>F.doc(db,'tavoli',table,...p),Cl=(...p)=>F.collection(db,'tavoli',table,...p);
@@ -158,6 +284,13 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
 .cxe .fl input,.cxe select{font:inherit;font-size:15.5px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.12);border-radius:8px;padding:9px 11px;width:100%}
 .cxe .fl input:focus,.cxe select:focus{outline:none;border-color:#e3c77a}
 .cxe .fl textarea{min-height:200px}
+.cxe .cxtpl textarea{min-height:74px}.cxtpl{display:flex;flex-direction:column;gap:12px}.cxtpl:empty{display:none}
+.cxtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.cxtl:empty{display:none}
+.cxfb>span{color:#e3c77a}
+.cxfmt{position:sticky;top:-14px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 -18px;padding:8px 18px;background:linear-gradient(180deg,var(--m-s1,#12161b) 80%,transparent);border-bottom:1px solid rgba(var(--m-lr,255,255,255),.08)}
+.cxfmt button{font:inherit;font-size:13px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:7px;padding:5px 9px;cursor:pointer}
+.cxfmt button:hover,.cxfmt button:focus-visible{border-color:#e3c77a;outline:none}
+.cxft-t{font-size:12.5px;color:var(--muted);margin-right:4px;min-width:84px}.cxft-t::before{content:'Formatta: '}
 .cxim{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cxim .pv:empty{display:none}.cxim img{max-height:150px;max-width:100%;border-radius:8px;display:block}
 .cxim .pv{flex-basis:100%}
 .cxpv{border-top:1px solid rgba(var(--m-lr,255,255,255),.09);padding-top:12px}
@@ -200,12 +333,46 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     '<div class="cxe0" id="cxe0">Scegli una voce dall’elenco, oppure creane una nuova.</div>'+
     '<div class="cxe" id="cxe" hidden><div class="cxtop"><input class="tt" aria-label="Titolo" placeholder="Titolo della voce" autocomplete="off"><span class="pl"></span><button class="bt cxsv" type="button"></button></div>'+
     '<div class="cxrw3"><label class="fl"><span>Categoria</span><select class="ca">'+opts+'</select></label><label class="fl"><span>Gruppo<small>per esempio «Dorea»</small></span><input class="gr" list="cxgl" autocomplete="off"></label><label class="fl"><span>Altri nomi<small>separati da virgole</small></span><input class="al" autocomplete="off"></label></div><datalist id="cxgl"></datalist>'+
-    '<label class="fl"><span>Descrizione<small>cosa si sa in generale</small></span><textarea class="tx" placeholder="Cosa si sa, cosa si dice in giro"></textarea></label><div class="cxscr"></div>'+
+    '<div class="cxfmt" role="toolbar" aria-label="Formattazione del testo"><span class="cxft-t">Descrizione</span>'+FMT.map(b=>'<button type="button" data-fmt="'+b[0]+'" title="'+esc(b[2])+'">'+b[1]+'</button>').join('')+'</div>'+
+    '<label class="fl"><span>Descrizione<small>cosa si sa in generale</small></span><textarea class="tx" placeholder="Cosa si sa, cosa si dice in giro"></textarea></label><div class="cxtpl"></div><div class="cxscr"></div>'+
     '<div class="fl ntw"><span>Appunti per sessione<small>il diario della voce: un appunto ogni volta che la si ritrova</small></span><div class="nts"></div><button class="bt ntadd" type="button">Aggiungi un appunto</button></div>'+
     '<div class="fl"><span>Immagine<small>facoltativa</small></span><div class="cxim"><span class="pv"></span><label class="bt" style="cursor:pointer">Scegli<input type="file" accept="image/*" class="fi" hidden></label><button class="bt ghost rmi" type="button">Togli</button></div><div class="cxsimg"></div></div>'+
     '<div class="cxpv"><h3>Come la leggono i giocatori</h3><div class="pvt"></div><div class="pvc"></div></div>'+
     '<div class="cxft"><span class="sv"></span><button class="bt cxshow" type="button">Mostra al tavolo</button><button class="bt cxmap" type="button" hidden>Sulla mappa</button><button class="bt cxzoom" type="button" hidden>A schermo intero</button><button class="bt cxdel" type="button">Elimina</button></div></div></div>';
   const ED=$('#cxe');
+  // ---- i riquadri del template della categoria
+  let lastTA=null;
+  function renderTpl(e,force){const box=ED.querySelector('.cxtpl'),c=CN[e.c]?e.c:'altro',T=TPL[c],key=sel+':'+c,ae=document.activeElement,fresh=force||box.dataset.k!==key;
+    if(fresh){box.dataset.k=key;
+      if(!T){box.innerHTML='';return}
+      const ln=T.f.filter(x=>x[3]==='line'),bx=T.f.filter(x=>x[3]!=='line');
+      let h='<div class="cxtl">'+(T.sel?'<label class="fl"><span>'+esc(T.sel[1])+'</span><select class="fsel" data-k="'+T.sel[0]+'"><option value="">—</option>'+T.sel[2].map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label>':'')+
+        ln.map(x=>'<label class="fl"><span>'+esc(x[1])+'</span><input class="fx" data-k="'+x[0]+'" data-l="'+esc(x[1])+'" placeholder="'+esc(x[2]||'')+'" autocomplete="off"></label>').join('')+'</div>';
+      h+=bx.map(x=>'<label class="fl cxfb"><span>'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</span><textarea class="fx" data-k="'+x[0]+'" data-l="'+esc(x[1])+'"'+(x[3]==='tab'?' data-tab="1"':'')+' placeholder="'+esc(x[3]==='tab'?'Spada lunga | 15 mo | ben bilanciata':'')+'"></textarea></label>').join('');
+      box.innerHTML=h}
+    if(!T)return;const F=e.f||{};
+    box.querySelectorAll('.fx').forEach(el=>{const v=F[el.dataset.k]||'';if(fresh||(el!==ae&&!dirty&&el.value!==v))el.value=v;if(el.tagName==='TEXTAREA')growF(el)});
+    const fs=box.querySelector('.fsel');if(fs&&(fresh||(fs!==ae&&!dirty)))fs.value=e[fs.dataset.k]||''}
+  function growF(t){t.style.height='auto';t.style.height=Math.max(74,t.scrollHeight+2)+'px'}
+  // la barra agisce sul campo dove si sta scrivendo
+  function fmt(a){const t=lastTA&&ED.contains(lastTA)?lastTA:ED.querySelector('.tx');if(!t)return;const v=t.value,s0=t.selectionStart,s1=t.selectionEnd;
+    const ls=v.lastIndexOf('\n',s0-1)+1,le=(x=>x<0?v.length:x)(v.indexOf('\n',Math.max(s1-(s1>s0&&v[s1-1]==='\n'?1:0),s0))),sel=v.slice(s0,s1),lines=v.slice(ls,le);
+    const pre=(p,num)=>{let k=0;const out=lines.split('\n').map(l=>{if(!l.trim())return l;k++;return (num?k+'. ':p)+l.replace(/^\s*(?:#{1,6}\s+|>+!?\s?|[-*•]\s+|\d+[.)]\s+)/,'')}).join('\n');t.setRangeText(out,ls,le,'select')};
+    if(a==='h')pre('## ');else if(a==='ul')pre('- ');else if(a==='ol')pre('',1);else if(a==='box')pre('> ');else if(a==='al')pre('>! ');
+    else if(a==='b'){t.setRangeText('**'+(sel||'testo')+'**',s0,s1,'select')}
+    else if(a==='cx'){t.setRangeText('[['+(sel||'Nome della voce')+']]',s0,s1,'select')}
+    else if(a==='det'){const body=sel||'Il testo che resta chiuso finché non lo si apre';t.setRangeText((s0>0&&v[s0-1]!=='\n'?'\n':'')+'>> Titolo della sezione\n'+body+'\n<<\n',s0,s1,'select')}
+    else if(a==='tab'){t.setRangeText((s0>0&&v[s0-1]!=='\n'?'\n':'')+'| Colonna | Colonna |\n|---|---|\n|  |  |\n',s0,s1,'end')}
+    else if(a==='hr'){t.setRangeText((s0>0&&v[s0-1]!=='\n'?'\n':'')+'---\n',s0,s1,'end')}
+    t.focus();t.dispatchEvent(new Event('input',{bubbles:true}))}
+  ED.addEventListener('focusin',e=>{const t=e.target;if(t.tagName==='TEXTAREA'&&ED.contains(t)){lastTA=t;const l=t.classList.contains('tx')?'Descrizione':t.classList.contains('nx')?'Appunto':t.dataset.l||'';ED.querySelector('.cxft-t').textContent=l}});
+  ED.addEventListener('mousedown',e=>{if(e.target.closest('[data-fmt]'))e.preventDefault()});
+  ED.addEventListener('click',e=>{const b=e.target.closest('[data-fmt]');if(b)fmt(b.dataset.fmt)});
+  // incollare: titoli, elenchi, grassetti e tabelle restano
+  ED.addEventListener('paste',e=>{const t=e.target;if(t.tagName!=='TEXTAREA'||!e.clipboardData)return;
+    const html=e.clipboardData.getData('text/html'),txt=e.clipboardData.getData('text/plain');let out=html?fromHTML(html):'';if(!out.trim())out=tidy(txt);
+    if(t.dataset.tab)out=out.split('\n').filter(l=>l.trim()&&!/^\s*\|?\s*:?-{3,}/.test(l)).map(l=>l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').replace(/^\s*\|\s*/,'').replace(/\s*\|\s*$/,'').replace(/\s+[–—-]\s+(?=\d)/,' | ')).join('\n');
+    if(!out||out===txt)return;e.preventDefault();t.setRangeText(out,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}))});
 
   function items(){const m=new Map();
     Object.keys(pub).forEach(id=>m.set(id,{id,e:pub[id],st:'pub'}));
@@ -213,7 +380,9 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
       seeds.forEach(s=>{if(!m.has(s.id)&&!via.has(s.id))m.set(s.id,{id:s.id,e:s,st:'seed'})})}
     return m}
   const cleanN=a=>(Array.isArray(a)?a:[]).filter(n=>n&&n.k).map(n=>{const r={k:String(n.k),s:n.s||'',x:String(n.x||''),at:n.at||Date.now()};if(n.sn)r.sn=n.sn;if(n.c)r.c=n.c;return r});
-  const clean=o=>{const r={};['t','c','g','al','x','img','rv','nt','mp'].forEach(k=>{if(o[k]!==undefined&&o[k]!==null&&o[k]!=='')r[k]=o[k]});r.al=r.al||[];r.x=r.x||'';r.t=r.t||'';r.nt=cleanN(r.nt);if(!r.nt.length)delete r.nt;r.c=CN[r.c]?r.c:'altro';r.at=Date.now();return r};
+  const cleanF=f=>{const r={};if(f&&typeof f==='object')Object.keys(f).forEach(k=>{if(/^[a-z]{1,12}$/.test(k)&&typeof f[k]==='string'&&f[k].trim())r[k]=f[k].slice(0,20000)});return r};
+  const clean=o=>{const r={};['t','c','g','al','x','img','rv','nt','mp','f','tp','ss'].forEach(k=>{if(o[k]!==undefined&&o[k]!==null&&o[k]!=='')r[k]=o[k]});
+    if(r.f){r.f=cleanF(r.f);if(!Object.keys(r.f).length)delete r.f}['tp','ss'].forEach(k=>{if(r[k]!=null&&typeof r[k]!=='string')delete r[k]});r.al=r.al||[];r.x=r.x||'';r.t=r.t||'';r.nt=cleanN(r.nt);if(!r.nt.length)delete r.nt;r.c=CN[r.c]?r.c:'altro';r.at=Date.now();return r};
   const pubSes=()=>ses.filter(s=>(s.riassunto||'').trim()).sort((a,b)=>(a.n||0)-(b.n||0));
   const asE=it=>Object.assign({},it.e,{id:it.id});
   const pubIx=()=>index(Object.keys(pub).map(id=>Object.assign({},pub[id],{id})));
@@ -296,7 +465,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   function byTitleE(a,b){return String(a.e.t||'').localeCompare(String(b.e.t||''),'it')}
   function preview(){const it=items().get(sel);if(!it)return;
     const e=Object.assign(collect(it),{id:sel}),ix=pubIx();
-    const ax=index([...items().values()].map(asE));ED.querySelector('.pvt').innerHTML=paras(e.x,p=>rich(p,ix,{skip:sel,all:ax}));
+    const ax=index([...items().values()].map(asE));ED.querySelector('.pvt').innerHTML=entryHTML(e,p=>rich(p,ix,{skip:sel,all:ax}));
     const tl=timeline(e,it.st==='pub'?ses:ses.map(x=>Object.assign({},x,{riassunto:''}))),back=Object.keys(pub).filter(id=>id!==sel&&hits(index([e]).re,pub[id].x)).map(id=>pub[id]);
     ED.querySelector('.pvc').innerHTML=(tl.length?'<h3>Diario della voce</h3>'+tl.map(b=>{const sl=b.s?esc(sesName(b.s)):b.key==='_'?'Altri appunti':'Sessione '+esc(b.n||''),w=b.s?sesWhen(b.s):'';
         return '<div class="tlb"><div class="tlh"><b>'+sl+'</b>'+(w?'<span>'+esc(w)+'</span>':'')+'</div>'+b.notes.map(n=>'<div class="tln">'+paras(n.x,p=>rich(p,ix,{skip:sel,all:ax}))+'</div>').join('')+
@@ -330,7 +499,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     const e=it.e,k=getKey(),ae=document.activeElement;
     const set=(s,v)=>{const el=ED.querySelector(s);if(ae!==el&&!dirty&&el.value!==v)el.value=v};
     set('.tt',e.t||'');set('.ca',CN[e.c]?e.c:'altro');set('.gr',e.g||'');set('.al',(e.al||[]).join(', '));
-    const tx=ED.querySelector('.tx');if(ae!==tx&&!dirty&&tx.value!==(e.x||'')){tx.value=e.x||''}growT(tx);fillNotes(e);
+    const tx=ED.querySelector('.tx');if(ae!==tx&&!dirty&&tx.value!==(e.x||'')){tx.value=e.x||''}growT(tx);renderTpl(e);fillNotes(e);
     ED.querySelector('.ntadd').disabled=it.st!=='pub'&&!k;
     const pl=ED.querySelector('.pl');pl.className='pl'+(it.st==='pub'?' pub':'');pl.textContent=it.st==='pub'?'svelata':it.st==='seed'?'bozza di partenza':'bozza';
     const sv=ED.querySelector('.cxsv');sv.textContent=it.st==='pub'?'Nascondi':'Svela ai giocatori';sv.className='bt cxsv'+(it.st==='pub'?'':' gold');sv.disabled=it.st==='pub'&&!k;sv.title=sv.disabled?'Serve la parola del master':'';
@@ -339,7 +508,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     const pv=ED.querySelector('.pv');if(e.img&&/^data:image\//.test(e.img)){const im=pv.querySelector('img');if(!im||im.src!==e.img){pv.innerHTML='<img alt="">';pv.querySelector('img').src=e.img}}else pv.innerHTML='';
     ED.querySelector('.rmi').hidden=!e.img;
     const d=ED.querySelector('.cxdel');if(!d.classList.contains('armed'))d.textContent='Elimina';
-    const mb=ED.querySelector('.cxmap');if(mb){mb.hidden=!(it.e.c==='luoghi'||it.e.c==='attivita');mb.textContent=Array.isArray(it.e.mp)?'Sulla mappa':'Mettilo sulla mappa'}
+    const mb=ED.querySelector('.cxmap');if(mb){mb.hidden=!(MAPC.has(it.e.c)||Array.isArray(it.e.mp));mb.textContent=Array.isArray(it.e.mp)?'Sulla mappa':'Mettilo sulla mappa'}
     const sh=ED.querySelector('.cxshow');if(sh){const face=it.e.c==='personaggi'||it.e.c==='mostri';sh.hidden=!window.__scena;sh.textContent=face?'Mostra il volto al tavolo':'Mostra la scena al tavolo';sh.title=it.e.img?'':'Senza immagine si vede solo il nome'}
     const zb=ED.querySelector('.cxzoom');if(zb)zb.hidden=!(window.__scena&&it.e.img&&(it.e.c==='personaggi'||it.e.c==='mostri'));
     preview()}
@@ -353,6 +522,8 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     if(!k)return Promise.reject(new Error('parola'));drafts[it.id]=o;return F.setDoc(D('quaderni',k,'codex',it.id),o)}
   function collect(it){return clean(Object.assign({},it.e,{t:ED.querySelector('.tt').value.trim(),c:ED.querySelector('.ca').value,g:ED.querySelector('.gr').value.trim(),
     al:ED.querySelector('.al').value.split(',').map(s=>s.trim()).filter(Boolean),x:ED.querySelector('.tx').value,
+    f:(()=>{const f=Object.assign({},it.e.f||{});ED.querySelectorAll('.cxtpl .fx').forEach(el=>{if(el.value.trim())f[el.dataset.k]=el.value;else delete f[el.dataset.k]});return f})(),
+    ...(()=>{const fs=ED.querySelector('.cxtpl .fsel'),o={};if(fs)o[fs.dataset.k]=fs.value||null;return o})(),
     nt:[...ED.querySelectorAll('.nts .nt')].map(el=>{const k=el.dataset.k,old=(it.e.nt||[]).find(n=>n.k===k)||{},sid=el.querySelector('.ns').value,x=el.querySelector('.nx').value,sx=ses.find(z=>z.id===sid);
       const n={k,s:sid,x,at:old.x===x&&old.s===sid?(old.at||Date.now()):Date.now()};if(sx)n.sn=sx.n;else if(old.sn&&old.s===sid)n.sn=old.sn;if(old.c)n.c=old.c;else if(x.trim())n.c=Date.now();return n})}))}
   function doSave(id){timer=0;const it=items().get(id);if(!it||id!==sel)return;
@@ -371,7 +542,8 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   window.__cxDraft=o=>{const k=getKey();if(!k)return null;const id='v'+rid(),d=clean(Object.assign({al:[],x:''},o));touch(id);drafts[id]=d;F.setDoc(D('quaderni',k,'codex',id),d).catch(()=>{});render();return id};
   window.__cxFind=t=>{const id=lookup(index([...items().values()].map(asE)),t);return id||null};
   // dalla registrazione: l'elenco delle voci e un appunto nuovo nel diario di una voce
-  window.__cxAll=()=>[...items().values()].map(it=>({id:it.id,t:it.e.t||'',al:it.e.al||[],c:it.e.c,st:it.st,g:it.e.g||'',img:it.e.img||'',x:it.e.x||'',mp:Array.isArray(it.e.mp)?it.e.mp:null,rv:it.e.rv||0}));
+  window.__cxAll=()=>[...items().values()].map(it=>({id:it.id,t:it.e.t||'',al:it.e.al||[],c:it.e.c,st:it.st,g:it.e.g||'',img:it.e.img||'',x:it.e.x||'',f:it.e.f||null,tp:it.e.tp||'',ss:it.e.ss||'',mp:Array.isArray(it.e.mp)?it.e.mp:null,rv:it.e.rv||0}));
+  window.__cxOpen=id=>{if(!items().has(id))return;sel=null;select(id)};
   // la posizione sulla mappa (mappa.js): sta nella voce, così una bozza resta del master finché non la sveli
   window.__cxPin=(id,mp)=>{const it=items().get(id);if(!it)return;const o=Object.assign({},it.e);if(mp)o.mp=mp;else delete o.mp;write(it,clean(o)).then(render).catch(()=>{});render()};
   window.__cxNote=(id,sid,x)=>{const it=items().get(id);if(!it)return Promise.reject(new Error('voce'));if(sel===id)flush();
@@ -388,9 +560,10 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   root.addEventListener('input',e=>{const t=e.target;
     if(t.id==='cxq'){q=t.value.trim();const all=[...items().values()];renderSide(all);renderList(all);return}
     if(!ED.contains(t)||t.type==='file'||!sel)return;
-    if(t.tagName==='TEXTAREA')(t.classList.contains('nx')?growN:growT)(t);dirty=1;save();preview()});
+    if(t.tagName==='TEXTAREA')(t.classList.contains('nx')?growN:t.classList.contains('fx')?growF:growT)(t);dirty=1;save();preview()});
   root.addEventListener('change',async e=>{const t=e.target;if(!ED.contains(t)||!sel)return;const id=sel;
-    if(t.classList.contains('ca')){dirty=1;if(cat&&!q)cat=t.value;flush();save();return}
+    if(t.classList.contains('ca')){dirty=1;if(cat&&!q)cat=t.value;const it=items().get(id);if(it)renderTpl(Object.assign({},collect(it),{c:t.value}),true);flush();save();preview();return}
+    if(t.classList.contains('fsel')){dirty=1;save();preview();return}
     if(t.classList.contains('fi')&&t.files[0]){const it=items().get(id);if(!it)return;try{const img=await shrink(t.files[0]);t.value='';flush();
       write(it,clean(Object.assign({},it.e,{img}))).then(()=>{mark('salvato');render()}).catch(()=>mark('non salvato'));render()}catch(x){mark('immagine non valida')}}});
   root.addEventListener('click',async e=>{const t=e.target,k=getKey();

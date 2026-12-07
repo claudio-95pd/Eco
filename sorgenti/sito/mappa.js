@@ -3,8 +3,16 @@
 // La posizione di un luogo sta nella sua voce del Codex (mp:[x,y], da 0 a 1): finché la voce è una bozza la conosce solo il master.
 // Il gruppo sta dove l'ha messo il master, oppure nell'ultimo luogo mostrato al tavolo, se è sulla mappa.
 // tavoli/{t}/stato/mappa {on,at}: la mappa sullo schermo del tavolo.
+import {CN,icon,summary,kindIcon,MAPC} from './codex.js';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const PLACE=c=>c==='luoghi'||c==='attivita';
+// da posizionare: luoghi, attività e missioni; sulla mappa può stare qualunque voce che il master vi abbia messo
+export const PLACE=c=>c==='luoghi'||c==='attivita'||c==='missioni';
+export const ONMAP=e=>!!e&&Array.isArray(e.mp)&&(MAPC.has(e.c)||PLACE(e.c));
+// un colore per categoria: si riconoscono a colpo d'occhio
+export const KC={luoghi:'#e3c77a',attivita:'#eaa25c',missioni:'#e3604f',personaggi:'#b99ae8',fazioni:'#80a9e6',mostri:'#a9c06c',oggetti:'#7fcbd2',fede:'#f2e4b4',altro:'#c9c2b4'};
+export const KN={luoghi:'Luoghi',attivita:'Negozi e attività',missioni:'Missioni',personaggi:'Personaggi',fazioni:'Fazioni',mostri:'Creature',oggetti:'Oggetti',fede:'Fede',altro:'Altro'};
+const kc=c=>KC[c]?c:'altro';
+export const pinOf=(e,x)=>Object.assign({id:e.id,t:e.t||'Senza titolo',mp:e.mp,c:kc(e.c),k:kindIcon(e),ss:String(e.ss||'').toLowerCase()},x||{});
 const pc=v=>(Math.max(0,Math.min(1,+v||0))*100).toFixed(2)+'%';
 const SHIELD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.4 7.5 10 4.4-1.6 7.5-5.4 7.5-10V5.4z" fill="currentColor"/><path d="M12 6.2v12.1M7.8 9.6h8.4" stroke="rgba(0,0,0,.55)" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
 
@@ -20,13 +28,33 @@ export const MAP_CSS=`
 .mpz{position:relative;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:10px;background:#0c0d0f}
 .mpi{position:relative;width:calc(var(--z,1)*100%);margin:0 auto;line-height:0}
 .mpi img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
-.mpp{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;color:#f6ecd2;font:600 12.5px/1.15 system-ui,sans-serif;cursor:pointer;z-index:2;line-height:1.15}
-.mpp i{display:block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff4cf,#e3c77a 45%,#9a7a2c);border:2px solid #2a2112;box-shadow:0 0 0 2px rgba(227,199,122,.55),0 2px 8px rgba(0,0,0,.7)}
-.mpp span{padding:2px 7px;border-radius:9px;background:rgba(10,9,7,.78);white-space:nowrap;text-shadow:0 1px 2px #000;max-width:180px;overflow:hidden;text-overflow:ellipsis}
-.mpp.dr i{background:#4b4f57;border-style:dashed;border-color:#c9ccd3;box-shadow:none}.mpp.dr span{color:#c9ccd3;font-weight:500;font-style:italic}
-.mpp.on i{box-shadow:0 0 0 3px #fff,0 0 18px #e3c77a}.mpp.on span{background:#e3c77a;color:#16120a;text-shadow:none}
+.mpp{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;color:#f6ecd2;font:600 12.5px/1.15 system-ui,sans-serif;cursor:pointer;z-index:2;line-height:1.15;--k:#e3c77a}
+.mpp i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--k) 55%,#fff),var(--k) 52%,color-mix(in srgb,var(--k) 62%,#000));border:2px solid #1d160c;box-shadow:0 0 0 2px color-mix(in srgb,var(--k) 55%,transparent),0 3px 9px rgba(0,0,0,.75);transition:transform .15s}
+.mpp i .ci{width:16px;height:16px;fill:none;stroke:#1a1309;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.mpp.k-missioni i{border-radius:5px;transform:rotate(45deg);width:24px;height:24px}.mpp.k-missioni i .ci{transform:rotate(-45deg)}
+.mpp:hover i,.mpp:focus-visible i{transform:scale(1.15)}.mpp.k-missioni:hover i,.mpp.k-missioni:focus-visible i{transform:rotate(45deg) scale(1.15)}
+.mpp:focus-visible{outline:none}.mpp:focus-visible span{outline:2px solid var(--k)}
+.mpp span{padding:2px 7px;border-radius:9px;background:rgba(10,9,7,.8);white-space:nowrap;text-shadow:0 1px 2px #000;max-width:180px;overflow:hidden;text-overflow:ellipsis;border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}
+.mpp.dr i{background:#4b4f57;border:2px dashed #c9ccd3;box-shadow:none}.mpp.dr i .ci{stroke:#e6e8ec}.mpp.dr span{color:#c9ccd3;font-weight:500;font-style:italic}
+.mpp.s-conclusa i,.mpp.s-fallita i{filter:saturate(.25) brightness(.8)}.mpp.s-conclusa span::after{content:' ✓';color:#86d394}.mpp.s-fallita span{text-decoration:line-through}
+.mpp.on i{box-shadow:0 0 0 3px #fff,0 0 18px var(--k)}.mpp.on span{background:var(--k);color:#16120a;text-shadow:none}
 .mpp.nw i{animation:mpnew 1.6s ease-in-out infinite}
-@keyframes mpnew{0%,100%{box-shadow:0 0 0 2px rgba(227,199,122,.6),0 0 0 0 rgba(255,214,120,.7)}50%{box-shadow:0 0 0 2px rgba(227,199,122,.9),0 0 0 14px rgba(255,214,120,0)}}
+@keyframes mpnew{0%,100%{box-shadow:0 0 0 2px color-mix(in srgb,var(--k) 60%,transparent),0 0 0 0 rgba(255,214,120,.7)}50%{box-shadow:0 0 0 2px var(--k),0 0 0 14px rgba(255,214,120,0)}}
+.mpleg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;line-height:1.2}
+.mpleg button{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:13px;color:inherit;background:rgba(127,127,127,.1);border:1px solid rgba(127,127,127,.3);border-radius:999px;padding:5px 11px 5px 7px;cursor:pointer}
+.mpleg button i{display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--k);flex:none}.mpleg button i .ci{width:12px;height:12px;fill:none;stroke:#1a1309;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.mpleg button small{opacity:.65}.mpleg button.off{opacity:.45;text-decoration:line-through}.mpleg button.off i{filter:grayscale(1)}
+.mpop{position:absolute;left:10px;bottom:10px;z-index:6;width:min(380px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;padding:14px 15px 12px;border-radius:14px;background:rgba(18,15,22,.95);color:#efe5d1;border:1px solid color-mix(in srgb,var(--k,#e3c77a) 55%,transparent);box-shadow:0 18px 40px -12px rgba(0,0,0,.9),inset 0 0 0 1px rgba(0,0,0,.4);line-height:1.4;font:15px/1.4 "Alegreya Sans",system-ui,sans-serif;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:mpopin .18s ease-out}
+@keyframes mpopin{from{opacity:0;transform:translateY(8px)}}
+.mpop .mpx{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.3);color:inherit;font:22px/1 system-ui;cursor:pointer}
+.mpop .mph2{display:flex;align-items:center;gap:11px;padding-right:34px}
+.mpop .mph2 i{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;flex:none;background:var(--k,#e3c77a)}.mpop .mph2 i .ci{width:20px;height:20px;fill:none;stroke:#1a1309;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mpop .mph2 small{display:block;font-size:12.5px;color:color-mix(in srgb,var(--k,#e3c77a) 80%,#fff)}.mpop .mph2 b{display:block;font:700 20px/1.15 "Alegreya SC",Georgia,serif}
+.mpop .mpim{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin:11px 0 2px}
+.mpop dl{display:flex;flex-direction:column;gap:5px;margin:11px 0 0}.mpop dl div{display:flex;gap:8px}.mpop dt{flex:none;min-width:84px;font-size:13px;color:#b5aa98}.mpop dd{margin:0;font-weight:600}
+.mpop p{margin:10px 0 0;color:#ddd2bd}.mpop .mpb{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.mpop .mpb button{font:inherit;font-size:14px;font-weight:600;padding:8px 13px;border-radius:9px;cursor:pointer;border:1px solid color-mix(in srgb,var(--k,#e3c77a) 55%,transparent);background:color-mix(in srgb,var(--k,#e3c77a) 16%,transparent);color:inherit}
+.mpop .mpb button.g{background:none;border-color:rgba(255,255,255,.18)}
 .mpg{position:absolute;transform:translate(-50%,-100%);z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center}
 .mpg i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#e3c77a;border:2px solid #241c0c;box-shadow:0 4px 12px rgba(0,0,0,.6)}
 .mpg i svg{width:18px;height:18px;transform:rotate(45deg);color:#241c0c}
@@ -35,15 +63,26 @@ export const MAP_CSS=`
 .mpw{position:relative}
 .mpzb{position:absolute;top:8px;right:8px;z-index:5;display:flex;flex-direction:column;gap:6px;line-height:1}
 .mpzb button{width:40px;height:40px;border-radius:10px;border:1px solid rgba(var(--m-lr,255,255,255),.18);background:rgba(10,11,13,.82);color:#f2ead6;font:600 22px/1 system-ui,sans-serif;cursor:pointer}
-@media (prefers-reduced-motion:reduce){.mpp.nw i,.mpg::after{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.mpp.nw i,.mpg::after,.mpop{animation:none}}`;
 
 // la mappa con i suoi segnalini; o.act: l'attributo data dei luoghi (per aprirli o selezionarli), o.zoom: i tasti per ingrandire
 export function stage(meta,pins,grp,o){o=o||{};const w=meta&&meta.w||4,h=meta&&meta.h||3;
   let s='<div class="mpw">'+(o.zoom?'<div class="mpzb"><button type="button" data-mpz="1" aria-label="Ingrandisci">+</button><button type="button" data-mpz="-1" aria-label="Rimpicciolisci">−</button></div>':'')+'<div class="mpz"'+(o.id?' id="'+o.id+'"':'')+'>';
   s+='<div class="mpi" style="aspect-ratio:'+w+'/'+h+';--z:'+(o.z||1)+'"><img alt="" data-mapimg>';
-  pins.filter(p=>p.mp).forEach(p=>{s+='<button type="button" class="mpp'+(p.dr?' dr':'')+(p.nw?' nw':'')+(p.on?' on':'')+'" style="left:'+pc(p.mp[0])+';top:'+pc(p.mp[1])+'" '+(o.act?o.act(p):'')+'><i></i><span>'+esc(p.t)+'</span></button>'});
+  const hide=o.hide||new Set();
+  pins.filter(p=>p.mp&&!hide.has(p.c||'luoghi')).forEach(p=>{const c=p.c||'luoghi';s+='<button type="button" class="mpp k-'+c+(p.dr?' dr':'')+(p.nw?' nw':'')+(p.on?' on':'')+(p.ss?' s-'+esc(p.ss):'')+'" style="left:'+pc(p.mp[0])+';top:'+pc(p.mp[1])+';--k:'+(KC[c]||KC.altro)+'" aria-label="'+esc(p.t)+'" '+(o.act?o.act(p):'')+'><i>'+icon(p.k||c)+'</i><span>'+esc(p.t)+'</span></button>'});
   if(grp)s+='<div class="mpg" style="left:'+pc(grp.x)+';top:'+pc(grp.y)+'" title="Il gruppo"><i>'+SHIELD+'</i></div>';
-  return s+'</div></div></div>'}
+  s+='</div></div>';if(o.pop)s+=o.pop;return s+'</div>'}
+// la legenda: tocca una categoria per nasconderla o rimostrarla
+export function legend(pins,hide){const n={};pins.filter(p=>p.mp).forEach(p=>{const c=p.c||'luoghi';n[c]=(n[c]||0)+1});const ks=Object.keys(KC).filter(c=>n[c]);if(ks.length<2&&!hide.size)return '';
+  return '<div class="mpleg" role="group" aria-label="Cosa mostrare sulla mappa">'+ks.map(c=>'<button type="button" data-mpk="'+c+'" class="'+(hide.has(c)?'off':'')+'" aria-pressed="'+!hide.has(c)+'" style="--k:'+KC[c]+'"><i>'+icon(c==='attivita'?'negozio':c)+'</i>'+KN[c]+' <small>'+n[c]+'</small></button>').join('')+'</div>'}
+// la scheda che si apre toccando un segnalino: i dati principali della voce, senza cambiare pagina
+export function popHTML(e,btns){if(!e)return '';const c=kc(e.c),S=summary(e),sub=[CN[e.c]||'Altro'].concat(e.c==='attivita'&&e.tp?[e.tp]:[]).concat(e.g?[e.g]:[]).join(' · ');
+  return '<div class="mpop" role="dialog" aria-label="'+esc(e.t)+'" style="--k:'+KC[c]+'"><button type="button" class="mpx" data-mpx aria-label="Chiudi">×</button>'+
+    '<div class="mph2"><i>'+icon(kindIcon(e))+'</i><div><small>'+esc(sub)+'</small><b>'+esc(e.t||'Senza titolo')+'</b></div></div>'+
+    (e.img&&/^data:image\//.test(e.img)?'<img class="mpim" alt="" src="'+e.img+'">':'')+
+    (S.facts.length?'<dl>'+S.facts.map(f=>'<div><dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd></div>').join('')+'</dl>':'')+
+    (S.txt?'<p>'+esc(S.txt)+'</p>':'')+(btns?'<div class="mpb">'+btns+'</div>':'')+'</div>'}
 // dopo il disegno: l'immagine, l'ingrandimento e il punto da mettere al centro
 export function mount(root,src,focus,fill){const im=root.querySelector('img[data-mapimg]');if(!im)return;if(im.src!==src)im.src=src;
   const box=root.querySelector('.mpz'),mi=root.querySelector('.mpi');if(!box||!mi)return;
@@ -65,7 +104,8 @@ async function shrinkMap(f){const b=await createImageBitmap(f);let m=2400,q=.82,
 /* ---------------------------------------------------------------- il master */
 export function master({F,db,table,getKey,onKey,root}){
   const D=(...p)=>F.doc(db,'tavoli',table,...p),C=(...p)=>F.collection(db,'tavoli',table,...p);
-  let meta=null,src='',sel=null,moving=false,busy='',SC=null,TAB=null,olds=[];
+  let meta=null,src='',sel=null,moving=false,busy='',SC=null,TAB=null,olds=[],pop=null,hide=new Set();
+  try{hide=new Set(JSON.parse(localStorage.getItem('eco-map-hide-m')||'[]'))}catch(x){}
   const st=document.createElement('style');st.textContent=MAP_CSS+`
 #mapm{padding:14px max(2.4vw,14px) 30px}
 #mapm .mbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
@@ -86,19 +126,21 @@ export function master({F,db,table,getKey,onKey,root}){
 #mapm .m0{padding:60px 20px;text-align:center;color:var(--muted);border:1px dashed rgba(var(--m-lr,255,255,255),.15);border-radius:12px}
 @media (max-width:900px){#mapm .mwrap{grid-template-columns:1fr}}`;document.head.appendChild(st);
   root.innerHTML='<section id="mapm"></section>';const R=root.querySelector('#mapm');
-  const places=()=>(window.__cxAll?window.__cxAll():[]).filter(e=>PLACE(e.c)).sort((a,b)=>String(a.t).localeCompare(String(b.t),'it'));
+  const places=()=>(window.__cxAll?window.__cxAll():[]).filter(e=>PLACE(e.c)||ONMAP(e)).sort((a,b)=>String(a.t).localeCompare(String(b.t),'it'));
   function draw(){const L=places(),k=getKey();
-    const pins=L.map(e=>({id:e.id,t:e.t||'Senza titolo',mp:e.mp,dr:e.st!=='pub',on:e.id===sel,nw:false}));
+    const pins=L.filter(e=>Array.isArray(e.mp)).map(e=>pinOf(e,{dr:e.st!=='pub',on:e.id===sel||e.id===pop,nw:false}));
+    if(pop&&!L.some(e=>e.id===pop&&e.mp))pop=null;const pe=pop&&L.find(e=>e.id===pop);
     const grp=meta?grpPos(meta,SC,L.filter(e=>e.st==='pub')):null,vis=meta&&meta.vis!==false,tab=!!(TAB&&TAB.on);
     let h='<div class="mbar"><label class="bt">'+(meta?'Cambia la mappa':'Carica la mappa')+'<input type="file" accept="image/*" data-mup></label>';
     if(meta)h+='<button class="bt'+(vis?' gold':'')+'" type="button" data-mvis>'+(vis?'Visibile ai giocatori':'Nascosta ai giocatori')+'</button><button class="bt'+(tab?' gold':'')+'" type="button" data-mtab>'+(tab?'Sul tablet':'Mostra sul tablet')+'</button><button class="bt'+(moving?' gold':'')+'" type="button" data-mgrp>'+(moving?'Tocca la mappa dove si trova il gruppo':'Sposta il gruppo')+'</button>';
     h+='<span class="sp"></span><span class="mbz">'+esc(busy)+'</span></div>';
     if(!meta||!src){R.innerHTML=h+(meta&&!src?'<p class="m0">La mappa si sta caricando…</p>':'<p class="m0">Carica una mappa: i luoghi del Codex si posizionano con un tocco e si accendono per i giocatori quando li sveli.</p>');return}
-    h+='<div class="mwrap"><div>'+stage(meta,pins,grp,{act:p=>'data-mpin="'+esc(p.id)+'"',zoom:true})+'</div><aside class="mside">';
+    const pb=pe?'<button type="button" data-mgo="'+esc(pe.id)+'">Apri nel Codex</button><button type="button" class="g" data-mmove="'+esc(pe.id)+'">Sposta</button>'+(pe.st==='pub'?'':'<span class="mbz" style="align-self:center">bozza: la vedi solo tu</span>'):'';
+    h+='<div class="mwrap"><div>'+legend(pins,hide)+stage(meta,pins,grp,{act:p=>'data-mpin="'+esc(p.id)+'"',zoom:true,hide,pop:pe?popHTML(pe,pb):''})+'</div><aside class="mside">';
     const s=sel&&L.find(e=>e.id===sel);
     if(s)h+='<div class="msel"><b>'+esc(s.t)+'</b>'+(s.mp?'Tocca la mappa per spostarlo.':'Tocca la mappa dove si trova.')+'<br>'+(s.st==='pub'?'Svelato: i giocatori lo vedono sulla mappa.':'Bozza: lo vedi solo tu finché non lo sveli.')+'<div>'+(s.mp?'<button class="bt ghost" type="button" data-mrm>Togli dalla mappa</button> ':'')+'<button class="bt ghost" type="button" data-mx>Fatto</button></div></div>';
-    const on=L.filter(e=>e.mp),off=L.filter(e=>!e.mp),row=e=>'<button type="button" class="'+(e.id===sel?'on':'')+'" data-msel="'+esc(e.id)+'"><i class="'+(e.st==='pub'?'':'dr')+'"></i>'+esc(e.t||'Senza titolo')+'<small>'+(e.st==='pub'?'svelato':'bozza')+'</small></button>';
-    h+='<h3>Da posizionare</h3>'+(off.length?'<div class="ml">'+off.map(row).join('')+'</div>':'<p>'+(L.length?'Tutti i luoghi sono sulla mappa.':'Nel Codex non ci sono ancora luoghi.')+'</p>');
+    const on=L.filter(e=>e.mp),off=L.filter(e=>!e.mp),row=e=>'<button type="button" class="'+(e.id===sel?'on':'')+'" data-msel="'+esc(e.id)+'"><i class="'+(e.st==='pub'?'':'dr')+'" style="background:'+(e.st==='pub'?KC[kc(e.c)]:'none')+'"></i>'+esc(e.t||'Senza titolo')+'<small>'+(e.st==='pub'?'svelato':'bozza')+'</small></button>';
+    h+='<h3>Da posizionare</h3><p>Luoghi, attività e missioni. Le altre voci si mettono sulla mappa dal Codex.</p>'+(off.length?'<div class="ml">'+off.map(row).join('')+'</div>':'<p>'+(L.length?'Tutti i luoghi sono sulla mappa.':'Nel Codex non ci sono ancora luoghi.')+'</p>');
     if(on.length)h+='<h3>Sulla mappa</h3><div class="ml">'+on.map(row).join('')+'</div>';
     if(!k)h+='<p class="mbz">Con la parola del master vedi anche le bozze.</p>';
     const box=R.querySelector('.mpz'),keep=box?{l:box.scrollLeft,t:box.scrollTop,z:R.querySelector('.mpi').style.getPropertyValue('--z')}:null;
@@ -106,8 +148,13 @@ export function master({F,db,table,getKey,onKey,root}){
     const nb=R.querySelector('.mpz');nb.classList.toggle('pick',!!(sel||moving));
     if(keep){if(keep.z)R.querySelector('.mpi').style.setProperty('--z',keep.z);nb.scrollLeft=keep.l;nb.scrollTop=keep.t}}
   R.addEventListener('click',e=>{const t=e.target;
-    const ps=t.closest('[data-msel]');if(ps){sel=sel===ps.dataset.msel?null:ps.dataset.msel;moving=false;draw();return}
-    const pp=t.closest('[data-mpin]');if(pp&&!sel&&!moving){sel=pp.dataset.mpin;draw();return}
+    const ps=t.closest('[data-msel]');if(ps){sel=sel===ps.dataset.msel?null:ps.dataset.msel;moving=false;pop=null;draw();return}
+    const pk=t.closest('[data-mpk]');if(pk){const c=pk.dataset.mpk;hide.has(c)?hide.delete(c):hide.add(c);try{localStorage.setItem('eco-map-hide-m',JSON.stringify([...hide]))}catch(x){}draw();return}
+    if(t.closest('[data-mpx]')){pop=null;draw();return}
+    const go=t.closest('[data-mgo]');if(go){pop=null;location.hash='codex/'+encodeURIComponent(go.dataset.mgo);return}
+    const mv=t.closest('[data-mmove]');if(mv){sel=mv.dataset.mmove;pop=null;moving=false;draw();return}
+    const pp=t.closest('[data-mpin]');if(pp&&!sel&&!moving){pop=pop===pp.dataset.mpin?null:pp.dataset.mpin;draw();return}
+    if(pop&&!sel&&!moving&&t.closest('.mpi')&&!t.closest('.mpop')){pop=null;draw();return}
     if(t.closest('[data-mx]')){sel=null;draw();return}
     if(t.closest('[data-mrm]')&&sel){if(window.__cxPin)window.__cxPin(sel,null);setTimeout(draw,60);return}
     if(t.closest('[data-mgrp]')){moving=!moving;sel=null;draw();return}
@@ -132,19 +179,30 @@ export function master({F,db,table,getKey,onKey,root}){
 
 /* ---------------------------------------------------------------- nel diario dei giocatori */
 export function giocatore({E,LS,code,ready}){
-  let meta=null,src='',SC=null,cx={};const seenK='eco-map-seen-'+code;let seen=+LS.g(seenK)||0;
+  let meta=null,src='',SC=null,cx={},pop=null,hide=new Set();const seenK='eco-map-seen-'+code;let seen=+LS.g(seenK)||0;
+  try{hide=new Set(JSON.parse(LS.g('eco-map-hide')||'[]'))}catch(x){}
   const st=document.createElement('style');st.textContent=MAP_CSS+'#dia .mpz{max-height:calc(100vh - 230px);border:1px solid var(--line)}#dia .mph{margin:12px 0 0;font-size:13.5px;color:var(--muted)}';document.head.appendChild(st);
-  const pins=()=>Object.keys(cx).map(id=>Object.assign({id},cx[id])).filter(e=>PLACE(e.c)&&Array.isArray(e.mp));
+  const pins=()=>Object.keys(cx).map(id=>Object.assign({id},cx[id])).filter(ONMAP);
+  // aprire o chiudere la scheda non sposta la mappa
+  let keep=null;const re0=()=>{const box=document.querySelector('#dia .dmap .mpz'),mi=box&&box.querySelector('.mpi');keep=box?{l:box.scrollLeft,t:box.scrollTop,z:mi&&mi.style.getPropertyValue('--z')}:null;if(window.__diaRefresh)window.__diaRefresh()};
+  document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#dia .dmap'))return;
+    const pk=t.closest('[data-mpk]');if(pk){const c=pk.dataset.mpk;hide.has(c)?hide.delete(c):hide.add(c);LS.s('eco-map-hide',JSON.stringify([...hide]));re0();return}
+    if(t.closest('[data-mpx]')){pop=null;re0();return}
+    const pp=t.closest('[data-mpop]');if(pp){e.stopPropagation();pop=pop===pp.dataset.mpop?null:pp.dataset.mpop;re0();return}
+    if(pop&&t.closest('.mpi')&&!t.closest('.mpop')){pop=null;re0()}},true);
   window.__mappa={
     has:()=>!!(meta&&src&&meta.vis!==false),
     body(focus){const P=pins(),g=grpPos(meta,SC,P),now=Date.now();
-      const L=P.map(e=>({id:e.id,t:e.t,mp:e.mp,on:e.id===focus,nw:now-(e.rv||0)<20*60e3||((e.rv||0)>seen&&now-(e.rv||0)<3*86400e3)}));
-      return stage(meta,L,g,{act:p=>'data-a="dv" data-v="e:'+esc(p.id)+'"',zoom:true})+(P.length?'':'<p class="mph">I luoghi compaiono sulla mappa man mano che li scoprite.</p>')},
-    after(root,focus){const P=pins(),f=focus&&P.find(e=>e.id===focus),g=grpPos(meta,SC,P);mount(root,src,f?{x:f.mp[0],y:f.mp[1]}:g,focus?2:1);
+      const L=P.map(e=>pinOf(e,{on:e.id===focus||e.id===pop,nw:now-(e.rv||0)<20*60e3||((e.rv||0)>seen&&now-(e.rv||0)<3*86400e3)}));
+      if(pop&&!P.some(e=>e.id===pop))pop=null;const pe=pop&&P.find(e=>e.id===pop);
+      return legend(L,hide)+stage(meta,L,g,{act:p=>'data-mpop="'+esc(p.id)+'"',zoom:true,hide,pop:pe?popHTML(pe,'<button type="button" data-a="dv" data-v="e:'+esc(pe.id)+'">Apri la voce</button>'):''})+(P.length?'':'<p class="mph">I luoghi compaiono sulla mappa man mano che li scoprite.</p>')},
+    after(root,focus){const P=pins(),f=focus&&P.find(e=>e.id===focus),g=grpPos(meta,SC,P);
+      if(keep){const k=keep;keep=null;mount(root,src,null);const box=root.querySelector('.mpz'),mi=root.querySelector('.mpi');if(box&&mi){if(k.z)mi.style.setProperty('--z',k.z);box.scrollLeft=k.l;box.scrollTop=k.t}return}
+      mount(root,src,f?{x:f.mp[0],y:f.mp[1]}:g,focus?2:1);
       if(!focus){seen=Date.now();LS.s(seenK,String(seen))}},
     at:id=>{const e=cx[id];return !!(e&&Array.isArray(e.mp)&&meta&&src&&meta.vis!==false)},
     nw:()=>pins().some(e=>(e.rv||0)>seen)};
-  const re=()=>{if(window.__diaRefresh)window.__diaRefresh()};
+  const re=()=>re0();
   ready.then(x=>{if(!x)return;const {F,db}=x,D=(...p)=>F.doc(db,'tavoli',code,...p),C=(...p)=>F.collection(db,'tavoli',code,...p);
     F.onSnapshot(C('mappa'),q=>{const a=assemble(q.docs);meta=a.meta;src=a.src;re()},()=>{});
     F.onSnapshot(C('codex'),q=>{cx={};q.docs.forEach(d=>{cx[d.id]=d.data()});re()},()=>{});

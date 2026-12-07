@@ -6,7 +6,7 @@ import {plain} from './codex.js';
 import {left} from './scena.js';
 import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js';
 import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js';
-import {MAP_CSS,PLACE,assemble,grpPos,stage,mount} from './mappa.js';
+import {MAP_CSS,ONMAP,pinOf,assemble,grpPos,stage,mount} from './mappa.js';
 import * as SND from './suoni.js';
 {const c=document.createElement('style');c.textContent=MAP_CSS;document.head.appendChild(c)}
 {const c=document.createElement('style');c.textContent=SCREEN_CSS+FIRE_CSS;document.head.appendChild(c)}
@@ -227,12 +227,12 @@ let faloT=0;function falo(o){const el=$('#falo'),t=restTxt(o.long);clearTimeout(
 /* ---------------- la mappa ---------------- */
 // la mostra il master, oppure si apre da sola per qualche secondo quando svelate un luogo che vi è segnato
 let MM=null,MSRC='',MT=null,CXP={},disc=null,discT=0;
-const mapPins=()=>Object.keys(CXP).map(id=>Object.assign({id},CXP[id])).filter(e=>PLACE(e.c)&&Array.isArray(e.mp));
+const mapPins=()=>Object.keys(CXP).map(id=>Object.assign({id},CXP[id])).filter(ONMAP);
 function drawMap(){const el=$('#mapa'),want=!!(MM&&MSRC&&((MT&&MT.on)||disc));
   if(!want){el.classList.remove('on');clearTimeout(drawMap.t);drawMap.t=setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},950);return}
   const P=mapPins(),d=disc&&P.find(e=>e.id===disc),g=grpPos(MM,SC,P);
-  el.classList.toggle('disc',!!d);el.querySelector('.mcap small').textContent=d?'Nuovo luogo':'';el.querySelector('.mcap b').textContent=d?d.t:(SC&&SC.t?SC.t:'La mappa');
-  const box=el.querySelector('.mbox'),h=stage(MM,P.map(e=>({id:e.id,t:e.t,mp:e.mp,nw:e.id===disc,on:false})),g,{});
+  el.classList.toggle('disc',!!d);el.querySelector('.mcap small').textContent=d?(d.c==='missioni'?'Nuova missione':d.c==='personaggi'?'Sulla mappa':'Nuovo luogo'):'';el.querySelector('.mcap b').textContent=d?d.t:(SC&&SC.t?SC.t:'La mappa');
+  const box=el.querySelector('.mbox'),h=stage(MM,P.map(e=>pinOf(e,{nw:e.id===disc,on:false})),g,{});
   if(box.__h!==h){box.__h=h;box.innerHTML=h;mount(box,MSRC,null)}box.querySelector('.mpi').style.setProperty('--ar',(MM.w||4)/(MM.h||3));
   el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'))}
 function onCodex(docs){const prev=CXP;CXP={};docs.forEach(d=>{CXP[d.id]=d.data()});

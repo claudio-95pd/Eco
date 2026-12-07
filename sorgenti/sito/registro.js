@@ -5,7 +5,7 @@
 // e la riscrive. Le correzioni fatte a mano restano: la volta dopo le voci si riconoscono meglio.
 // Tutto sotto la parola del master: tavoli/{t}/quaderni/{chiave}/meta/reg (chiavi), voci/{chi}, reg/{sessione}/pz|au.
 // Ai giocatori arriva solo tavoli/{t}/stato/reg, per sapere che si sta registrando.
-import {esc} from './codex.js';
+import {esc,paras,TPL} from './codex.js';
 
 const CHUNK=()=>window.__regChunkMs||300000,SLICE=15000,SAMPLE=()=>window.__regSampleMs||10000,PART=600000;
 const QUIET=()=>window.__regQuietMs||20*60e3,MAXREC=10*3600e3,LOUD=.012,LOUDN=8;
@@ -17,8 +17,8 @@ const M_TX=['gemini-flash-lite-latest','gemini-3.5-flash-lite','gemini-2.5-flash
 const M_SUM=['gemini-flash-latest','gemini-3.6-flash','gemini-2.5-flash','gemini-flash-lite-latest'];
 // frasi che Whisper inventa sui silenzi
 const HALL=/sottotitoli|amara\.org|qtss|iscriviti al canale|grazie (a tutti )?per (la visione|l['’]ascolto|aver guardato)/i;
-const CATS=['luoghi','attivita','personaggi','mostri','fazioni','fede','magia','storia','oggetti','altro'];
-const CATN={luoghi:'Luoghi',attivita:'Attività',personaggi:'Personaggi',mostri:'Mostri e creature',fazioni:'Fazioni',fede:'Fede',magia:'Magia',storia:'Storia',oggetti:'Oggetti',altro:'Altro'};
+const CATS=['luoghi','attivita','personaggi','missioni','mostri','fazioni','fede','magia','storia','oggetti','altro'];
+const CATN={luoghi:'Luoghi',attivita:'Attività',personaggi:'Personaggi',missioni:'Missioni',mostri:'Mostri e creature',fazioni:'Fazioni',fede:'Fede',magia:'Magia',storia:'Storia',oggetti:'Oggetti',altro:'Altro'};
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const pid=n=>'p'+String(n).padStart(3,'0');
@@ -163,6 +163,7 @@ export function start({F,db,table,PG,getKey,onKey,SES,headless}){
 .rgdr input:focus,.rgdr textarea:focus,.rgdr select:focus,#regset input:focus{outline:none;border-color:#e3c77a}
 .rga{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rga .sv{font-size:13px;color:var(--muted)}
 .rgv{display:flex;flex-direction:column;gap:2px}
+.rgp{display:block}.rgp p{margin:.15em 0}.rgp .cx-l{margin:.2em 0}.rgf{display:block;color:var(--muted);font-size:12.5px}
 .rgv label,.rgn{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 8px;font-size:14.5px;align-items:start;padding:6px 0;border-top:1px solid rgba(var(--m-lr,255,255,255),.05)}
 .rgv label:first-child,.rgn:first-child{border-top:0}
 .rgv input{margin-top:3px}.rgv em,.rgn em{font-style:normal;font-size:12.5px;color:var(--muted)}.rgv em.pub{color:#e3c77a}
@@ -390,9 +391,10 @@ export function start({F,db,table,PG,getKey,onKey,SES,headless}){
       '- Ci sono chiacchiere fuori dal gioco, regole, tiri di dado e pause: ignorali.\n\n'+
       'I personaggi giocanti:\n'+pg+'\n\n'+(cx?'Le voci del Codex della campagna, con la grafia giusta:\n'+cx+'\n\n':'')+
       (prev?'Il riassunto della sessione precedente, solo per contesto:\n'+prev.riassunto.trim()+'\n\n':'')}
-  const TASK='Cosa devi scrivere, in italiano:\n1. Un titolo breve ed evocativo per la sessione, al massimo sei parole.\n2. Il riassunto: la cronaca della sessione per i giocatori. Al passato, in terza persona, con i personaggi chiamati per nome; tono narrativo ma sobrio; paragrafi separati da una riga vuota; da 250 a 600 parole secondo quanto è successo. Racconta solo quello che i personaggi hanno vissuto o scoperto: niente regole, numeri, tiri di dado, battute fuori dal gioco. Non inventare: se un passaggio è confuso, restalo sul vago. Non svelare quello che i personaggi non possono sapere.\n3. Gli appunti per le voci del Codex: per ogni voce dell’elenco che ha avuto un ruolo nella sessione, una o due frasi su cosa è successo o cosa si è scoperto. Usa il titolo esatto della voce.\n4. I nomi nuovi: i nomi propri importanti (persone, luoghi, gruppi, creature, oggetti) che compaiono nella sessione e non sono né nel Codex né personaggi giocanti. Correggi la grafia se la trascrizione la storpia. Al massimo dieci, ognuno con categoria (una tra luoghi, attivita, personaggi, mostri, fazioni, fede, magia, storia, oggetti, altro) e una frase su cosa si sa.\n\n';
-  const JSONF='Rispondi solo con un oggetto JSON: {"titolo":"...","riassunto":"...","voci":[{"voce":"...","appunto":"..."}],"nuovi":[{"nome":"...","categoria":"...","descrizione":"..."}]}\n\n';
-  const CHATF='Scrivi prima il titolo, poi il riassunto, poi «Appunti per il Codex» (voce: appunto) e infine «Nomi nuovi» (nome · categoria · descrizione).\n\n';
+  const TPLHELP=Object.keys(TPL).map(c=>'   - '+c+': '+(TPL[c].sel?TPL[c].sel[0]+' (uno tra '+TPL[c].sel[2].join(', ')+'), ':'')+TPL[c].f.map(x=>x[0]+' ('+x[1].toLowerCase()+(x[3]==='tab'?': una riga per voce, «Oggetto | prezzo | note»':'')+')').join(', ')).join('\n')+'\n';
+  const TASK='Cosa devi scrivere, in italiano:\n1. Un titolo breve ed evocativo per la sessione, al massimo sei parole.\n2. Il riassunto: la cronaca della sessione per i giocatori. Al passato, in terza persona, con i personaggi chiamati per nome; tono narrativo ma sobrio; paragrafi separati da una riga vuota; da 250 a 600 parole secondo quanto è successo. Racconta solo quello che i personaggi hanno vissuto o scoperto: niente regole, numeri, tiri di dado, battute fuori dal gioco. Non inventare: se un passaggio è confuso, restalo sul vago. Non svelare quello che i personaggi non possono sapere.\n3. Gli appunti per le voci del Codex: per ogni voce dell’elenco che ha avuto un ruolo nella sessione, cosa è successo o cosa si è scoperto. Se è un fatto solo, una o due frasi; se sono più fatti, un elenco con un fatto per riga che comincia con «- ». I dati precisi (prezzi, nomi, luoghi, ricompense) scrivili come «Etichetta: valore» su una riga. Usa il titolo esatto della voce.\n4. I nomi nuovi: i nomi propri importanti (persone, luoghi, negozi e locande, gruppi, creature, oggetti, incarichi ricevuti) che compaiono nella sessione e non sono né nel Codex né personaggi giocanti. Correggi la grafia se la trascrizione la storpia. Al massimo dieci, ognuno con categoria (una tra luoghi, attivita, personaggi, missioni, mostri, fazioni, fede, magia, storia, oggetti, altro), una frase su cosa si sa e, nei «campi», solo quello che si è davvero saputo:\n'+TPLHELP+'Lascia fuori i campi di cui non si sa niente.\n\n';
+  const JSONF='Rispondi solo con un oggetto JSON: {"titolo":"...","riassunto":"...","voci":[{"voce":"...","appunto":"..."}],"nuovi":[{"nome":"...","categoria":"...","descrizione":"...","campi":{"chiave":"..."}}]}\n\n';
+  const CHATF='Scrivi prima il titolo, poi il riassunto, poi «Appunti per il Codex» (voce: appunto) e infine «Nomi nuovi» (nome · categoria · descrizione, poi i suoi campi, uno per riga, come «Titolo del campo: valore»). Per gli elenchi usa righe che cominciano con «- » e per i titoli «## »: incollati nel Codex restano in ordine.\n\n';
   async function summarize(sid,o){o=o||{};const u=ui(sid);if(u.busy)return;if(!KEYS.gemini){u.err='Serve la chiave di Gemini: aprila da «Registrazione», in Sessioni.';paintSes(sid);return}
     const tr=text(sid);if(!tr.trim()){u.err='Non c’è ancora una trascrizione da raccontare.';paintSes(sid);return}
     u.busy='sum';u.err='';u.prog='Gemini sta scrivendo la cronaca: un minuto circa…';paintSes(sid);
@@ -400,7 +402,9 @@ export function start({F,db,table,PG,getKey,onKey,SES,headless}){
       if(!r||!r.riassunto)throw new Error('la risposta non si legge, riprova');
       const bozza={titolo:String(r.titolo||'').trim(),riassunto:String(r.riassunto).trim(),
         voci:(Array.isArray(r.voci)?r.voci:[]).filter(v=>v&&v.voce&&v.appunto).slice(0,30).map(v=>({voce:String(v.voce).trim(),appunto:String(v.appunto).trim(),ok:false})),
-        nuovi:(Array.isArray(r.nuovi)?r.nuovi:[]).filter(v=>v&&v.nome).slice(0,12).map(v=>({nome:String(v.nome).trim(),c:CATS.includes(v.categoria)?v.categoria:'altro',x:String(v.descrizione||'').trim(),ok:false})),
+        nuovi:(Array.isArray(r.nuovi)?r.nuovi:[]).filter(v=>v&&v.nome).slice(0,12).map(v=>{const c=CATS.includes(v.categoria)?v.categoria:'altro',o={nome:String(v.nome).trim(),c,x:String(v.descrizione||'').trim(),ok:false},T=TPL[c],k=v.campi&&typeof v.campi==='object'?v.campi:{};
+          if(T){const f={};T.f.forEach(x=>{const z=k[x[0]];if(z!=null&&String(z).trim())f[x[0]]=Array.isArray(z)?z.map(String).join('\n'):String(z).trim()});if(Object.keys(f).length)o.f=f;
+            if(T.sel){const z=String(k[T.sel[0]]||'').trim(),m=T.sel[2].find(q=>q.toLowerCase()===z.toLowerCase());if(m)o[T.sel[0]]=m}}return o}),
         vc:stats(sid).rec>0,m,at:Date.now(),ed:false,pub:0};
       REG[sid]=Object.assign({},REG[sid],{bozza});dr[sid]=0;await F.setDoc(Q('reg',sid),{bozza},{merge:true});u.msg=o.auto?'':'Bozza pronta: rileggila qui sotto.';news()}
     catch(e){u.err='La cronaca non è riuscita: '+String(e.message||e)}
@@ -413,7 +417,7 @@ export function start({F,db,table,PG,getKey,onKey,SES,headless}){
     rs.dispatchEvent(new Event('input',{bubbles:true}));let nn=0,nd=0;
     for(const c of box.querySelectorAll('[data-bv]:checked:not(:disabled)')){const v=bz.voci[+c.dataset.bv],id=window.__cxFind&&window.__cxFind(v.voce);if(!id||!window.__cxNote)continue;try{await window.__cxNote(id,sid,v.appunto);v.ok=true;nn++}catch(e){}}
     for(const c of box.querySelectorAll('[data-bnn]:checked:not(:disabled)')){const i=+c.dataset.bnn,v=bz.nuovi[i],sel=box.querySelector('[data-bnc="'+i+'"]');if(window.__cxFind&&window.__cxFind(v.nome))continue;
-      const id=window.__cxDraft&&window.__cxDraft({t:v.nome,c:sel?sel.value:v.c,x:v.x});if(id){v.ok=true;nd++}}
+      const cc=sel?sel.value:v.c,id=window.__cxDraft&&window.__cxDraft(Object.assign({t:v.nome,c:cc,x:v.x},cc===v.c?{f:v.f,tp:v.tp,ss:v.ss}:{}));if(id){v.ok=true;nd++}}
     bz.pub=Date.now();bz.riassunto=nu;if(ti)bz.titolo=ti.value;dr[sid]=0;
     F.setDoc(Q('reg',sid),{bozza:{pub:bz.pub,riassunto:bz.riassunto,titolo:bz.titolo,voci:bz.voci,nuovi:bz.nuovi}},{merge:true}).catch(()=>{});
     ui(sid).msg='Cronaca pubblicata: i giocatori la trovano nel Diario'+(nn?', con '+nn+(nn===1?' appunto':' appunti')+' nel Codex':'')+(nd?' e '+nd+(nd===1?' bozza nuova':' bozze nuove')+' tra le voci':'')+'.';paintSes(sid)}
@@ -490,9 +494,9 @@ export function start({F,db,table,PG,getKey,onKey,SES,headless}){
     const key=bz.at+':'+(bz.pub||0)+':'+(bz.voci||[]).map(v=>v.ok?1:0).join('')+':'+(bz.nuovi||[]).map(v=>v.ok?1:0).join('')+':'+all.length;
     if(el.__k!==key){el.__k=key;
       const voci=(bz.voci||[]).map((v,i)=>{const id=window.__cxFind?window.__cxFind(v.voce):null,e=id&&all.find(x=>x.id===id);
-        return '<label class="'+(v.ok||!id?'dim':'')+'"><input type="checkbox" data-bv="'+i+'"'+(v.ok?' checked disabled':id?' checked':' disabled')+'><span><b>'+esc(e?e.t:v.voce)+'</b> '+esc(v.appunto)+'<br>'+(v.ok?'<em>già nel diario della voce</em>':!id?'<em>non è nel Codex</em>':e.st==='pub'?'<em class="pub">voce svelata: i giocatori lo leggeranno subito</em>':'<em>bozza: lo leggeranno quando la sveli</em>')+'</span></label>'}).join('');
+        return '<label class="'+(v.ok||!id?'dim':'')+'"><input type="checkbox" data-bv="'+i+'"'+(v.ok?' checked disabled':id?' checked':' disabled')+'><span><b>'+esc(e?e.t:v.voce)+'</b><span class="rgp">'+paras(v.appunto)+'</span>'+(v.ok?'<em>già nel diario della voce</em>':!id?'<em>non è nel Codex</em>':e.st==='pub'?'<em class="pub">voce svelata: i giocatori lo leggeranno subito</em>':'<em>bozza: lo leggeranno quando la sveli</em>')+'</span></label>'}).join('');
       const nuovi=(bz.nuovi||[]).map((v,i)=>{const id=window.__cxFind?window.__cxFind(v.nome):null,off=v.ok||!!id;
-        return '<label class="'+(off?'dim':'')+'"><input type="checkbox" data-bnn="'+i+'"'+(off?' disabled'+(v.ok?' checked':''):' checked')+'><span><b>'+esc(v.nome)+'</b> '+esc(v.x)+'<br>'+(off?'<em>'+(v.ok?'bozza creata':'già nel Codex')+'</em>':'<select data-bnc="'+i+'" aria-label="Categoria di '+esc(v.nome)+'">'+CATS.map(c=>'<option value="'+c+'"'+(c===v.c?' selected':'')+'>'+CATN[c]+'</option>').join('')+'</select>')+'</span></label>'}).join('');
+        return '<label class="'+(off?'dim':'')+'"><input type="checkbox" data-bnn="'+i+'"'+(off?' disabled'+(v.ok?' checked':''):' checked')+'><span><b>'+esc(v.nome)+'</b><span class="rgp">'+paras(v.x)+(v.f?'<small class="rgf">Riquadri: '+esc(Object.keys(v.f).map(k=>{const t=(TPL[v.c]||{f:[]}).f.find(x=>x[0]===k);return t?t[1]:k}).join(' · '))+'</small>':'')+'</span>'+(off?'<em>'+(v.ok?'bozza creata':'già nel Codex')+'</em>':'<select data-bnc="'+i+'" aria-label="Categoria di '+esc(v.nome)+'">'+CATS.map(c=>'<option value="'+c+'"'+(c===v.c?' selected':'')+'>'+CATN[c]+'</option>').join('')+'</select>')+'</span></label>'}).join('');
       el.innerHTML='<div class="rgdr"><h4>'+(bz.pub?'Cronaca pubblicata':'Bozza della cronaca')+'<small>'+(bz.pub?'puoi correggerla e pubblicarla di nuovo':'scritta da Gemini'+(bz.vc?' con le voci riconosciute':'')+': rileggila prima di pubblicarla')+'</small></h4>'+
         '<input class="rgti" aria-label="Titolo proposto" placeholder="Titolo"><textarea class="rgtx" aria-label="Testo della cronaca"></textarea>'+
         (voci?'<h4>Appunti per il Codex<small>nel diario di ogni voce, legati a questa sessione</small></h4><div class="rgv">'+voci+'</div>':'')+
