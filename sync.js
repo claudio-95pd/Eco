@@ -17,7 +17,9 @@ export const ready=(async()=>{
   const A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
   const F=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
   const app=A.initializeApp(cfg);let db;
-  try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+  // su iPhone e iPad la copia locale nel database del browser si inceppa (Safari perde la connessione a IndexedDB): lì si tiene tutto in memoria
+  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  try{db=F.initializeFirestore(app,{localCache:IOS?F.memoryLocalCache():F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
   return {F,db,code,dev};
 })().catch(e=>{console.warn('tavolo',e);return null});
 
