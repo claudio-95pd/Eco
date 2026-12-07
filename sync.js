@@ -29,7 +29,7 @@ if(E&&E.id){
   const META=window.ECO_PG||[],metaOf=id=>META.find(p=>p.id===id)||{id,short:id,thumb:'none'};
   const esc=E.esc;
   let grp={};
-  E.ACT.posto=()=>{location.href='index.html#scegli'};
+  E.ACT.posto=()=>{location.href='index.html'+(code?'?t='+encodeURIComponent(code):'')+'#scegli'};
   const st=document.createElement('style');st.textContent=`
 #grp .gm{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 #grp .gm:first-of-type{border-top:0}

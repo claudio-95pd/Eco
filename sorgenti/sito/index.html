@@ -17,7 +17,8 @@
 (function(){try{
   const q=new URLSearchParams(location.search),t=q.get('t');if(t&&t.length>=20)localStorage.setItem('eco-tavolo',t);
   const r=localStorage.getItem('eco-ruolo');
-  if(r&&location.hash!=='#scegli'&&/^(johan|shamat|coco|nerian|master|schermo)$/.test(r))location.replace(r+'.html');
+  const c=t&&t.length>=20?t:localStorage.getItem('eco-tavolo');
+  if(r&&location.hash!=='#scegli'&&/^(johan|shamat|coco|nerian|master|schermo)$/.test(r))location.replace(r+'.html'+(c?'?t='+encodeURIComponent(c):''));
 }catch(e){}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,6 +64,9 @@ h1{margin:0;font:700 clamp(32px,7vw,50px)/1.05 "Alegreya SC",Georgia,serif;text-
 const PG=__PG__;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('pgs').innerHTML=PG.map(p=>'<a class="pg" href="'+p.id+'.html" data-r="'+p.id+'" style="--a:'+p.accent+';--sf:'+p.surface+';--s2:'+p.s2+';--ln:'+p.line+';--mu:'+p.muted+';--f:'+p.font+'"><div class="pic" style="background-image:url('+p.thumb+')"></div><div class="nm"><b>'+esc(p.name)+'</b><small>'+esc(p.role)+'</small></div></a>').join('');
+// il codice del tavolo viaggia anche nel link: così funziona pure dove Safari non tiene la memoria del sito
+const T0=(()=>{const t=new URLSearchParams(location.search).get('t');if(t&&t.length>=20)return t;try{return localStorage.getItem('eco-tavolo')||''}catch(e){return ''}})();
+if(T0)document.querySelectorAll('a[data-r]').forEach(a=>{a.href=a.getAttribute('href').split('?')[0]+'?t='+encodeURIComponent(T0)});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-r]');if(a){try{localStorage.setItem('eco-ruolo',a.dataset.r);sessionStorage.setItem('eco-scelto',a.dataset.r)}catch(x){}}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
