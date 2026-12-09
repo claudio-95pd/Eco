@@ -115,7 +115,7 @@ export function master({F,db,table,PG,getKey,onKey}){
       .concat(all.filter(e=>PLACE(e.c)&&e.img&&hit(e.t)&&!PRONTE.some(p=>p.t===e.t)).map(e=>({k:'scena',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?'':'bozza',id:e.id}))),
       faces=all.filter(e=>FACE(e.c)&&hit(e.t)).sort((a,b)=>(b.img?1:0)-(a.img?1:0)).map(e=>({k:'png',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?'':'bozza',id:e.id})),
       // il resto del Codex con un'immagine (fazioni, oggetti, magia…): si mostra come una scena, ma sta nel suo gruppo
-      other=all.filter(e=>!PLACE(e.c)&&!FACE(e.c)&&e.img&&hit(e.t)).sort((a,b)=>String(a.c).localeCompare(String(b.c))||String(a.t).localeCompare(String(b.t),'it')).map(e=>({k:'scena',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?(CATN[e.c]||''):'bozza',id:e.id}));
+      other=all.filter(e=>!PLACE(e.c)&&!FACE(e.c)&&e.c!=='missioni'&&e.img&&hit(e.t)).sort((a,b)=>String(a.c).localeCompare(String(b.c))||String(a.t).localeCompare(String(b.t),'it')).map(e=>({k:'scena',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?(CATN[e.c]||''):'bozza',id:e.id}));
     S.__L=places.concat(faces,other);
     const tile=(o,i)=>'<button type="button" class="sct'+(o.k==='png'?' face':'')+((o.k==='png'?pn:sc)&&(o.k==='png'?pn:sc).t===o.t?' cur':'')+'" data-si="'+i+'"'+bg(o.img)+'>'+(o.img?'':'<b class="sci">'+esc(String(o.t).trim().charAt(0))+'</b>')+'<span>'+esc(o.t)+'</span>'+(o.b?'<em>'+o.b+'</em>':'')+'</button>';
     P.innerHTML='<div class="snow"><div class="scc'+(sc?'':' empty')+'"><i'+bg(sc&&sc.img)+'></i><div><small>In scena</small><b>'+(sc?esc(sc.t):'Nessuna scena')+'</b>'+(sc&&sc.s?'<span>'+esc(sc.s)+'</span>':'')+'</div>'+(sc?'<div class="ac"><button type="button" class="bt ghost" data-sx="scena">Togli</button></div>':'')+'</div>'+
