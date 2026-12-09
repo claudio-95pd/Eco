@@ -222,7 +222,7 @@ const FMT=[['h','Titolo','Titolo di sezione: ## all’inizio della riga'],['ul',
 export function master({F,db,table,getKey,onKey,root}){
   const $=s=>root.querySelector(s);
   const D=(...p)=>F.doc(db,'tavoli',table,...p),Cl=(...p)=>F.collection(db,'tavoli',table,...p);
-  let pub={},drafts={},seeds=[],via=new Set(),ses=[],sel=null,want=null,cat='',st='',q='',dirty=0,timer=0,timerId=null,unD=null,unM=null,mode='g',pendNote=null,ign=new Set(),fdOpen=false,pvOpen=new Set();
+  let pub={},drafts={},seeds=[],via=new Set(),ses=[],sel=null,want=null,cat='',st='',q='',dirty=0,timer=0,timerId=null,unD=null,unM=null,mode='g',pendNote=null,ign=new Set(),fdOpen=false,pvOpen=new Set(),sec={},unS=null,secT=0;
   try{mode=localStorage.getItem('eco-cxm-mode')==='s'?'s':'g'}catch(x){}
   // finché una scrittura locale non torna indietro dal server, vale la versione locale
   const hold={},held=id=>hold[id]&&Date.now()-hold[id]<4000,touch=id=>{hold[id]=Date.now()};
@@ -287,6 +287,8 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
 .cxe .cxtpl textarea{min-height:74px}.cxtpl{display:flex;flex-direction:column;gap:12px}.cxtpl:empty{display:none}
 .cxtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.cxtl:empty{display:none}
 .cxfb>span{color:#e3c77a}
+.cxsec>span{color:#ec8b7e}.cxsec textarea{min-height:74px!important;border-color:rgba(226,120,107,.45)!important;background:linear-gradient(180deg,rgba(226,120,107,.07),transparent 60px),var(--m-in,#0e1217)!important}
+.cxsec textarea:focus{border-color:#e2786b!important;box-shadow:0 0 0 3px rgba(226,120,107,.18)!important}
 .cxfmt{position:sticky;top:-14px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 -18px;padding:8px 18px;background:linear-gradient(180deg,var(--m-s1,#12161b) 80%,transparent);border-bottom:1px solid rgba(var(--m-lr,255,255,255),.08)}
 .cxfmt button{font:inherit;font-size:13px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:7px;padding:5px 9px;cursor:pointer}
 .cxfmt button:hover,.cxfmt button:focus-visible{border-color:#e3c77a;outline:none}
@@ -334,7 +336,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     '<div class="cxe" id="cxe" hidden><div class="cxtop"><input class="tt" aria-label="Titolo" placeholder="Titolo della voce" autocomplete="off"><span class="pl"></span><button class="bt cxsv" type="button"></button></div>'+
     '<div class="cxrw3"><label class="fl"><span>Categoria</span><select class="ca">'+opts+'</select></label><label class="fl"><span>Gruppo<small>per esempio «Dorea»</small></span><input class="gr" list="cxgl" autocomplete="off"></label><label class="fl"><span>Altri nomi<small>separati da virgole</small></span><input class="al" autocomplete="off"></label></div><datalist id="cxgl"></datalist>'+
     '<div class="cxfmt" role="toolbar" aria-label="Formattazione del testo"><span class="cxft-t">Descrizione</span>'+FMT.map(b=>'<button type="button" data-fmt="'+b[0]+'" title="'+esc(b[2])+'">'+b[1]+'</button>').join('')+'</div>'+
-    '<label class="fl"><span>Descrizione<small>cosa si sa in generale</small></span><textarea class="tx" placeholder="Cosa si sa, cosa si dice in giro"></textarea></label><div class="cxtpl"></div><div class="cxscr"></div>'+
+    '<label class="fl"><span>Descrizione<small>cosa si sa in generale</small></span><textarea class="tx" placeholder="Cosa si sa, cosa si dice in giro"></textarea></label><div class="cxtpl"></div><label class="fl cxsec"><span>Segreti<small>solo tu: i giocatori non li vedono mai, neanche a voce svelata</small></span><textarea class="sx" data-l="Segreti" placeholder="Cosa nasconde, cosa non sanno ancora, come rivelarlo"></textarea></label><div class="cxscr"></div>'+
     '<div class="fl ntw"><span>Appunti per sessione<small>il diario della voce: un appunto ogni volta che la si ritrova</small></span><div class="nts"></div><button class="bt ntadd" type="button">Aggiungi un appunto</button></div>'+
     '<div class="fl"><span>Immagine<small>facoltativa</small></span><div class="cxim"><span class="pv"></span><label class="bt" style="cursor:pointer">Scegli<input type="file" accept="image/*" class="fi" hidden></label><button class="bt ghost rmi" type="button">Togli</button></div><div class="cxsimg"></div></div>'+
     '<div class="cxpv"><h3>Come la leggono i giocatori</h3><div class="pvt"></div><div class="pvc"></div></div>'+
@@ -353,6 +355,13 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     if(!T)return;const F=e.f||{};
     box.querySelectorAll('.fx').forEach(el=>{const v=F[el.dataset.k]||'';if(fresh||(el!==ae&&!dirty&&el.value!==v))el.value=v;if(el.tagName==='TEXTAREA')growF(el)});
     const fs=box.querySelector('.fsel');if(fs&&(fresh||(fs!==ae&&!dirty)))fs.value=e[fs.dataset.k]||''}
+  function renderSec(){const ta=ED.querySelector('.sx');if(!ta)return;const lb=ta.closest('.cxsec'),k=getKey();lb.hidden=!k||!sel;
+    if(!sel)return;const v=sec[sel]||'';if(ta.dataset.id!==sel||(document.activeElement!==ta&&!secT&&ta.value!==v)){ta.value=v;ta.dataset.id=sel}growF(ta)}
+  function saveSec(){clearTimeout(secT);const id=sel,ta=ED.querySelector('.sx'),v=ta.value,k=getKey();
+    secT=setTimeout(()=>{secT=0;if(!k||!id)return;if(v.trim()){sec[id]=v;F.setDoc(D('quaderni',k,'segreti',id),{x:v,at:Date.now()}).then(()=>mark('salvato')).catch(()=>mark('non salvato'))}
+      else{delete sec[id];F.deleteDoc(D('quaderni',k,'segreti',id)).catch(()=>{})}},700)}
+  window.__cxSec=id=>sec[id]||'';
+  window.__cxSecSet=(id,x)=>{const k=getKey();if(!k||!id||!String(x||'').trim())return;sec[id]=String(x);F.setDoc(D('quaderni',k,'segreti',id),{x:String(x),at:Date.now()}).catch(()=>{})};
   function growF(t){t.style.height='auto';t.style.height=Math.max(74,t.scrollHeight+2)+'px'}
   // la barra agisce sul campo dove si sta scrivendo
   function fmt(a){const t=lastTA&&ED.contains(lastTA)?lastTA:ED.querySelector('.tx');if(!t)return;const v=t.value,s0=t.selectionStart,s1=t.selectionEnd;
@@ -499,7 +508,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     const e=it.e,k=getKey(),ae=document.activeElement;
     const set=(s,v)=>{const el=ED.querySelector(s);if(ae!==el&&!dirty&&el.value!==v)el.value=v};
     set('.tt',e.t||'');set('.ca',CN[e.c]?e.c:'altro');set('.gr',e.g||'');set('.al',(e.al||[]).join(', '));
-    const tx=ED.querySelector('.tx');if(ae!==tx&&!dirty&&tx.value!==(e.x||'')){tx.value=e.x||''}growT(tx);renderTpl(e);fillNotes(e);
+    const tx=ED.querySelector('.tx');if(ae!==tx&&!dirty&&tx.value!==(e.x||'')){tx.value=e.x||''}growT(tx);renderTpl(e);renderSec();fillNotes(e);
     ED.querySelector('.ntadd').disabled=it.st!=='pub'&&!k;
     const pl=ED.querySelector('.pl');pl.className='pl'+(it.st==='pub'?' pub':'');pl.textContent=it.st==='pub'?'svelata':it.st==='seed'?'bozza di partenza':'bozza';
     const sv=ED.querySelector('.cxsv');sv.textContent=it.st==='pub'?'Nascondi':'Svela ai giocatori';sv.className='bt cxsv'+(it.st==='pub'?'':' gold');sv.disabled=it.st==='pub'&&!k;sv.title=sv.disabled?'Serve la parola del master':'';
@@ -560,6 +569,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   root.addEventListener('input',e=>{const t=e.target;
     if(t.id==='cxq'){q=t.value.trim();const all=[...items().values()];renderSide(all);renderList(all);return}
     if(!ED.contains(t)||t.type==='file'||!sel)return;
+    if(t.classList.contains('sx')){growF(t);mark('…');saveSec();return}
     if(t.tagName==='TEXTAREA')(t.classList.contains('nx')?growN:t.classList.contains('fx')?growF:growT)(t);dirty=1;save();preview()});
   root.addEventListener('change',async e=>{const t=e.target;if(!ED.contains(t)||!sel)return;const id=sel;
     if(t.classList.contains('ca')){dirty=1;if(cat&&!q)cat=t.value;const it=items().get(id);if(it)renderTpl(Object.assign({},collect(it),{c:t.value}),true);flush();save();preview();return}
@@ -594,7 +604,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     if(t.closest('.cxdel')){const b=t.closest('.cxdel');
       if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Elimina'},3500);return}
       b.classList.remove('armed');clearTimeout(timer);timer=0;touch(id);delete pub[id];delete drafts[id];sel=null;F.deleteDoc(D('codex',id)).catch(()=>{});
-      if(k){F.deleteDoc(D('quaderni',k,'codex',id)).catch(()=>{});if(seeds.some(s=>s.id===id)){via.add(id);F.setDoc(D('quaderni',k,'meta','codex'),{via:[...via]},{merge:true}).catch(()=>{})}}
+      if(k){F.deleteDoc(D('quaderni',k,'codex',id)).catch(()=>{});F.deleteDoc(D('quaderni',k,'segreti',id)).catch(()=>{});delete sec[id];if(seeds.some(s=>s.id===id)){via.add(id);F.setDoc(D('quaderni',k,'meta','codex'),{via:[...via]},{merge:true}).catch(()=>{})}}
       try{history.replaceState(null,'','#codex')}catch(x){}render()}});
 
   // sotto ogni riassunto: quali nomi diventano link, quali sono ancora bozze, quali non hanno voce
@@ -644,8 +654,10 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   fetch('codex-bozze.json').then(r=>r.ok?r.json():[]).then(j=>{seeds=(Array.isArray(j)?j:[]).filter(s=>s&&s.id&&s.t);tryWant();render()}).catch(()=>{});
   F.onSnapshot(Cl('codex'),qs=>{const n={};qs.docs.forEach(d=>{n[d.id]=d.data()});pub=merge(n,pub);tryWant();render()},()=>{});
   F.onSnapshot(Cl('sessioni'),qs=>{ses=qs.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
-  function keyed(){const k=getKey();if(unD)unD();if(unM)unM();unD=unM=null;drafts={};via=new Set();
+  function keyed(){const k=getKey();if(unD)unD();if(unM)unM();if(unS)unS();unD=unM=unS=null;drafts={};via=new Set();sec={};
     if(k){unD=F.onSnapshot(Cl('quaderni',k,'codex'),qs=>{const n={};qs.docs.forEach(d=>{n[d.id]=d.data()});drafts=merge(n,drafts);tryWant();render()},()=>{});
+      // i segreti delle voci: nel quaderno del master, mai nel documento pubblico della voce
+      unS=F.onSnapshot(Cl('quaderni',k,'segreti'),qs=>{const n={};qs.docs.forEach(d=>{const x=d.data().x;if(x)n[d.id]=x});sec=n;renderSec();dispatchEvent(new Event('eco-cx'))},()=>{});
       unM=F.onSnapshot(D('quaderni',k,'meta','codex'),s=>{via=new Set(s.exists()&&s.data().via||[]);ign=new Set(s.exists()&&s.data().ign||[]);render()},()=>{})}
     render()}
   onKey(keyed);keyed();

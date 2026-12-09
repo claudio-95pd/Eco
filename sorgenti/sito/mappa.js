@@ -52,7 +52,7 @@ export const MAP_CSS=`
 .mpop .mph2 small{display:block;font-size:12.5px;color:color-mix(in srgb,var(--k,#e3c77a) 80%,#fff)}.mpop .mph2 b{display:block;font:700 20px/1.15 "Alegreya SC",Georgia,serif}
 .mpop .mpim{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin:11px 0 2px}
 .mpop dl{display:flex;flex-direction:column;gap:5px;margin:11px 0 0}.mpop dl div{display:flex;gap:8px}.mpop dt{flex:none;min-width:84px;font-size:13px;color:#b5aa98}.mpop dd{margin:0;font-weight:600}
-.mpop p{margin:10px 0 0;color:#ddd2bd}.mpop .mpb{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.mpop p{margin:10px 0 0;color:#ddd2bd}.mpop .mpsec{margin-top:10px;padding:8px 10px;border-radius:9px;border:1px solid rgba(226,120,107,.45);background:rgba(226,120,107,.1);font-size:14px}.mpop .mpsec b{display:block;color:#ec8b7e;font-size:12.5px}.mpop .mpb{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
 .mpop .mpb button{font:inherit;font-size:14px;font-weight:600;padding:8px 13px;border-radius:9px;cursor:pointer;border:1px solid color-mix(in srgb,var(--k,#e3c77a) 55%,transparent);background:color-mix(in srgb,var(--k,#e3c77a) 16%,transparent);color:inherit}
 .mpop .mpb button.g{background:none;border-color:rgba(255,255,255,.18)}
 .mpg{position:absolute;transform:translate(-50%,-100%);z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center}
@@ -77,12 +77,12 @@ export function stage(meta,pins,grp,o){o=o||{};const w=meta&&meta.w||4,h=meta&&m
 export function legend(pins,hide){const n={};pins.filter(p=>p.mp).forEach(p=>{const c=p.c||'luoghi';n[c]=(n[c]||0)+1});const ks=Object.keys(KC).filter(c=>n[c]);if(ks.length<2&&!hide.size)return '';
   return '<div class="mpleg" role="group" aria-label="Cosa mostrare sulla mappa">'+ks.map(c=>'<button type="button" data-mpk="'+c+'" class="'+(hide.has(c)?'off':'')+'" aria-pressed="'+!hide.has(c)+'" style="--k:'+KC[c]+'"><i>'+icon(c==='attivita'?'negozio':c)+'</i>'+KN[c]+' <small>'+n[c]+'</small></button>').join('')+'</div>'}
 // la scheda che si apre toccando un segnalino: i dati principali della voce, senza cambiare pagina
-export function popHTML(e,btns){if(!e)return '';const c=kc(e.c),S=summary(e),sub=[CN[e.c]||'Altro'].concat(e.c==='attivita'&&e.tp?[e.tp]:[]).concat(e.g?[e.g]:[]).join(' · ');
+export function popHTML(e,btns,secret){if(!e)return '';const c=kc(e.c),S=summary(e),sub=[CN[e.c]||'Altro'].concat(e.c==='attivita'&&e.tp?[e.tp]:[]).concat(e.g?[e.g]:[]).join(' · ');
   return '<div class="mpop" role="dialog" aria-label="'+esc(e.t)+'" style="--k:'+KC[c]+'"><button type="button" class="mpx" data-mpx aria-label="Chiudi">×</button>'+
     '<div class="mph2"><i>'+icon(kindIcon(e))+'</i><div><small>'+esc(sub)+'</small><b>'+esc(e.t||'Senza titolo')+'</b></div></div>'+
     (e.img&&/^data:image\//.test(e.img)?'<img class="mpim" alt="" src="'+e.img+'">':'')+
     (S.facts.length?'<dl>'+S.facts.map(f=>'<div><dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd></div>').join('')+'</dl>':'')+
-    (S.txt?'<p>'+esc(S.txt)+'</p>':'')+(btns?'<div class="mpb">'+btns+'</div>':'')+'</div>'}
+    (S.txt?'<p>'+esc(S.txt)+'</p>':'')+(secret&&String(secret).trim()?'<div class="mpsec"><b>Segreto</b>'+esc(String(secret).trim().split('\n').slice(0,3).join(' · ')).slice(0,260)+'</div>':'')+(btns?'<div class="mpb">'+btns+'</div>':'')+'</div>'}
 // dopo il disegno: l'immagine, l'ingrandimento e il punto da mettere al centro
 export function mount(root,src,focus,fill){const im=root.querySelector('img[data-mapimg]');if(!im)return;if(im.src!==src)im.src=src;
   const box=root.querySelector('.mpz'),mi=root.querySelector('.mpi');if(!box||!mi)return;
@@ -136,7 +136,7 @@ export function master({F,db,table,getKey,onKey,root}){
     h+='<span class="sp"></span><span class="mbz">'+esc(busy)+'</span></div>';
     if(!meta||!src){R.innerHTML=h+(meta&&!src?'<p class="m0">La mappa si sta caricando…</p>':'<p class="m0">Carica una mappa: i luoghi del Codex si posizionano con un tocco e si accendono per i giocatori quando li sveli.</p>');return}
     const pb=pe?'<button type="button" data-mgo="'+esc(pe.id)+'">Apri nel Codex</button><button type="button" class="g" data-mmove="'+esc(pe.id)+'">Sposta</button>'+(pe.st==='pub'?'':'<span class="mbz" style="align-self:center">bozza: la vedi solo tu</span>'):'';
-    h+='<div class="mwrap"><div>'+legend(pins,hide)+stage(meta,pins,grp,{act:p=>'data-mpin="'+esc(p.id)+'"',zoom:true,hide,pop:pe?popHTML(pe,pb):''})+'</div><aside class="mside">';
+    h+='<div class="mwrap"><div>'+legend(pins,hide)+stage(meta,pins,grp,{act:p=>'data-mpin="'+esc(p.id)+'"',zoom:true,hide,pop:pe?popHTML(pe,pb,window.__cxSec&&window.__cxSec(pe.id)):''})+'</div><aside class="mside">';
     const s=sel&&L.find(e=>e.id===sel);
     if(s)h+='<div class="msel"><b>'+esc(s.t)+'</b>'+(s.mp?'Tocca la mappa per spostarlo.':'Tocca la mappa dove si trova.')+'<br>'+(s.st==='pub'?'Svelato: i giocatori lo vedono sulla mappa.':'Bozza: lo vedi solo tu finché non lo sveli.')+'<div>'+(s.mp?'<button class="bt ghost" type="button" data-mrm>Togli dalla mappa</button> ':'')+'<button class="bt ghost" type="button" data-mx>Fatto</button></div></div>';
     const on=L.filter(e=>e.mp),off=L.filter(e=>!e.mp),row=e=>'<button type="button" class="'+(e.id===sel?'on':'')+'" data-msel="'+esc(e.id)+'"><i class="'+(e.st==='pub'?'':'dr')+'" style="background:'+(e.st==='pub'?KC[kc(e.c)]:'none')+'"></i>'+esc(e.t||'Senza titolo')+'<small>'+(e.st==='pub'?'svelato':'bozza')+'</small></button>';
