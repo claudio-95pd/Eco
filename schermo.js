@@ -6,7 +6,7 @@ import {plain} from './codex.js';
 import {left} from './scena.js';
 import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js';
 import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js';
-import {MAP_CSS,ONMAP,pinOf,assemble,grpPos,stage,mount} from './mappa.js';
+import {MAP_CSS,ONMAP,pinOf,pinsOn,watchMap,MAIN,grpPos,stage,mount} from './mappa.js';
 import * as SND from './suoni.js';
 {const c=document.createElement('style');c.textContent=MAP_CSS;document.head.appendChild(c)}
 {const c=document.createElement('style');c.textContent=SCREEN_CSS+FIRE_CSS;document.head.appendChild(c)}
@@ -227,7 +227,8 @@ let faloT=0;function falo(o){const el=$('#falo'),t=restTxt(o.long);clearTimeout(
 /* ---------------- la mappa ---------------- */
 // la mostra il master, oppure si apre da sola per qualche secondo quando svelate un luogo che vi è segnato
 let MM=null,MSRC='',MT=null,CXP={},disc=null,discT=0;
-const mapPins=()=>Object.keys(CXP).map(id=>Object.assign({id},CXP[id])).filter(ONMAP);
+let MID=null,unMW=null;
+const mapPins=()=>pinsOn(Object.keys(CXP).map(id=>Object.assign({id},CXP[id])),MID||MAIN);
 function drawMap(){const el=$('#mapa'),want=!!(MM&&MSRC&&((MT&&MT.on)||disc));
   if(!want){el.classList.remove('on');clearTimeout(drawMap.t);drawMap.t=setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},950);return}
   const P=mapPins(),d=disc&&P.find(e=>e.id===disc),g=grpPos(MM,SC,P);
@@ -287,8 +288,10 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   SND.setUserLoader(async id=>{const u=BKU.find(x=>x.id===id);if(!u)throw new Error('sparito');const p=[];
     for(let i=0;i<u.parts;i++){const x=await F.getDoc(D('suonifile',id+'-'+i));if(!x.exists())throw new Error('pezzo mancante');p.push(x.data().s)}
     return (await fetch(p.join(''))).arrayBuffer()});
-  F.onSnapshot(C('mappa'),q=>{const a=assemble(q.docs);MM=a.meta;MSRC=a.src;drawMap()},()=>{});
-  F.onSnapshot(D('stato','mappa'),d=>{MT=d.exists()?d.data():null;drawMap()},()=>{});
+  // lo schermo segue la mappa scelta dal master (la principale, se non ne ha scelta un'altra)
+  const followMap=mid=>{if(mid===MID&&unMW)return;MID=mid;MM=null;MSRC='';if(unMW)unMW();unMW=watchMap(F,db,table,mid,(m,sr)=>{if(MID!==mid)return;MM=m;MSRC=sr;drawMap()});drawMap()};
+  followMap(MAIN);
+  F.onSnapshot(D('stato','mappa'),d=>{MT=d.exists()?d.data():null;followMap((MT&&MT.mid)||MAIN);drawMap()},()=>{});
   F.onSnapshot(C('codex'),q=>onCodex(q.docs),()=>{});
   F.onSnapshot(C('tentativi'),q=>{TEN=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(EN&&EN.on)drawEn()},()=>{});
   window.__ecoNewSes=()=>{const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:ymd(new Date()),at:Date.now()};

@@ -8,6 +8,22 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 // da posizionare: luoghi, attività e missioni; sulla mappa può stare qualunque voce che il master vi abbia messo
 export const PLACE=c=>c==='luoghi'||c==='attivita'||c==='missioni';
 export const ONMAP=e=>!!e&&Array.isArray(e.mp)&&(MAPC.has(e.c)||PLACE(e.c));
+// l'archivio: la mappa principale sta in mappa/ (com'era), le altre in mappe/{id}; i segnalini sulle voci: mp per la principale, mpm[id] per le altre
+export const MAIN='main';
+export const posOn=(e,mid)=>!e?null:(!mid||mid===MAIN)?(Array.isArray(e.mp)?e.mp:null):(e.mpm&&Array.isArray(e.mpm[mid])?e.mpm[mid]:null);
+export const onMapOf=(e,mid)=>{const p=posOn(e,mid);return p?Object.assign({},e,{mp:p}):null};
+export const pinsOn=(L,mid)=>L.map(e=>onMapOf(e,mid)).filter(ONMAP);
+// l'elenco delle mappe: dall'indice, con la principale sempre in testa
+export function mapList(idx,mainMeta){const L=(idx&&Array.isArray(idx.maps)?idx.maps:[]).filter(m=>m&&m.id);const mm=L.find(m=>m.id===MAIN);
+  const main={id:MAIN,nome:(mm&&mm.nome)||(mainMeta&&mainMeta.nome)||'Dorea',vis:mainMeta?mainMeta.vis!==false:!!(mm&&mm.vis),has:!!mainMeta};
+  return [main].concat(L.filter(m=>m.id!==MAIN).map(m=>({id:m.id,nome:m.nome||'Mappa',vis:!!m.vis,has:true})))}
+// segue una mappa: meta e immagine a pezzi; cb(meta,src,pezzi)
+export function watchMap(F,db,table,mid,cb){const D=(...p)=>F.doc(db,'tavoli',table,...p),C=(...p)=>F.collection(db,'tavoli',table,...p);
+  if(!mid||mid===MAIN)return F.onSnapshot(C('mappa'),q=>{const a=assemble(q.docs);cb(a.meta,a.src,q.docs.map(d=>d.id).filter(id=>id.startsWith('img-')))},()=>{});
+  let meta,parts=[];const go=()=>{if(meta===undefined)return;if(!meta){cb(null,'',[]);return}const by={};parts.forEach(d=>{by[d.id]=d.data()});const p=[];
+    for(let i=0;i<(meta.n||0);i++){const c=by[String(i)];if(!c||c.v!==meta.v){cb(meta,'',parts.map(d=>d.id));return}p.push(c.s)}cb(meta,p.join(''),parts.map(d=>d.id))};
+  const u1=F.onSnapshot(D('mappe',mid),d=>{meta=d.exists()?d.data():null;go()},()=>{}),u2=F.onSnapshot(C('mappe',mid,'img'),q=>{parts=q.docs;go()},()=>{});
+  return ()=>{u1();u2()}}
 // un colore per categoria: si riconoscono a colpo d'occhio
 export const KC={luoghi:'#e3c77a',attivita:'#eaa25c',missioni:'#e3604f',personaggi:'#b99ae8',fazioni:'#80a9e6',mostri:'#a9c06c',oggetti:'#7fcbd2',fede:'#f2e4b4',altro:'#c9c2b4'};
 export const KN={luoghi:'Luoghi',attivita:'Negozi e attività',missioni:'Missioni',personaggi:'Personaggi',fazioni:'Fazioni',mostri:'Creature',oggetti:'Oggetti',fede:'Fede',altro:'Altro'};
@@ -104,8 +120,9 @@ async function shrinkMap(f){const b=await createImageBitmap(f);let m=2400,q=.82,
 /* ---------------------------------------------------------------- il master */
 export function master({F,db,table,getKey,onKey,root}){
   const D=(...p)=>F.doc(db,'tavoli',table,...p),C=(...p)=>F.collection(db,'tavoli',table,...p);
-  let meta=null,src='',sel=null,moving=false,busy='',SC=null,TAB=null,olds=[],pop=null,hide=new Set();
+  let meta=null,src='',sel=null,moving=false,busy='',SC=null,TAB=null,olds=[],pop=null,hide=new Set(),IDX=null,mainMeta=null,vm=MAIN,unW=null,armDel=0;
   try{hide=new Set(JSON.parse(localStorage.getItem('eco-map-hide-m')||'[]'))}catch(x){}
+  try{vm=localStorage.getItem('eco-map-vm')||MAIN}catch(x){}
   const st=document.createElement('style');st.textContent=MAP_CSS+`
 #mapm{padding:14px max(2.4vw,14px) 30px}
 #mapm .mbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
@@ -124,30 +141,51 @@ export function master({F,db,table,getKey,onKey,root}){
 #mapm .msel{margin-bottom:14px;padding:10px;border-radius:9px;border:1px solid rgba(227,199,122,.4);background:rgba(227,199,122,.06);font-size:14px}
 #mapm .msel b{display:block;font-size:15px;margin-bottom:4px}#mapm .msel .bt{margin-top:8px}
 #mapm .m0{padding:60px 20px;text-align:center;color:var(--muted);border:1px dashed rgba(var(--m-lr,255,255,255),.15);border-radius:12px}
+#mapm .mmaps{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-bottom:12px}
+#mapm .mmaps>button,#mapm .mmaps>label{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.12);border-radius:10px;padding:8px 13px;cursor:pointer;min-width:120px;text-align:left}
+#mapm .mmaps>button small{font-size:12px;font-weight:400;color:var(--muted)}
+#mapm .mmaps>button.on{border-color:#e3c77a;background:rgba(227,199,122,.1);box-shadow:0 0 0 3px rgba(227,199,122,.1)}
+#mapm .mmaps>label{position:relative;overflow:hidden;justify-content:center;border-style:dashed;color:var(--muted)}#mapm .mmaps>label input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#mapm .mname{font:700 16px "Alegreya SC",Georgia,serif;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;padding:6px 10px;width:200px}
+#mapm .mname:focus{outline:none;border-color:#e3c77a}
+#mapm .mdel.armed{border-color:var(--danger);color:var(--danger)}
 @media (max-width:900px){#mapm .mwrap{grid-template-columns:1fr}}`;document.head.appendChild(st);
   root.innerHTML='<section id="mapm"></section>';const R=root.querySelector('#mapm');
-  const places=()=>(window.__cxAll?window.__cxAll():[]).filter(e=>PLACE(e.c)||ONMAP(e)).sort((a,b)=>String(a.t).localeCompare(String(b.t),'it'));
-  function draw(){const L=places(),k=getKey();
-    const pins=L.filter(e=>Array.isArray(e.mp)).map(e=>pinOf(e,{dr:e.st!=='pub',on:e.id===sel||e.id===pop,nw:false}));
-    if(pop&&!L.some(e=>e.id===pop&&e.mp))pop=null;const pe=pop&&L.find(e=>e.id===pop);
-    const grp=meta?grpPos(meta,SC,L.filter(e=>e.st==='pub')):null,vis=meta&&meta.vis!==false,tab=!!(TAB&&TAB.on);
-    let h='<div class="mbar"><label class="bt">'+(meta?'Cambia la mappa':'Carica la mappa')+'<input type="file" accept="image/*" data-mup></label>';
-    if(meta)h+='<button class="bt'+(vis?' gold':'')+'" type="button" data-mvis>'+(vis?'Visibile ai giocatori':'Nascosta ai giocatori')+'</button><button class="bt'+(tab?' gold':'')+'" type="button" data-mtab>'+(tab?'Sul tablet':'Mostra sul tablet')+'</button><button class="bt'+(moving?' gold':'')+'" type="button" data-mgrp>'+(moving?'Tocca la mappa dove si trova il gruppo':'Sposta il gruppo')+'</button>';
+  const places=()=>(window.__cxAll?window.__cxAll():[]).filter(e=>PLACE(e.c)||ONMAP(e)||posOn(e,vm)).sort((a,b)=>String(a.t).localeCompare(String(b.t),'it'));
+  const maps=()=>mapList(IDX,mainMeta),cur=()=>maps().find(m=>m.id===vm)||maps()[0];
+  const metaRef=mid=>mid===MAIN?D('mappa','meta'):D('mappe',mid);
+  // l'indice tiene nome e visibilità di ogni mappa: lo leggono anche i telefoni
+  function setIdx(mid,o){const L=maps().map(m=>({id:m.id,nome:m.nome,vis:m.vis}));const i=L.findIndex(m=>m.id===mid);if(i<0)L.push(Object.assign({id:mid},o));else Object.assign(L[i],o);
+    IDX=Object.assign({},IDX,{maps:L});return F.setDoc(D('mappa','indice'),{maps:L},{merge:true}).catch(()=>{})}
+  function view(mid){if(mid!==vm||!unW){vm=mid;try{localStorage.setItem('eco-map-vm',mid)}catch(x){}sel=null;pop=null;moving=false;meta=null;src='';olds=[];
+      if(unW)unW();unW=watchMap(F,db,table,mid,(m,sr,ids)=>{meta=m;src=sr;olds=ids;if(mid===MAIN)mainMeta=m;draw()})}}
+  function draw(){const L=places(),k=getKey(),M=maps(),cm=cur();
+    const pins=pinsOn(L,vm).map(e=>pinOf(e,{dr:e.st!=='pub',on:e.id===sel||e.id===pop,nw:false}));
+    if(pop&&!pins.some(p=>p.id===pop))pop=null;const pe=pop&&L.find(e=>e.id===pop);
+    const grp=meta?grpPos(meta,SC,pinsOn(L.filter(e=>e.st==='pub'),vm)):null,vis=meta&&meta.vis!==false,tab=!!(TAB&&TAB.on&&(TAB.mid||MAIN)===vm);
+    let h='<div class="mmaps" role="group" aria-label="Le mappe">'+M.filter(m=>m.has||m.id!==MAIN||!M.some(x=>x.id!==MAIN)).map(m=>{const n=L.filter(e=>posOn(e,m.id)).length;
+      return '<button type="button" data-mview="'+esc(m.id)+'" class="'+(m.id===vm?'on':'')+'">'+esc(m.nome)+'<small>'+n+(n===1?' segnalino':' segnalini')+' · '+(m.vis?'visibile':'nascosta')+(TAB&&TAB.on&&(TAB.mid||MAIN)===m.id?' · sul tablet':'')+'</small></button>'}).join('')+
+      '<label>+ Nuova mappa<input type="file" accept="image/*" data-mnew></label></div>';
+    h+='<div class="mbar">'+(meta?'<input class="mname" data-mname value="'+esc(cm?cm.nome:'')+'" aria-label="Nome della mappa">':'')+'<label class="bt">'+(meta?'Cambia l’immagine':'Carica la mappa')+'<input type="file" accept="image/*" data-mup></label>';
+    if(meta)h+='<button class="bt'+(vis?' gold':'')+'" type="button" data-mvis>'+(vis?'Visibile ai giocatori':'Nascosta ai giocatori')+'</button><button class="bt'+(tab?' gold':'')+'" type="button" data-mtab>'+(tab?'Sul tablet':'Mostra sul tablet')+'</button><button class="bt'+(moving?' gold':'')+'" type="button" data-mgrp>'+(moving?'Tocca dove si trova il gruppo':'Il gruppo è qui')+'</button>'+(vm!==MAIN?'<button class="bt mdel" type="button" data-mdel>Elimina mappa</button>':'');
     h+='<span class="sp"></span><span class="mbz">'+esc(busy)+'</span></div>';
     if(!meta||!src){R.innerHTML=h+(meta&&!src?'<p class="m0">La mappa si sta caricando…</p>':'<p class="m0">Carica una mappa: i luoghi del Codex si posizionano con un tocco e si accendono per i giocatori quando li sveli.</p>');return}
     const pb=pe?'<button type="button" data-mgo="'+esc(pe.id)+'">Apri nel Codex</button><button type="button" class="g" data-mmove="'+esc(pe.id)+'">Sposta</button>'+(pe.st==='pub'?'':'<span class="mbz" style="align-self:center">bozza: la vedi solo tu</span>'):'';
     h+='<div class="mwrap"><div>'+legend(pins,hide)+stage(meta,pins,grp,{act:p=>'data-mpin="'+esc(p.id)+'"',zoom:true,hide,pop:pe?popHTML(pe,pb,window.__cxSec&&window.__cxSec(pe.id)):''})+'</div><aside class="mside">';
-    const s=sel&&L.find(e=>e.id===sel);
-    if(s)h+='<div class="msel"><b>'+esc(s.t)+'</b>'+(s.mp?'Tocca la mappa per spostarlo.':'Tocca la mappa dove si trova.')+'<br>'+(s.st==='pub'?'Svelato: i giocatori lo vedono sulla mappa.':'Bozza: lo vedi solo tu finché non lo sveli.')+'<div>'+(s.mp?'<button class="bt ghost" type="button" data-mrm>Togli dalla mappa</button> ':'')+'<button class="bt ghost" type="button" data-mx>Fatto</button></div></div>';
-    const on=L.filter(e=>e.mp),off=L.filter(e=>!e.mp),row=e=>'<button type="button" class="'+(e.id===sel?'on':'')+'" data-msel="'+esc(e.id)+'"><i class="'+(e.st==='pub'?'':'dr')+'" style="background:'+(e.st==='pub'?KC[kc(e.c)]:'none')+'"></i>'+esc(e.t||'Senza titolo')+'<small>'+(e.st==='pub'?'svelato':'bozza')+'</small></button>';
-    h+='<h3>Da posizionare</h3><p>Luoghi, attività e missioni. Le altre voci si mettono sulla mappa dal Codex.</p>'+(off.length?'<div class="ml">'+off.map(row).join('')+'</div>':'<p>'+(L.length?'Tutti i luoghi sono sulla mappa.':'Nel Codex non ci sono ancora luoghi.')+'</p>');
-    if(on.length)h+='<h3>Sulla mappa</h3><div class="ml">'+on.map(row).join('')+'</div>';
+    const s=sel&&L.find(e=>e.id===sel),sp=s&&posOn(s,vm);
+    if(s)h+='<div class="msel"><b>'+esc(s.t)+'</b>'+(sp?'Tocca la mappa per spostarlo.':'Tocca la mappa dove si trova.')+'<br>'+(s.st==='pub'?'Svelato: i giocatori lo vedono sulla mappa.':'Bozza: lo vedi solo tu finché non lo sveli.')+'<div>'+(sp?'<button class="bt ghost" type="button" data-mrm>Togli da questa mappa</button> ':'')+'<button class="bt ghost" type="button" data-mx>Fatto</button></div></div>';
+    const on=L.filter(e=>posOn(e,vm)),off=L.filter(e=>!posOn(e,vm)&&PLACE(e.c)),row=e=>'<button type="button" class="'+(e.id===sel?'on':'')+'" data-msel="'+esc(e.id)+'"><i class="'+(e.st==='pub'?'':'dr')+'" style="background:'+(e.st==='pub'?KC[kc(e.c)]:'none')+'"></i>'+esc(e.t||'Senza titolo')+'<small>'+(e.st==='pub'?'svelato':'bozza')+'</small></button>';
+    h+='<h3>Da posizionare</h3><p>Luoghi, attività e missioni. Le altre voci si mettono sulla mappa dal Codex.</p>'+(off.length?'<div class="ml">'+off.map(row).join('')+'</div>':'<p>'+(L.length?'Tutti i luoghi sono su questa mappa.':'Nel Codex non ci sono ancora luoghi.')+'</p>');
+    if(on.length)h+='<h3>Su questa mappa</h3><div class="ml">'+on.map(row).join('')+'</div>';
     if(!k)h+='<p class="mbz">Con la parola del master vedi anche le bozze.</p>';
-    const box=R.querySelector('.mpz'),keep=box?{l:box.scrollLeft,t:box.scrollTop,z:R.querySelector('.mpi').style.getPropertyValue('--z')}:null;
-    R.innerHTML=h+'</aside></div>';mount(R,src,null);
+    const box=R.querySelector('.mpz'),keep=box&&R.dataset.vm===vm?{l:box.scrollLeft,t:box.scrollTop,z:R.querySelector('.mpi').style.getPropertyValue('--z')}:null;
+    const ae=document.activeElement,nmF=ae&&ae.matches&&ae.matches('[data-mname]')?ae.value:null;
+    R.innerHTML=h+'</aside></div>';R.dataset.vm=vm;mount(R,src,null);
+    if(nmF!==null){const n=R.querySelector('[data-mname]');if(n){n.value=nmF;n.focus()}}
     const nb=R.querySelector('.mpz');nb.classList.toggle('pick',!!(sel||moving));
     if(keep){if(keep.z)R.querySelector('.mpi').style.setProperty('--z',keep.z);nb.scrollLeft=keep.l;nb.scrollTop=keep.t}}
   R.addEventListener('click',e=>{const t=e.target;
+    const mv0=t.closest('[data-mview]');if(mv0){view(mv0.dataset.mview);draw();return}
     const ps=t.closest('[data-msel]');if(ps){sel=sel===ps.dataset.msel?null:ps.dataset.msel;moving=false;pop=null;draw();return}
     const pk=t.closest('[data-mpk]');if(pk){const c=pk.dataset.mpk;hide.has(c)?hide.delete(c):hide.add(c);try{localStorage.setItem('eco-map-hide-m',JSON.stringify([...hide]))}catch(x){}draw();return}
     if(t.closest('[data-mpx]')){pop=null;draw();return}
@@ -156,54 +194,83 @@ export function master({F,db,table,getKey,onKey,root}){
     const pp=t.closest('[data-mpin]');if(pp&&!sel&&!moving){pop=pop===pp.dataset.mpin?null:pp.dataset.mpin;draw();return}
     if(pop&&!sel&&!moving&&t.closest('.mpi')&&!t.closest('.mpop')){pop=null;draw();return}
     if(t.closest('[data-mx]')){sel=null;draw();return}
-    if(t.closest('[data-mrm]')&&sel){if(window.__cxPin)window.__cxPin(sel,null);setTimeout(draw,60);return}
+    if(t.closest('[data-mrm]')&&sel){if(window.__cxPin)window.__cxPin(sel,null,vm);setTimeout(draw,60);return}
     if(t.closest('[data-mgrp]')){moving=!moving;sel=null;draw();return}
-    if(t.closest('[data-mvis]')){F.setDoc(D('mappa','meta'),{vis:!(meta&&meta.vis!==false)},{merge:true}).catch(()=>{});return}
-    if(t.closest('[data-mtab]')){const on=!(TAB&&TAB.on);TAB={on,at:Date.now()};draw();F.setDoc(D('stato','mappa'),TAB).catch(()=>{});return}
+    if(t.closest('[data-mvis]')){const v=!(meta&&meta.vis!==false);meta=Object.assign({},meta,{vis:v});if(vm===MAIN)mainMeta=meta;F.setDoc(metaRef(vm),{vis:v},{merge:true}).catch(()=>{});setIdx(vm,{vis:v});draw();return}
+    if(t.closest('[data-mtab]')){const on=!(TAB&&TAB.on&&(TAB.mid||MAIN)===vm);TAB={on,mid:vm,at:Date.now()};draw();F.setDoc(D('stato','mappa'),TAB).catch(()=>{});return}
+    const dl=t.closest('[data-mdel]');if(dl&&vm!==MAIN){if(Date.now()-armDel>3500){armDel=Date.now();dl.classList.add('armed');dl.textContent='Conferma: elimina «'+(cur()?cur().nome:'')+'»';setTimeout(()=>{if(Date.now()-armDel>=3400)draw()},3500);return}
+      armDel=0;const mid=vm,ids=olds.slice();view(MAIN);const L=maps().filter(m=>m.id!==mid).map(m=>({id:m.id,nome:m.nome,vis:m.vis}));IDX=Object.assign({},IDX,{maps:L});
+      F.setDoc(D('mappa','indice'),{maps:L},{merge:true}).catch(()=>{});F.deleteDoc(D('mappe',mid)).catch(()=>{});ids.forEach(i=>F.deleteDoc(D('mappe',mid,'img',i)).catch(()=>{}));
+      if(TAB&&TAB.mid===mid){TAB={on:false,mid:MAIN,at:Date.now()};F.setDoc(D('stato','mappa'),TAB).catch(()=>{})}draw();return}
     const mi=t.closest('.mpi');if(mi&&(sel||moving)){const r=mi.getBoundingClientRect(),x=+((e.clientX-r.left)/r.width).toFixed(4),y=+((e.clientY-r.top)/r.height).toFixed(4);
-      if(moving){moving=false;meta=Object.assign({},meta,{grp:{x,y,at:Date.now()}});draw();F.setDoc(D('mappa','meta'),{grp:meta.grp},{merge:true}).catch(()=>{});return}
-      if(window.__cxPin)window.__cxPin(sel,[x,y]);setTimeout(draw,60)}});
-  R.addEventListener('change',async e=>{const f=e.target.closest('[data-mup]');if(!f||!f.files[0])return;
-    busy='Preparo la mappa…';draw();
-    try{const m=await shrinkMap(f.files[0]),v=Date.now(),parts=[];for(let i=0;i<m.url.length;i+=700000)parts.push(m.url.slice(i,i+700000));
-      for(let i=0;i<parts.length;i++){busy='Carico la mappa: '+(i+1)+' di '+parts.length+'…';draw();await F.setDoc(D('mappa','img-'+i),{s:parts[i],v})}
-      await F.setDoc(D('mappa','meta'),{n:parts.length,v,w:m.w,h:m.h,vis:meta?meta.vis!==false:true},{merge:true});
-      olds.filter(id=>+id.slice(4)>=parts.length).forEach(id=>F.deleteDoc(D('mappa',id)).catch(()=>{}));busy=''}
-    catch(x){busy='Questa immagine non si apre: prova con un JPG o un PNG.'}draw()});
-  F.onSnapshot(C('mappa'),q=>{const a=assemble(q.docs);meta=a.meta;src=a.src;olds=q.docs.map(d=>d.id).filter(id=>id.startsWith('img-'));draw()},()=>{});
+      if(moving){moving=false;meta=Object.assign({},meta,{grp:{x,y,at:Date.now()}});draw();F.setDoc(metaRef(vm),{grp:meta.grp},{merge:true}).catch(()=>{});return}
+      if(window.__cxPin)window.__cxPin(sel,[x,y],vm);setTimeout(draw,60)}});
+  R.addEventListener('change',e=>{const n=e.target.closest('[data-mname]');if(n){const v=n.value.trim()||'Mappa';F.setDoc(metaRef(vm),{nome:v},{merge:true}).catch(()=>{});setIdx(vm,{nome:v});n.blur();draw()}});
+  R.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-mname]'))e.target.blur()});
+  R.addEventListener('focusout',e=>{const n=e.target.closest&&e.target.closest('[data-mname]');if(n)setTimeout(draw,0)});
+  // carica un'immagine: sulla mappa che stai guardando, oppure come mappa nuova (nascosta ai giocatori finché non la mostri)
+  async function upload(file,mid,fresh){busy='Preparo la mappa…';draw();
+    try{const m=await shrinkMap(file),v=Date.now(),parts=[];for(let i=0;i<m.url.length;i+=700000)parts.push(m.url.slice(i,i+700000));
+      const put=(i,d)=>mid===MAIN?F.setDoc(D('mappa','img-'+i),d):F.setDoc(D('mappe',mid,'img',String(i)),d);
+      for(let i=0;i<parts.length;i++){busy='Carico la mappa: '+(i+1)+' di '+parts.length+'…';draw();await put(i,{s:parts[i],v})}
+      const nome=fresh?(String(file.name||'').replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').trim().slice(0,40)||'Nuova mappa'):null;
+      const o={n:parts.length,v,w:m.w,h:m.h,vis:fresh?false:(meta?meta.vis!==false:true)};if(nome)o.nome=nome;
+      await F.setDoc(metaRef(mid),o,{merge:true});if(fresh)await setIdx(mid,{nome,vis:false});
+      if(!fresh)olds.filter(id=>+(mid===MAIN?id.slice(4):id)>=parts.length).forEach(id=>F.deleteDoc(mid===MAIN?D('mappa',id):D('mappe',mid,'img',id)).catch(()=>{}));busy=''}
+    catch(x){busy='Questa immagine non si apre: prova con un JPG o un PNG.'}draw()}
+  R.addEventListener('change',e=>{const f=e.target.closest('[data-mup]');if(f&&f.files[0]){upload(f.files[0],vm,false);return}
+    const nf=e.target.closest('[data-mnew]');if(nf&&nf.files[0]){const file=nf.files[0];if(!mainMeta&&vm===MAIN){upload(file,MAIN,false);return}
+      const mid='m'+Date.now().toString(36);view(mid);upload(file,mid,true)}});
+  F.onSnapshot(D('mappa','indice'),d=>{IDX=d.exists()?d.data():null;if(vm!==MAIN&&!busy&&!maps().some(m=>m.id===vm))view(MAIN);draw()},()=>{});
+  F.onSnapshot(D('mappa','meta'),d=>{mainMeta=d.exists()?d.data():null;if(vm===MAIN)return;draw()},()=>{});
   F.onSnapshot(D('stato','scena'),d=>{SC=d.exists()?d.data():null;draw()},()=>{});
   F.onSnapshot(D('stato','mappa'),d=>{TAB=d.exists()?d.data():null;draw()},()=>{});
   addEventListener('eco-cx',()=>{if(!root.hidden)draw()});
-  addEventListener('eco-pane',e=>{if(e.detail&&e.detail.p==='mappa'){if(e.detail.arg){sel=e.detail.arg;moving=false}draw()}});
-  if(onKey)onKey(draw);draw()}
+  // «Sulla mappa» da una voce: si apre la mappa dove sta, oppure quella che stai guardando
+  addEventListener('eco-pane',e=>{if(e.detail&&e.detail.p==='mappa'){if(e.detail.arg){sel=e.detail.arg;moving=false;const it=(window.__cxAll?window.__cxAll():[]).find(x=>x.id===sel);
+      if(it&&!posOn(it,vm)){const m=maps().find(m=>posOn(it,m.id));if(m)view(m.id)}}draw()}});
+  view(vm);if(onKey)onKey(draw);draw()}
 
 /* ---------------------------------------------------------------- nel diario dei giocatori */
 export function giocatore({E,LS,code,ready}){
-  let meta=null,src='',SC=null,cx={},pop=null,hide=new Set();const seenK='eco-map-seen-'+code;let seen=+LS.g(seenK)||0;
+  let meta=null,src='',SC=null,cx={},pop=null,hide=new Set(),IDX=null,mainMeta=null,TAB=null,vm=null,pick=LS.g('eco-map-pick')||'',unW=null,FX=null;const seenK='eco-map-seen-'+code;let seen=+LS.g(seenK)||0;
   try{hide=new Set(JSON.parse(LS.g('eco-map-hide')||'[]'))}catch(x){}
-  const st=document.createElement('style');st.textContent=MAP_CSS+'#dia .mpz{max-height:calc(100vh - 230px);border:1px solid var(--line)}#dia .mph{margin:12px 0 0;font-size:13.5px;color:var(--muted)}';document.head.appendChild(st);
-  const pins=()=>Object.keys(cx).map(id=>Object.assign({id},cx[id])).filter(ONMAP);
+  const st=document.createElement('style');st.textContent=MAP_CSS+'#dia .mpz{max-height:calc(100vh - 230px);border:1px solid var(--line)}#dia .mph{margin:12px 0 0;font-size:13.5px;color:var(--muted)}#dia .mmsel{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#dia .mmsel button{font:inherit;font-size:14px;font-weight:600;color:inherit;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}#dia .mmsel button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}';document.head.appendChild(st);
+  const all=()=>Object.keys(cx).map(id=>Object.assign({id},cx[id]));
+  const visible=()=>mapList(IDX,mainMeta).filter(m=>m.vis&&m.has);
+  // quale mappa: quella scelta dal giocatore, se è ancora visibile; altrimenti quella sul tablet; altrimenti la prima
+  const want=()=>{const V=visible();if(!V.length)return null;const tm=TAB&&TAB.on?(TAB.mid||MAIN):null;
+    if(pick&&V.some(m=>m.id===pick))return pick;if(tm&&V.some(m=>m.id===tm))return tm;return V[0].id};
+  function sync(){const w=want();if(w===vm&&(unW||!FX))return;vm=w;meta=null;src='';if(unW){unW();unW=null}
+    if(w&&FX)unW=watchMap(FX.F,FX.db,code,w,(m,sr)=>{meta=m;src=sr;if(w===MAIN)mainMeta=m;re()});re()}
+  const pins=()=>vm?pinsOn(all(),vm):[];
   // aprire o chiudere la scheda non sposta la mappa
   let keep=null;const re0=()=>{const box=document.querySelector('#dia .dmap .mpz'),mi=box&&box.querySelector('.mpi');keep=box?{l:box.scrollLeft,t:box.scrollTop,z:mi&&mi.style.getPropertyValue('--z')}:null;if(window.__diaRefresh)window.__diaRefresh()};
   document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#dia .dmap'))return;
+    const mm=t.closest('[data-mmap]');if(mm){pick=mm.dataset.mmap;LS.s('eco-map-pick',pick);pop=null;keep=null;sync();if(window.__diaRefresh)window.__diaRefresh();return}
     const pk=t.closest('[data-mpk]');if(pk){const c=pk.dataset.mpk;hide.has(c)?hide.delete(c):hide.add(c);LS.s('eco-map-hide',JSON.stringify([...hide]));re0();return}
     if(t.closest('[data-mpx]')){pop=null;re0();return}
     const pp=t.closest('[data-mpop]');if(pp){e.stopPropagation();pop=pop===pp.dataset.mpop?null:pp.dataset.mpop;re0();return}
     if(pop&&t.closest('.mpi')&&!t.closest('.mpop')){pop=null;re0()}},true);
   window.__mappa={
-    has:()=>!!(meta&&src&&meta.vis!==false),
-    body(focus){const P=pins(),g=grpPos(meta,SC,P),now=Date.now();
+    has:()=>visible().length>0,
+    body(focus){if(focus){const e=cx[focus],V=visible();if(e&&!posOn(Object.assign({id:focus},e),vm)){const m=V.find(m=>posOn(e,m.id));if(m&&m.id!==vm){pick=m.id;LS.s('eco-map-pick',pick);sync()}}}
+      const V=visible(),sw=V.length>1?'<div class="mmsel" role="group" aria-label="Le mappe">'+V.map(m=>'<button type="button" data-mmap="'+esc(m.id)+'" class="'+(m.id===vm?'on':'')+'">'+esc(m.nome)+'</button>').join('')+'</div>':'';
+      if(!meta||!src)return sw+'<p class="mph">La mappa si sta caricando…</p>';
+      const P=pins(),g=grpPos(meta,SC,P),now=Date.now();
       const L=P.map(e=>pinOf(e,{on:e.id===focus||e.id===pop,nw:now-(e.rv||0)<20*60e3||((e.rv||0)>seen&&now-(e.rv||0)<3*86400e3)}));
       if(pop&&!P.some(e=>e.id===pop))pop=null;const pe=pop&&P.find(e=>e.id===pop);
-      return legend(L,hide)+stage(meta,L,g,{act:p=>'data-mpop="'+esc(p.id)+'"',zoom:true,hide,pop:pe?popHTML(pe,'<button type="button" data-a="dv" data-v="e:'+esc(pe.id)+'">Apri la voce</button>'):''})+(P.length?'':'<p class="mph">I luoghi compaiono sulla mappa man mano che li scoprite.</p>')},
-    after(root,focus){const P=pins(),f=focus&&P.find(e=>e.id===focus),g=grpPos(meta,SC,P);
+      return sw+legend(L,hide)+stage(meta,L,g,{act:p=>'data-mpop="'+esc(p.id)+'"',zoom:true,hide,pop:pe?popHTML(pe,'<button type="button" data-a="dv" data-v="e:'+esc(pe.id)+'">Apri la voce</button>'):''})+(P.length?'':'<p class="mph">I luoghi compaiono sulla mappa man mano che li scoprite.</p>')},
+    after(root,focus){if(!meta||!src)return;const P=pins(),f=focus&&P.find(e=>e.id===focus),g=grpPos(meta,SC,P);
       if(keep){const k=keep;keep=null;mount(root,src,null);const box=root.querySelector('.mpz'),mi=root.querySelector('.mpi');if(box&&mi){if(k.z)mi.style.setProperty('--z',k.z);box.scrollLeft=k.l;box.scrollTop=k.t}return}
       mount(root,src,f?{x:f.mp[0],y:f.mp[1]}:g,focus?2:1);
       if(!focus){seen=Date.now();LS.s(seenK,String(seen))}},
-    at:id=>{const e=cx[id];return !!(e&&Array.isArray(e.mp)&&meta&&src&&meta.vis!==false)},
-    nw:()=>pins().some(e=>(e.rv||0)>seen)};
+    at:id=>{const e=cx[id];return !!(e&&visible().some(m=>posOn(e,m.id)))},
+    nw:()=>visible().some(m=>pinsOn(all(),m.id).some(e=>(e.rv||0)>seen))};
   const re=()=>re0();
-  ready.then(x=>{if(!x)return;const {F,db}=x,D=(...p)=>F.doc(db,'tavoli',code,...p),C=(...p)=>F.collection(db,'tavoli',code,...p);
-    F.onSnapshot(C('mappa'),q=>{const a=assemble(q.docs);meta=a.meta;src=a.src;re()},()=>{});
+  ready.then(x=>{if(!x)return;const {F,db}=x,D=(...p)=>F.doc(db,'tavoli',code,...p),C=(...p)=>F.collection(db,'tavoli',code,...p);FX={F,db};
+    F.onSnapshot(D('mappa','indice'),d=>{IDX=d.exists()?d.data():null;sync();re()},()=>{});
+    F.onSnapshot(D('mappa','meta'),d=>{mainMeta=d.exists()?d.data():null;sync();re()},()=>{});
+    F.onSnapshot(D('stato','mappa'),d=>{const o=d.exists()?d.data():null,ch=!TAB||!o||(TAB.mid||MAIN)!==(o.mid||MAIN)||!!TAB.on!==!!o.on;TAB=o;if(ch&&o&&o.on){pick='';LS.s('eco-map-pick','')}sync()},()=>{});
     F.onSnapshot(C('codex'),q=>{cx={};q.docs.forEach(d=>{cx[d.id]=d.data()});re()},()=>{});
-    F.onSnapshot(D('stato','scena'),d=>{SC=d.exists()?d.data():null;re()},()=>{})})}
+    F.onSnapshot(D('stato','scena'),d=>{SC=d.exists()?d.data():null;re()},()=>{});sync()})}

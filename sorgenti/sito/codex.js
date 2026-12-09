@@ -390,7 +390,8 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     return m}
   const cleanN=a=>(Array.isArray(a)?a:[]).filter(n=>n&&n.k).map(n=>{const r={k:String(n.k),s:n.s||'',x:String(n.x||''),at:n.at||Date.now()};if(n.sn)r.sn=n.sn;if(n.c)r.c=n.c;return r});
   const cleanF=f=>{const r={};if(f&&typeof f==='object')Object.keys(f).forEach(k=>{if(/^[a-z]{1,12}$/.test(k)&&typeof f[k]==='string'&&f[k].trim())r[k]=f[k].slice(0,20000)});return r};
-  const clean=o=>{const r={};['t','c','g','al','x','img','rv','nt','mp','f','tp','ss'].forEach(k=>{if(o[k]!==undefined&&o[k]!==null&&o[k]!=='')r[k]=o[k]});
+  const clean=o=>{const r={};['t','c','g','al','x','img','rv','nt','mp','mpm','f','tp','ss'].forEach(k=>{if(o[k]!==undefined&&o[k]!==null&&o[k]!=='')r[k]=o[k]});
+    if(r.mpm){const m={};if(typeof r.mpm==='object')Object.keys(r.mpm).forEach(k=>{const v=r.mpm[k];if(/^[a-z0-9]{1,16}$/i.test(k)&&Array.isArray(v)&&v.length===2)m[k]=v});if(Object.keys(m).length)r.mpm=m;else delete r.mpm}
     if(r.f){r.f=cleanF(r.f);if(!Object.keys(r.f).length)delete r.f}['tp','ss'].forEach(k=>{if(r[k]!=null&&typeof r[k]!=='string')delete r[k]});r.al=r.al||[];r.x=r.x||'';r.t=r.t||'';r.nt=cleanN(r.nt);if(!r.nt.length)delete r.nt;r.c=CN[r.c]?r.c:'altro';r.at=Date.now();return r};
   const pubSes=()=>ses.filter(s=>(s.riassunto||'').trim()).sort((a,b)=>(a.n||0)-(b.n||0));
   const asE=it=>Object.assign({},it.e,{id:it.id});
@@ -517,7 +518,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     const pv=ED.querySelector('.pv');if(e.img&&/^data:image\//.test(e.img)){const im=pv.querySelector('img');if(!im||im.src!==e.img){pv.innerHTML='<img alt="">';pv.querySelector('img').src=e.img}}else pv.innerHTML='';
     ED.querySelector('.rmi').hidden=!e.img;
     const d=ED.querySelector('.cxdel');if(!d.classList.contains('armed'))d.textContent='Elimina';
-    const mb=ED.querySelector('.cxmap');if(mb){mb.hidden=!(MAPC.has(it.e.c)||Array.isArray(it.e.mp));mb.textContent=Array.isArray(it.e.mp)?'Sulla mappa':'Mettilo sulla mappa'}
+    const mb=ED.querySelector('.cxmap');if(mb){const om=Array.isArray(it.e.mp)||!!(it.e.mpm&&Object.keys(it.e.mpm).length);mb.hidden=!(MAPC.has(it.e.c)||om);mb.textContent=om?'Sulla mappa':'Mettilo sulla mappa'}
     const sh=ED.querySelector('.cxshow');if(sh){const face=it.e.c==='personaggi'||it.e.c==='mostri';sh.hidden=!window.__scena;sh.textContent=face?'Mostra il volto al tavolo':'Mostra la scena al tavolo';sh.title=it.e.img?'':'Senza immagine si vede solo il nome'}
     const zb=ED.querySelector('.cxzoom');if(zb)zb.hidden=!(window.__scena&&it.e.img&&(it.e.c==='personaggi'||it.e.c==='mostri'));
     preview()}
@@ -551,10 +552,11 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   window.__cxDraft=o=>{const k=getKey();if(!k)return null;const id='v'+rid(),d=clean(Object.assign({al:[],x:''},o));touch(id);drafts[id]=d;F.setDoc(D('quaderni',k,'codex',id),d).catch(()=>{});render();return id};
   window.__cxFind=t=>{const id=lookup(index([...items().values()].map(asE)),t);return id||null};
   // dalla registrazione: l'elenco delle voci e un appunto nuovo nel diario di una voce
-  window.__cxAll=()=>[...items().values()].map(it=>({id:it.id,t:it.e.t||'',al:it.e.al||[],c:it.e.c,st:it.st,g:it.e.g||'',img:it.e.img||'',x:it.e.x||'',f:it.e.f||null,tp:it.e.tp||'',ss:it.e.ss||'',mp:Array.isArray(it.e.mp)?it.e.mp:null,rv:it.e.rv||0}));
+  window.__cxAll=()=>[...items().values()].map(it=>({id:it.id,t:it.e.t||'',al:it.e.al||[],c:it.e.c,st:it.st,g:it.e.g||'',img:it.e.img||'',x:it.e.x||'',f:it.e.f||null,tp:it.e.tp||'',ss:it.e.ss||'',mp:Array.isArray(it.e.mp)?it.e.mp:null,mpm:it.e.mpm||null,rv:it.e.rv||0}));
   window.__cxOpen=id=>{if(!items().has(id))return;sel=null;select(id)};
   // la posizione sulla mappa (mappa.js): sta nella voce, così una bozza resta del master finché non la sveli
-  window.__cxPin=(id,mp)=>{const it=items().get(id);if(!it)return;const o=Object.assign({},it.e);if(mp)o.mp=mp;else delete o.mp;write(it,clean(o)).then(render).catch(()=>{});render()};
+  window.__cxPin=(id,mp,mid)=>{const it=items().get(id);if(!it)return;const o=Object.assign({},it.e);
+    if(mid&&mid!=='main'){const m=Object.assign({},o.mpm||{});if(mp)m[mid]=mp;else delete m[mid];o.mpm=m}else if(mp)o.mp=mp;else delete o.mp;write(it,clean(o)).then(render).catch(()=>{});render()};
   window.__cxNote=(id,sid,x)=>{const it=items().get(id);if(!it)return Promise.reject(new Error('voce'));if(sel===id)flush();
     const cur=items().get(id),sx=ses.find(z=>z.id===sid),n={k:rid(),s:sid||'',x:String(x||''),at:Date.now(),c:Date.now()};if(sx)n.sn=sx.n;
     const nt=(cur.e.nt||[]).concat(n).sort((a,b)=>((ses.find(z=>z.id===a.s)||{}).n||a.sn||1e9)-((ses.find(z=>z.id===b.s)||{}).n||b.sn||1e9));
