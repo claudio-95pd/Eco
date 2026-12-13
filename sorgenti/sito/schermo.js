@@ -8,6 +8,7 @@ import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js';
 import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js';
 import {MAP_CSS,ONMAP,pinOf,pinsOn,watchMap,MAIN,grpPos,stage,mount} from './mappa.js';
 import * as SND from './suoni.js';
+import {qrSVG,joinURL,showInvite} from './invito.js';
 {const c=document.createElement('style');c.textContent=MAP_CSS;document.head.appendChild(c)}
 {const c=document.createElement('style');c.textContent=SCREEN_CSS+FIRE_CSS;document.head.appendChild(c)}
 const PG=window.PG||[],$=s=>document.querySelector(s);
@@ -172,7 +173,8 @@ function onFight(ft){const was=prevFT&&prevFT.on,is=ft&&ft.on;
   seen.ft=1;FT=ft;if(!!was!==!!is)atmoApply();prevFT=ft?JSON.parse(JSON.stringify(ft)):null;drawTl();drawParty();condFeed()}
 
 /* ---------------- avvio, riassunto, impostazioni ---------------- */
-function drawStart(){const cur=sesNow(),n=cur?cur.n:Math.max(0,...Object.values(SES).map(s=>s.n||0))+1;
+function drawStart(){const sq=$('#sqr');if(sq&&table){sq.hidden=false;if(!sq.dataset.on){sq.dataset.on='1';sq.querySelector('.q').innerHTML=qrSVG(joinURL(table))}}
+  const cur=sesNow(),n=cur?cur.n:Math.max(0,...Object.values(SES).map(s=>s.n||0))+1;
   $('#start .sub').textContent=(cur?(cur.titolo||'Sessione '+n):'Sessione '+n)+(cur&&cur.dm?' · '+cur.dm:'');
   const rq=$('#start .rq');if(rq.contains(document.activeElement))return;
   rq.innerHTML=!table?'Apri questa pagina dal link del tavolo.':qk?'<i></i><span>La serata si registra da questo tablet</span>':'<span>Per registrare la serata serve la parola del master:</span><input type="password" id="pw" placeholder="Parola del master" autocomplete="off"><button type="button" id="pwok">Ricorda</button>';
@@ -187,7 +189,7 @@ function voice(){if(!('speechSynthesis' in window)||!recapOf)return;if(speechSyn
   u.onend=()=>{$('#voice').textContent='Leggi ad alta voce'};speechSynthesis.speak(u);$('#voice').textContent='Basta così'}
 function drawMenu(){const m=$('#menu .mb'),s=window.__reg&&window.__reg.state(),p=sesPrev();
   m.innerHTML=(qk?(s&&s.on?'<button type="button" data-m="stop">Ferma la registrazione</button>':'<button type="button" data-m="rec">Registra la serata</button>'):'<p>Per registrare serve la parola del master.</p><input type="password" id="pw2" placeholder="Parola del master" autocomplete="off" style="font:inherit;font-size:17px;color:var(--ink);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);border-radius:9px;padding:9px 12px"><button type="button" data-m="pw">Ricorda</button>')+
-    (p?'<button type="button" data-m="recap">Il riassunto della volta prima</button>':'')+'<button type="button" data-m="fs">Schermo intero</button><button type="button" data-m="end">Fine della serata</button>'+
+    (p?'<button type="button" data-m="recap">Il riassunto della volta prima</button>':'')+'<button type="button" data-m="qr">Il QR per entrare al tavolo</button><button type="button" data-m="fs">Schermo intero</button><button type="button" data-m="end">Fine della serata</button>'+
     (qk?'<button type="button" data-m="forget">Dimentica la parola su questo tablet</button>':'')+'<button type="button" data-m="seat">Cambia posto</button><button type="button" data-m="close">Chiudi</button>'}
 document.addEventListener('click',async e=>{const t=e.target;
   if(document.body.classList.contains('clean')&&!t.closest('#menu,#start,#recap')){document.body.classList.remove('clean');return}
@@ -205,6 +207,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(t.id==='menu'){$('#menu').hidden=true;return}
   const m=t.closest('[data-m]');if(!m)return;const a=m.dataset.m;
   if(a==='close'){$('#menu').hidden=true;return}
+  if(a==='qr'){$('#menu').hidden=true;showInvite(table,{share:false});return}
   if(a==='stop'){if(window.__reg)window.__reg.stop();setTimeout(drawMenu,300);return}
   if(a==='rec'){if(window.__reg)window.__reg.quick();setTimeout(drawMenu,800);return}
   if(a==='pw'){await setWord($('#pw2').value);return}

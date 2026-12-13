@@ -49,6 +49,10 @@ h1{margin:0;font:700 clamp(32px,7vw,50px)/1.05 "Alegreya SC",Georgia,serif;text-
 .ms{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;padding:18px;border-radius:14px;border:1px solid rgba(227,199,122,.32);background:linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) top 7px left 7px/12px 1px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) top 7px left 7px/1px 12px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) top 7px right 7px/12px 1px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) top 7px right 7px/1px 12px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) bottom 7px left 7px/12px 1px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) bottom 7px left 7px/1px 12px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) bottom 7px right 7px/12px 1px no-repeat,linear-gradient(rgba(227,199,122,.45),rgba(227,199,122,.45)) bottom 7px right 7px/1px 12px no-repeat,linear-gradient(180deg,rgba(236,214,170,.05),transparent),#1d1824;color:var(--ink);text-decoration:none;font:700 20px "Alegreya SC",Georgia,serif;letter-spacing:.03em;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 12px 28px -18px rgba(0,0,0,.95);transition:border-color .18s,box-shadow .18s}
 .ms:hover,.ms:focus-visible{border-color:var(--gold);outline:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 0 0 3px rgba(227,199,122,.14)}
 .ms svg{width:26px;height:26px;color:var(--gold)}
+.aviso{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin:-6px auto 4px;max-width:640px;padding:12px 16px;border-radius:12px;border:1px solid rgba(227,199,122,.32);background:rgba(29,24,36,.86);text-align:center;font-size:15px;color:var(--ink)}
+.aviso.al{border-color:rgba(226,120,107,.55);background:rgba(50,18,18,.86)}
+.aviso button{font:700 15px "Alegreya Sans",system-ui,sans-serif;color:#231806;background:linear-gradient(180deg,#f4dfa0,#e3c77a 45%,#c99d4f);border:1px solid #f1d996;border-radius:10px;padding:9px 15px;cursor:pointer}
+.aviso[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.pg,.ms{transition:none}}
 </style>
 </head>
@@ -56,6 +60,7 @@ h1{margin:0;font:700 clamp(32px,7vw,50px)/1.05 "Alegreya SC",Georgia,serif;text-
 <main>
 <h1>I segreti di Dorea</h1>
 <p class="sub">Chi siede al tavolo?</p>
+<div id="aviso" class="aviso" hidden></div>
 <div class="pgs" id="pgs"></div>
 <a class="ms" href="master.html" data-r="master"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>Il master</a>
 <a class="ms" href="schermo.html" data-r="schermo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Lo schermo del tavolo</a>
@@ -66,6 +71,20 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 document.getElementById('pgs').innerHTML=PG.map(p=>'<a class="pg" href="'+p.id+'.html" data-r="'+p.id+'" style="--a:'+p.accent+';--sf:'+p.surface+';--s2:'+p.s2+';--ln:'+p.line+';--mu:'+p.muted+';--f:'+p.font+'"><div class="pic" style="background-image:url('+p.thumb+')"></div><div class="nm"><b>'+esc(p.name)+'</b><small>'+esc(p.role)+'</small></div></a>').join('');
 // il codice del tavolo viaggia anche nel link: così funziona pure dove Safari non tiene la memoria del sito
 const T0=(()=>{const t=new URLSearchParams(location.search).get('t');if(t&&t.length>=20)return t;try{return localStorage.getItem('eco-tavolo')||''}catch(e){return ''}})();
+// senza il codice del tavolo la scheda funziona ma nessuno la vede: lo si dice subito, e si entra incollando il link
+const AV=document.getElementById('aviso');
+const joinT=()=>{const v=prompt('Incolla il link del tavolo che ti ha mandato il master (o il codice):');if(!v)return;let c=String(v).trim();const m=c.match(/[?&]t=([A-Za-z0-9_-]{20,})/);if(m)c=m[1];
+  if(!/^[A-Za-z0-9_-]{20,}$/.test(c)){alert('Non riconosco questo link: copialo intero dal messaggio del master.');return}try{localStorage.setItem('eco-tavolo',c)}catch(e){}location.replace(location.pathname+'?t='+encodeURIComponent(c)+'#scegli')};
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let instEv=null;
+function aviso(){if(!T0){AV.className='aviso al';AV.innerHTML='<span>Non sei ancora collegato al tavolo: apri il link che ti ha mandato il master, oppure inquadra il QR sullo schermo del tavolo.</span><button type="button" data-j>Incolla il link</button>';AV.hidden=false;return}
+  if(standalone){AV.hidden=true;return}
+  if(instEv){AV.className='aviso';AV.innerHTML='<span>Installa l’app: si apre come le altre, a schermo intero, già al tuo tavolo.</span><button type="button" data-i>Installa l’app</button>';AV.hidden=false;return}
+  if(ios){AV.className='aviso';AV.innerHTML='<span>Per averla tra le app: tocca Condividi in Safari, poi «Aggiungi alla schermata Home».</span>';AV.hidden=false;return}
+  AV.hidden=true}
+AV.addEventListener('click',e=>{if(e.target.closest('[data-j]'))joinT();if(e.target.closest('[data-i]')&&instEv){const ev=instEv;instEv=null;ev.prompt();ev.userChoice.finally(aviso)}});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;aviso()});addEventListener('appinstalled',()=>{instEv=null;aviso()});
+aviso();
 if(T0)document.querySelectorAll('a[data-r]').forEach(a=>{a.href=a.getAttribute('href').split('?')[0]+'?t='+encodeURIComponent(T0)});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-r]');if(a){try{localStorage.setItem('eco-ruolo',a.dataset.r);sessionStorage.setItem('eco-scelto',a.dataset.r)}catch(x){}}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -12,15 +12,36 @@ let wl=null;const wake=async()=>{try{if('wakeLock' in navigator&&document.visibi
 wake();document.addEventListener('visibilitychange',wake);addEventListener('pointerdown',wake,{passive:true});
 
 export const table=code;
+// ---- il collegamento al tavolo: si sa sempre se c'è, e se manca si riprova da soli
+export const NET={st:code?'wait':'none',since:Date.now(),F:null,db:null,ls:new Set(),
+  set(st){if(st===this.st)return;this.st=st;this.since=Date.now();this.ls.forEach(f=>{try{f(st)}catch(e){}})},
+  on(f){this.ls.add(f);f(this.st)},
+  // una scrittura che il server non conferma entro 15 secondi vuol dire che il tavolo non ci sente
+  track(p){if(!p)return p;let done=false;const t=setTimeout(()=>{if(!done)this.set('off')},15000);
+    return p.then(r=>{done=true;clearTimeout(t);this.set('ok');return r},e=>{done=true;clearTimeout(t);this.set('off');throw e})},
+  async retry(){if(!this.F||!this.db){location.reload();return}this.set('wait');
+    try{await this.F.disableNetwork(this.db);await this.F.enableNetwork(this.db)}catch(e){}
+    setTimeout(()=>{if(this.st!=='ok')this.set('off')},12000)}};
+export const BRAVE=!!navigator.brave;
+export const IOSDEV=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// entrare al tavolo dal link del master o dal suo codice, anche incollati a mano
+export function join(){const v=prompt('Incolla il link del tavolo che ti ha mandato il master (o il codice):');if(!v)return;
+  let c=String(v).trim();const m=c.match(/[?&]t=([A-Za-z0-9_-]{20,})/);if(m)c=m[1];
+  if(!/^[A-Za-z0-9_-]{20,}$/.test(c)){alert('Non riconosco questo link: copialo intero dal messaggio del master.');return}
+  LS.s('eco-tavolo',c);const u=new URL(location.href);u.searchParams.set('t',c);location.replace(u.toString())}
+// installare l'app: su Android il browser lo chiede da sé, su iPhone e iPad si fa da Condividi
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;dispatchEvent(new Event('eco-inst'))});
+export const INST={standalone:()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
+  can:()=>!!instEv,async go(){if(!instEv)return false;const e=instEv;instEv=null;e.prompt();try{const r=await e.userChoice;return r&&r.outcome==='accepted'}catch(x){return false}}};
 export const ready=(async()=>{
   if(!cfg||!cfg.apiKey||!code||code.length<20)return null;
   const A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
   const F=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
   const app=A.initializeApp(cfg);let db;
-  // su iPhone e iPad la copia locale nel database del browser si inceppa (Safari perde la connessione a IndexedDB): lì si tiene tutto in memoria
-  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  try{db=F.initializeFirestore(app,{localCache:IOS?F.memoryLocalCache():F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
-  return {F,db,code,dev};
+  // tutto in memoria: la copia nel database del browser si inceppa su Safari, su Brave e quando l'app installata e il browser sono aperti insieme.
+  // Il collegamento prova da solo la strada lenta (long polling) se la rete o il browser bloccano quella veloce
+  try{db=F.initializeFirestore(app,{localCache:F.memoryLocalCache(),experimentalAutoDetectLongPolling:true})}catch(e){db=F.getFirestore(app)}
+  NET.F=F;NET.db=db;return {F,db,code,dev};
 })().catch(e=>{console.warn('tavolo',e);return null});
 
 // una scheda: invia il proprio stato, ascolta il master, mostra il gruppo; cronache, Codex e messaggi stanno nel diario
@@ -48,7 +69,10 @@ if(E&&E.id){
       return '<div class="gm'+(down?' down':'')+(away?' away':'')+'"><i class="gt" style="background-image:url('+p.thumb+')"></i><div class="gn"><b>'+esc(p.short)+'</b>'+(t.length?'<small>'+esc(t.join(' · '))+'</small>':'')+'</div><div class="gh"><b>'+hp+'<span> / '+s.hpM+'</span>'+(s.thp?'<em>+'+s.thp+'</em>':'')+'</b><div class="gb"><i style="width:'+pct+'%;background:'+col+'"></i></div></div><span class="gc">CA '+s.ac+'</span></div>'}).join('');
     return rows?E.card('Il gruppo',rows,{id:'grp'}):''}
   const sOn=()=>LS.g('eco-suoni')==='1';
-  const postoHTML=()=>E.card('Il tavolo','<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="diario" data-v="">Diario</button><button class="btn" data-a="posto">Cambia posto</button><button class="btn" data-a="suoni" style="grid-column:1/-1">'+(sOn()?'Suoni accesi':'Suoni spenti')+'</button></div>',{id:'posto'});
+  const netTxt=()=>({ok:'<span style="color:var(--good)">●</span> Collegato al tavolo',wait:'<span style="color:var(--muted)">●</span> Mi collego al tavolo…',off:'<span style="color:var(--danger)">●</span> Non collegato al tavolo',none:'<span style="color:var(--danger)">●</span> Nessun tavolo: apri il link del master'})[NET.st]||'';
+  const instHTML=()=>INST.standalone()?'':INST.can()?'<button class="btn" data-a="installa" style="grid-column:1/-1">Installa l’app</button>':IOSDEV?'<button class="btn" data-a="installa" style="grid-column:1/-1">Come installare l’app</button>':'';
+  const netHTML=()=>'<p class="note" style="margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+netTxt()+(NET.st==='off'?' <button class="btn" data-a="ricollega" style="margin-left:auto">Ricollega</button>':NET.st==='none'?' <button class="btn" data-a="entra" style="margin-left:auto">Entra al tavolo</button>':'')+'</p>';
+  const postoHTML=()=>E.card('Il tavolo',netHTML()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="diario" data-v="">Diario</button><button class="btn" data-a="posto">Cambia posto</button><button class="btn" data-a="suoni" style="grid-column:1/-1">'+(sOn()?'Suoni accesi':'Suoni spenti')+'</button>'+instHTML()+'</div>',{id:'posto'});
   // i suoni del telefono: spenti finché non li accendi tu, e valgono solo su questo dispositivo
   E.ACT.suoni=()=>{const on=!sOn();LS.s('eco-suoni',on?'1':'0');place('posto',postoHTML(),sec('storia'),'end');
     if(on)import('./suoni.js').then(m=>{m.ac();setTimeout(()=>m.sfx('dado'),60)}).catch(()=>{})};
@@ -57,6 +81,23 @@ if(E&&E.id){
     if(!html||!sec)return;
     if(where==='second'){const f=sec.querySelector('.card');if(f){f.insertAdjacentHTML('afterend',html);return}}
     sec.insertAdjacentHTML(where==='top'?'afterbegin':'beforeend',html)}
+  E.ACT.ricollega=()=>NET.retry();
+  E.ACT.entra=()=>join();
+  E.ACT.installa=()=>{if(INST.can()){INST.go().then(ok=>{if(ok)E.say({rows:[{big:'',l:'App installata',s:'la trovi tra le app del telefono'}],ms:4000});place('posto',postoHTML(),sec('storia'),'end')});return}
+    E.say({rows:[{big:'',l:'Installare l’app',s:'Tocca Condividi in Safari (il quadrato con la freccia), poi «Aggiungi alla schermata Home». Se l’app appena installata non si collega, toccane «Entra al tavolo» e incolla una volta il link del master.'}],ms:15000})};
+  addEventListener('eco-inst',()=>place('posto',postoHTML(),sec('storia'),'end'));
+  const pst=document.createElement('style');pst.textContent='#netpill{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:10px;max-width:calc(100% - 20px);padding:8px 8px 8px 14px;border-radius:14px;background:rgba(40,12,12,.94);border:1px solid rgba(255,140,120,.5);color:#fff;font:600 14px/1.25 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)}#netpill small{display:block;font-weight:400;font-size:12px;opacity:.85}#netpill button{flex:none;font:700 13.5px system-ui,sans-serif;color:#2a0d0a;background:#ffb4a6;border:0;border-radius:10px;padding:8px 12px;cursor:pointer}#netpill.ok{background:rgba(14,40,20,.94);border-color:rgba(140,220,150,.5)}#netpill[hidden]{display:none}';document.head.appendChild(pst);
+  const pill=document.createElement('div');pill.id='netpill';pill.setAttribute('role','status');pill.hidden=true;document.body.appendChild(pill);
+  let pillT=0,wasOff=false,autoT=0;
+  pill.addEventListener('click',e=>{if(e.target.closest('[data-np=retry]'))NET.retry();if(e.target.closest('[data-np=join]'))join()});
+  const watchNet=()=>NET.on(st=>{clearTimeout(pillT);place('posto',postoHTML(),sec('storia'),'end');
+    if(st==='none'){pill.className='';pill.innerHTML='<div>Non sei collegato a nessun tavolo<small>Apri il link del master, inquadra il QR sullo schermo del tavolo o incolla il link qui</small></div><button data-np="join">Entra</button>';pill.hidden=false;return}
+    if(st==='off'){wasOff=true;// si riprova da soli: subito una volta, poi ogni 45 secondi finché il telefono è in mano
+      clearInterval(autoT);autoT=setInterval(()=>{if(NET.st==='off'&&!document.hidden)NET.retry()},45000);
+      pillT=setTimeout(()=>{if(NET.st!=='off')return;pill.className='';pill.innerHTML='<div>Non collegato al tavolo<small>'+(BRAVE?'Su Brave: tocca il leone e spegni gli Scudi per questo sito, poi «Ricollega».':navigator.onLine?'La scheda funziona lo stesso: il master ti rivede appena torni in linea.':'Il telefono è senza rete.')+'</small></div><button data-np="retry">Ricollega</button>';pill.hidden=false},2500);return}
+    clearInterval(autoT);
+    if(st==='ok'&&wasOff){wasOff=false;pill.className='ok';pill.innerHTML='<div>Di nuovo collegato al tavolo</div>';pill.hidden=false;pillT=setTimeout(()=>{pill.hidden=true},2500);return}
+    if(st==='ok')pill.hidden=true});
   window.__ecoExtra=(t,sec)=>{
     if(t==='scontro')place('grp',grpHTML(),sec,'second');
     if(t==='storia')place('posto',postoHTML(),sec,'end')};
@@ -70,8 +111,9 @@ if(E&&E.id){
   try{if(sessionStorage.getItem('eco-scelto')===E.id){sessionStorage.removeItem('eco-scelto');
     setTimeout(()=>E.say({rows:[{big:'',l:esc(metaOf(E.id).name||E.id),s:'il tuo posto al tavolo'}],btns:[{t:'Cambia posto',a:'posto'}],ms:7000}),500)}}catch(e){}
   const sec=t=>E.S().tab===t?document.getElementById('s-'+t):null;
+  watchNet();
   ready.then(x=>{
-    if(!x)return;const {F,db}=x;
+    if(!x){if(code)NET.set('off');return}const {F,db}=x;
     const ref=F.doc(db,'tavoli',code,'pg',E.id),cref=F.doc(db,'tavoli',code,'cmd',E.id);
     const MK='eco-sync-'+E.id,CK='eco-cmd-'+E.id;
     let meta={};try{meta=JSON.parse(LS.g(MK)||'{}')||{}}catch(e){}
@@ -79,12 +121,16 @@ if(E&&E.id){
     const keep=()=>LS.s(MK,JSON.stringify(meta));
     let first=true,tm=0;
     function push(){if(first)return;const j=J();if(j===meta.j)return;const at=Date.now();meta={j,at};keep();
-      F.setDoc(ref,{state:j,sum:E.sum(),dev,at,seen:at,ck:LS.g(CK)||''},{merge:true}).catch(e=>console.warn('tavolo',e))}
+      NET.track(F.setDoc(ref,{state:j,sum:E.sum(),dev,at,seen:at,ck:LS.g(CK)||''},{merge:true})).catch(e=>console.warn('tavolo',e))}
     window.__ecoPush=()=>{clearTimeout(tm);tm=setTimeout(push,700)};
-    const seen=()=>{if(!first&&!document.hidden)F.setDoc(ref,{seen:Date.now()},{merge:true}).catch(()=>{})};
+    const seen=()=>{if(!first&&!document.hidden)NET.track(F.setDoc(ref,{seen:Date.now()},{merge:true})).catch(()=>{})};
     setInterval(seen,60000);document.addEventListener('visibilitychange',seen);
-    F.onSnapshot(ref,s=>{
-      if(s.metadata.hasPendingWrites)return;
+    // al ritorno sull'app (telefono sbloccato, app riaperta) si ricontrolla subito il collegamento
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NET.st==='off')NET.retry()});addEventListener('online',()=>{if(NET.st!=='ok')NET.retry()});
+    setTimeout(()=>{if(first)NET.set('off')},15000);
+    F.onSnapshot(ref,{includeMetadataChanges:true},s=>{
+      if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites)NET.set('ok');
+      if(s.metadata.hasPendingWrites||(s.metadata.fromCache&&first))return;
       const d=s.exists()?s.data():null;
       if(d&&d.ck&&d.ck!==LS.g(CK))LS.s(CK,d.ck);
       // lo stato scritto da un altro dispositivo dello stesso giocatore vince, se qui non c'è niente di nuovo da inviare
