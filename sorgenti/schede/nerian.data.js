@@ -1,7 +1,15 @@
 const C={
 id:'nerian',calc:1,name:'Nerian Crogn',line:'Guerriero · Via del Lupo · Umano',
 hd:10,
-abil:L=>({for:L>=4?18:16,des:14,cos:16,int:10,sag:8,car:8}),
+abil:()=>({for:16,des:14,cos:16,int:10,sag:8,car:8}),
+race:'umano',arm:['l','m','p','s'],mart:1,feats3:['gwm'],
+build:{role:['dan'],pts:{4:[{k:'asi'}],5:[]},def:{4:{asi:{for:2}}},
+ tips:{
+  dan:{for:'Forza 18: +1 a colpire e ai danni, e il −5/+10 di Armi Possenti conviene più spesso',fortunato:'Tre tiri da rifare: rischi il −5 con meno paura',allerta:'+5 all’iniziativa: colpisci prima che si muovano',colpoGiganti:'Un effetto in più sui colpi, poche volte al giorno'},
+  dif:{robusto:'+8 punti ferita subito e 2 in più a ogni livello',resiliente:'Su Saggezza: il tiro salvezza più debole del guerriero, quello contro charme e paura',sentinella:'I nemici restano su di te invece di raggiungere gli altri',cos:'Costituzione 18: +1 punto ferita per livello'},
+  con:{sentinella:'Chi colpisci con l’attacco di opportunità si ferma',pam:'Con un falcione o un’alabarda colpisci chi entra nella tua portata',frantumatore:'Sposti i nemici a ogni colpo contundente'},
+  sup:{guaritore:'Cure senza magia con il kit del guaritore'},
+  fuo:{osservatore:'Percezione passiva +5',prodigio:'Maestria in Percezione o Atletica',atleta:'Ti arrampichi e salti come pochi'}}},
 hp:{3:31,4:40,5:49},
 ac:D=>[['Corazza a scaglie',14],['Destrezza',2]],
 speed:9,
@@ -47,7 +55,6 @@ features:[
  {cat:'Guerriero',n:'Azione Impetuosa',src:'2° livello',d:'Nel tuo turno ottieni un’azione in più. Torna con un riposo breve o lungo.'},
  {cat:'Guerriero',n:'Attacco Extra',src:'5° livello',from:5,d:'Due attacchi ogni volta che usi l’azione di Attacco. Con l’Azione Impetuosa sono quattro.'},
  {cat:'Talenti',n:'Maestro delle Armi Possenti',src:'Umano variante',d:'Prima di attaccare in mischia con un’arma pesante puoi prendere −5 al tiro per colpire: se colpisci, +10 ai danni.\nNel tuo turno, quando fai un colpo critico con un’arma da mischia o porti una creatura a 0 punti ferita, puoi fare un attacco con arma da mischia come azione bonus.'},
- {cat:'Talenti',n:'Aumento dei punteggi',src:'4° livello',from:4,d:'Forza da 16 a 18.'},
  {cat:'Soldato',n:'Grado Militare',src:'Background',d:'Chi ha servito sotto le insegne di Veltania potrebbe riconoscere in te un commilitone e trattarti con il rispetto dovuto al tuo grado. Il grado, però, sulla piastrina non si legge più.'}
 ],
 path:[

@@ -82,35 +82,86 @@ let D={};
 const on=id=>!!S.fx[id];
 function act(){const o=[];for(const id in S.fx){if(FX[id])o.push(Object.assign({id:id},FX[id],S.fx[id]))}return o}
 const cond=c=>!!S.cond[c]&&!(c==='Spaventato'&&on('hero'));
+/* ================= le scelte dei livelli ================= */
+const B=C.build||{pts:{},def:{}};
+const FEAT={};(typeof FEATS!=='undefined'?FEATS:[]).forEach(f=>{FEAT[f.id]=f});
+const INV={};(typeof INVS!=='undefined'?INVS:[]).forEach(f=>{INV[f.id]=f});
+let CHX=null;// le scelte in prova durante il passaggio di livello
+const chAt=L=>CHX&&CHX.L===L?CHX.c:(S.ch&&S.ch[L])||(B.def&&B.def[L])||null;
+function choices(L){const out=[];for(let l=4;l<=L;l++){const c=chAt(l);if(c)out.push([l,c])}return out}
+const featAb=(f,c)=>f&&f.ab?(f.ab.length===1?f.ab[0]:c&&c.ab):null;
 function derive(){
- const L=S.L,pb=L>=5?3:2,a=C.abil(L),m={};
+ const L=S.L,pb=L>=5?3:2,a=Object.assign({},C.abil(3)),m={},CH=choices(L),feats=(C.feats3||[]).slice(),inv=new Set(C.inv3||[]);
+ CH.forEach(([l,c])=>{if(c.asi)for(const k in c.asi)if(a[k]!=null)a[k]=Math.min(20,a[k]+c.asi[k]);
+  if(c.feat){feats.push(c.feat);const k=featAb(FEAT[c.feat],c);if(k&&a[k]!=null)a[k]=Math.min(20,a[k]+1)}
+  (c.inv||[]).forEach(x=>inv.add(x));if(c.invSwap&&c.invSwap.out&&c.invSwap.in){inv.delete(c.invSwap.out);inv.add(c.invSwap.in)}});
  AB.forEach(x=>{m[x[0]]=mod(a[x[0]])});
- D={L:L,pb:pb,a:a,m:m,fx:S.fx};
+ const FF=feats.map(id=>FEAT[id]).filter(Boolean),fxs=k=>FF.reduce((t,f)=>t+((f.fx&&typeof f.fx[k]==='number')?f.fx[k]:0),0);
+ D={L:L,pb:pb,a:a,m:m,fx:S.fx,feats:feats,inv:inv,CH:CH};
+ D.hasF=id=>feats.indexOf(id)>=0;D.hasI=id=>inv.has(id);
+ D.saves=C.saves.slice();D.skills=C.skills.slice();D.exp=(C.exp||[]).slice();
+ CH.forEach(([l,c])=>{const f=c.feat&&FEAT[c.feat],pk=c.pick||{};if(f&&f.fx&&f.fx.saveAb&&c.ab&&D.saves.indexOf(c.ab)<0)D.saves.push(c.ab);
+  (pk.sk||[]).forEach(x=>{if(D.skills.indexOf(x)<0)D.skills.push(x)});(pk.exp||[]).forEach(x=>{if(D.exp.indexOf(x)<0)D.exp.push(x)})});
+ D.ini=m.des+fxs('ini');D.spB=C.speed+fxs('spd');D.ppB=fxs('pp');
  D.dc=C.cast?8+pb+m[C.cast]:0;D.sa=C.cast?pb+m[C.cast]:0;
- D.pp=10+m.sag+(C.skills.indexOf('Percezione')>=0?pb:0);
- D.base=C.hp[L];
+ D.pp=10+m.sag+(D.skills.indexOf('Percezione')>=0?pb*(D.exp.indexOf('Percezione')>=0?2:1):0)+D.ppB;
+ D.base=C.hd+(L-1)*(C.hd/2+1)+L*m.cos+fxs('hpL')*L;
  let hb=0;act().forEach(f=>{if(f.hp)hb+=f.hp(f.lv)});
  D.hpMax=D.base+hb;if(S.exh>=4)D.hpMax=Math.floor(D.hpMax/2);
  D.slots=C.slots(L).map(s=>Object.assign({n:s.lv+'° livello',rest:'long'},s));
- D.res=C.resources(L,m,pb,D);
+ D.spl=spellsAt(L,CH,FF);D.hasS=n=>D.spl.some(x=>x.n===n);
+ D.res=C.resources(L,m,pb,D);FF.forEach(f=>((f.fx&&f.fx.res)||[]).forEach(r=>{if(!D.res.some(x=>x.id===r.id))D.res.push(Object.assign({},r,{max:typeof r.max==='function'?r.max(D):r.max}))}));
+ [...inv].forEach(id=>{const f=INV[id];((f&&f.fx&&f.fx.res)||[]).forEach(r=>{if(!D.res.some(x=>x.id===r.id))D.res.push(Object.assign({},r))})});
  D.atk=C.attacks(D);
  const fxac=act().filter(f=>f.ac);
  D.acParts=C.ac(D).concat(fxac.map(f=>[f.n,f.ac]));
  D.ac=D.acParts.reduce((s,p)=>s+p[1],0);D.acUp=fxac.length>0;
  const stop=STOP.filter(c=>S.cond[c]).map(c=>c.toLowerCase());
  if(S.exh>=5)stop.push('indebolimento');
- D.speed=stop.length?0:(S.exh>=2?C.speed/2:C.speed);
+ D.speed=stop.length?0:(S.exh>=2?D.spB/2:D.spB);
  D.spWhy=stop.length?stop.join(', '):(S.exh>=2?'indebolimento':'');
  if(S.hp==null||typeof S.hp!=='number'||isNaN(S.hp))S.hp=D.hpMax;
  if(S.hp>D.hpMax)S.hp=D.hpMax;if(S.hp<0)S.hp=0;
 }
 const usedSlot=sl=>Math.min(S.slots[sl.id]||0,sl.max);
 const usedRes=r=>Math.min(S.res[r.id]||0,r.max);
-const SPL=()=>C.spells.filter(x=>(x.from||1)<=D.L&&(x.to||20)>=D.L);
+const SPL=()=>D.spl||[];
+const FXN={'Benedizione':'bless','Scudo della Fede':'sof','Aiuto':'aid','Guida':'guide','Eroismo':'hero','Invisibilità':'invis','Santuario':'sanct','Sortilegio':'hex'};
+const durR=d=>/^1 round/.test(d)?1:/^1 minuto/.test(d)?10:/^10 minuti/.test(d)?100:/^1 ora/.test(d)?600:/^8 ore/.test(d)?4800:null;
+// un incantesimo dell'archivio comune, nella forma delle schede
+const LIBSP={};(typeof SPX!=='undefined'?SPX:[]).forEach(x=>{const [n,lv,ls,fl,time,range,dur,comp,ro,d,ro2,src]=x;
+ const o={n,lv,lists:ls,time,range,dur,comp,role:ro.split(' '),src:src||'PHB',lib:1};if(/C/.test(fl)){o.conc=1;o.r=durR(dur)}if(/R/.test(fl))o.rit=1;if(/H/.test(fl))o.harm=1;if(/G/.test(fl))o.heal=1;
+ if(FXN[n]&&FX[FXN[n]])o.fx=FXN[n];
+ const md=D=>D.m[C.cast]||0;o.d=D=>String(d).replace(/\{CD\}/g,D.dc).replace(/\{M\}/g,md(D));
+ if(ro2){const q=ro2.split(':');
+  if(q[0]==='cant')o.rolls=D=>[{t:q[2],k:'dmg',e:(D.L>=5?2:1)+q[1].slice(1)}];
+  else if(q[0]==='dmg')o.rolls=(D,l)=>{const up=q[3]&&l>lv?q[3].replace(/^(\d+)/,k=>String(+k*(l-lv))):'';return [{t:q[2],k:'dmg',e:q[1].replace('M',md(D))+(up?'+'+up:'')}]};
+  else if(q[0]==='heal')o.rolls=(D,l)=>{const up=q[2]&&l>lv?q[2].replace(/^(\d+)/,k=>String(+k*(l-lv))):'';return [{t:'cura',k:'heal',e:q[1].replace('M',md(D))+(up?'+'+up:'')}]}}
+ LIBSP[n]=o});
+const lookSp=n=>C.spells.find(x=>x.n===n)||LIBSP[n];
+const maxSlot=L=>{const l=C.slots(L).map(x=>x.lv);return l.length?Math.max(...l):0};
+function prepDefault(L){return C.spells.filter(x=>x.prep&&(x.from||1)<=L&&(x.to||20)>=L).map(x=>x.n)}
+function prepNow(L){const mx=maxSlot(L),cur=S.prep&&S.prep.length?S.prep:prepDefault(L);return cur.filter(n=>{const x=lookSp(n);return x&&x.lv<=mx})}
+function spellsAt(L,CH,FF){const inLv=x=>(x.from||1)<=L&&(x.to||20)>=L,known=[],gone=new Set();
+ CH.forEach(([l,c])=>{(c.cant||[]).forEach(n=>known.push(n));(c.sp||[]).forEach(n=>known.push(n));if(c.swap&&c.swap.out&&c.swap.in){gone.add(c.swap.out);known.push(c.swap.in)}});
+ FF.forEach(f=>((f.fx&&f.fx.spells)||[]).forEach(n=>known.push(n)));
+ const base=C.spells.filter(x=>!x.opt&&!x.prep&&inLv(x)),prep=B.prep?prepNow(L):[];
+ const out=base.concat(known.concat(prep).map(lookSp).filter(Boolean)).filter(x=>!gone.has(x.n));
+ return out.filter((x,i)=>out.findIndex(y=>y.n===x.n)===i)}
 const spell=n=>SPL().find(x=>x.n===n);
-const feat=n=>C.features.find(x=>x.n===n&&(x.from||1)<=D.L&&(x.to||20)>=D.L);
+const featOk=x=>(x.from||1)<=D.L&&(x.to||20)>=D.L&&(!x.feat||D.hasF(x.feat))&&(!x.inv||D.hasI(x.inv));
+const feat=n=>C.features.find(x=>x.n===n&&featOk(x));
+// i privilegi: quelli della scheda più quelli che vengono dalle scelte dei livelli
+function featList(){const SRCN=typeof SRC!=='undefined'?SRC:{};
+ const f=C.features.filter(featOk).map(x=>{if(!x.feat)return x;const e=D.CH.find(([l,c])=>c.feat===x.feat);if(!e)return x;const k=featAb(FEAT[x.feat],e[1]);return Object.assign({},x,{src:e[0]+'° livello'+(k?' · '+ABN[k]+' +1':'')})});
+ D.CH.forEach(([l,c])=>{
+  if(c.asi){const t=Object.keys(c.asi).filter(k=>c.asi[k]).map(k=>ABN[k]+' +'+c.asi[k]).join(', ');f.push({cat:'Talenti',n:'Aumento dei punteggi',src:l+'° livello',d:t+'.'})}
+  if(c.feat&&!C.features.some(x=>x.feat===c.feat)){const F=FEAT[c.feat];if(F){const k=featAb(F,c),pk=c.pick||{},ex=[];if(k)ex.push(ABN[k]+' +1');if(pk.opt)ex.push(pk.opt);if(pk.sk&&pk.sk.length)ex.push('competenza: '+pk.sk.join(', '));if(pk.exp&&pk.exp.length)ex.push('maestria: '+pk.exp.join(', '));if(pk.txt)ex.push(pk.txt);
+   f.push({cat:'Talenti',n:F.n,src:l+'° livello · '+(SRCN[F.src]||F.src),d:F.d+(ex.length?'\n<b>La tua scelta:</b> '+esc(ex.join(' · ')):'')})}}});
+ [...D.inv].forEach(id=>{if(C.features.some(x=>x.inv===id))return;const I=INV[id];if(I)f.push({cat:'Patto e suppliche',n:I.n,src:'Supplica',d:I.d})});
+ return f}
 const baseLv=sp=>sp.lv?(C.pact&&!sp.g?D.slots[0].lv:sp.lv):0;
-const conB=()=>D.m.cos+(C.saves.indexOf('cos')>=0?D.pb:0);
+const conB=()=>D.m.cos+(D.saves.indexOf('cos')>=0?D.pb:0);
 
 /* ================= dadi ================= */
 function rollE(expr,o){o=o||{};let tot=0;const out=[];
@@ -336,13 +387,13 @@ const ACT={};
 let tabNext=null;
 ACT.tab=v=>{if(sliding){tabNext=v;return}const i=TABS.indexOf(v),j=TABS.indexOf(S.tab);if(i<0||i===j)return;if(still){tab(v,'');return}slideTo(v,i>j?1:-1)};
 ACT.motto=()=>{emit('motto',{});head()};
-ACT.init=()=>test({k:'init',ab:'des',b:D.m.des,l:'Iniziativa'});
+ACT.init=()=>test({k:'init',ab:'des',b:D.ini,l:'Iniziativa'});
 ACT.test=(v,el)=>test({k:el.dataset.k,ab:el.dataset.ab,sk:el.dataset.sk,b:+el.dataset.b,l:el.dataset.l});
 ACT.spatk=()=>test({k:'atk',b:D.sa,l:'Attacco con incantesimo'});
 ACT.vital=v=>{
  if(v==='hp')return ACT.tab('scontro');
  if(v==='ac')return say({rows:[{big:D.ac,l:'Classe Armatura',s:D.acParts.map((p,i)=>p[0]+' '+(i?'+':'')+p[1]).join(' · ')}]});
- if(v==='spd')return say({rows:[{big:fmtM(D.speed),l:'Velocità',s:D.spWhy?'base '+fmtM(C.speed)+' · '+D.spWhy:'camminare'}]});
+ if(v==='spd')return say({rows:[{big:fmtM(D.speed),l:'Velocità',s:D.spWhy?'base '+fmtM(D.spB)+' · '+D.spWhy:'camminare'}]});
  if(v==='pp')return test({k:'check',ab:'sag',sk:'Percezione',b:D.pp-10,l:'Percezione'});
  if(v==='dc')return say({rows:[{big:D.dc,l:'CD degli incantesimi',s:'attacco con incantesimo '+sg(D.sa)+' · '+ABN[C.cast]}],btns:[{t:'Attacco '+sg(D.sa),a:'spatk',cls:'acc'}]});
 };
@@ -500,7 +551,7 @@ function fightEnd(notes){S.round=0;S.mark=-1;S.table=0;
  for(const id in S.fx){const f=S.fx[id],d=FX[id];if(d.toggle||(f.r!=null&&f.r<=10)){notes.push(d.n);if(f.own&&f.conc&&S.conc){S.conc='';S.concR=null}delete S.fx[id]}}
  if(S.conc&&S.concR!=null&&S.concR<=10){notes.push(S.conc);S.conc='';S.concR=null}}
 ACT.round=v=>{
- if(v==='start'){commit();S.round=1;S.mark=-1;soft();test({k:'init',ab:'des',b:D.m.des,l:'Iniziativa · round 1'});emit('round',{n:1});return}
+ if(v==='start'){commit();S.round=1;S.mark=-1;soft();test({k:'init',ab:'des',b:D.ini,l:'Iniziativa · round 1'});emit('round',{n:1});return}
  commit();const notes=[];
  if(v==='next'){
   S.round++;roundTick(1,notes);
@@ -530,50 +581,205 @@ function setLevel(L,up){
  say({rows:[{big:L,cls:'acc',l:'Livello '+L,s:up?'punti ferita massimi '+D.hpMax+' · la scheda è aggiornata':p?p.d.replace(/\n/g,'<br>'):'punti ferita massimi '+D.hpMax}],btns:[{t:'Annulla',a:'undo'}],ms:6000});emit('level',{L:L});
 }
 
-/* ================= il passaggio di livello ================= */
+/* ================= il passaggio di livello: scelte guidate ================= */
 const LVS=[3,4,5];
-// la scheda com'è a un certo livello, senza toccare quella vera
-function snapAt(L){const kL=S.L,kH=S.hp;S.L=L;derive();
- const o={L:L,pb:D.pb,a:Object.assign({},D.a),m:Object.assign({},D.m),hp:D.base,dc:D.dc,sa:D.sa,
+const ROLEN={};(typeof ROLES!=='undefined'?ROLES:[]).forEach(r=>{ROLEN[r[0]]=r[1]});
+const clone=o=>o?JSON.parse(JSON.stringify(o)):{};
+// la scheda com'è a un certo livello, con le scelte in prova, senza toccare quella vera
+function snapAt(L,c,cl,prep){const kL=S.L,kH=S.hp,kC=CHX,kP=S.prep;S.L=L;CHX=c?{L:cl||L,c:c}:null;if(prep)S.prep=prep;derive();
+ const o={L:L,pb:D.pb,a:Object.assign({},D.a),m:Object.assign({},D.m),hp:D.base,dc:D.dc,sa:D.sa,ini:D.ini,spd:D.spB,pp:D.pp,
   slots:D.slots.map(x=>({id:x.id,lv:x.lv,n:x.n,max:x.max})),res:D.res.map(r=>({id:r.id,n:r.n,max:r.max})),
-  atk:D.atk.filter(a=>a&&a.n&&a.kind!=='smite').map(a=>({n:a.n,hit:a.hit,dmg:a.dmg,note:a.note||''})),
-  feat:C.features.filter(x=>(x.from||1)<=L&&(x.to||20)>=L).map(x=>({n:x.n,cat:x.cat,src:x.src,d:fn(x.d,D)})),
-  spl:(C.spells||[]).filter(x=>(x.from||1)<=L&&(x.to||20)>=L).map(x=>({n:x.n,lv:x.lv}))};
- S.L=kL;S.hp=kH;derive();return o}
-function lvDiff(A,B){const sec=[],row=(l,a,b,x)=>'<div class="lvr"><span>'+l+'</span>'+(a!=null&&a!==''?'<s>'+a+'</s><i aria-hidden="true">→</i>':'<s></s><i></i>')+'<b>'+b+'</b>'+(x?'<em>'+x+'</em>':'<em></em>')+'</div>';
- let h=row('Punti ferita massimi',A.hp,B.hp,'+'+(B.hp-A.hp))+row('Dadi Vita',A.L+'d'+C.hd,B.L+'d'+C.hd,'+'+(B.L-A.L));
- if(B.pb!==A.pb)h+=row('Bonus di competenza',sg(A.pb),sg(B.pb),'');
- sec.push(['Vita',h]);
- h='';AB.forEach(x=>{const k=x[0];if(A.a[k]!==B.a[k])h+=row(x[1],A.a[k]+' ('+sg(A.m[k])+')',B.a[k]+' ('+sg(B.m[k])+')','')});
- if(h)sec.push(['Caratteristiche',h]);
- h='';if(C.cast&&B.dc!==A.dc)h+=row('CD degli incantesimi',A.dc,B.dc,'');if(C.cast&&B.sa!==A.sa)h+=row('Attacco con incantesimi',sg(A.sa),sg(B.sa),'');
+  atk:D.atk.filter(a=>a&&a.n&&a.kind!=='smite'&&a.hit!=null).map(a=>({n:a.n,hit:a.hit,dmg:a.dmg,note:a.note||''})),
+  feat:featList().map(x=>({n:x.n,cat:x.cat,src:x.src,d:fn(x.d,D)})),spl:D.spl.map(x=>({n:x.n,lv:x.lv})),
+  saves:D.saves.slice(),skills:D.skills.slice(),exp:D.exp.slice(),known:D.spl.map(x=>x.n),inv:[...D.inv],prepN:B.prep?B.prep.n(D):0,maxSl:maxSlot(L)};
+ S.L=kL;S.hp=kH;CHX=kC;S.prep=kP;derive();return o}
+function lvDiff(P,Q){const sec=[],row=(l,a,b,x)=>'<div class="lvr"><span>'+l+'</span>'+(a!=null&&a!==''?'<s>'+a+'</s><i aria-hidden="true">→</i>':'<s></s><i></i>')+'<b>'+b+'</b>'+(x?'<em>'+x+'</em>':'<em></em>')+'</div>';
+ let h='';if(Q.L!==P.L)h+=row('Dadi Vita',P.L+'d'+C.hd,Q.L+'d'+C.hd,'+'+(Q.L-P.L));
+ if(Q.hp!==P.hp)h+=row('Punti ferita massimi',P.hp,Q.hp,(Q.hp>P.hp?'+':'')+(Q.hp-P.hp));
+ if(Q.pb!==P.pb)h+=row('Bonus di competenza',sg(P.pb),sg(Q.pb),'');
+ if(Q.ini!==P.ini)h+=row('Iniziativa',sg(P.ini),sg(Q.ini),'');if(Q.spd!==P.spd)h+=row('Velocità',fmtM(P.spd),fmtM(Q.spd),'');if(Q.pp!==P.pp)h+=row('Percezione passiva',P.pp,Q.pp,'');
+ if(h)sec.push(['Vita e movimento',h]);
+ h='';AB.forEach(x=>{const k=x[0];if(P.a[k]!==Q.a[k])h+=row(x[1],P.a[k]+' ('+sg(P.m[k])+')',Q.a[k]+' ('+sg(Q.m[k])+')','')});
+ Q.saves.filter(x=>P.saves.indexOf(x)<0).forEach(x=>{h+=row('Tiri salvezza su '+ABN[x],'','competente','nuovo')});
+ Q.skills.filter(x=>P.skills.indexOf(x)<0).forEach(x=>{h+=row(x,'','competente','nuovo')});Q.exp.filter(x=>P.exp.indexOf(x)<0).forEach(x=>{h+=row(x,'','maestria','nuova')});
+ if(h)sec.push(['Caratteristiche e competenze',h]);
+ h='';if(C.cast&&Q.dc!==P.dc)h+=row('CD degli incantesimi',P.dc,Q.dc,'');if(C.cast&&Q.sa!==P.sa)h+=row('Attacco con incantesimi',sg(P.sa),sg(Q.sa),'');
  const sn=n=>/^\d/.test(n)?'Slot di '+n:n;
- B.slots.forEach(b=>{const a=A.slots.find(x=>x.id===b.id);if(!a)h+=row(sn(b.n),'',b.max,'nuovi');
+ Q.slots.forEach(b=>{const a=P.slots.find(x=>x.id===b.id);if(!a)h+=row(sn(b.n),'',b.max,'nuovi');
   else if(a.lv!==b.lv)h+=row(b.n.replace(/\s*·?\s*\d+°.*$/,'')||'Slot',a.max+' di '+a.lv+'°',b.max+' di '+b.lv+'°','');
   else if(a.max!==b.max)h+=row(sn(b.n),a.max,b.max,'+'+(b.max-a.max))});
+ if(B.prep&&Q.prepN!==P.prepN)h+=row('Incantesimi preparati',P.prepN,Q.prepN,'+'+(Q.prepN-P.prepN));
  if(h)sec.push(['Magia',h]);
- h='';B.res.forEach(b=>{const a=A.res.find(x=>x.id===b.id);if(!a)h+=row(esc(b.n),'',b.max,'nuova');else if(a.max!==b.max)h+=row(esc(b.n),a.max,b.max,(b.max>a.max?'+':'')+(b.max-a.max))});
+ h='';Q.res.forEach(b=>{const a=P.res.find(x=>x.id===b.id);if(!a)h+=row(esc(b.n),'',b.max,'nuova');else if(a.max!==b.max)h+=row(esc(b.n),a.max,b.max,(b.max>a.max?'+':'')+(b.max-a.max))});
  if(h)sec.push(['Risorse',h]);
- h='';B.atk.forEach(b=>{const a=A.atk.find(x=>x.n===b.n);if(!a){h+=row(esc(b.n),'',sg(b.hit)+' · '+esc(b.dmg),'nuovo');return}
+ h='';Q.atk.forEach(b=>{const a=P.atk.find(x=>x.n===b.n);if(!a){h+=row(esc(b.n),'',sg(b.hit)+(b.dmg?' · '+esc(b.dmg):''),'nuovo');return}
   if(a.hit!==b.hit||a.dmg!==b.dmg)h+=row(esc(b.n),sg(a.hit)+' · '+esc(a.dmg),sg(b.hit)+' · '+esc(b.dmg),'');
   const na=a.note.split(' · '),nb=b.note.split(' · ').filter(x=>na.indexOf(x)<0);if(nb.length)h+='<p class="lvn2">'+esc(b.n)+': '+esc(nb.join(' · '))+'</p>'});
  if(h)sec.push(['Attacchi',h]);
- const nf=B.feat.filter(b=>!A.feat.some(a=>a.n===b.n));
+ const nf=Q.feat.filter(b=>!P.feat.some(a=>a.n===b.n));
  if(nf.length)sec.push(['Capacità nuove',nf.map(f=>'<div class="lvf"><h4>'+f.n+'</h4><div class="src">'+f.src+'</div>'+String(f.d).split('\n').map(x=>'<p>'+x+'</p>').join('')+'</div>').join('')]);
- const ns=B.spl.filter(b=>!A.spl.some(a=>a.n===b.n)),gs=A.spl.filter(a=>!B.spl.some(b=>b.n===a.n));
+ const ns=Q.spl.filter(b=>!P.spl.some(a=>a.n===b.n)),gs=P.spl.filter(a=>!Q.spl.some(b=>b.n===a.n));
  if(ns.length||gs.length)sec.push(['Incantesimi',(ns.length?'<div class="lvt">'+ns.map(x=>'<span class="on">'+esc(x.n)+'<small>'+(x.lv?x.lv+'°':'trucchetto')+'</small></span>').join('')+'</div>':'')+(gs.length?'<p class="lvn2">Lasciano il posto: '+gs.map(x=>esc(x.n)).join(', ')+'</p>':'')]);
  return sec}
-function levelUp(L){if(LVS.indexOf(L)<0||L<=S.L)return;const o=document.getElementById('lvup');if(o)o.remove();
- const A=snapAt(S.L),B=snapAt(L),p=C.path.find(x=>x.lv===L),sec=lvDiff(A,B);
- const w=document.createElement('div');w.id='lvup';w.setAttribute('role','dialog');w.setAttribute('aria-label','Livello '+L);
- w.innerHTML='<div class="lvw"><div class="lvh">'+(C.noPortrait?'':'<div class="lvp" aria-hidden="true"></div>')+'<small>'+esc(C.name)+'</small><b class="lvb" aria-hidden="true">'+L+'</b><h2>Livello '+L+'</h2>'+(p?'<p class="lvi">'+p.d.split('\n').map(esc).join('<br>')+'</p>':'')+'</div>'
-  +sec.map((x,i)=>'<div class="lvs" style="--i:'+i+'"><h3>'+x[0]+'</h3>'+x[1]+'</div>').join('')
-  +'<div class="lvk"><button class="btn acc" data-a="lvok" data-v="'+L+'">Sali al livello '+L+'</button><button class="btn ghost" data-a="lvno">Più tardi</button></div></div>';
- document.body.appendChild(w);API.buzz([30,40,30,40,120]);emit('lvopen',{L:L});
- requestAnimationFrame(()=>w.classList.add('on'))}
+
+// ---- le opzioni di ogni scelta
+const LISTS={w:'warlock',c:'chierico',p:'paladino'};
+const PROF={arm:C.arm||[],mart:!!C.mart};
+function featReq(f,A){const q=f.req||{};
+ if(q.c&&!C.cast)return 'serve saper lanciare incantesimi';
+ if(q.a&&PROF.arm.indexOf(q.a)<0)return 'serve la competenza nelle armature '+({l:'leggere',m:'medie',p:'pesanti'}[q.a]);
+ if(q.m&&!PROF.mart)return 'serve la competenza nelle armi da guerra';
+ if(q.r&&q.r.indexOf(C.race||'')<0)return 'solo per: '+q.r.join(', ');
+ if(q.f&&(C.feats3||[]).concat(D.feats).indexOf(q.f)<0)return 'serve prima il talento '+((FEAT[q.f]||{}).n||q.f);
+ if(q.s){const ks=Object.keys(q.s),ok=ks.filter(k=>A[k]>=q.s[k]);if(q.any?!ok.length:ok.length<ks.length)return ks.map(k=>ABN[k]+' '+q.s[k]).join(q.any?' o ':' e ');}
+ return ''}
+function tipOf(key){const t=B.tips||{},out=[];(W?W.role:[]).forEach(r=>{if(t[r]&&t[r][key])out.push(t[r][key])});return out[0]||''}
+const isDef=(k,v)=>{const d=B.def&&B.def[W.L];if(!d)return false;if(k==='feat')return d.feat===v;if(k==='asi')return !!d.asi;return (d[k]||[]).indexOf(v)>=0};
+function score(roles,key,k){let s=0;(roles||[]).forEach(r=>{if(W.role.indexOf(r)>=0)s+=2});if(tipOf(key))s+=5;if(k&&isDef(k,key))s+=3;return s}
+function optCard(o){// {id,n,sub,desc,roles,on,dis,why,act,badge}
+ return '<button class="lwo'+(o.on?' on':'')+(o.dis?' dis':'')+'" data-a="lw" data-v="'+esc(o.act)+'"'+(o.dis?' disabled':'')+'><span class="lwh"><b>'+esc(o.n)+'</b>'+(o.badge||'')+'</span>'
+  +(o.sub?'<small>'+esc(o.sub)+'</small>':'')+(o.why?'<em class="tip">'+esc(o.why)+'</em>':'')+(o.desc?'<span class="lwd">'+o.desc+'</span>':'')
+  +((o.roles||[]).length?'<span class="lwr">'+o.roles.map(r=>'<i class="r-'+r+(W.role.indexOf(r)>=0?' me':'')+'">'+esc(ROLEN[r]||r)+'</i>').join('')+'</span>':'')+'</button>'}
+const badges=(key,k,src)=>(isDef(k,key)?'<u class="pv">previsto</u>':'')+(tipOf(key)?'<u class="cs">consigliato</u>':'')+(src&&typeof OFF!=='undefined'&&OFF.has(src)?'<u class="ma">da approvare col master</u>':'');
+function filterBar(){const f=W.f||'rec';return '<div class="lwf"><input type="search" data-lwq placeholder="Cerca" value="'+esc(W.q||'')+'" aria-label="Cerca"><span class="lwc">'
+ +[['rec','Consigliati'],['all','Tutti']].concat((typeof ROLES!=='undefined'?ROLES:[]).map(r=>[r[0],r[1]])).map(x=>'<button class="'+(f===x[0]?'on':'')+'" data-a="lw" data-v="f:'+x[0]+'">'+esc(x[1])+'</button>').join('')+'</span></div>'}
+function pass(o,roles,key,k){const q=(W.q||'').trim().toLowerCase();if(q&&(o.n+' '+(o.d||'')).toLowerCase().indexOf(q)<0)return false;const f=W.f||'rec';
+ if(f==='all')return true;if(f==='rec')return score(roles,key,k)>=2||o.on;return (roles||[]).indexOf(f)>=0||o.on}
+
+// ---- i passi
+let W=null;
+const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.indexOf(x)>=0);
+function wSteps(L){const pts=(B.pts&&B.pts[L])||[];if(!pts.length&&!B.prep)return ['fine'];const st=['ruolo'];pts.forEach((p,i)=>st.push('p'+i));if(B.prep)st.push('prep');st.push('fine');return st}
+function wOpen(L,mode){const o=document.getElementById('lvup');if(o)o.remove();
+ const c=clone((S.ch&&S.ch[L])||(B.def&&B.def[L])||{});
+ W={L:L,mode:mode||'up',i:0,c:c,role:(S.role&&S.role.length?S.role:(B.role||[])).slice(),prep:null,f:'rec',q:'',tab:c.feat?'feat':'asi'};
+ if(mode==='prep'){W.steps=['prep'];W.prep=prepNow(S.L)}else W.steps=wSteps(L);
+ const w=document.createElement('div');w.id='lvup';w.setAttribute('role','dialog');w.setAttribute('aria-label',mode==='prep'?'Incantesimi preparati':'Livello '+L);document.body.appendChild(w);
+ wDraw(true);if(mode!=='prep'){API.buzz([30,40,30,40,120]);emit('lvopen',{L:L})}requestAnimationFrame(()=>w.classList.add('on'))}
+function wPt(){const s=W.steps[W.i];return s&&s[0]==='p'&&s!=='prep'?(B.pts[W.L]||[])[+s.slice(1)]:null}
+// la scheda dopo le scelte in prova: al nuovo livello, o al livello attuale se si rivedono scelte già fatte
+const wQ=prep=>W.mode==='prep'?snapAt(S.L,null,null,prep):W.mode==='edit'?snapAt(S.L,W.c,W.L,prep):snapAt(W.L,W.c,W.L,prep);
+function wDraw(first){const w=document.getElementById('lvup');if(!w)return;const s=W.steps[W.i];
+ let h='<div class="lvw">';
+ if(W.mode!=='prep')h+='<div class="lvh'+(W.i?' sm':'')+'">'+(C.noPortrait||W.i?'':'<div class="lvp" aria-hidden="true"></div>')+'<small>'+esc(C.name)+'</small><b class="lvb'+(first?' an':'')+'" aria-hidden="true">'+W.L+'</b><h2>Livello '+W.L+'</h2></div>';
+ W.an=!!first;
+ if(W.steps.length>1)h+='<div class="lwst" aria-hidden="true">'+W.steps.map((x,i)=>'<i class="'+(i<W.i?'d':i===W.i?'c':'')+'"></i>').join('')+'</div>';
+ h+=wBody(s);
+ const ok=wValid(s);
+ h+='<div class="lvk">'+(W.i>0?'<button class="btn ghost" data-a="lw" data-v="back">Indietro</button>':'<button class="btn ghost" data-a="lw" data-v="later">'+(W.mode==='up'?'Più tardi':'Chiudi')+'</button>')
+  +(s==='fine'?'<button class="btn acc" data-a="lw" data-v="ok">'+(W.mode==='up'?'Sali al livello '+W.L:'Conferma le scelte')+'</button>':s==='prep'&&W.mode==='prep'?'<button class="btn acc" data-a="lw" data-v="okprep"'+(ok?'':' disabled')+'>Prepara</button>':'<button class="btn acc" data-a="lw" data-v="next"'+(ok?'':' disabled')+'>'+(ok?'Avanti':wMissing(s))+'</button>')+'</div></div>';
+ const y=first?0:w.scrollTop;w.innerHTML=h;w.scrollTop=y;
+ const q=w.querySelector('[data-lwq]');if(q&&W.focusQ){q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(e){}}}
+function wBody(s){
+ if(s==='ruolo'){const p=C.path.find(x=>x.lv===W.L),pts=(B.pts&&B.pts[W.L])||[];
+  let h='<div class="lvs"><h3>Che ruolo vuoi avere nel gruppo?</h3><p class="lwi">Scegline uno o due: le opzioni adatte saranno in cima, con il motivo.</p><div class="lwrl">'
+   +(typeof ROLES!=='undefined'?ROLES:[]).map(r=>'<button class="'+(W.role.indexOf(r[0])>=0?'on':'')+'" data-a="lw" data-v="role:'+r[0]+'"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+'</small></button>').join('')+'</div></div>';
+  h+='<div class="lvs"><h3>A questo livello</h3>'+(pts.length?'<p class="lwi">Sceglierai: '+pts.map(x=>({asi:'punteggi o un talento',cant:'un trucchetto',spell:'un incantesimo nuovo',inv:'una supplica'}[x.k])).join(', ')+(B.prep?', e gli incantesimi preparati':'')+'.</p>':'<p class="lwi">Nessuna scelta da fare: '+(B.prep?'puoi rivedere gli incantesimi preparati, poi vedi':'vedi')+' cosa cambia.</p>')
+   +(p?'<details class="lwp"><summary>Il percorso previsto per '+esc(C.name.split(' ')[0])+'</summary><p>'+p.d.split('\n').map(esc).join('<br>')+'</p></details>':'')+'</div>';
+  return h}
+ if(s==='fine'){const P=snapAt(S.L),Q=wQ(B.prep?W.prep:null),sec=lvDiff(P,Q);
+  return '<div class="lvs"><h3>Cosa cambia</h3><p class="lwi">Controlla, poi conferma. Le scelte si possono rivedere dai Privilegi.</p></div>'+sec.map((x,i)=>'<div class="lvs'+(W.an?' an':'')+'" style="--i:'+i+'"><h3>'+x[0]+'</h3>'+x[1]+'</div>').join('')}
+ if(s==='prep')return wPrep();
+ const pt=wPt();if(!pt)return '';
+ if(pt.k==='asi')return wAsi();
+ if(pt.k==='cant'||pt.k==='spell')return wSpell(pt);
+ if(pt.k==='inv')return wInv(pt);
+ return ''}
+function wBefore(){return snapAt(Math.max(3,W.L-1))}
+function wAsi(){const A=wBefore(),c=W.c;let h='<div class="lvs"><h3>Punteggi o talento</h3><div class="lwtab"><button class="'+(W.tab==='asi'?'on':'')+'" data-a="lw" data-v="tab:asi">Aumenta i punteggi</button><button class="'+(W.tab==='feat'?'on':'')+'" data-a="lw" data-v="tab:feat">Scegli un talento</button></div>';
+ if(W.tab==='asi'){const a=c.asi||{},used=Object.values(a).reduce((t,x)=>t+x,0);
+  h+='<p class="lwi">Due punti: +2 a una caratteristica o +1 a due. Massimo 20. Ti restano <b>'+(2-used)+'</b>.</p><div class="lwab">'+AB.map(x=>{const k=x[0],v=A.a[k],n=v+(a[k]||0),t=tipOf(k);
+   return '<div class="lwar'+(a[k]?' on':'')+'"><span class="nm">'+x[1]+(t?'<em class="tip">'+esc(t)+'</em>':'')+'</span><span class="vv">'+v+(a[k]?' → <b>'+n+'</b>':'')+' <small>('+sg(mod(n))+')</small></span><button class="btn sm" data-a="lw" data-v="asi:'+k+':-1"'+(a[k]?'':' disabled')+' aria-label="Togli un punto a '+x[1]+'">−</button><button class="btn sm" data-a="lw" data-v="asi:'+k+':1"'+(used<2&&n<20&&(a[k]||0)<2?'':' disabled')+' aria-label="Aggiungi un punto a '+x[1]+'">+</button></div>'}).join('')+'</div></div>';
+  return h}
+ h+='</div>'+filterBar();
+ const taken=(C.feats3||[]).concat(D.CH.filter(([l])=>l!==W.L).map(([l,x])=>x.feat).filter(Boolean));
+ const list=(typeof FEATS!=='undefined'?FEATS:[]).map(f=>({f,why:featReq(f,A.a),sc:score(f.r,f.id,'feat')})).filter(x=>!(x.why&&/^solo per/.test(x.why))&&taken.indexOf(x.f.id)<0)
+  .filter(x=>pass({n:x.f.n,d:x.f.d,on:c.feat===x.f.id},x.f.r,x.f.id,'feat')).sort((a,b)=>(b.f.id===c.feat)-(a.f.id===c.feat)||(!!a.why-!!b.why)||b.sc-a.sc||a.f.n.localeCompare(b.f.n));
+ h+='<div class="lwl">'+(list.length?list.map(x=>{const f=x.f,on=c.feat===f.id;let sub=(SRC[f.src]||f.src)+(f.ab?' · '+f.ab.map(k=>ABN[k]).join(' o ')+' +1':'');
+  let o=optCard({n:f.n,sub:sub,desc:esc(f.d)+(x.why?'<span class="req">Requisito: '+esc(x.why)+'</span>':''),roles:f.r,on:on,dis:!!x.why,why:tipOf(f.id),act:'feat:'+f.id,badge:badges(f.id,'feat',f.src)});
+  if(on)o+=wFeatPick(f,A);return o}).join(''):'<p class="lwi">Nessun talento con questi filtri.</p>')+'</div>';
+ return h}
+function wFeatPick(f,A){const c=W.c,pk=c.pick||{};let h='<div class="lwsub">';
+ if(f.ab&&f.ab.length>1)h+='<p>Quale caratteristica aumenta di 1?</p><div class="lwch">'+f.ab.map(k=>'<button class="'+(c.ab===k?'on':'')+'" data-a="lw" data-v="fab:'+k+'"'+(A.a[k]>=20?' disabled':'')+'>'+ABN[k]+' '+A.a[k]+'</button>').join('')+'</div>';
+ const p=f.pick||{};
+ if(p.opt)h+='<p>Scegli:</p><div class="lwch">'+p.opt.map(x=>'<button class="'+(pk.opt===x?'on':'')+'" data-a="lw" data-v="fopt:'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>';
+ if(p.sk){const have=A.skills;h+='<p>Competenza in '+(p.sk>1?p.sk+' abilità':'un’abilità')+' ('+((pk.sk||[]).length)+' di '+p.sk+'):</p><div class="lwch">'+SK.filter(x=>have.indexOf(x[0])<0).map(x=>'<button class="'+((pk.sk||[]).indexOf(x[0])>=0?'on':'')+'" data-a="lw" data-v="fsk:'+esc(x[0])+'">'+esc(x[0])+'</button>').join('')+'</div>'}
+ if(p.exp){const have=A.skills.concat(pk.sk||[]).filter(x=>A.exp.indexOf(x)<0);h+='<p>Maestria (bonus di competenza doppio) in un’abilità che conosci:</p><div class="lwch">'+have.map(x=>'<button class="'+((pk.exp||[]).indexOf(x)>=0?'on':'')+'" data-a="lw" data-v="fexp:'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'}
+ if(p.txt)h+='<p>'+esc(p.txt)+':</p><input class="lwtx" data-lwt value="'+esc(pk.txt||'')+'" placeholder="Scrivilo qui: la scheda lo ricorda nei Privilegi">';
+ return h+'</div>'}
+function spellOpts(pt,lvOk){const ls=pt.list||'',extra=pt.extra||[];return Object.values(LIBSP).filter(x=>(x.lists.split('').some(l=>ls.indexOf(l)>=0)||extra.indexOf(x.n)>=0)&&lvOk(x.lv))
+ .concat(C.spells.filter(x=>extra.indexOf(x.n)>=0&&lvOk(x.lv)&&!LIBSP[x.n]).map(x=>Object.assign({role:[],src:''},x)))}
+function wSpell(pt){const A=wBefore(),c=W.c,key=pt.k==='cant'?'cant':'sp',sel=c[key]||[],n=pt.n||1,mx=pt.k==='cant'?0:maxSlot(W.L);
+ const lvOk=pt.k==='cant'?l=>l===0:l=>l>=1&&l<=mx,known=A.known;
+ let h='<div class="lvs"><h3>'+(pt.k==='cant'?'Un trucchetto nuovo':'Un incantesimo nuovo')+'</h3><p class="lwi">'+(pt.k==='cant'?'Dalla lista del '+LISTS[pt.list]+'. Si lancia a volontà.':'Dalla lista del '+LISTS[pt.list]+(pt.extra?' e del tuo patrono':'')+', fino al '+mx+'° livello.')+' Scelti: <b>'+sel.length+' di '+n+'</b>.</p></div>'+filterBar();
+ const opts=spellOpts(pt,lvOk).filter(x=>known.indexOf(x.n)<0||sel.indexOf(x.n)>=0).filter(x=>!(c.swap&&c.swap.in===x.n));
+ const list=opts.filter(x=>pass({n:x.n,d:typeof x.d==='function'?'':x.d,on:sel.indexOf(x.n)>=0},x.role,x.n,key)).sort((a,b)=>(sel.indexOf(b.n)>=0)-(sel.indexOf(a.n)>=0)||score(b.role,b.n,key)-score(a.role,a.n,key)||a.lv-b.lv||a.n.localeCompare(b.n));
+ h+='<div class="lwl">'+list.map(x=>optCard({n:x.n,sub:(x.lv?x.lv+'° livello':'trucchetto')+' · '+x.time+' · '+x.range+(x.conc?' · concentrazione':'')+(x.rit?' · rituale':''),desc:esc(fn(x.d,D)),roles:x.role,on:sel.indexOf(x.n)>=0,why:tipOf(x.n),act:key+':'+x.n,badge:badges(x.n,key,x.src)})).join('')+'</div>';
+ if(pt.swap){const sw=c.swap||{},can=known.map(lookSp).filter(x=>x&&x.lv>=1&&!x.g&&!x.rit&&(!x.tag||x.tag==='Altrove'));
+  h+='<div class="lvs"><h3>Sostituire un incantesimo che conosci</h3><p class="lwi">Facoltativo: a ogni livello puoi cambiarne uno con un altro della lista.</p><div class="lwch">'+can.map(x=>'<button class="'+(sw.out===x.n?'on':'')+'" data-a="lw" data-v="swo:'+esc(x.n)+'">'+esc(x.n)+'</button>').join('')+'</div>';
+  if(sw.out){const ins=spellOpts(pt,l=>l>=1&&l<=mx).filter(x=>known.indexOf(x.n)<0&&sel.indexOf(x.n)<0).sort((a,b)=>score(b.role,b.n,'sp')-score(a.role,a.n,'sp')||a.lv-b.lv);
+   h+='<p class="lwi">Al posto di '+esc(sw.out)+':</p><div class="lwch">'+ins.map(x=>'<button class="'+(sw.in===x.n?'on':'')+'" data-a="lw" data-v="swi:'+esc(x.n)+'">'+esc(x.n)+' <small>'+x.lv+'°</small></button>').join('')+'</div>'}
+  h+='</div>'}
+ return h}
+function invReq(f,A){if(f.lv&&W.L<f.lv)return 'dal '+f.lv+'° livello';if(f.p&&f.p!==C.pactBoon)return 'serve il Patto del '+f.p;if(f.req==='Deflagrazione Occulta'&&A.known.indexOf('Deflagrazione Occulta')<0)return 'serve Deflagrazione Occulta';if(f.req&&/Sortilegio/.test(f.req)&&A.known.indexOf('Sortilegio')<0)return 'serve Sortilegio';return ''}
+function wInv(pt){const A=wBefore(),c=W.c,sel=c.inv||[],n=pt.n||1,have=A.inv;
+ let h='<div class="lvs"><h3>Una supplica nuova</h3><p class="lwi">Scelte: <b>'+sel.length+' di '+n+'</b>.</p></div>'+filterBar();
+ const list=(typeof INVS!=='undefined'?INVS:[]).filter(f=>have.indexOf(f.id)<0||sel.indexOf(f.id)>=0).map(f=>({f,why:invReq(f,A)})).filter(x=>!/^serve il Patto/.test(x.why))
+  .filter(x=>pass({n:x.f.n,d:x.f.d,on:sel.indexOf(x.f.id)>=0},x.f.r,x.f.id,'inv')).sort((a,b)=>(sel.indexOf(b.f.id)>=0)-(sel.indexOf(a.f.id)>=0)||(!!a.why-!!b.why)||score(b.f.r,b.f.id,'inv')-score(a.f.r,a.f.id,'inv')||a.f.n.localeCompare(b.f.n));
+ h+='<div class="lwl">'+list.map(x=>optCard({n:x.f.n,sub:(SRC[x.f.src]||x.f.src)+(x.f.lv?' · dal '+x.f.lv+'° livello':''),desc:esc(x.f.d)+(x.why?'<span class="req">Requisito: '+esc(x.why)+'</span>':''),roles:x.f.r,on:sel.indexOf(x.f.id)>=0,dis:!!x.why,why:tipOf(x.f.id),act:'inv:'+x.f.id,badge:badges(x.f.id,'inv',x.f.src)})).join('')+'</div>';
+ if(pt.swap){const sw=c.invSwap||{};h+='<div class="lvs"><h3>Sostituire una supplica</h3><p class="lwi">Facoltativo: puoi cambiarne una che conosci.</p><div class="lwch">'+have.map(id=>'<button class="'+(sw.out===id?'on':'')+'" data-a="lw" data-v="iso:'+id+'">'+esc((INV[id]||{}).n||id)+'</button>').join('')+'</div>';
+  if(sw.out)h+='<div class="lwch">'+(typeof INVS!=='undefined'?INVS:[]).filter(f=>have.indexOf(f.id)<0&&sel.indexOf(f.id)<0&&!invReq(f,A)).map(f=>'<button class="'+(sw.in===f.id?'on':'')+'" data-a="lw" data-v="isi:'+f.id+'">'+esc(f.n)+'</button>').join('')+'</div>';
+  h+='</div>'}
+ return h}
+function wPrep(){const L=W.mode==='up'?W.L:S.L,Q=wQ(),N=Q.prepN,mx=Q.maxSl;if(!W.prep)W.prep=(S.prep&&S.prep.length?prepNow(S.L):prepDefault(L)).slice();
+ const always=C.spells.filter(x=>x.lv>=1&&x.tag&&!x.prep&&(x.from||1)<=L&&(x.to||20)>=L).map(x=>x.n);
+ const sel=W.prep.filter(n=>{const x=lookSp(n);return x&&x.lv<=mx});W.prep=sel;
+ let h='<div class="lvs"><h3>Incantesimi preparati</h3><p class="lwi">Ne prepari <b>'+N+'</b> dalla lista del '+LISTS[B.prep.list]+', fino al '+mx+'° livello. Di regola li cambi dopo un riposo lungo. Scelti: <b>'+sel.length+' di '+N+'</b>.</p>'
+  +(always.length?'<p class="lwi">Sempre preparati, in più: '+always.map(esc).join(', ')+'.</p>':'')+'</div>'+filterBar();
+ const opts=Object.values(LIBSP).filter(x=>x.lists.indexOf(B.prep.list)>=0&&x.lv>=1&&x.lv<=mx&&always.indexOf(x.n)<0).concat(C.spells.filter(x=>x.prep&&!LIBSP[x.n]&&x.lv<=mx).map(x=>Object.assign({role:[],src:''},x)));
+ const list=opts.filter(x=>pass({n:x.n,d:typeof x.d==='function'?'':x.d,on:sel.indexOf(x.n)>=0},x.role,x.n,'prep')).sort((a,b)=>(sel.indexOf(b.n)>=0)-(sel.indexOf(a.n)>=0)||a.lv-b.lv||score(b.role,b.n,'prep')-score(a.role,a.n,'prep')||a.n.localeCompare(b.n));
+ return h+'<div class="lwl">'+list.map(x=>{const sp=lookSp(x.n)||x;return optCard({n:x.n,sub:x.lv+'° livello · '+sp.time+' · '+sp.range+(sp.conc?' · concentrazione':''),desc:esc(fn(sp.d,D)),roles:x.role||[],on:sel.indexOf(x.n)>=0,dis:sel.indexOf(x.n)<0&&sel.length>=N,why:tipOf(x.n),act:'prep:'+x.n,badge:(prepDefault(L).indexOf(x.n)>=0?'<u class="pv">previsto</u>':'')+(tipOf(x.n)?'<u class="cs">consigliato</u>':'')})}).join('')+'</div>'}
+function wValid(s){if(s==='ruolo')return W.role.length>0;if(s==='fine')return true;
+ if(s==='prep'){const Q=wQ();return (W.prep||[]).length<=Q.prepN&&(W.prep||[]).length>0}
+ const pt=wPt();if(!pt)return true;const c=W.c;
+ if(pt.k==='asi'){if(W.tab==='asi')return Object.values(c.asi||{}).reduce((t,x)=>t+x,0)===2;const f=FEAT[c.feat];if(!f)return false;const p=f.pick||{},pk=c.pick||{};
+  if(f.ab&&f.ab.length>1&&!c.ab)return false;if(p.opt&&!pk.opt)return false;if(p.sk&&(pk.sk||[]).length!==p.sk)return false;if(p.exp&&(pk.exp||[]).length!==1)return false;return true}
+ if(pt.k==='cant')return (c.cant||[]).length===(pt.n||1);if(pt.k==='spell')return (c.sp||[]).length===(pt.n||1)&&(!c.swap||!c.swap.out||!!c.swap.in);
+ if(pt.k==='inv')return (c.inv||[]).length===(pt.n||1)&&(!c.invSwap||!c.invSwap.out||!!c.invSwap.in);return true}
+function wMissing(s){if(s==='ruolo')return 'Scegli un ruolo';if(s==='prep')return 'Troppi incantesimi';const pt=wPt();if(!pt)return 'Avanti';
+ if(pt.k==='asi')return W.tab==='asi'?'Distribuisci i 2 punti':'Completa il talento';return 'Scegli prima'}
+ACT.lw=v=>{if(!W)return;const [k,...r]=String(v).split(':'),a=r.join(':'),c=W.c;W.focusQ=false;
+ const tog=(arr,x,n)=>{const i=arr.indexOf(x);if(i>=0)arr.splice(i,1);else{if(n===1)arr.length=0;if(arr.length<n)arr.push(x)}return arr};
+ if(k==='later'){lvClose();if(W.mode==='up')emit('lvlater',{});W=null;return}
+ if(k==='back'){W.i=Math.max(0,W.i-1);W.q='';wDraw(true);return}
+ if(k==='next'){if(!wValid(W.steps[W.i]))return;W.i=Math.min(W.steps.length-1,W.i+1);W.q='';W.f='rec';wDraw(true);return}
+ if(k==='ok'){const L=W.L;commit();S.ch=Object.assign({},S.ch||{});S.ch[L]=clone(W.c);if(W.tab==='asi'){delete S.ch[L].feat;delete S.ch[L].ab;delete S.ch[L].pick}else delete S.ch[L].asi;S.role=W.role.slice();if(B.prep&&W.prep)S.prep=sameSet(W.prep,prepDefault(W.mode==='up'?L:S.L))&&!(S.prep&&S.prep.length)?null:W.prep.slice();
+  lvClose();const up=W.mode==='up'&&L>S.L;W=null;if(up){setLevel(L,true);try{document.body.classList.add('lvflash');setTimeout(()=>document.body.classList.remove('lvflash'),1300)}catch(e){}}else{soft();say({rows:[{big:'✓',cls:'acc',l:'Scelte aggiornate',s:'la scheda è ricalcolata'}],btns:[{t:'Annulla',a:'undo'}]})}return}
+ if(k==='okprep'){commit();const n=W.prep.length;S.prep=sameSet(W.prep,prepDefault(S.L))?null:W.prep.slice();lvClose();W=null;soft();say({rows:[{big:'✓',cls:'acc',l:'Incantesimi preparati',s:n+' pronti'}],btns:[{t:'Annulla',a:'undo'}]});return}
+ if(k==='role'){tog(W.role,a,2);if(W.role.length>2)W.role.shift()}
+ else if(k==='f')W.f=a;
+ else if(k==='tab'){W.tab=a}
+ else if(k==='asi'){const [ab,d]=a.split(':');c.asi=c.asi||{};c.asi[ab]=Math.max(0,(c.asi[ab]||0)+(+d));if(!c.asi[ab])delete c.asi[ab]}
+ else if(k==='feat'){if(c.feat===a){delete c.feat;delete c.ab;delete c.pick}else{c.feat=a;delete c.ab;c.pick={};const f=FEAT[a];if(f&&f.ab&&f.ab.length>1){const t=f.ab.find(x=>tipOf(x));if(t)c.ab=t}}}
+ else if(k==='fab')c.ab=a;
+ else if(k==='fopt'){c.pick=c.pick||{};c.pick.opt=a}
+ else if(k==='fsk'){c.pick=c.pick||{};c.pick.sk=tog(c.pick.sk||[],a,((FEAT[c.feat]||{}).pick||{}).sk||1)}
+ else if(k==='fexp'){c.pick=c.pick||{};c.pick.exp=tog(c.pick.exp||[],a,1)}
+ else if(k==='cant'||k==='sp'){const pt=wPt();c[k]=tog(c[k]||[],a,(pt&&pt.n)||1)}
+ else if(k==='swo'){c.swap=c.swap&&c.swap.out===a?null:{out:a,in:null}}
+ else if(k==='swi'){if(c.swap)c.swap.in=c.swap.in===a?null:a}
+ else if(k==='inv'){const pt=wPt();c.inv=tog(c.inv||[],a,(pt&&pt.n)||1)}
+ else if(k==='iso'){c.invSwap=c.invSwap&&c.invSwap.out===a?null:{out:a,in:null}}
+ else if(k==='isi'){if(c.invSwap)c.invSwap.in=c.invSwap.in===a?null:a}
+ else if(k==='prep'){const Q=wQ();W.prep=W.prep||[];const i=W.prep.indexOf(a);if(i>=0)W.prep.splice(i,1);else if(W.prep.length<Q.prepN)W.prep.push(a)}
+ wDraw()};
+document.addEventListener('input',e=>{if(!W)return;const t=e.target;if(t.hasAttribute&&t.hasAttribute('data-lwq')){W.q=t.value;W.focusQ=true;wDraw()}
+ else if(t.hasAttribute&&t.hasAttribute('data-lwt')){W.c.pick=W.c.pick||{};W.c.pick.txt=t.value}});
+function levelUp(L){if(LVS.indexOf(L)<0||L<=S.L)return;wOpen(L,'up')}
 const lvClose=()=>{const o=document.getElementById('lvup');if(!o)return;o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.remove(),still?0:380)};
-ACT.lvok=v=>{const L=+v;lvClose();if(LVS.indexOf(L)<0||L<=S.L)return;setLevel(L,true);try{const b=document.body;b.classList.add('lvflash');setTimeout(()=>b.classList.remove('lvflash'),1300)}catch(e){}};
-ACT.lvno=()=>{lvClose();emit('lvlater',{})};
+ACT.lvredo=v=>{const L=+v;if(L<4||L>S.L)return;wOpen(L,'edit')};
+ACT.prepOpen=()=>{if(B.prep)wOpen(S.L,'prep')};
+
 ACT.reset=()=>{if(!arm('reset'))return;commit();const k={L:S.L,tab:S.tab,notes:S.notes,purse:S.purse};S=Object.assign(DEF(),k);soft();say({rows:[{big:'↺',l:'Scheda azzerata',s:'note e borsa restano'}],btns:[{t:'Annulla',a:'undo'}]})};
 ACT.fear=()=>{S.fear=!S.fear;soft();emit('fear',{on:S.fear})};
 ACT.view=v=>{if(v==='1'&&C.noPortrait)return;const w=$('#view'),o=v==='1'||v==='2';w.classList.toggle('on',o);w.classList.toggle('sc',v==='2');if(o){w.querySelector('.cap').textContent=C.name;emit('view',{})}};
@@ -595,8 +801,8 @@ function head(){
  const mh=T.motto?T.motto(S,D):'';if(mh!==head.m){$('#motto').innerHTML=mh;head.m=mh}
  $('#v-hp b').innerHTML=S.hp+(S.thp?'<i>+'+S.thp+'</i>':'')+'<small>/'+D.hpMax+'</small>';
  $('#v-ac b').textContent=D.ac;$('#v-ac').classList.toggle('up',D.acUp);
- $('#v-ini b').textContent=sg(D.m.des);
- $('#v-spd b').textContent=fmtM(D.speed);$('#v-spd').classList.toggle('low',D.speed<C.speed);
+ $('#v-ini b').textContent=sg(D.ini);
+ $('#v-spd b').textContent=fmtM(D.speed);$('#v-spd').classList.toggle('low',D.speed<D.spB);
  if(C.cast){$('#v-dc b').textContent=D.dc}else{$('#v-dc b').textContent=D.pp;$('#v-dc span').textContent='Perc.';$('#v-dc').dataset.v='pp'}
  document.body.setAttribute('data-hp',S.hp<=0?'down':S.hp<=D.hpMax/4?'low':'');
  document.body.classList.toggle('fear',!!S.fear);
@@ -619,11 +825,11 @@ function status(){
 function rScheda(){
  let h='';
  h+=card('Caratteristiche','<div class="abil">'+AB.map(x=>'<button class="ab" data-a="test" data-k="check" data-ab="'+x[0]+'" data-b="'+D.m[x[0]]+'" data-l="Prova di '+x[1]+'"><span>'+x[0]+'</span><b>'+sg(D.m[x[0]])+'</b><i>'+D.a[x[0]]+'</i></button>').join('')+'</div>');
- h+=card('Tiri salvezza','<div class="two">'+AB.map(x=>{const p=C.saves.indexOf(x[0])>=0,b=D.m[x[0]]+(p?D.pb:0);return '<button class="row" data-a="test" data-k="save" data-ab="'+x[0]+'" data-b="'+b+'" data-l="Tiro salvezza su '+x[1]+'"><i class="pip'+(p?' p':'')+'"></i><span class="nm">'+x[1]+'</span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>'+(C.saveNote?'<p class="note">'+C.saveNote+'</p>':''));
- h+=card('Abilità','<div class="rows">'+SK.map(x=>{const n=x[0],k=x[1],p=C.skills.indexOf(n)>=0,b=D.m[k]+(p?D.pb:0),dz=C.skillDis&&C.skillDis[n];return '<button class="row" data-a="test" data-k="check" data-ab="'+k+'" data-sk="'+n+'" data-b="'+b+'" data-l="'+n+'"><i class="pip'+(p?' p':'')+'"></i><span class="nm">'+n+'<small>'+k.toUpperCase()+(dz?' · svantaggio':'')+(C.skillNote&&C.skillNote[n]?' · '+C.skillNote[n]:'')+'</small></span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>');
- const c=ctx('check');let pp=10+D.m.sag+(C.skills.indexOf('Percezione')>=0?D.pb:0);const ppd=c.dis.length&&!c.adv.length;if(ppd)pp-=5;
- h+=card('Sensi e competenze','<div class="kv"><div><b>Percezione passiva</b>'+pp+(ppd?' (svantaggio)':'')+(C.senses?' · '+C.senses:'')+'</div><div><b>Velocità</b>'+fmtM(C.speed)+'</div><div><b>Linguaggi</b>'+C.langs+'</div><div><b>Armature e armi</b>'+C.profs+'</div><div><b>Strumenti</b>'+fn(C.tools,D.L)+'</div></div>');
- h+=card('Equipaggiamento','<div class="prose"><p>'+fn(C.gear,D.L)+'</p></div><div class="purse">'+COINS.map((x,i)=>'<label class="coin"><span>'+x[0]+'</span><input type="number" inputmode="numeric" min="0" data-coin="'+i+'" value="'+(S.purse[i]||0)+'" aria-label="Monete di '+x[0]+'"><small>'+x[1]+'</small></label>').join('')+'</div>');
+ h+=card('Tiri salvezza','<div class="two">'+AB.map(x=>{const p=D.saves.indexOf(x[0])>=0,b=D.m[x[0]]+(p?D.pb:0);return '<button class="row" data-a="test" data-k="save" data-ab="'+x[0]+'" data-b="'+b+'" data-l="Tiro salvezza su '+x[1]+'"><i class="pip'+(p?' p':'')+'"></i><span class="nm">'+x[1]+'</span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>'+(C.saveNote?'<p class="note">'+C.saveNote+'</p>':''));
+ h+=card('Abilità','<div class="rows">'+SK.map(x=>{const n=x[0],k=x[1],p=D.skills.indexOf(n)>=0,e=p&&D.exp.indexOf(n)>=0,b=D.m[k]+(p?D.pb*(e?2:1):0),dz=C.skillDis&&C.skillDis[n];return '<button class="row" data-a="test" data-k="check" data-ab="'+k+'" data-sk="'+n+'" data-b="'+b+'" data-l="'+n+'"><i class="pip'+(p?' p':'')+(e?' e':'')+'"></i><span class="nm">'+n+'<small>'+k.toUpperCase()+(dz?' · svantaggio':'')+(C.skillNote&&C.skillNote[n]?' · '+C.skillNote[n]:'')+'</small></span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>');
+ const c=ctx('check');let pp=D.pp;const ppd=c.dis.length&&!c.adv.length;if(ppd)pp-=5;
+ h+=card('Sensi e competenze','<div class="kv"><div><b>Percezione passiva</b>'+pp+(ppd?' (svantaggio)':'')+(C.senses?' · '+C.senses:'')+'</div><div><b>Velocità</b>'+fmtM(D.spB)+'</div><div><b>Linguaggi</b>'+C.langs+'</div><div><b>Armature e armi</b>'+C.profs+'</div><div><b>Strumenti</b>'+fn(C.tools,D.L,D)+'</div></div>');
+ h+=card('Equipaggiamento','<div class="prose"><p>'+fn(C.gear,D.L,D)+'</p></div><div class="purse">'+COINS.map((x,i)=>'<label class="coin"><span>'+x[0]+'</span><input type="number" inputmode="numeric" min="0" data-coin="'+i+'" value="'+(S.purse[i]||0)+'" aria-label="Monete di '+x[0]+'"><small>'+x[1]+'</small></label>').join('')+'</div>');
  $('#s-scheda').innerHTML=h;
 }
 function dAvg(e,gwf){let dice=0,mod=0;(String(e).replace(/−/g,'-').replace(/\s/g,'').match(/[+-]?[^+-]+/g)||[]).forEach(p=>{const neg=p[0]==='-',q=p.replace(/^[+-]/,''),mm=q.match(/^(\d*)d(\d+)$/i);if(mm){const n=+mm[1]||1,f=+mm[2];const per=gwf?(2/f)*(f+1)/2+((f-2)/f)*(f+3)/2:(f+1)/2;dice+=(neg?-1:1)*n*per}else mod+=(neg?-1:1)*(+q||0)});return {dice:dice,mod:mod}}
@@ -670,7 +876,7 @@ function rScontro(){
  if(down)h+=deathCard(1);
  const pct=Math.max(0,Math.min(100,100*S.hp/D.hpMax)),tp=S.thp?Math.min(100,100*S.thp/D.hpMax):0;
  h+=card('Punti ferita','<div class="hpbig"><b>'+S.hp+'</b><span>/ '+D.hpMax+'</span>'+(S.thp?'<em>+'+S.thp+' temporanei</em>':'')+'</div><div class="bar"><i style="width:'+pct+'%"></i>'+(tp?'<u style="width:'+tp+'%"></u>':'')+'</div><div class="hpctl"><button class="btn dmg" data-a="hp" data-v="dmg">Danno</button><input id="hp-n" type="number" inputmode="numeric" min="0" value="'+hpN+'" aria-label="Quantità"><button class="btn heal" data-a="hp" data-v="heal">Cura</button><button class="btn acc" data-a="hp" data-v="thp">Temp</button></div>');
- const ids=C.fxShow(D.L).filter(id=>FX[id]);
+ const ids=C.fxShow(D.L,D).filter(id=>FX[id]);
  const chips=ids.map(id=>{const f=S.fx[id];const r=f&&S.round&&f.r!=null&&f.r<=100?'<i>'+f.r+'</i>':'';return '<button class="chip'+(f?' on':'')+(f&&f.own&&f.conc?' own':'')+'" data-a="fx" data-v="'+id+'">'+FX[id].n+r+'</button>'}).join('');
  const concL=S.conc?'<div class="conc"><span>Concentrazione<b>'+S.conc+(S.round&&S.concR!=null&&S.concR<=100?' · '+S.concR+' round':'')+'</b></span><button class="btn sm" data-a="conc" data-v="">Interrompi</button></div>':'';
  const ctl=S.round&&S.table?'<p class="note" style="margin-top:0">I round li segna il master: gli effetti scalano da soli all’inizio di ogni tuo turno.</p>':S.round?'<div class="duo"><button class="btn acc" data-a="round" data-v="next">Nuovo turno</button><button class="btn" data-a="round" data-v="end">Fine scontro</button></div>':'<button class="btn acc wide" data-a="round" data-v="start">Inizia lo scontro · iniziativa '+sg(D.m.des)+'</button>';
@@ -678,7 +884,7 @@ function rScontro(){
  if(C.calc)h+=calcCard();
  h+=card('Attacchi',D.atk.map(atkRow).join(''));
  h+=card('Risorse',D.res.map(resRow).join('')+(()=>{const left=D.L-Math.min(S.hd,D.L);return '<div class="trk"><div class="nm">Dadi Vita<small>d'+C.hd+' '+sg(D.m.cos)+'</small></div><button class="die" data-a="hd"'+(left?'':' disabled')+'><small>spendi</small>d'+C.hd+'</button>'+pips('hd','',D.L,left,{sq:1,lab:'Dado Vita'})+'</div>'})()+'<div class="trk"><div class="nm">Ispirazione</div>'+pips('insp','',1,S.insp?1:0,{sq:1,lab:'Ispirazione'})+'</div>');
- if(C.turn)h+=card('Nel turno','<div class="turnl">'+C.turn(D.L).map(x=>'<div><b>'+x[0]+'</b>'+x[1].map(lk).join(' · ')+'</div>').join('')+'</div>');
+ if(C.turn)h+=card('Nel turno','<div class="turnl">'+C.turn(D.L,D).map(x=>[x[0],x[1].filter(n=>!(lookSp(n)&&!spell(n)))]).filter(x=>x[1].length).map(x=>'<div><b>'+x[0]+'</b>'+x[1].map(lk).join(' · ')+'</div>').join('')+'</div>');
  const ac=CONDS.filter(c=>S.cond[c[0]]);const nC=ac.length+(S.exh?1:0);
  const lines=ac.map(c=>'<p><b>'+c[0]+'.</b> '+c[1]+(c[0]==='Spaventato'&&on('hero')?' Eroismo ti rende immune.':'')+'</p>').join('')+(S.exh?'<p><b>Indebolimento '+S.exh+'.</b> '+EXH.slice(1,S.exh+1).join(' ')+'</p>':'');
  h+=card('Condizioni','<div class="chips">'+CONDS.map(c=>'<button class="chip bad'+(S.cond[c[0]]?' on':'')+'" data-a="cond" data-v="'+c[0]+'">'+c[0]+'</button>').join('')+'</div><div class="trk exh"><div class="nm">Indebolimento</div><div class="pool"><button class="btn" data-a="exh" data-v="-1" aria-label="Meno">−</button><b>'+S.exh+'<span> / 6</span></b><button class="btn" data-a="exh" data-v="1" aria-label="Più">+</button></div></div>'+'<div class="trk exh"><div class="nm">Punti Stress</div><div class="pool"><button class="btn" data-a="stress" data-v="-1" aria-label="Meno stress"'+(S.stress?'':' disabled')+'>−</button><b>'+S.stress+'</b><button class="btn" data-a="stress" data-v="1" aria-label="Più stress">+</button></div></div>'+(lines?'<div class="cfx">'+lines+'</div>':''),{x:nC?'<span class="cnt">'+nC+'</span>':''});
@@ -701,6 +907,7 @@ function spellHtml(sp){
 function rMagia(){
  let h='';
  h+=card(C.castTitle,'<div class="castline"><div class="vital"><b>'+D.dc+'</b><span>CD</span></div><button class="vital" data-a="spatk"><b>'+sg(D.sa)+'</b><span>Attacco</span></button><div class="vital"><b>'+C.cast.toUpperCase()+'</b><span>Caratt.</span></div></div><p class="note">'+C.castNote(D)+'</p>');
+ if(B.prep){const N=B.prep.n(D),pr=prepNow(D.L);h+=card('Incantesimi preparati','<div class="trk"><div class="nm">'+pr.length+' di '+N+'<small>'+esc(pr.join(', '))+'</small></div><button class="btn sm" data-a="prepOpen">Cambia</button></div>'+(pr.length<N?'<p class="note">Puoi prepararne '+(N-pr.length)+' in più.</p>':''))}
  h+=card('Slot e concentrazione',D.slots.map(sl=>'<div class="trk"><div class="nm">'+sl.n+'<small>'+(sl.rest==='short'?'tornano con un riposo breve':'tornano con un riposo lungo')+'</small></div>'+pips('slot',sl.id,sl.max,sl.max-usedSlot(sl),{lab:sl.n})+'</div>').join('')+'<div class="trk"><div class="nm">Concentrazione<small>'+(S.conc?'<b class="cc">'+S.conc+'</b>':'nessuna')+'</small></div>'+(S.conc?'<button class="btn sm" data-a="conc" data-v="">Interrompi</button>':'')+'</div>');
  const G={},NM={'0':'Trucchetti','1':'1° livello','2':'2° livello','3':'3° livello'};
  SPL().forEach(x=>{const g=x.g||String(x.lv);(G[g]=G[g]||[]).push(x)});
@@ -709,11 +916,17 @@ function rMagia(){
 }
 function rDoti(){
  let h='';
- h+=card('Livello','<div class="seg">'+[3,4,5].map(l=>'<button class="btn'+(l===D.L?' on':'')+'" data-a="level" data-v="'+l+'">'+l+'</button>').join('')+'</div><div class="kv pair"><div><b>Competenza</b>'+sg(D.pb)+'</div><div><b>Dadi Vita</b>'+D.L+'d'+C.hd+'</div><div><b>PF massimi</b>'+D.base+'</div></div>');
- const f=C.features.filter(x=>(x.from||1)<=D.L&&(x.to||20)>=D.L);
+ const nxt=LVS.filter(l=>l>D.L);
+ h+=card('Livello '+D.L,'<div class="kv pair"><div><b>Competenza</b>'+sg(D.pb)+'</div><div><b>Dadi Vita</b>'+D.L+'d'+C.hd+'</div><div><b>PF massimi</b>'+D.base+'</div></div><p class="note">'+(nxt.length?'Il prossimo livello lo concede il master: quando arriva, la scheda ti guida nelle scelte.':'Sei al livello più alto previsto per questa campagna.')+'</p>');
+ const CH=D.CH.filter(([l])=>((B.pts&&B.pts[l])||[]).length||B.prep);
+ if(CH.length||B.prep)h+=card('Le tue scelte',CH.map(([l,c])=>{const t=[];if(c.asi)t.push(Object.keys(c.asi).map(k=>ABN[k]+' +'+c.asi[k]).join(', '));if(c.feat&&FEAT[c.feat])t.push(FEAT[c.feat].n+(featAb(FEAT[c.feat],c)&&FEAT[c.feat].ab.length>1?' ('+ABN[featAb(FEAT[c.feat],c)]+')':''));
+   (c.cant||[]).concat(c.sp||[]).forEach(n=>t.push(n));(c.inv||[]).forEach(id=>t.push((INV[id]||{}).n||id));if(c.swap&&c.swap.in)t.push(c.swap.in+' al posto di '+c.swap.out);if(c.invSwap&&c.invSwap.in)t.push(((INV[c.invSwap.in]||{}).n||'')+' al posto di '+((INV[c.invSwap.out]||{}).n||''));
+   return '<div class="trk"><div class="nm">'+l+'° livello<small>'+esc(t.join(' · ')||'nessuna scelta')+(S.ch&&S.ch[l]?'':' · il percorso previsto')+'</small></div><button class="btn sm" data-a="lvredo" data-v="'+l+'">Rivedi</button></div>'}).join('')
+  +(S.role&&S.role.length?'<p class="note">Il tuo ruolo nel gruppo: '+S.role.map(r=>ROLEN[r]||r).join(' e ')+'.</p>':''),{id:'chc'});
+ const f=featList();
  f.map(x=>x.cat).filter((c,i,a)=>a.indexOf(c)===i).forEach(c=>{h+=card(c,f.filter(x=>x.cat===c).map(x=>'<div class="feat"><h3>'+x.n+'</h3><div class="src">'+x.src+'</div>'+fn(x.d,D).split('\n').map(p=>'<p>'+p+'</p>').join('')+'</div>').join(''))});
  const nx=C.path.filter(p=>p.lv>D.L);
- if(nx.length)h+=card('Cammino',nx.map(p=>'<div class="feat"><h3>'+p.lv+'° livello</h3>'+p.d.split('\n').map(x=>'<p>'+x+'</p>').join('')+'</div>').join(''));
+ if(nx.length)h+=card('Il percorso previsto',nx.map(p=>'<div class="feat"><h3>'+p.lv+'° livello</h3>'+p.d.split('\n').map(x=>'<p>'+x+'</p>').join('')+'</div>').join('')+'<p class="note">È una proposta: quando sali di livello puoi scegliere altro.</p>');
  h+='<button class="btn wide ghost'+(armed==='reset'?' arm':'')+'" data-a="reset">'+(armed==='reset'?'Conferma: azzera la scheda':'Azzera la scheda')+'</button>';
  $('#s-doti').innerHTML=h;
 }
@@ -813,10 +1026,10 @@ function syncSum(){derive();const ini=S.log.find(e=>/^Iniziativa/.test(e.l));
   sl:D.slots.map(sl=>({n:sl.n,l:sl.max-usedSlot(sl),m:sl.max})),res:D.res.map(r=>({n:r.n,l:r.max-usedRes(r),m:r.max})),hd:D.L-Math.min(S.hd,D.L),
   last:S.log[0]||null,ini:ini?{v:ini.v,t:ini.t}:null}}
 function specOf(o){let s=null;
- if(o.t==='save'&&ABN[o.ab]){const p=C.saves.indexOf(o.ab)>=0;s={k:'save',ab:o.ab,b:D.m[o.ab]+(p?D.pb:0),l:'Tiro salvezza su '+ABN[o.ab]}}
- else if(o.t==='skill'){const r=SK.find(x=>x[0]===o.sk);if(r){const p=C.skills.indexOf(o.sk)>=0;s={k:'check',ab:r[1],sk:o.sk,b:D.m[r[1]]+(p?D.pb:0),l:o.sk}}}
+ if(o.t==='save'&&ABN[o.ab]){const p=D.saves.indexOf(o.ab)>=0;s={k:'save',ab:o.ab,b:D.m[o.ab]+(p?D.pb:0),l:'Tiro salvezza su '+ABN[o.ab]}}
+ else if(o.t==='skill'){const r=SK.find(x=>x[0]===o.sk);if(r){const p=D.skills.indexOf(o.sk)>=0,e=p&&D.exp.indexOf(o.sk)>=0;s={k:'check',ab:r[1],sk:o.sk,b:D.m[r[1]]+(p?D.pb*(e?2:1):0),l:o.sk}}}
  else if(o.t==='check'&&ABN[o.ab])s={k:'check',ab:o.ab,b:D.m[o.ab],l:'Prova di '+ABN[o.ab]};
- else if(o.t==='init')s={k:'init',ab:'des',b:D.m.des,l:'Iniziativa'};
+ else if(o.t==='init')s={k:'init',ab:'des',b:D.ini,l:'Iniziativa'};
  return s}
 function askRoll(o){derive();const s=specOf(o);if(s)test(s);return !!s}
 // i dadi veri: il giocatore tira sul tavolo e tocca il numero uscito sul d20; il resto lo somma la scheda
@@ -824,5 +1037,5 @@ function rollInfo(o){derive();const s=specOf(o);if(!s)return null;const c=ctx(s.
  return {l:s.l,b:s.b,md:md,why:whyTxt(s.force,md,c),dice:c.dice.map(x=>x[1])}}
 function askReal(o,nat){nat=Math.round(+nat);if(!(nat>=1&&nat<=20))return false;derive();const s=specOf(o);if(!s)return false;s.nat=nat;test(s);return true}
 function syncStress(n){n=Math.max(0,Math.floor(+n||0));if(n===(S.stress||0))return;commit();S.stress=n;soft();say({rows:[{big:n,cls:n?'lo':'',l:'Punti Stress'}],ms:3200})}
-window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,rest:v=>restNow(v==='long'?'long':'short'),combat:tableCombat,tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,info:rollInfo,real:askReal,lvup:L=>levelUp(+L),AB:AB,SK:SK,sg:sg};
+window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,rest:v=>restNow(v==='long'?'long':'short'),combat:tableCombat,tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,info:rollInfo,real:askReal,lvup:L=>levelUp(+L),lvdown:L=>{L=+L;if(LVS.indexOf(L)>=0&&L<S.L)setLevel(L)},AB:AB,SK:SK,sg:sg};
 })();

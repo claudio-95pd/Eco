@@ -1,7 +1,15 @@
 const C={
 id:'johan',name:'Johan Carrol',line:'Paladino · Giuramento della Fedeltà · Umano',
 hd:10,cast:'car',castTitle:'Fortitudo',
-abil:L=>({for:L>=4?18:16,des:8,cos:14,int:8,sag:10,car:16}),
+abil:()=>({for:16,des:8,cos:14,int:8,sag:10,car:16}),
+race:'umano',arm:['l','m','p','s'],mart:1,feats3:['pam'],
+build:{role:['dif','dan'],pts:{4:[{k:'asi'}],5:[]},def:{4:{asi:{for:2}}},prep:{list:'p',n:D=>Math.max(1,D.m.car+Math.floor(D.L/2))},
+ tips:{
+  dan:{for:'Forza 18: +1 a colpire e ai danni con lancia, calcio e giavellotti',fortunato:'Tre tiri da rifare: non sprechi le Punizioni',allerta:'Agisci per primo e scegli il bersaglio','Favore Divino':'+1d4 radiosi a ogni colpo, anche con il calcio della lancia','Punizione Ardente':'Danni in più che continuano a bruciare'},
+  dif:{sentinella:'Con l’arma su asta chi entra nella tua portata si ferma: i nemici restano su di te',robusto:'+8 punti ferita subito e 2 in più a ogni livello',resiliente:'Su Costituzione: non perdi la concentrazione su Benedizione e Scudo della Fede','Scudo della Fede':'+2 alla CA, a te o a chi incassa','Duello Obbligato':'Costringe un nemico a pensare solo a te'},
+  sup:{car:'Carisma 18: CD più alta e un incantesimo preparato in più',leader:'PF temporanei a tutto il gruppo prima di ogni scontro','Benedizione':'+1d4 a colpire e ai tiri salvezza per tre alleati','Ristorare Inferiore':'Toglie veleni, malattie e paralisi','Eroismo':'Niente paura e PF temporanei ogni turno'},
+  con:{sentinella:'Ferma chi prova a superarti',uccisoreMaghi:'Punisce gli incantatori che ti stanno accanto','Comando':'Una parola e il nemico cade o fugge','Punizione Tonante':'Spinge e butta a terra'},
+  fuo:{osservatore:'Percezione e Indagare passive +5',prodigio:'Maestria in Persuasione o Inganno','Zona di Verità':'Interrogatori senza bugie','Individuazione del Bene e del Male':'Scopri chi si nasconde dietro una faccia'}}},
 hp:{3:28,4:36,5:44},
 ac:D=>[['Cotta di maglia',16],['Scudo',2]],
 speed:9,
@@ -43,14 +51,14 @@ turn:L=>[
 spells:[
  {n:'Comando',lv:1,tag:'Giuramento',harm:1,comp:'V',time:'1 azione',range:'18 m',dur:'1 round',d:D=>`Pronunci un ordine di una parola. Il bersaglio effettua un tiro salvezza su Saggezza (CD ${D.dc}) o lo esegue nel suo prossimo turno: avvicinati, cadi, fermati, fuggi, lascia. Non ha effetto sui non morti né su chi non capisce la tua lingua. Con slot superiori: una creatura in più per livello.`},
  {n:'Allarme',lv:1,tag:'Giuramento',comp:'V, S, M (una campanella e un filo d’argento)',time:'1 minuto',range:'9 m',dur:'8 ore',d:'Sorvegli una porta, una finestra o un’area fino a un cubo di 6 metri. Quando una creatura Minuscola o più grande la tocca o vi entra, ti avvisa con un richiamo mentale che ti sveglia, oppure con una campanella udibile entro 18 metri. Puoi indicare chi non fa scattare l’allarme.'},
- {n:'Benedizione',lv:1,conc:1,r:10,fx:'bless',comp:'V, S, M (qualche goccia d’acqua santa)',time:'1 azione',range:'9 m',dur:'1 minuto',d:'Fino a tre creature aggiungono 1d4 ai tiri per colpire e ai tiri salvezza. Con slot superiori: una creatura in più per livello.'},
- {n:'Scudo della Fede',lv:1,conc:1,r:100,fx:'sof',comp:'V, S, M (una pergamena con un testo sacro)',time:'1 azione bonus',range:'18 m',dur:'10 minuti',d:'Una creatura a tua scelta ottiene +2 alla CA. Su di te la porta a 20.'},
- {n:'Eroismo',lv:1,conc:1,r:10,fx:'hero',comp:'V, S',time:'1 azione',range:'Contatto',dur:'1 minuto',d:D=>`La creatura toccata è immune alla condizione spaventato e all’inizio di ogni suo turno ottiene ${D.m.car} punti ferita temporanei. Con slot superiori: una creatura in più per livello. Serve una mano libera.`},
- {n:'Punizione Collerica',lv:1,conc:1,r:10,fx:'wrath',comp:'V',time:'1 azione bonus',range:'Incantatore',dur:'1 minuto',d:D=>`Il tuo prossimo colpo in mischia infligge 1d6 danni psichici in più, e il bersaglio deve superare un tiro salvezza su Saggezza (CD ${D.dc}) o resta spaventato da te. Per liberarsi deve usare l’azione in una prova di Saggezza contro la stessa CD.`},
- {n:'Cura Ferite',lv:1,from:4,to:4,heal:1,comp:'V, S',time:'1 azione',range:'Contatto',dur:'Istantanea',d:D=>`La creatura toccata recupera 1d8+${D.m.car} punti ferita. Con slot superiori: +1d8 per livello. Serve una mano libera.`,rolls:(D,lv)=>[{t:'cura',k:'heal',e:`${lv||1}d8+${D.m.car}`}]},
+ {n:'Benedizione',prep:1,lv:1,conc:1,r:10,fx:'bless',comp:'V, S, M (qualche goccia d’acqua santa)',time:'1 azione',range:'9 m',dur:'1 minuto',d:'Fino a tre creature aggiungono 1d4 ai tiri per colpire e ai tiri salvezza. Con slot superiori: una creatura in più per livello.'},
+ {n:'Scudo della Fede',prep:1,lv:1,conc:1,r:100,fx:'sof',comp:'V, S, M (una pergamena con un testo sacro)',time:'1 azione bonus',range:'18 m',dur:'10 minuti',d:'Una creatura a tua scelta ottiene +2 alla CA. Su di te la porta a 20.'},
+ {n:'Eroismo',prep:1,lv:1,conc:1,r:10,fx:'hero',comp:'V, S',time:'1 azione',range:'Contatto',dur:'1 minuto',d:D=>`La creatura toccata è immune alla condizione spaventato e all’inizio di ogni suo turno ottiene ${D.m.car} punti ferita temporanei. Con slot superiori: una creatura in più per livello. Serve una mano libera.`},
+ {n:'Punizione Collerica',prep:1,lv:1,conc:1,r:10,fx:'wrath',comp:'V',time:'1 azione bonus',range:'Incantatore',dur:'1 minuto',d:D=>`Il tuo prossimo colpo in mischia infligge 1d6 danni psichici in più, e il bersaglio deve superare un tiro salvezza su Saggezza (CD ${D.dc}) o resta spaventato da te. Per liberarsi deve usare l’azione in una prova di Saggezza contro la stessa CD.`},
+ {n:'Cura Ferite',prep:1,lv:1,from:4,to:4,heal:1,comp:'V, S',time:'1 azione',range:'Contatto',dur:'Istantanea',d:D=>`La creatura toccata recupera 1d8+${D.m.car} punti ferita. Con slot superiori: +1d8 per livello. Serve una mano libera.`,rolls:(D,lv)=>[{t:'cura',k:'heal',e:`${lv||1}d8+${D.m.car}`}]},
  {n:'Aiuto',lv:2,from:5,tag:'Giuramento',fx:'aid',comp:'V, S, M (una striscia di stoffa bianca)',time:'1 azione',range:'9 m',dur:'8 ore',d:'Fino a tre creature aumentano di 5 i punti ferita massimi e attuali. Non richiede concentrazione: lo lanci al mattino e dura la giornata. Con slot superiori: +5 per livello.',onCast:(D,lv,S,notes)=>{const v=5*(lv-1);S.hp+=v;notes.push(`+${v} punti ferita massimi e attuali`)}},
  {n:'Zona di Verità',lv:2,from:5,tag:'Giuramento',comp:'V, S',time:'1 azione',range:'18 m',dur:'10 minuti',d:D=>`Una sfera di 4,5 metri di raggio. Chi vi entra o vi inizia il turno effettua un tiro salvezza su Carisma (CD ${D.dc}); se fallisce, finché resta dentro non può mentire deliberatamente. Sai chi ha superato il tiro e chi no.`},
- {n:'Trova Cavalcatura',lv:2,from:5,comp:'V, S',time:'10 minuti',range:'9 m',dur:'Istantanea',d:'Evochi uno spirito che prende la forma di una cavalcatura leale: destriero, pony, cammello, alce o mastino. Comunicate telepaticamente entro 1,5 km, e quando la cavalchi un incantesimo che bersaglia solo te può bersagliare anche lei. Resta finché non scende a 0 punti ferita o la congedi.'}
+ {n:'Trova Cavalcatura',prep:1,lv:2,from:5,comp:'V, S',time:'10 minuti',range:'9 m',dur:'Istantanea',d:'Evochi uno spirito che prende la forma di una cavalcatura leale: destriero, pony, cammello, alce o mastino. Comunicate telepaticamente entro 1,5 km, e quando la cavalchi un incantesimo che bersaglia solo te può bersagliare anche lei. Resta finché non scende a 0 punti ferita o la congedi.'}
 ],
 features:[
  {cat:'Giuramento della Fedeltà',n:'Principi',src:'Ordine di Vetter',d:'<b>Fedeltà prima di tutto.</b> Il tuo giuramento viene prima di corone, contratti e persino della legge imperiale, se questa tradisce la parola data.\n<b>La parola è un patto.</b> Non rompi mai una promessa fatta in buona fede, né la chiedi a cuor leggero.\n<b>Il Culto è la casa di tutti.</b> Onori le mille incarnazioni dei valori del Culto, non una sola, e non giudichi chi le venera in modo diverso dal tuo.\n<b>Proteggi chi crede.</b> Difendi tanto i fedeli quanto gli scettici: la fede altrui, o la sua assenza, non è mai un tuo nemico.'},
@@ -64,7 +72,6 @@ features:[
  {cat:'Paladino',n:'Salute Divina',src:'3° livello',d:'Sei immune alle malattie.'},
  {cat:'Paladino',n:'Attacco Extra',src:'5° livello',from:5,d:'Due attacchi ogni volta che usi l’azione di Attacco. Con il calcio della lancia sono tre colpi a turno.'},
  {cat:'Talenti',n:'Maestro delle Armi su Asta',src:'Umano variante',d:'Quando usi l’azione di Attacco solo con la lancia, puoi usare l’azione bonus per colpire con il calcio dell’asta: 1d4 contundenti, stessi modificatori.\nMentre impugni la lancia, le creature provocano un tuo attacco di opportunità anche quando entrano nella tua portata.'},
- {cat:'Talenti',n:'Aumento dei punteggi',src:'4° livello',from:4,d:'Forza da 16 a 18.'}
 ],
 path:[
  {lv:4,d:'Forza 18: +1 a colpire e ai danni, Atletica +6.\nImposizione delle Mani sale a 20 punti.\nUn incantesimo preparato in più: Cura Ferite.'},

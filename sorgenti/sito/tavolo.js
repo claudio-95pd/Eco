@@ -143,7 +143,7 @@ export function start({F,db,code,dev,E,LS}){
     const fd=docs.filter(d=>!seenD.has(d.id)&&!hideD.has(d.id)&&(d.mine||(d.sh&&d.sh.by!==me)));
     if(fd.length&&!(window.__diaSec&&window.__diaSec()==='msg')){const d=fd[0],by=d.sh&&d.sh.by&&d.sh.by!=='m'&&d.sh.by!==me?d.sh.by:null;
       h+='<div class="tvi soft"><div class="tx"><b>'+(by?esc(pgName(by))+' mostra un documento':d.mine&&d.to!=='tutti'?'Il master ti consegna un documento':'Un documento per il gruppo')+'</b><small>'+esc(d.locked?'si apre appena il master torna in linea':d.tit||'')+'</small></div><button data-a="leggidoc" data-v="'+esc(d.id)+'">Leggi</button><button class="gh" data-a="chiudidoc" data-v="'+esc(d.id)+'" aria-label="Chiudi">✕</button></div>'}
-    if(lvG&&E.S().L<lvG.L&&!document.getElementById('lvup'))h+='<div class="tvi"><div class="tx"><b>Livello '+lvG.L+'</b><small>il master te lo concede: guarda cosa cambia e conferma</small></div><button data-a="lvapri" data-v="'+lvG.L+'">Sali</button></div>';
+    if(lvG&&E.S().L<lvG.L&&!document.getElementById('lvup'))h+='<div class="tvi"><div class="tx"><b>Livello '+lvG.L+'</b><small>il master te lo concede: fai le tue scelte e conferma</small></div><button data-a="lvapri" data-v="'+lvG.L+'">Sali</button></div>';
     if(!navigator.onLine)h+='<div class="tvi soft"><div class="tx"><b>Senza rete</b><small>la scheda funziona: il tavolo si aggiorna appena torna la connessione</small></div></div>';
     if(window.__tvExtra)h+=window.__tvExtra();
     tv.innerHTML=h;pos();const mn=document.getElementById('main');if(mn)mn.style.paddingTop=h?(tv.offsetHeight+18)+'px':'';
@@ -152,7 +152,9 @@ export function start({F,db,code,dev,E,LS}){
   // --- il passaggio di livello concesso dal master: la scheda mostra cosa cambia, il giocatore conferma
   const LK='eco-lv-'+code+'-'+me;
   E.ACT.lvapri=v=>{if(E.lvup)E.lvup(+v)};
-  F.onSnapshot(F.doc(db,'tavoli',code,'stato','livello'),s=>{const o=s.exists()?s.data():null,g=o&&o.pg&&o.pg[me];lvG=g&&g.L?g:null;
+  F.onSnapshot(F.doc(db,'tavoli',code,'stato','livello'),s=>{const o=s.exists()?s.data():null,g=o&&o.pg&&o.pg[me];lvG=g&&g.L&&!g.down?g:null;
+    // una correzione del master: la scheda torna al livello indicato, una volta sola
+    if(g&&g.down&&E.lvdown&&E.S().L>g.L&&LS.g(LK+'-d')!==String(g.at)){LS.s(LK+'-d',String(g.at));E.lvdown(g.L)}
     if(lvG&&E.S().L<lvG.L&&LS.g(LK)!==String(lvG.at)){LS.s(LK,String(lvG.at));vib([40,40,40,40,160]);snd('fanfara');setTimeout(()=>{if(E.lvup&&E.S().L<lvG.L)E.lvup(lvG.L)},700)}
     draw()},()=>{});
   window.__tvDraw=()=>draw();addEventListener('online',draw);addEventListener('offline',draw);

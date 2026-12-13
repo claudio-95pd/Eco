@@ -316,11 +316,11 @@ body[data-sx="4"] #main,body[data-sx="4"] #hd{text-shadow:.7px 0 rgba(255,30,60,
 #lvup .lvp{width:92px;height:112px;margin:0 auto 10px;background:var(--portrait) center top/cover;border:1.5px solid var(--accent);border-radius:var(--r);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent),0 12px 30px rgba(0,0,0,.5)}
 #lvup .lvh small{display:block;color:var(--muted);font-size:14px;letter-spacing:.04em}
 #lvup .lvb{display:block;font:400 clamp(84px,26vw,120px)/1 var(--display);color:var(--accent);text-shadow:0 0 28px color-mix(in srgb,var(--accent) 60%,transparent);margin:2px 0 -4px}
-#lvup.on .lvb{animation:lvnum .9s cubic-bezier(.2,.8,.2,1) both}
+#lvup .lvb.an{animation:lvnum .9s cubic-bezier(.2,.8,.2,1) both}
 #lvup h2{font-size:24px;color:var(--ink)}
 #lvup .lvi{margin:10px auto 0;max-width:440px;color:var(--ink);opacity:.88;font-size:15px;line-height:1.5}
 #lvup .lvs{margin-top:14px;padding:12px 14px;background:var(--card,var(--s2));border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r)}
-#lvup.on .lvs{animation:lvin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.35s + var(--i)*.12s)}
+#lvup .lvs.an{animation:lvin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.35s + var(--i)*.12s)}
 #lvup .lvs h3{font-size:16px;color:var(--accent);margin-bottom:6px;letter-spacing:.03em}
 #lvup .lvr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto 46px;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:15px}
 #lvup .lvr:first-of-type{border-top:0}
@@ -340,3 +340,40 @@ body.lvflash::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:
 @keyframes lvin{from{opacity:0;transform:translateY(12px)}}
 @keyframes lvfl{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#lvup,#lvup *{animation:none!important;transition:none!important}body.lvflash::after{animation:none;opacity:0}}
+/* ---------- le scelte guidate del livello ---------- */
+#lvup .lvh.sm{padding:0 0 4px}#lvup .lvh.sm .lvb{font-size:56px}#lvup .lvh.sm h2{font-size:19px}
+#lvup .lwst{display:flex;justify-content:center;gap:6px;margin:4px 0 2px}#lvup .lwst i{width:22px;height:4px;border-radius:2px;background:var(--line)}#lvup .lwst i.d{background:color-mix(in srgb,var(--accent) 55%,var(--line))}#lvup .lwst i.c{background:var(--accent)}
+#lvup .lwi{font-size:14.5px;line-height:1.5;color:var(--ink);opacity:.86;margin:0 0 4px}#lvup .lwi b{color:var(--accent)}
+#lvup .lwrl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#lvup .lwrl button{padding:11px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--s2);text-align:left}
+#lvup .lwrl button b{display:block;font-family:var(--display);font-weight:400;font-size:17px;color:var(--ink)}#lvup .lwrl button small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.3}
+#lvup .lwrl button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--s2))}#lvup .lwrl button.on b{color:var(--accent)}
+#lvup .lwp{margin-top:10px;font-size:14px;color:var(--muted)}#lvup .lwp summary{cursor:pointer;color:var(--accent)}#lvup .lwp p{margin-top:6px;line-height:1.5;color:var(--ink)}
+#lvup .lwtab{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}#lvup .lwtab button{padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--s2);font-weight:700;font-size:14.5px;text-align:center}
+#lvup .lwtab button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--s2))}
+#lvup .lwab{display:flex;flex-direction:column;gap:4px}
+#lvup .lwar{display:grid;grid-template-columns:minmax(0,1fr) auto 40px 40px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}#lvup .lwar:first-child{border-top:0}
+#lvup .lwar .nm{font-size:15px}#lvup .lwar .nm .tip{display:block}#lvup .lwar .vv{font-size:15px;color:var(--muted)}#lvup .lwar .vv b{color:var(--accent);font-size:17px}#lvup .lwar .btn{padding:7px 0;font-size:18px;text-align:center}
+#lvup .lwar.on .nm{color:var(--accent)}
+#lvup .lwf{position:sticky;top:0;z-index:2;margin:12px -16px 8px;padding:8px 16px;background:rgba(5,6,9,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#lvup .lwf input{width:100%;padding:9px 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--s2);font-size:15px}
+#lvup .lwc{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}#lvup .lwc::-webkit-scrollbar{display:none}
+#lvup .lwc button{flex:none;padding:6px 11px;border-radius:20px;border:1px solid var(--line);font-size:13.5px;color:var(--muted)}#lvup .lwc button.on{border-color:var(--accent);color:var(--accent)}
+#lvup .lwl{display:flex;flex-direction:column;gap:8px}
+#lvup .lwo{display:block;width:100%;text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:var(--r);background:var(--card,var(--s2))}
+#lvup .lwo.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card,var(--s2)))}
+#lvup .lwo.dis{opacity:.5}
+#lvup .lwh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}#lvup .lwh b{font-family:var(--display);font-weight:400;font-size:17px;color:var(--ink)}#lvup .lwo.on .lwh b{color:var(--accent)}
+#lvup .lwh u{text-decoration:none;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:10px}
+#lvup .lwh u.pv{border:1px solid var(--muted);color:var(--muted)}#lvup .lwh u.cs{background:var(--accent);color:var(--bg)}#lvup .lwh u.ma{border:1px dashed var(--danger);color:var(--danger)}
+#lvup .lwo small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+#lvup .tip{display:block;font-style:normal;font-size:13px;color:var(--accent);margin-top:3px}
+#lvup .lwd{display:block;font-size:14px;line-height:1.45;margin-top:5px;color:var(--ink);opacity:.9}
+#lvup .lwd .req{display:block;margin-top:4px;color:var(--danger);font-size:13px}
+#lvup .lwr{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#lvup .lwr i{font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--muted)}#lvup .lwr i.me{border-color:var(--accent);color:var(--accent)}
+#lvup .lwsub{margin:-2px 0 4px;padding:10px 13px 12px;border:1px solid var(--accent);border-top:0;border-radius:0 0 var(--r) var(--r);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+#lvup .lwsub p{font-size:14px;margin:8px 0 6px}#lvup .lwsub p:first-child{margin-top:0}
+#lvup .lwch{display:flex;flex-wrap:wrap;gap:6px}#lvup .lwch button{padding:7px 11px;border-radius:20px;border:1px solid var(--line);font-size:14px;background:var(--s2)}#lvup .lwch button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}#lvup .lwch small{color:var(--muted)}
+#lvup .lwtx{width:100%;padding:9px 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--s2);font-size:15px}
+#lvup .lvk .btn:disabled{opacity:.55}
+.pip.e{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--accent)}

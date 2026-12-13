@@ -342,11 +342,11 @@ body[data-sx="4"] #main,body[data-sx="4"] #hd{text-shadow:.7px 0 rgba(255,30,60,
 #lvup .lvp{width:92px;height:112px;margin:0 auto 10px;background:var(--portrait) center top/cover;border:1.5px solid var(--accent);border-radius:var(--r);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent),0 12px 30px rgba(0,0,0,.5)}
 #lvup .lvh small{display:block;color:var(--muted);font-size:14px;letter-spacing:.04em}
 #lvup .lvb{display:block;font:400 clamp(84px,26vw,120px)/1 var(--display);color:var(--accent);text-shadow:0 0 28px color-mix(in srgb,var(--accent) 60%,transparent);margin:2px 0 -4px}
-#lvup.on .lvb{animation:lvnum .9s cubic-bezier(.2,.8,.2,1) both}
+#lvup .lvb.an{animation:lvnum .9s cubic-bezier(.2,.8,.2,1) both}
 #lvup h2{font-size:24px;color:var(--ink)}
 #lvup .lvi{margin:10px auto 0;max-width:440px;color:var(--ink);opacity:.88;font-size:15px;line-height:1.5}
 #lvup .lvs{margin-top:14px;padding:12px 14px;background:var(--card,var(--s2));border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r)}
-#lvup.on .lvs{animation:lvin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.35s + var(--i)*.12s)}
+#lvup .lvs.an{animation:lvin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.35s + var(--i)*.12s)}
 #lvup .lvs h3{font-size:16px;color:var(--accent);margin-bottom:6px;letter-spacing:.03em}
 #lvup .lvr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto 46px;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:15px}
 #lvup .lvr:first-of-type{border-top:0}
@@ -366,6 +366,43 @@ body.lvflash::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:
 @keyframes lvin{from{opacity:0;transform:translateY(12px)}}
 @keyframes lvfl{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#lvup,#lvup *{animation:none!important;transition:none!important}body.lvflash::after{animation:none;opacity:0}}
+/* ---------- le scelte guidate del livello ---------- */
+#lvup .lvh.sm{padding:0 0 4px}#lvup .lvh.sm .lvb{font-size:56px}#lvup .lvh.sm h2{font-size:19px}
+#lvup .lwst{display:flex;justify-content:center;gap:6px;margin:4px 0 2px}#lvup .lwst i{width:22px;height:4px;border-radius:2px;background:var(--line)}#lvup .lwst i.d{background:color-mix(in srgb,var(--accent) 55%,var(--line))}#lvup .lwst i.c{background:var(--accent)}
+#lvup .lwi{font-size:14.5px;line-height:1.5;color:var(--ink);opacity:.86;margin:0 0 4px}#lvup .lwi b{color:var(--accent)}
+#lvup .lwrl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#lvup .lwrl button{padding:11px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--s2);text-align:left}
+#lvup .lwrl button b{display:block;font-family:var(--display);font-weight:400;font-size:17px;color:var(--ink)}#lvup .lwrl button small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.3}
+#lvup .lwrl button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--s2))}#lvup .lwrl button.on b{color:var(--accent)}
+#lvup .lwp{margin-top:10px;font-size:14px;color:var(--muted)}#lvup .lwp summary{cursor:pointer;color:var(--accent)}#lvup .lwp p{margin-top:6px;line-height:1.5;color:var(--ink)}
+#lvup .lwtab{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}#lvup .lwtab button{padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--s2);font-weight:700;font-size:14.5px;text-align:center}
+#lvup .lwtab button.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--s2))}
+#lvup .lwab{display:flex;flex-direction:column;gap:4px}
+#lvup .lwar{display:grid;grid-template-columns:minmax(0,1fr) auto 40px 40px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}#lvup .lwar:first-child{border-top:0}
+#lvup .lwar .nm{font-size:15px}#lvup .lwar .nm .tip{display:block}#lvup .lwar .vv{font-size:15px;color:var(--muted)}#lvup .lwar .vv b{color:var(--accent);font-size:17px}#lvup .lwar .btn{padding:7px 0;font-size:18px;text-align:center}
+#lvup .lwar.on .nm{color:var(--accent)}
+#lvup .lwf{position:sticky;top:0;z-index:2;margin:12px -16px 8px;padding:8px 16px;background:rgba(5,6,9,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#lvup .lwf input{width:100%;padding:9px 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--s2);font-size:15px}
+#lvup .lwc{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}#lvup .lwc::-webkit-scrollbar{display:none}
+#lvup .lwc button{flex:none;padding:6px 11px;border-radius:20px;border:1px solid var(--line);font-size:13.5px;color:var(--muted)}#lvup .lwc button.on{border-color:var(--accent);color:var(--accent)}
+#lvup .lwl{display:flex;flex-direction:column;gap:8px}
+#lvup .lwo{display:block;width:100%;text-align:left;padding:11px 13px;border:1px solid var(--line);border-radius:var(--r);background:var(--card,var(--s2))}
+#lvup .lwo.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card,var(--s2)))}
+#lvup .lwo.dis{opacity:.5}
+#lvup .lwh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}#lvup .lwh b{font-family:var(--display);font-weight:400;font-size:17px;color:var(--ink)}#lvup .lwo.on .lwh b{color:var(--accent)}
+#lvup .lwh u{text-decoration:none;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:10px}
+#lvup .lwh u.pv{border:1px solid var(--muted);color:var(--muted)}#lvup .lwh u.cs{background:var(--accent);color:var(--bg)}#lvup .lwh u.ma{border:1px dashed var(--danger);color:var(--danger)}
+#lvup .lwo small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+#lvup .tip{display:block;font-style:normal;font-size:13px;color:var(--accent);margin-top:3px}
+#lvup .lwd{display:block;font-size:14px;line-height:1.45;margin-top:5px;color:var(--ink);opacity:.9}
+#lvup .lwd .req{display:block;margin-top:4px;color:var(--danger);font-size:13px}
+#lvup .lwr{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#lvup .lwr i{font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--muted)}#lvup .lwr i.me{border-color:var(--accent);color:var(--accent)}
+#lvup .lwsub{margin:-2px 0 4px;padding:10px 13px 12px;border:1px solid var(--accent);border-top:0;border-radius:0 0 var(--r) var(--r);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+#lvup .lwsub p{font-size:14px;margin:8px 0 6px}#lvup .lwsub p:first-child{margin-top:0}
+#lvup .lwch{display:flex;flex-wrap:wrap;gap:6px}#lvup .lwch button{padding:7px 11px;border-radius:20px;border:1px solid var(--line);font-size:14px;background:var(--s2)}#lvup .lwch button.on{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}#lvup .lwch small{color:var(--muted)}
+#lvup .lwtx{width:100%;padding:9px 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--s2);font-size:15px}
+#lvup .lvk .btn:disabled{opacity:.55}
+.pip.e{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--accent)}
 
 :root{--display:"Grenze","Georgia",serif;--r:4px;--frost:#e8f1f6;--iron1:#1e2831;--iron2:#141b22}
 body{background:radial-gradient(120% 70% at 50% 0%,#141c24,#0a0e12 70%)}
@@ -489,7 +526,15 @@ if(im.complete)go();else{im.onload=go;im.onerror=go;setTimeout(go,1200)}})();</s
 const C={
 id:'nerian',calc:1,name:'Nerian Crogn',line:'Guerriero · Via del Lupo · Umano',
 hd:10,
-abil:L=>({for:L>=4?18:16,des:14,cos:16,int:10,sag:8,car:8}),
+abil:()=>({for:16,des:14,cos:16,int:10,sag:8,car:8}),
+race:'umano',arm:['l','m','p','s'],mart:1,feats3:['gwm'],
+build:{role:['dan'],pts:{4:[{k:'asi'}],5:[]},def:{4:{asi:{for:2}}},
+ tips:{
+  dan:{for:'Forza 18: +1 a colpire e ai danni, e il −5/+10 di Armi Possenti conviene più spesso',fortunato:'Tre tiri da rifare: rischi il −5 con meno paura',allerta:'+5 all’iniziativa: colpisci prima che si muovano',colpoGiganti:'Un effetto in più sui colpi, poche volte al giorno'},
+  dif:{robusto:'+8 punti ferita subito e 2 in più a ogni livello',resiliente:'Su Saggezza: il tiro salvezza più debole del guerriero, quello contro charme e paura',sentinella:'I nemici restano su di te invece di raggiungere gli altri',cos:'Costituzione 18: +1 punto ferita per livello'},
+  con:{sentinella:'Chi colpisci con l’attacco di opportunità si ferma',pam:'Con un falcione o un’alabarda colpisci chi entra nella tua portata',frantumatore:'Sposti i nemici a ogni colpo contundente'},
+  sup:{guaritore:'Cure senza magia con il kit del guaritore'},
+  fuo:{osservatore:'Percezione passiva +5',prodigio:'Maestria in Percezione o Atletica',atleta:'Ti arrampichi e salti come pochi'}}},
 hp:{3:31,4:40,5:49},
 ac:D=>[['Corazza a scaglie',14],['Destrezza',2]],
 speed:9,
@@ -535,7 +580,6 @@ features:[
  {cat:'Guerriero',n:'Azione Impetuosa',src:'2° livello',d:'Nel tuo turno ottieni un’azione in più. Torna con un riposo breve o lungo.'},
  {cat:'Guerriero',n:'Attacco Extra',src:'5° livello',from:5,d:'Due attacchi ogni volta che usi l’azione di Attacco. Con l’Azione Impetuosa sono quattro.'},
  {cat:'Talenti',n:'Maestro delle Armi Possenti',src:'Umano variante',d:'Prima di attaccare in mischia con un’arma pesante puoi prendere −5 al tiro per colpire: se colpisci, +10 ai danni.\nNel tuo turno, quando fai un colpo critico con un’arma da mischia o porti una creatura a 0 punti ferita, puoi fare un attacco con arma da mischia come azione bonus.'},
- {cat:'Talenti',n:'Aumento dei punteggi',src:'4° livello',from:4,d:'Forza da 16 a 18.'},
  {cat:'Soldato',n:'Grado Militare',src:'Background',d:'Chi ha servito sotto le insegne di Veltania potrebbe riconoscere in te un commilitone e trattarti con il rispetto dovuto al tuo grado. Il grado, però, sulla piastrina non si legge più.'}
 ],
 path:[
@@ -661,6 +705,270 @@ C.theme={
 C.scene=1;
 </script>
 <script>
+/* ================= le opzioni del passaggio di livello: talenti, suppliche e incantesimi (regole 2014) =================
+   Ruoli: dan = danni · dif = difesa, chi incassa · sup = supporto, cure e aiuti · con = controllo del campo · fuo = fuori dagli scontri, esplorazione e dialogo.
+   Per i manuali più recenti senza un nome italiano certo, il nome è tradotto qui. */
+const ROLES=[['dan','Danni','Colpire forte e far cadere i nemici'],['dif','Difesa','Stare in prima linea e incassare'],['sup','Supporto','Curare, proteggere, rendere più forti gli altri'],['con','Controllo','Bloccare, spostare e mettere fuori gioco i nemici'],['fuo','Fuori dagli scontri','Esplorare, parlare, scoprire']];
+const SRC={PHB:'Manuale del Giocatore',XGE:'Xanathar',TCE:'Tasha',FTD:'Fizban',SCC:'Strixhaven',DSQ:'Dragonlance',BGG:'Giganti',SIS:'Planescape',BMT:'Il Libro delle Molte Cose',ERW:'Eberron'};
+const OFF=new Set(['FTD','SCC','DSQ','BGG','SIS','BMT','ERW']);// da approvare col master
+const ANY=['for','des','cos','int','sag','car'];
+// requisiti: c = sa lanciare incantesimi · a = armature (l, m, p, s) · m = armi da guerra · r = razza · f = un altro talento · s = punteggio minimo
+const FEATS=[
+ // ---- Manuale del Giocatore
+ {id:'allerta',n:'Allerta',src:'PHB',r:['dan','dif','con'],fx:{ini:5},d:'+5 all’iniziativa. Non puoi essere sorpreso finché sei cosciente, e chi non vedi non ha vantaggio contro di te per questo.'},
+ {id:'atleta',n:'Atleta',src:'PHB',ab:['for','des'],r:['fuo'],d:'Ti rialzi da prono con 1,5 metri di movimento, arrampicarti non ti rallenta e salti con solo 1,5 metri di rincorsa.'},
+ {id:'attore',n:'Attore',src:'PHB',ab:['car'],r:['fuo'],d:'Vantaggio a Inganno e Intrattenere quando ti fingi un altro. Imiti voci e suoni che hai sentito per almeno un minuto.'},
+ {id:'carica',n:'Carica',src:'PHB',r:['dan'],d:'Dopo uno Scatto, con l’azione bonus attacchi in mischia con +5 ai danni oppure spingi il bersaglio di 3 metri, se ti sei mosso di almeno 3 metri in linea retta.'},
+ {id:'balestre',n:'Esperto di Balestre',src:'PHB',r:['dan'],d:'Ignori la proprietà ricarica delle balestre, non hai svantaggio a tirare da vicino, e dopo un attacco con un’arma a una mano usi l’azione bonus per tirare con la balestra a mano.'},
+ {id:'duellante',n:'Duellante Difensivo',src:'PHB',req:{s:{des:13}},r:['dif'],d:'Con un’arma accurata in mano, come reazione aggiungi il bonus di competenza alla CA contro un attacco in mischia che ti colpirebbe.'},
+ {id:'dueArmi',n:'Combattente a Due Armi',src:'PHB',r:['dan','dif'],d:'+1 alla CA mentre impugni un’arma in ogni mano, combatti con due armi anche se non sono leggere, ed estrai o riponi due armi insieme.'},
+ {id:'sotterranei',n:'Esploratore dei Sotterranei',src:'PHB',r:['fuo'],d:'Vantaggio a trovare porte segrete e ai tiri salvezza contro le trappole, resistenza ai loro danni, e cerchi trappole a passo normale.'},
+ {id:'resistente',n:'Resistente',src:'PHB',ab:['cos'],r:['dif'],d:'Quando spendi un Dado Vita recuperi almeno il doppio del modificatore di Costituzione.'},
+ {id:'adeptoElem',n:'Adepto Elementale',src:'PHB',req:{c:1},r:['dan'],pick:{opt:['acido','freddo','fuoco','fulmine','tuono']},d:'Scegli un tipo di danno: i tuoi incantesimi ignorano la resistenza a quel tipo, e nei loro danni ogni 1 conta come 2.'},
+ {id:'lottatore',n:'Lottatore',src:'PHB',req:{s:{for:13}},r:['con'],d:'Vantaggio agli attacchi contro chi stai afferrando, e puoi provare a immobilizzarlo: restate trattenuti tutti e due.'},
+ {id:'gwm',n:'Maestro delle Armi Possenti',src:'PHB',req:{m:1},r:['dan'],d:'Con un critico o un colpo che porta un nemico a 0 PF attacchi di nuovo con l’azione bonus. Con un’arma pesante puoi prendere −5 a colpire per +10 ai danni.'},
+ {id:'guaritore',n:'Guaritore',src:'PHB',r:['sup'],d:'Stabilizzando con il kit da guaritore la creatura torna a 1 PF. Con un’azione e un uso del kit cura 1d6+4 più i suoi Dadi Vita massimi, una volta per riposo per creatura.'},
+ {id:'corPesante',n:'Armatura Pesante',src:'PHB',req:{a:'m'},ab:['for'],r:['dif'],d:'Competenza nelle armature pesanti.'},
+ {id:'hamaster',n:'Maestro delle Armature Pesanti',src:'PHB',req:{a:'p'},ab:['for'],r:['dif'],d:'Con un’armatura pesante i danni contundenti, perforanti e taglienti delle armi non magiche ti arrivano ridotti di 3.'},
+ {id:'leader',n:'Leader Ispiratore',src:'PHB',req:{s:{car:13}},r:['sup'],d:'Con 10 minuti di discorso, fino a sei creature (te compreso) ottengono PF temporanei pari al tuo livello più il modificatore di Carisma, una volta per riposo.'},
+ {id:'menteAcuta',n:'Mente Acuta',src:'PHB',ab:['int'],r:['fuo'],d:'Sai sempre dov’è il nord e quante ore mancano all’alba, e ricordi con precisione tutto ciò che hai visto o sentito nell’ultimo mese.'},
+ {id:'corLeggero',n:'Armatura Leggera',src:'PHB',ab:['for','des'],r:['dif'],d:'Competenza nelle armature leggere.'},
+ {id:'linguista',n:'Linguista',src:'PHB',ab:['int'],r:['fuo'],d:'Tre lingue in più, e sai creare cifrari che si decifrano solo con una prova di Intelligenza difficile.'},
+ {id:'fortunato',n:'Fortunato',src:'PHB',r:['dan','dif','sup','con'],fx:{res:[{id:'luck',n:'Punti fortuna',note:'tira un d20 in più e scegli quale tenere',max:3,rest:'long'}]},d:'Tre punti fortuna per riposo lungo: dopo un tiro per colpire, una prova o un tiro salvezza tiri un altro d20 e scegli. Funziona anche contro chi attacca te.'},
+ {id:'uccisoreMaghi',n:'Uccisore di Maghi',src:'PHB',r:['con','dif'],d:'Quando chi ti sta accanto lancia un incantesimo lo attacchi come reazione; chi colpisci ha svantaggio a restare concentrato; vantaggio ai TS contro gli incantesimi di chi ti è accanto.'},
+ {id:'iniziatoMagia',n:'Iniziato alla Magia',src:'PHB',r:['sup','fuo','dan'],pick:{txt:'Classe, due trucchetti e un incantesimo di 1° livello'},fx:{res:[{id:'mi',n:'Incantesimo dell’Iniziato',note:'una volta senza slot',max:1,rest:'long'}]},d:'Scegli bardo, chierico, druido, mago, stregone o warlock: due trucchetti e un incantesimo di 1° livello di quella lista, che lanci una volta per riposo lungo.'},
+ {id:'adeptoMarziale',n:'Adepto Marziale',src:'PHB',r:['dan','con'],pick:{txt:'Due manovre del Maestro di Battaglia'},fx:{res:[{id:'sup',n:'Dado di superiorità',note:'d6 · per le manovre',max:1,rest:'short'}]},d:'Due manovre del Maestro di Battaglia e un dado di superiorità d6 che torna con un riposo breve.'},
+ {id:'mamaster',n:'Maestro delle Armature Medie',src:'PHB',req:{a:'m'},r:['dif'],d:'Le armature medie non ti danno svantaggio a Furtività e, con Destrezza 16 o più, aggiungono fino a +3 alla CA invece di +2.'},
+ {id:'mobile',n:'Mobile',src:'PHB',r:['dan','con'],fx:{spd:3},d:'+3 metri di velocità, lo Scatto ignora il terreno difficile, e chi attacchi in mischia non ti fa attacchi di opportunità per quel turno.'},
+ {id:'corMedio',n:'Armatura Moderata',src:'PHB',req:{a:'l'},ab:['for','des'],r:['dif'],d:'Competenza nelle armature medie e negli scudi.'},
+ {id:'sella',n:'Combattente in Sella',src:'PHB',r:['dif','dan'],d:'In sella hai vantaggio contro chi è più piccolo della cavalcatura e non è in sella, puoi farti colpire al posto suo, e lei dimezza o evita i danni dei TS su Destrezza.'},
+ {id:'osservatore',n:'Osservatore',src:'PHB',ab:['int','sag'],r:['fuo'],fx:{pp:5,pi:5},d:'Leggi le labbra, e +5 a Percezione e Indagare passive.'},
+ {id:'pam',n:'Maestro delle Armi su Asta',src:'PHB',r:['dan','con'],d:'Con un’arma inastata attacchi anche con il calcio (1d4) come azione bonus, e chi entra nella tua portata subisce un attacco di opportunità.'},
+ {id:'resiliente',n:'Resiliente',src:'PHB',ab:ANY,r:['dif'],fx:{saveAb:1},d:'+1 a una caratteristica e competenza nei suoi tiri salvezza. Su Costituzione aiuta a non perdere la concentrazione.'},
+ {id:'rituale',n:'Incantatore Rituale',src:'PHB',req:{s:{int:13,sag:13},any:1},r:['fuo','sup'],pick:{txt:'Classe e due rituali di 1° livello'},d:'Un libro di rituali di una classe a scelta, con due rituali di 1° livello; ne copi altri che trovi.'},
+ {id:'selvaggio',n:'Attaccante Selvaggio',src:'PHB',r:['dan'],d:'Una volta per turno ritiri i dadi di danno di un attacco con un’arma e tieni il risultato migliore.'},
+ {id:'sentinella',n:'Sentinella',src:'PHB',r:['dif','con'],d:'Chi colpisci con un attacco di opportunità si ferma, Disimpegnarsi non lo salva, e quando qualcuno accanto a te attacca un altro gli attacchi tu come reazione.'},
+ {id:'tiratore',n:'Tiratore Scelto',src:'PHB',r:['dan'],d:'Nessuno svantaggio a lunga gittata, ignori la copertura parziale, e con un’arma a distanza puoi prendere −5 a colpire per +10 ai danni.'},
+ {id:'maestroScudi',n:'Maestro degli Scudi',src:'PHB',r:['dif','con'],d:'Dopo l’Attacco spingi con lo scudo come azione bonus; aggiungi lo scudo ai TS su Destrezza contro chi colpisce solo te, e se lo superi non subisci danni.'},
+ {id:'abile',n:'Abile',src:'PHB',r:['fuo'],pick:{sk:3},d:'Competenza in tre abilità o strumenti a scelta.'},
+ {id:'furtivo',n:'Furtivo',src:'PHB',req:{s:{des:13}},r:['fuo','dan'],d:'Ti nascondi anche se sei solo leggermente oscurato, un attacco a distanza mancato non ti rivela, e la luce fioca non ti dà svantaggio a Percezione.'},
+ {id:'cecchinoMagico',n:'Cecchino Magico',src:'PHB',req:{c:1},r:['dan'],pick:{txt:'Un trucchetto con tiro per colpire'},d:'La gittata degli incantesimi con tiro per colpire raddoppia e ignorano la copertura parziale. Impari un trucchetto d’attacco di un’altra classe.'},
+ {id:'rissaiolo',n:'Rissaiolo da Taverna',src:'PHB',ab:['for','cos'],r:['con'],d:'Colpi senz’armi da 1d4, competenza nelle armi improvvisate, e dopo averne colpito uno lo afferri come azione bonus.'},
+ {id:'robusto',n:'Robusto',src:'PHB',r:['dif'],fx:{hpL:2},d:'+2 punti ferita massimi per ogni livello, anche quelli che verranno.'},
+ {id:'magoGuerra',n:'Mago da Guerra',src:'PHB',req:{c:1},r:['dif','con'],fx:{conc:1},d:'Vantaggio ai TS su Costituzione per mantenere la concentrazione, componenti somatiche con le mani occupate, e un incantesimo al posto dell’attacco di opportunità.'},
+ {id:'maestroArmi',n:'Maestro d’Armi',src:'PHB',ab:['for','des'],r:['dan'],d:'Competenza in quattro armi a scelta.'},
+ // ---- Xanathar: talenti di razza (solo per chi ne ha i requisiti)
+ {id:'prodigio',n:'Prodigio',src:'XGE',req:{r:['umano','mezzelfo','mezzorco']},r:['fuo'],pick:{sk:1,exp:1},d:'Un’abilità, uno strumento e una lingua in più, e maestria in un’abilità che conosci.'},
+ {id:'fiammeFlegetonte',n:'Fiamme di Flegetonte',src:'XGE',req:{r:['tiefling']},ab:['int','car'],r:['dan'],d:'Ritiri gli 1 dei danni da fuoco dei tuoi incantesimi, e quando ne lanci uno ti avvolgono le fiamme.'},
+ {id:'costInfernale',n:'Costituzione Infernale',src:'XGE',req:{r:['tiefling']},ab:['cos'],r:['dif'],d:'Resistenza a freddo e veleno, e vantaggio ai TS contro l’avvelenamento.'},
+ // ---- Tasha
+ {id:'iniziatoArtefice',n:'Iniziato Artefice',src:'TCE',r:['sup','fuo'],pick:{txt:'Un trucchetto e un incantesimo di 1° livello da artefice'},fx:{res:[{id:'ai',n:'Incantesimo dell’Artefice',note:'una volta senza slot',max:1,rest:'long'}]},d:'Un trucchetto e un incantesimo di 1° livello da artefice (una volta per riposo lungo), e competenza in uno strumento da artigiano.'},
+ {id:'cuoco',n:'Cuoco',src:'TCE',ab:['cos','sag'],r:['sup'],fx:{res:[{id:'boc',n:'Bocconcini',note:'azione bonus: PF temporanei pari al bonus di competenza',max:D=>D.pb,rest:'long'}]},d:'Durante un riposo breve chi mangia la tua cucina recupera 1d8 in più; dopo un riposo lungo prepari bocconcini che danno PF temporanei.'},
+ {id:'frantumatore',n:'Frantumatore',src:'TCE',ab:['for','cos'],r:['con','dan'],d:'Una volta per turno, con danni contundenti sposti il bersaglio di 1,5 metri; con un critico, per un turno tutti hanno vantaggio contro di lui.'},
+ {id:'adeptoOcculto',n:'Adepto Occulto',src:'TCE',req:{c:1},r:['fuo','con'],pick:{txt:'Una supplica occulta'},d:'Impari una supplica occulta senza requisiti di livello o di patto.'},
+ {id:'toccatoFata',n:'Toccato dai Folletti',src:'TCE',ab:['int','sag','car'],r:['con','sup','fuo'],pick:{txt:'Un incantesimo di 1° livello di divinazione o ammaliamento'},fx:{spells:['Passo Velato'],res:[{id:'ftms',free:'Passo Velato',n:'Passo Velato',note:'senza slot · Toccato dai Folletti',max:1,rest:'long'},{id:'ft1',n:'Incantesimo dei Folletti',note:'senza slot',max:1,rest:'long'}]},d:'Impari Passo Velato e un incantesimo di 1° livello di divinazione o ammaliamento: ognuno una volta per riposo lungo senza slot, e con gli slot quando vuoi.'},
+ {id:'iniziatoCombattimento',n:'Iniziato al Combattimento',src:'TCE',req:{m:1},r:['dan','dif'],pick:{opt:['Combattere con Armi Possenti','Difesa','Duellare','Protezione','Tiro','Combattere alla Cieca','Combattere senza Armi','Intercettare','Lanciare Armi','Combattere con Due Armi']},d:'Uno stile di combattimento a scelta.'},
+ {id:'pistolero',n:'Pistolero',src:'TCE',ab:['des'],r:['dan'],d:'Competenza nelle armi da fuoco, ignori la ricarica e non hai svantaggio a sparare da vicino.'},
+ {id:'metamagia',n:'Adepto della Metamagia',src:'TCE',req:{c:1},r:['dan','con'],fx:{res:[{id:'sp',n:'Punti stregoneria',note:'solo per la Metamagia',max:2,rest:'long'}]},pick:{txt:'Due opzioni di Metamagia'},d:'Due opzioni di Metamagia e due punti stregoneria per riposo lungo per usarle.'},
+ {id:'perforatore',n:'Perforatore',src:'TCE',ab:['for','des'],r:['dan'],d:'Una volta per turno ritiri un dado dei danni perforanti; con un critico aggiungi un dado in più.'},
+ {id:'avvelenatore',n:'Avvelenatore',src:'TCE',r:['dan','con'],d:'I tuoi danni da veleno ignorano la resistenza, e prepari veleni potenti (2d8 e avvelenato) con un kit da avvelenatore.'},
+ {id:'toccatoOmbra',n:'Toccato dall’Ombra',src:'TCE',ab:['int','sag','car'],r:['con','fuo'],pick:{txt:'Un incantesimo di 1° livello di illusione o necromanzia'},fx:{spells:['Invisibilità'],res:[{id:'stin',free:'Invisibilità',n:'Invisibilità',note:'senza slot · Toccato dall’Ombra',max:1,rest:'long'},{id:'st1',n:'Incantesimo dell’Ombra',note:'senza slot',max:1,rest:'long'}]},d:'Impari Invisibilità e un incantesimo di 1° livello di illusione o necromanzia: ognuno una volta per riposo lungo senza slot, e con gli slot quando vuoi.'},
+ {id:'esperto',n:'Esperto di Abilità',src:'TCE',ab:ANY,r:['fuo'],pick:{sk:1,exp:1},d:'+1 a una caratteristica, competenza in un’abilità e maestria in un’abilità che conosci.'},
+ {id:'squartatore',n:'Squartatore',src:'TCE',ab:['for','des'],r:['dan','con'],d:'Una volta per turno, con danni taglienti riduci di 3 metri la velocità del bersaglio; con un critico ha svantaggio ai tiri per colpire per un turno.'},
+ {id:'telecinetico',n:'Telecinetico',src:'TCE',ab:['int','sag','car'],r:['con'],d:'Mano Magica invisibile e più lontana; con l’azione bonus spingi o tiri di 1,5 metri una creatura entro 9 metri (TS su Forza).'},
+ {id:'telepatico',n:'Telepatico',src:'TCE',ab:['int','sag','car'],r:['fuo','con'],fx:{res:[{id:'dt',free:'Individuazione dei Pensieri',n:'Individuazione dei Pensieri',note:'senza slot né componenti · Telepatico',max:1,rest:'long'}],spells:['Individuazione dei Pensieri']},d:'Parli nella mente di chi vedi entro 18 metri, e lanci Individuazione dei Pensieri una volta per riposo lungo senza slot.'},
+ // ---- Fizban
+ {id:'donoCromatico',n:'Dono del Drago Cromatico',src:'FTD',r:['dan','dif'],pick:{opt:['acido','freddo','fuoco','fulmine','veleno']},fx:{res:[{id:'cinf',n:'Infusione cromatica',note:'azione bonus · +1d4 all’arma per 1 minuto',max:1,rest:'long'},{id:'crea',n:'Resistenza reattiva',note:'reazione · resistenza a un colpo',max:D=>D.pb,rest:'long'}]},d:'Infondi un’arma: +1d4 danni di un elemento per un minuto. Come reazione ottieni resistenza a un colpo di quell’elemento.'},
+ {id:'donoGemma',n:'Dono del Drago Gemma',src:'FTD',ab:['int','sag','car'],r:['con','dif'],fx:{res:[{id:'tele',n:'Reazione telecinetica',note:'reazione · 2d8 forza e spinta di 3 m',max:D=>D.pb,rest:'long'}]},d:'Quando una creatura entro 3 metri ti colpisce, come reazione le infliggi 2d8 forza e la spingi di 3 metri (TS su Forza).'},
+ {id:'donoMetallico',n:'Dono del Drago Metallico',src:'FTD',r:['sup','dif'],fx:{res:[{id:'cw',n:'Cura Ferite',note:'senza slot · Dono del Drago Metallico',max:1,rest:'long'},{id:'pw',n:'Ali protettive',note:'reazione · +bonus di competenza alla CA di chi è colpito',max:D=>D.pb,rest:'long'}]},d:'Lanci Cura Ferite una volta senza slot, e come reazione le ali spettrali danno + bonus di competenza alla CA di un alleato colpito.'},
+ // ---- Strixhaven
+ {id:'iniziatoStrix',n:'Iniziato di Strixhaven',src:'SCC',r:['sup','fuo','dan'],pick:{txt:'Collegio, due trucchetti e un incantesimo di 1° livello'},fx:{res:[{id:'si',n:'Incantesimo di Strixhaven',note:'una volta senza slot',max:1,rest:'long'}]},d:'Scegli un collegio di Strixhaven: due trucchetti e un incantesimo di 1° livello dalle sue liste.'},
+ {id:'mascotte',n:'Mascotte di Strixhaven',src:'SCC',req:{f:'iniziatoStrix'},r:['fuo'],d:'Lanci Trova Famiglio come rituale e il famiglio prende la forma della mascotte del tuo collegio.'},
+ // ---- Dragonlance
+ {id:'favorito',n:'Favorito degli Dei',src:'DSQ',r:['sup'],pick:{txt:'Un trucchetto e un incantesimo di 1° livello'},d:'Un trucchetto e un incantesimo di 1° livello legati all’allineamento della tua divinità, e Augurio una volta per riposo lungo.'},
+ {id:'altaStregoneria',n:'Iniziato dell’Alta Stregoneria',src:'DSQ',r:['sup','con'],pick:{txt:'Un trucchetto e due incantesimi della tua luna'},d:'Un trucchetto e due incantesimi di 1° livello legati alla luna dei maghi che segui.'},
+ {id:'scudiero',n:'Scudiero di Solamnia',src:'DSQ',r:['dan'],d:'Vantaggio a montare e smontare, e un attacco preciso con vantaggio e +1d8 ai danni (svantaggio se lo usi senza colpire), un numero di volte pari al bonus di competenza.'},
+ {id:'cavCorona',n:'Cavaliere della Corona',src:'DSQ',req:{f:'scudiero'},r:['dan','sup'],d:'Il tuo comando fa attaccare un alleato come reazione.'},
+ {id:'cavRosa',n:'Cavaliere della Rosa',src:'DSQ',req:{f:'scudiero'},r:['sup'],d:'Il tuo esempio dà PF temporanei agli alleati che ti vedono.'},
+ {id:'cavSpada',n:'Cavaliere della Spada',src:'DSQ',req:{f:'scudiero'},r:['dif'],d:'Un nemico che attacca un altro deve fare i conti con te.'},
+ // ---- Giganti
+ {id:'colpoGiganti',n:'Colpo dei Giganti',src:'BGG',req:{m:1},r:['dan','con'],pick:{opt:['Fuoco','Gelo','Collina','Pietra','Nuvole','Tempesta']},fx:{res:[{id:'gs',n:'Colpo dei Giganti',note:'su un colpo con un’arma',max:D=>D.pb,rest:'long'}]},d:'Su un colpo con un’arma aggiungi l’effetto del gigante scelto: fuoco, gelo, spinta, prono o altro, un numero di volte pari al bonus di competenza.'},
+ {id:'rune',n:'Plasmatore di Rune',src:'BGG',r:['fuo','sup'],d:'Incidi rune magiche che ti fanno lanciare un incantesimo legato a ciascuna.'},
+ // ---- Planescape
+ {id:'scionPiani',n:'Discendente dei Piani Esterni',src:'SIS',r:['dif','fuo'],pick:{opt:['Caotico','Legale','Buono','Malvagio','Neutrale']},d:'Resistenza a un tipo di danno e un trucchetto legato al piano da cui discendi.'},
+ // ---- Il Libro delle Molte Cose
+ {id:'cartomante',n:'Cartomante',src:'BMT',req:{c:1},r:['con','dan'],d:'Infondi un incantesimo in una carta e lo lanci più tardi con un’azione bonus.'},
+ // ---- Eberron
+ {id:'marchio',n:'Marchio del Drago Aberrante',src:'ERW',ab:['cos'],r:['dif','dan'],pick:{txt:'Un trucchetto e un incantesimo di 1° livello da stregone'},fx:{res:[{id:'ad',n:'Marchio aberrante',note:'una volta senza slot',max:1,rest:'long'}]},d:'Un trucchetto e un incantesimo di 1° livello da stregone; lanciandolo puoi spendere un Dado Vita per PF temporanei.'}
+];
+
+// suppliche occulte (2014) con i requisiti fino al 5° livello; p = patto richiesto
+const INVS=[
+ {id:'agonizzante',n:'Deflagrazione Agonizzante',src:'PHB',req:'Deflagrazione Occulta',r:['dan'],d:'Aggiungi il modificatore di Carisma ai danni di ogni raggio della Deflagrazione Occulta.'},
+ {id:'armaturaOmbre',n:'Armatura delle Ombre',src:'PHB',r:['dif'],d:'Lanci Armatura Magica su di te a volontà, senza slot né componenti.'},
+ {id:'bestie',n:'Linguaggio delle Bestie',src:'PHB',r:['fuo'],d:'Lanci Parlare con gli Animali a volontà, senza slot.'},
+ {id:'ammaliante',n:'Influenza Ammaliante',src:'PHB',r:['fuo'],d:'Competenza in Inganno e Persuasione.'},
+ {id:'antichiSegreti',n:'Libro degli Antichi Segreti',src:'PHB',p:'Tomo',r:['fuo','sup'],d:'Trascrivi rituali di qualunque classe nel Libro delle Ombre e li lanci come rituali.'},
+ {id:'vistaDiavolo',n:'Vista del Diavolo',src:'PHB',r:['dif','con'],d:'Vedi normalmente nell’oscurità, anche magica, fino a 36 metri.'},
+ {id:'vistaOcculta',n:'Vista Occulta',src:'PHB',r:['fuo'],d:'Lanci Individuazione del Magico a volontà, senza slot.'},
+ {id:'lancia',n:'Lancia Occulta',src:'PHB',req:'Deflagrazione Occulta',r:['dan'],d:'La Deflagrazione Occulta arriva a 90 metri.'},
+ {id:'occhiRune',n:'Occhi del Custode delle Rune',src:'PHB',r:['fuo'],d:'Leggi qualunque scrittura.'},
+ {id:'vigore',n:'Vigore Immondo',src:'PHB',r:['dif'],d:'Lanci Vita Falsata su di te a volontà come incantesimo di 1° livello.'},
+ {id:'dueMenti',n:'Sguardo di Due Menti',src:'PHB',r:['fuo'],d:'Toccando un umanoide consenziente vedi e senti attraverso i suoi sensi.'},
+ {id:'molteFacce',n:'Maschera dai Molti Volti',src:'PHB',r:['fuo'],d:'Lanci Camuffare Sé Stesso a volontà, senza slot.'},
+ {id:'visioniNebbie',n:'Visioni Nebbiose',src:'PHB',r:['fuo','con'],d:'Lanci Immagine Silenziosa a volontà, senza slot né componenti materiali.'},
+ {id:'respingente',n:'Deflagrazione Respingente',src:'PHB',req:'Deflagrazione Occulta',r:['con','dif'],d:'Ogni raggio della Deflagrazione Occulta che colpisce spinge il bersaglio di 3 metri lontano da te.'},
+ {id:'cinqueFati',n:'Ladro dei Cinque Fati',src:'PHB',r:['con'],d:'Lanci Anatema una volta con uno slot da warlock, una volta per riposo lungo.'},
+ {id:'impantanare',n:'Impantanare la Mente',src:'PHB',lv:5,r:['con'],d:'Lanci Lentezza una volta con uno slot da warlock, una volta per riposo lungo.'},
+ {id:'unoOmbre',n:'Un Tutt’uno con le Ombre',src:'PHB',lv:5,r:['fuo','dif'],d:'In un’area di luce fioca o oscurità diventi invisibile finché non ti muovi o agisci.'},
+ {id:'malaugurio',n:'Segno del Malaugurio',src:'PHB',lv:5,r:['con'],d:'Lanci Scagliare Maledizione una volta con uno slot da warlock, una volta per riposo lungo.'},
+ {id:'aspettoLuna',n:'Aspetto della Luna',src:'XGE',p:'Tomo',r:['fuo'],d:'Non hai bisogno di dormire: anche il riposo lungo lo passi vigile.'},
+ {id:'mantelloMosche',n:'Mantello di Mosche',src:'XGE',lv:5,r:['dif','con'],fx:{res:[{id:'flies',n:'Mantello di Mosche',note:'azione bonus',max:1,rest:'short'}]},d:'Con l’azione bonus uno sciame ti circonda: vantaggio a Intimidire, svantaggio alle altre prove su Carisma, e danni da veleno a chi ti finisce il turno accanto.'},
+ {id:'presaHadar',n:'Presa di Hadar',src:'XGE',req:'Deflagrazione Occulta',r:['con'],d:'Una volta per turno, un raggio della Deflagrazione Occulta che colpisce tira il bersaglio di 3 metri verso di te.'},
+ {id:'letargia',n:'Lancia della Letargia',src:'XGE',req:'Deflagrazione Occulta',r:['con'],d:'Una volta per turno, un raggio della Deflagrazione Occulta che colpisce riduce di 3 metri la velocità del bersaglio fino al tuo prossimo turno.'},
+ {id:'esagonoFollia',n:'Sortilegio della Follia',src:'XGE',lv:5,req:'Sortilegio o una maledizione da warlock',r:['dan'],d:'Con l’azione bonus il bersaglio del tuo Sortilegio e chi gli sta vicino subiscono danni psichici pari al modificatore di Carisma.'},
+ {id:'tombaLevistus',n:'Tomba di Levistus',src:'XGE',lv:5,r:['dif'],fx:{res:[{id:'tomb',n:'Tomba di Levistus',note:'reazione · 10 PF temporanei per livello',max:1,rest:'short'}]},d:'Come reazione a un danno ti chiudi nel ghiaccio: PF temporanei pari a 10 per livello, ma resti incapacitato fino al tuo prossimo turno.'},
+ {id:'menteOcculta',n:'Mente Occulta',src:'TCE',r:['dif'],fx:{conc:1},d:'Vantaggio ai TS su Costituzione per mantenere la concentrazione.'},
+ {id:'scribaLontano',n:'Scriba Lontano',src:'TCE',lv:5,p:'Tomo',r:['fuo'],d:'Chi scrive il suo nome nel tuo Libro riceve i tuoi messaggi come con l’incantesimo Messaggio, a qualunque distanza sullo stesso piano.'},
+ {id:'servitu',n:'Servitù Immortale',src:'TCE',lv:5,r:['dif','con'],d:'Lanci Animare Morti una volta senza slot, una volta per riposo lungo.'}
+];
+
+// incantesimi: [nome, livello, liste (w warlock, c chierico, p paladino), segni (C concentrazione, R rituale, H ostile, G cura),
+//   tempo, gittata, durata, componenti, ruoli, descrizione ({CD} e {M} diventano i numeri della scheda), tiri, manuale]
+// tiri: 'dmg:3d6:radiosi:1d6' (base, tipo, per slot superiore) · 'cant:1d10:forza' (trucchetto che cresce al 5°) · 'heal:1d8+M:1d8'
+const SPX=[
+ ['Tocco Gelido',0,'w','H','1 azione','36 m','1 round','V, S','dan','Attacco a distanza con incantesimo: necrotici, e fino al tuo prossimo turno il bersaglio non recupera punti ferita. Un non morto ha anche svantaggio ad attaccarti.','cant:1d8:necrotici'],
+ ['Spruzzo Velenoso',0,'w','H','1 azione','3 m','Istantanea','V, S','dan','Tiro salvezza su Costituzione (CD {CD}) o danni da veleno.','cant:1d12:veleno'],
+ ['Colpo Accurato',0,'w','C','1 azione','9 m','1 round','S','dan','Al tuo prossimo turno hai vantaggio al primo tiro per colpire contro il bersaglio.'],
+ ['Interdizione alle Lame',0,'w','','1 azione','Incantatore','1 round','V, S','dif','Fino alla fine del tuo prossimo turno hai resistenza ai danni contundenti, perforanti e taglienti delle armi.'],
+ ['Amicizia',0,'w','C','1 azione','Incantatore','1 minuto','S, M','fuo','Vantaggio alle prove di Carisma contro una creatura non ostile. Alla fine se ne accorge, e si offende.'],
+ ['Creare Falò',0,'w','CH','1 azione','18 m','1 minuto','V, S','con','Un falò in un quadrato di 1,5 metri: chi c’è dentro o ci entra fa un TS su Destrezza (CD {CD}) o subisce danni da fuoco.','cant:1d8:fuoco','XGE'],
+ ['Morsa del Gelo',0,'w','H','1 azione','18 m','Istantanea','V, S','dan','TS su Costituzione (CD {CD}) o danni da freddo, e svantaggio al prossimo attacco con un’arma.','cant:1d6:freddo','XGE'],
+ ['Infestazione',0,'w','H','1 azione','9 m','Istantanea','V, S, M','con','TS su Costituzione (CD {CD}) o danni da veleno, e il bersaglio si sposta di 1,5 metri in una direzione a caso.','cant:1d6:veleno','XGE'],
+ ['Pietra Magica',0,'w','','1 azione bonus','Contatto','1 minuto','V, S','dan','Fino a tre sassolini diventano proiettili magici: con l’attacco del tuo incantesimo fanno 1d6 + {M} contundenti.','dmg:1d6+M:contundenti','XGE'],
+ ['Rombo di Tuono',0,'w','H','1 azione','1,5 m','Istantanea','S','dan','Chi ti sta accanto fa un TS su Costituzione (CD {CD}) o subisce danni da tuono.','cant:1d6:tuono','XGE'],
+ ['Rintocco dei Morti',0,'wc','H','1 azione','18 m','Istantanea','V, S','dan','TS su Saggezza (CD {CD}) o danni necrotici: d8 se è illeso, d12 se è già ferito.','cant:1d12:necrotici','XGE'],
+ ['Lama Roboante',0,'w','H','1 azione','1,5 m','1 round','S, M','dan','Un attacco in mischia con l’arma: se colpisci, il bersaglio è avvolto da energia di tuono e se si muove prima del tuo turno subisce 1d8 danni da tuono (che crescono al 5°).','','TCE'],
+ ['Lama della Fiamma Verde',0,'w','H','1 azione','1,5 m','Istantanea','S, M','dan','Un attacco in mischia con l’arma: se colpisci, una fiamma verde salta su un’altra creatura entro 1,5 metri e le infligge {M} danni da fuoco (di più dal 5°).','','TCE'],
+ ['Esca del Fulmine',0,'w','H','1 azione','4,5 m','Istantanea','V','con','TS su Forza (CD {CD}) o il bersaglio viene tirato di 3 metri verso di te e, se finisce accanto a te, subisce danni da fulmine.','cant:1d8:fulmine','TCE'],
+ ['Scheggia Mentale',0,'w','H','1 azione','18 m','1 round','V','con','TS su Intelligenza (CD {CD}) o danni psichici, e −1d4 al suo prossimo tiro salvezza.','cant:1d6:psichici','TCE'],
+ ['Esplosione di Lame',0,'w','H','1 azione','1,5 m','Istantanea','V','dan','Ogni creatura accanto a te fa un TS su Destrezza (CD {CD}) o subisce danni da forza.','cant:1d6:forza','TCE'],
+ ['Luce',0,'c','','1 azione','Contatto','1 ora','V, M','fuo','Un oggetto emana luce intensa per 6 metri e fioca per altri 6.'],
+ ['Riparare',0,'c','','1 minuto','Contatto','Istantanea','V, S, M','fuo','Ripari una singola rottura o strappo in un oggetto.'],
+ ['Resistenza',0,'c','C','1 azione','Contatto','1 minuto','V, S, M','sup','Una creatura aggiunge 1d4 a un tiro salvezza a sua scelta.'],
+ ['Fiamma Sacra',0,'c','H','1 azione','18 m','Istantanea','V, S','dan','TS su Destrezza (CD {CD}) o danni radiosi; la copertura non aiuta.','cant:1d8:radiosi'],
+ ['Salvare i Morenti',0,'c','','1 azione','Contatto','Istantanea','V, S','sup','Una creatura viva a 0 PF diventa stabile.'],
+ ['Taumaturgia',0,'c','','1 azione','9 m','Fino a 1 minuto','V','fuo','Piccoli prodigi: voce tonante, fiamme che tremano, porte che sbattono, occhi che cambiano.'],
+ ['Guida',0,'c','C','1 azione','Contatto','1 minuto','V, S','sup','La creatura aggiunge 1d4 a una prova di caratteristica a sua scelta.'],
+ ['Parola di Radiosità',0,'c','H','1 azione','1,5 m','Istantanea','V, M','dan','Chi scegli entro 1,5 metri fa un TS su Costituzione (CD {CD}) o subisce danni radiosi.','cant:1d6:radiosi','XGE'],
+ // 1° livello
+ ['Armatura di Agathys',1,'w','','1 azione','Incantatore','1 ora','V, S, M','dif','5 PF temporanei per livello dello slot; chi ti colpisce in mischia mentre li hai subisce altrettanti danni da freddo.'],
+ ['Braccia di Hadar',1,'w','H','1 azione','Incantatore (3 m)','Istantanea','V, S','con','Chi ti sta entro 3 metri fa un TS su Forza (CD {CD}): se fallisce subisce danni necrotici e perde la reazione.','dmg:2d6:necrotici:1d6'],
+ ['Charme su Persone',1,'w','','1 azione','9 m','1 ora','V, S','fuo','Un umanoide fa un TS su Saggezza (CD {CD}), con vantaggio se lo state combattendo, o ti considera un amico. Poi sa di essere stato ammaliato.'],
+ ['Comprensione dei Linguaggi',1,'w','R','1 azione','Incantatore','1 ora','V, S, M','fuo','Capisci ogni lingua parlata e scritta.'],
+ ['Ritirata Rapida',1,'w','C','1 azione bonus','Incantatore','10 minuti','V, S','dif','Puoi fare lo Scatto con l’azione bonus a ogni turno.'],
+ ['Rimprovero Infernale',1,'w','H','1 reazione','18 m','Istantanea','V, S','dan','Chi ti ha appena ferito fa un TS su Destrezza (CD {CD}) o subisce danni da fuoco, la metà se lo supera.','dmg:2d10:fuoco:1d10'],
+ ['Sortilegio',1,'w','CH','1 azione bonus','27 m','1 ora','V, S, M','dan','Maledici una creatura: +1d6 necrotici a ogni tuo colpo su di lei e svantaggio alle prove di una caratteristica. Se cade, sposti la maledizione.'],
+ ['Scrittura Illusoria',1,'w','R','1 minuto','Contatto','10 giorni','S, M','fuo','Un messaggio leggibile solo da chi scegli; gli altri vedono un testo qualunque.'],
+ ['Protezione dal Bene e dal Male',1,'wcp','C','1 azione','Contatto','10 minuti','V, S, M','dif','Aberrazioni, celestiali, elementali, folletti, immondi e non morti hanno svantaggio contro la creatura protetta, che non può essere ammaliata, spaventata o posseduta da loro.'],
+ ['Servitore Inosservato',1,'w','R','1 azione','18 m','1 ora','V, S, M','fuo','Una forza invisibile esegue piccoli compiti per te.'],
+ ['Dardo Stregato',1,'w','CH','1 azione','9 m','1 minuto','V, S, M','dan','Attacco con incantesimo: 1d12 fulmine; finché ti concentri, a ogni tuo turno con l’azione infliggi di nuovo 1d12.','dmg:1d12:fulmine:1d12'],
+ ['Incutere Paura',1,'w','CH','1 azione','18 m','1 minuto','V','con','TS su Saggezza (CD {CD}) o il bersaglio è spaventato da te; ripete il tiro a fine turno.','','XGE'],
+ ['Anatema',1,'c','CH','1 azione','9 m','1 minuto','V, S, M','con','Fino a tre creature fanno un TS su Carisma (CD {CD}) o sottraggono 1d4 ai tiri per colpire e ai tiri salvezza.'],
+ ['Benedizione',1,'cp','C','1 azione','9 m','1 minuto','V, S, M','sup','Fino a tre creature aggiungono 1d4 ai tiri per colpire e ai tiri salvezza.'],
+ ['Comando',1,'cp','H','1 azione','18 m','1 round','V','con','Un ordine di una parola: TS su Saggezza (CD {CD}) o il bersaglio lo esegue (avvicinati, cadi, fermati, fuggi, lascia).'],
+ ['Creare o Distruggere Acqua',1,'c','','1 azione','9 m','Istantanea','V, S, M','fuo','Crei o distruggi fino a 40 litri d’acqua.'],
+ ['Cura Ferite',1,'cp','G','1 azione','Contatto','Istantanea','V, S','sup','La creatura toccata recupera 1d8 + {M} punti ferita.','heal:1d8+M:1d8'],
+ ['Individuazione del Bene e del Male',1,'cp','C','1 azione','Incantatore','10 minuti','V, S','fuo','Percepisci aberrazioni, celestiali, elementali, folletti, immondi e non morti entro 9 metri, e i luoghi consacrati o profanati.'],
+ ['Individuazione del Magico',1,'cp','CR','1 azione','Incantatore','10 minuti','V, S','fuo','Percepisci la magia entro 9 metri e ne vedi l’aura e la scuola.'],
+ ['Individuazione di Veleni e Malattie',1,'cp','CR','1 azione','Incantatore','10 minuti','V, S, M','fuo','Percepisci veleni, creature velenose e malattie entro 9 metri.'],
+ ['Dardo Tracciante',1,'c','H','1 azione','36 m','1 round','V, S','dan','Attacco con incantesimo: radiosi, e il prossimo attacco contro il bersaglio ha vantaggio.','dmg:4d6:radiosi:1d6'],
+ ['Parola Guaritrice',1,'c','G','1 azione bonus','18 m','Istantanea','V','sup','Una creatura che vedi recupera 1d4 + {M} punti ferita.','heal:1d4+M:1d4'],
+ ['Infliggi Ferite',1,'c','H','1 azione','Contatto','Istantanea','V, S','dan','Attacco in mischia con incantesimo: danni necrotici.','dmg:3d10:necrotici:1d10'],
+ ['Purificare Cibo e Bevande',1,'cp','R','1 azione','3 m','Istantanea','V, S','fuo','Rendi puri cibo e bevande entro 1,5 metri.'],
+ ['Santuario',1,'c','','1 azione bonus','9 m','1 minuto','V, S, M','sup','Chi vuole attaccare la creatura protetta fa prima un TS su Saggezza (CD {CD}); se fallisce deve scegliere un altro bersaglio. Finisce se lei attacca.'],
+ ['Scudo della Fede',1,'cp','C','1 azione bonus','18 m','10 minuti','V, S, M','dif','Una creatura ottiene +2 alla CA.'],
+ ['Cerimonia',1,'cp','R','1 ora','Contatto','Istantanea','V, S, M','fuo','Uno dei riti sacri: benedire l’acqua, un matrimonio, una veglia, una sepoltura e altri.','','XGE'],
+ ['Duello Obbligato',1,'p','C','1 azione bonus','9 m','1 minuto','V','dif','TS su Saggezza (CD {CD}) o la creatura ha svantaggio ad attaccare altri che non siano te e non può allontanarsi da te.'],
+ ['Eroismo',1,'p','C','1 azione','Contatto','1 minuto','V, S','sup','Immune allo spavento, e {M} PF temporanei all’inizio di ogni suo turno.'],
+ ['Favore Divino',1,'p','C','1 azione bonus','Incantatore','1 minuto','V, S','dan','I tuoi attacchi con le armi infliggono 1d4 radiosi in più.','dmg:1d4:radiosi'],
+ ['Punizione Ardente',1,'p','CH','1 azione bonus','Incantatore','1 minuto','V','dan','Il prossimo colpo in mischia infligge 1d6 fuoco in più e il bersaglio brucia: 1d6 a ogni suo turno finché non supera un TS su Costituzione (CD {CD}).','dmg:1d6:fuoco:1d6'],
+ ['Punizione Tonante',1,'p','CH','1 azione bonus','Incantatore','1 minuto','V','con','Il prossimo colpo in mischia infligge 2d6 tuono in più e, se il bersaglio fallisce un TS su Forza (CD {CD}), viene spinto di 3 metri e cade prono.','dmg:2d6:tuono'],
+ ['Punizione Collerica',1,'p','CH','1 azione bonus','Incantatore','1 minuto','V','con','Il prossimo colpo in mischia infligge 1d6 psichici in più e il bersaglio rischia di restare spaventato (TS su Saggezza, CD {CD}).','dmg:1d6:psichici'],
+ // 2° livello
+ ['Nube di Pugnali',2,'w','CH','1 azione','18 m','1 minuto','V, S, M','con','Un cubo di 1,5 metri di lame vorticanti: 4d4 taglienti a chi ci entra o ci inizia il turno.','dmg:4d4:taglienti:2d4'],
+ ['Corona di Follia',2,'w','CH','1 azione','36 m','1 minuto','V, S','con','TS su Saggezza (CD {CD}) o un umanoide attacca chi scegli tu prima di muoversi; ogni turno spendi l’azione per mantenerlo.'],
+ ['Oscurità',2,'w','C','1 azione','18 m','10 minuti','V, M','con','Una sfera di 4,5 metri di oscurità magica: la scurovisione non vede attraverso.'],
+ ['Affascinare',2,'w','H','1 azione','18 m','1 minuto','V, S','con','Chi ti sente fa un TS su Saggezza (CD {CD}) o ha svantaggio a Percezione per notare altri che non siano te.'],
+ ['Blocca Persone',2,'wc','CH','1 azione','18 m','1 minuto','V, S, M','con','Un umanoide fa un TS su Saggezza (CD {CD}) o è paralizzato: ogni colpo da vicino è un critico. Ripete il tiro a fine turno. Un bersaglio in più per slot superiore.'],
+ ['Invisibilità',2,'w','C','1 azione','Contatto','1 ora','V, S, M','fuo','La creatura toccata diventa invisibile finché non attacca o lancia un incantesimo.'],
+ ['Immagine Speculare',2,'w','','1 azione','Incantatore','1 minuto','V, S','dif','Tre copie illusorie ti circondano e possono attirare gli attacchi al posto tuo.'],
+ ['Passo Velato',2,'w','','1 azione bonus','Incantatore','Istantanea','V','dif','Ti teletrasporti in uno spazio libero che vedi entro 9 metri.'],
+ ['Raggio di Indebolimento',2,'w','CH','1 azione','18 m','1 minuto','V, S','con','Attacco con incantesimo: il bersaglio infligge metà danni con le armi basate sulla Forza.'],
+ ['Frantumare',2,'w','H','1 azione','18 m','Istantanea','V, S, M','dan','Una sfera di 3 metri: TS su Costituzione (CD {CD}) o danni da tuono, la metà se lo supera.','dmg:3d8:tuono:1d8'],
+ ['Movimenti del Ragno',2,'w','C','1 azione','Contatto','1 ora','V, S, M','fuo','La creatura cammina su pareti e soffitti con le mani libere.'],
+ ['Suggestione',2,'w','CH','1 azione','9 m','8 ore','V, M','fuo','Una frase ragionevole: TS su Saggezza (CD {CD}) o la creatura segue il consiglio.'],
+ ['Vincolo Terrestre',2,'w','CH','1 azione','90 m','1 minuto','V','con','Una creatura che vola fa un TS su Forza (CD {CD}) o scende a terra e non può più volare.','','XGE'],
+ ['Fitta Mentale',2,'w','CH','1 azione','18 m','1 ora','S','dan','TS su Saggezza (CD {CD}) o danni psichici, e per un’ora sai sempre dov’è.','dmg:3d8:psichici:1d8','XGE'],
+ ['Lama d’Ombra',2,'w','C','1 azione bonus','Incantatore','1 minuto','V, S','dan','Una spada d’ombra: 2d8 psichici, con vantaggio nella luce fioca o al buio.','dmg:2d8:psichici','XGE'],
+ ['Conoscenza Presa in Prestito',2,'wc','','1 azione','Incantatore','1 ora','V, S, M','fuo','Per un’ora hai competenza in un’abilità a scelta.','','SCC'],
+ ['Balzo Cinetico',2,'w','C','1 azione bonus','Incantatore','1 minuto','S','dif','+3 metri di velocità, salti di 3 metri e attraversi le creature senza attacchi di opportunità.','','SCC'],
+ ['Aiuto',2,'cp','','1 azione','9 m','8 ore','V, S, M','sup','Fino a tre creature aumentano di 5 i PF massimi e attuali.'],
+ ['Augurio',2,'c','R','1 minuto','Incantatore','Istantanea','V, S, M','fuo','Chiedi se un’azione nei prossimi 30 minuti porterà bene, male, entrambi o niente.'],
+ ['Cecità/Sordità',2,'c','H','1 azione','9 m','1 minuto','V','con','TS su Costituzione (CD {CD}) o il bersaglio è accecato o assordato.'],
+ ['Calmare Emozioni',2,'c','C','1 azione','18 m','1 minuto','V, S','con','In una sfera di 6 metri spegni charme e paura, o rendi indifferenti gli ostili (TS su Carisma, CD {CD}).'],
+ ['Fiamma Perenne',2,'c','','1 azione','Contatto','Finché dissolta','V, S, M','fuo','Una fiamma che non scalda e non si consuma.'],
+ ['Potenziare Caratteristica',2,'c','C','1 azione','Contatto','1 ora','V, S, M','sup','Vantaggio alle prove di una caratteristica a scelta e altri benefici.'],
+ ['Trovare Trappole',2,'c','','1 azione','36 m','Istantanea','V, S','fuo','Percepisci la presenza di trappole che vedi.'],
+ ['Riposo Inviolato',2,'c','R','1 azione','Contatto','10 giorni','V, S, M','fuo','Un cadavere non si decompone e non può diventare non morto.'],
+ ['Ristorare Inferiore',2,'cp','','1 azione','Contatto','Istantanea','V, S','sup','Togli una malattia o una condizione: accecato, assordato, paralizzato o avvelenato.'],
+ ['Localizzare Oggetto',2,'cp','C','1 azione','Incantatore','10 minuti','V, S, M','fuo','Senti la direzione di un oggetto che conosci entro 300 metri.'],
+ ['Preghiera di Guarigione',2,'c','G','10 minuti','9 m','Istantanea','V','sup','Fino a sei creature recuperano 2d8 + {M} punti ferita.','heal:2d8+M:1d8'],
+ ['Protezione dal Veleno',2,'cp','','1 azione','Contatto','1 ora','V, S','dif','Neutralizzi un veleno; vantaggio ai TS contro l’avvelenamento e resistenza ai danni da veleno.'],
+ ['Silenzio',2,'c','CR','1 azione','36 m','10 minuti','V, S','con','Una sfera di 6 metri dove non passa alcun suono: niente incantesimi con componenti verbali.'],
+ ['Arma Spirituale',2,'c','H','1 azione bonus','18 m','1 minuto','V, S','dan','Un’arma spettrale che attacca con l’azione bonus a ogni turno: 1d8 + {M} forza.','dmg:1d8+M:forza'],
+ ['Legame di Interdizione',2,'c','','1 azione','Contatto','1 ora','V, S, M','dif','La creatura toccata ha +1 a CA e TS e resistenza a tutti i danni; tu subisci gli stessi danni che subisce lei.'],
+ ['Zona di Verità',2,'cp','','1 azione','18 m','10 minuti','V, S','fuo','In una sfera di 4,5 metri chi fallisce un TS su Carisma (CD {CD}) non può mentire.'],
+ ['Punizione Marchiante',2,'p','CH','1 azione bonus','Incantatore','1 minuto','V','con','Il prossimo colpo con un’arma infligge 2d6 radiosi in più; il bersaglio, se invisibile, diventa visibile ed emette luce.','dmg:2d6:radiosi:1d6'],
+ ['Trova Cavalcatura',2,'p','','10 minuti','9 m','Istantanea','V, S','fuo','Uno spirito ti serve come cavalcatura leale e intelligente.'],
+ ['Arma Magica',2,'p','C','1 azione bonus','Contatto','1 ora','V, S','dan','Un’arma non magica diventa +1 a colpire e ai danni.'],
+ // 3° livello
+ ['Controincantesimo',3,'w','','1 reazione','18 m','Istantanea','S','con','Interrompi un incantesimo mentre viene lanciato: riesce da solo fino al 3° livello, oltre serve una prova.'],
+ ['Dissolvi Magie',3,'wcp','','1 azione','36 m','Istantanea','V, S','sup','Termina gli incantesimi su una creatura o un oggetto: fino al 3° livello da solo, oltre con una prova.'],
+ ['Paura',3,'w','CH','1 azione','Incantatore (cono di 9 m)','1 minuto','V, S, M','con','Chi è nel cono fa un TS su Saggezza (CD {CD}) o lascia cadere ciò che tiene ed è costretto a fuggire, spaventato.'],
+ ['Volare',3,'w','C','1 azione','Contatto','10 minuti','V, S, M','fuo','La creatura toccata vola a 18 metri.'],
+ ['Forma Gassosa',3,'w','C','1 azione','Contatto','1 ora','V, S, M','fuo','Diventi una nebbia che passa per le fessure.'],
+ ['Fame di Hadar',3,'w','CH','1 azione','45 m','1 minuto','V, S, M','con','Una sfera di 6 metri di buio e gelo: 2d6 freddo all’inizio del turno e 2d6 acido alla fine a chi c’è dentro.','dmg:2d6:freddo'],
+ ['Trama Ipnotica',3,'w','CH','1 azione','36 m','1 minuto','S, M','con','Un cubo di 9 metri di colori: chi lo vede fa un TS su Saggezza (CD {CD}) o resta incapacitato e affascinato finché non subisce danni o non lo scuotono.'],
+ ['Cerchio Magico',3,'wcp','','1 minuto','3 m','1 ora','V, S, M','dif','Un cilindro che tiene fuori, o dentro, un tipo di creatura.'],
+ ['Immagine Maggiore',3,'w','C','1 azione','36 m','10 minuti','V, S, M','fuo','Un’illusione grande, con suoni, odori e calore.'],
+ ['Rimuovi Maledizione',3,'wcp','','1 azione','Contatto','Istantanea','V, S','sup','Termina tutte le maledizioni su una creatura o un oggetto.'],
+ ['Linguaggi',3,'wc','','1 azione','Contatto','1 ora','V, M','fuo','La creatura capisce e parla ogni lingua.'],
+ ['Tocco del Vampiro',3,'w','CH','1 azione','Incantatore','1 minuto','V, S','dan','Attacco in mischia con incantesimo: 3d6 necrotici e recuperi metà dei danni; ripetibile a ogni turno.','dmg:3d6:necrotici:1d6'],
+ ['Nemici Ovunque',3,'w','CH','1 azione','36 m','1 minuto','V, S','con','TS su Intelligenza (CD {CD}) o la creatura non distingue amici e nemici.','','XGE'],
+ ['Fortezza dell’Intelletto',3,'w','C','1 azione','9 m','1 ora','V','dif','Resistenza ai danni psichici e vantaggio ai TS su Intelligenza, Saggezza e Carisma.','','TCE'],
+ ['Manto Spirituale',3,'wcp','C','1 azione bonus','Incantatore','1 minuto','V, S','dan','I tuoi colpi entro 3 metri infliggono 1d8 in più (radiosi, necrotici o freddo) e chi ti sta vicino perde 3 metri di velocità.','dmg:1d8:radiosi','TCE'],
+ ['Evoca Folletto',3,'w','C','1 azione','27 m','1 ora','V, S, M','dan','Uno spirito fatato combatte al tuo fianco.','','TCE'],
+ ['Evoca Prole delle Ombre',3,'w','C','1 azione','36 m','1 ora','V, S, M','con','Uno spirito d’ombra che spaventa e combatte al tuo fianco.','','TCE'],
+ ['Evoca Non Morto',3,'w','C','1 azione','27 m','1 ora','V, S, M','dan','Uno spirito non morto combatte al tuo fianco.','','TCE'],
+ ['Chiaroveggenza',3,'w','C','10 minuti','1,5 km','10 minuti','V, S, M','fuo','Un sensore invisibile in un luogo che conosci: vedi o senti attraverso.'],
+ ['Intermittenza',3,'w','','1 azione','Incantatore','1 minuto','V, S','dif','Alla fine di ogni tuo turno, con un 11 o più sul d20 sparisci nel Piano Etereo fino al tuo turno dopo.'],
+ ['Animare Morti',3,'c','','1 minuto','3 m','Istantanea','V, S, M','dan','Un cadavere diventa uno scheletro o uno zombi al tuo servizio.'],
+ ['Faro di Speranza',3,'c','C','1 azione','9 m','1 minuto','V, S','sup','Vantaggio ai TS su Saggezza e contro la morte, e le cure danno il massimo.'],
+ ['Scagliare Maledizione',3,'c','CH','1 azione','Contatto','1 minuto','V, S','con','TS su Saggezza (CD {CD}) o una maledizione a scelta: svantaggio, azioni perse o 1d8 necrotici in più dai tuoi colpi.'],
+ ['Luce Diurna',3,'cp','','1 azione','18 m','1 ora','V, S','fuo','Una sfera di 18 metri di luce intensa che dissolve l’oscurità magica.'],
+ ['Glifo di Interdizione',3,'c','','1 ora','Contatto','Finché dissolto','V, S, M','con','Un glifo che esplode o rilascia un incantesimo quando scatta.'],
+ ['Parola Guaritrice di Massa',3,'c','G','1 azione bonus','18 m','Istantanea','V','sup','Fino a sei creature recuperano 1d4 + {M} punti ferita.','heal:1d4+M:1d4'],
+ ['Fondersi nella Pietra',3,'c','R','1 azione','Contatto','8 ore','V, S','fuo','Entri in un blocco di pietra abbastanza grande da contenerti.'],
+ ['Protezione dall’Energia',3,'c','C','1 azione','Contatto','1 ora','V, S','dif','Resistenza a un tipo di danno: acido, freddo, fuoco, fulmine o tuono.'],
+ ['Rinascita',3,'cp','','1 azione','Contatto','Istantanea','V, S, M','sup','Una creatura morta da non più di un minuto torna in vita con 1 PF (diamanti per 300 M.O.).'],
+ ['Inviare',3,'c','','1 azione','Illimitata','1 round','V, S, M','fuo','Un messaggio di 25 parole a una creatura che conosci, che può rispondere.'],
+ ['Parlare con i Morti',3,'c','','1 azione','3 m','10 minuti','V, S, M','fuo','Un cadavere risponde a cinque domande.'],
+ ['Guardiani Spirituali',3,'c','CH','1 azione','Incantatore (4,5 m)','10 minuti','V, S, M','dan','Spiriti attorno a te: chi entra o inizia il turno nell’area dimezza la velocità e fa un TS su Saggezza (CD {CD}) o subisce 3d8 radiosi.','dmg:3d8:radiosi:1d8'],
+ ['Camminare sull’Acqua',3,'c','R','1 azione','9 m','1 ora','V, S, M','fuo','Fino a dieci creature camminano su acqua e liquidi.'],
+ ['Vedere l’Invisibilità',2,'','','1 azione','Incantatore','1 ora','V, S, M','fuo','Vedi le creature e gli oggetti invisibili, e quello che sta nel Piano Etereo.']
+];
+
 (function(){
 'use strict';
 const T=C.theme||{};
@@ -745,35 +1053,86 @@ let D={};
 const on=id=>!!S.fx[id];
 function act(){const o=[];for(const id in S.fx){if(FX[id])o.push(Object.assign({id:id},FX[id],S.fx[id]))}return o}
 const cond=c=>!!S.cond[c]&&!(c==='Spaventato'&&on('hero'));
+/* ================= le scelte dei livelli ================= */
+const B=C.build||{pts:{},def:{}};
+const FEAT={};(typeof FEATS!=='undefined'?FEATS:[]).forEach(f=>{FEAT[f.id]=f});
+const INV={};(typeof INVS!=='undefined'?INVS:[]).forEach(f=>{INV[f.id]=f});
+let CHX=null;// le scelte in prova durante il passaggio di livello
+const chAt=L=>CHX&&CHX.L===L?CHX.c:(S.ch&&S.ch[L])||(B.def&&B.def[L])||null;
+function choices(L){const out=[];for(let l=4;l<=L;l++){const c=chAt(l);if(c)out.push([l,c])}return out}
+const featAb=(f,c)=>f&&f.ab?(f.ab.length===1?f.ab[0]:c&&c.ab):null;
 function derive(){
- const L=S.L,pb=L>=5?3:2,a=C.abil(L),m={};
+ const L=S.L,pb=L>=5?3:2,a=Object.assign({},C.abil(3)),m={},CH=choices(L),feats=(C.feats3||[]).slice(),inv=new Set(C.inv3||[]);
+ CH.forEach(([l,c])=>{if(c.asi)for(const k in c.asi)if(a[k]!=null)a[k]=Math.min(20,a[k]+c.asi[k]);
+  if(c.feat){feats.push(c.feat);const k=featAb(FEAT[c.feat],c);if(k&&a[k]!=null)a[k]=Math.min(20,a[k]+1)}
+  (c.inv||[]).forEach(x=>inv.add(x));if(c.invSwap&&c.invSwap.out&&c.invSwap.in){inv.delete(c.invSwap.out);inv.add(c.invSwap.in)}});
  AB.forEach(x=>{m[x[0]]=mod(a[x[0]])});
- D={L:L,pb:pb,a:a,m:m,fx:S.fx};
+ const FF=feats.map(id=>FEAT[id]).filter(Boolean),fxs=k=>FF.reduce((t,f)=>t+((f.fx&&typeof f.fx[k]==='number')?f.fx[k]:0),0);
+ D={L:L,pb:pb,a:a,m:m,fx:S.fx,feats:feats,inv:inv,CH:CH};
+ D.hasF=id=>feats.indexOf(id)>=0;D.hasI=id=>inv.has(id);
+ D.saves=C.saves.slice();D.skills=C.skills.slice();D.exp=(C.exp||[]).slice();
+ CH.forEach(([l,c])=>{const f=c.feat&&FEAT[c.feat],pk=c.pick||{};if(f&&f.fx&&f.fx.saveAb&&c.ab&&D.saves.indexOf(c.ab)<0)D.saves.push(c.ab);
+  (pk.sk||[]).forEach(x=>{if(D.skills.indexOf(x)<0)D.skills.push(x)});(pk.exp||[]).forEach(x=>{if(D.exp.indexOf(x)<0)D.exp.push(x)})});
+ D.ini=m.des+fxs('ini');D.spB=C.speed+fxs('spd');D.ppB=fxs('pp');
  D.dc=C.cast?8+pb+m[C.cast]:0;D.sa=C.cast?pb+m[C.cast]:0;
- D.pp=10+m.sag+(C.skills.indexOf('Percezione')>=0?pb:0);
- D.base=C.hp[L];
+ D.pp=10+m.sag+(D.skills.indexOf('Percezione')>=0?pb*(D.exp.indexOf('Percezione')>=0?2:1):0)+D.ppB;
+ D.base=C.hd+(L-1)*(C.hd/2+1)+L*m.cos+fxs('hpL')*L;
  let hb=0;act().forEach(f=>{if(f.hp)hb+=f.hp(f.lv)});
  D.hpMax=D.base+hb;if(S.exh>=4)D.hpMax=Math.floor(D.hpMax/2);
  D.slots=C.slots(L).map(s=>Object.assign({n:s.lv+'° livello',rest:'long'},s));
- D.res=C.resources(L,m,pb,D);
+ D.spl=spellsAt(L,CH,FF);D.hasS=n=>D.spl.some(x=>x.n===n);
+ D.res=C.resources(L,m,pb,D);FF.forEach(f=>((f.fx&&f.fx.res)||[]).forEach(r=>{if(!D.res.some(x=>x.id===r.id))D.res.push(Object.assign({},r,{max:typeof r.max==='function'?r.max(D):r.max}))}));
+ [...inv].forEach(id=>{const f=INV[id];((f&&f.fx&&f.fx.res)||[]).forEach(r=>{if(!D.res.some(x=>x.id===r.id))D.res.push(Object.assign({},r))})});
  D.atk=C.attacks(D);
  const fxac=act().filter(f=>f.ac);
  D.acParts=C.ac(D).concat(fxac.map(f=>[f.n,f.ac]));
  D.ac=D.acParts.reduce((s,p)=>s+p[1],0);D.acUp=fxac.length>0;
  const stop=STOP.filter(c=>S.cond[c]).map(c=>c.toLowerCase());
  if(S.exh>=5)stop.push('indebolimento');
- D.speed=stop.length?0:(S.exh>=2?C.speed/2:C.speed);
+ D.speed=stop.length?0:(S.exh>=2?D.spB/2:D.spB);
  D.spWhy=stop.length?stop.join(', '):(S.exh>=2?'indebolimento':'');
  if(S.hp==null||typeof S.hp!=='number'||isNaN(S.hp))S.hp=D.hpMax;
  if(S.hp>D.hpMax)S.hp=D.hpMax;if(S.hp<0)S.hp=0;
 }
 const usedSlot=sl=>Math.min(S.slots[sl.id]||0,sl.max);
 const usedRes=r=>Math.min(S.res[r.id]||0,r.max);
-const SPL=()=>C.spells.filter(x=>(x.from||1)<=D.L&&(x.to||20)>=D.L);
+const SPL=()=>D.spl||[];
+const FXN={'Benedizione':'bless','Scudo della Fede':'sof','Aiuto':'aid','Guida':'guide','Eroismo':'hero','Invisibilità':'invis','Santuario':'sanct','Sortilegio':'hex'};
+const durR=d=>/^1 round/.test(d)?1:/^1 minuto/.test(d)?10:/^10 minuti/.test(d)?100:/^1 ora/.test(d)?600:/^8 ore/.test(d)?4800:null;
+// un incantesimo dell'archivio comune, nella forma delle schede
+const LIBSP={};(typeof SPX!=='undefined'?SPX:[]).forEach(x=>{const [n,lv,ls,fl,time,range,dur,comp,ro,d,ro2,src]=x;
+ const o={n,lv,lists:ls,time,range,dur,comp,role:ro.split(' '),src:src||'PHB',lib:1};if(/C/.test(fl)){o.conc=1;o.r=durR(dur)}if(/R/.test(fl))o.rit=1;if(/H/.test(fl))o.harm=1;if(/G/.test(fl))o.heal=1;
+ if(FXN[n]&&FX[FXN[n]])o.fx=FXN[n];
+ const md=D=>D.m[C.cast]||0;o.d=D=>String(d).replace(/\{CD\}/g,D.dc).replace(/\{M\}/g,md(D));
+ if(ro2){const q=ro2.split(':');
+  if(q[0]==='cant')o.rolls=D=>[{t:q[2],k:'dmg',e:(D.L>=5?2:1)+q[1].slice(1)}];
+  else if(q[0]==='dmg')o.rolls=(D,l)=>{const up=q[3]&&l>lv?q[3].replace(/^(\d+)/,k=>String(+k*(l-lv))):'';return [{t:q[2],k:'dmg',e:q[1].replace('M',md(D))+(up?'+'+up:'')}]};
+  else if(q[0]==='heal')o.rolls=(D,l)=>{const up=q[2]&&l>lv?q[2].replace(/^(\d+)/,k=>String(+k*(l-lv))):'';return [{t:'cura',k:'heal',e:q[1].replace('M',md(D))+(up?'+'+up:'')}]}}
+ LIBSP[n]=o});
+const lookSp=n=>C.spells.find(x=>x.n===n)||LIBSP[n];
+const maxSlot=L=>{const l=C.slots(L).map(x=>x.lv);return l.length?Math.max(...l):0};
+function prepDefault(L){return C.spells.filter(x=>x.prep&&(x.from||1)<=L&&(x.to||20)>=L).map(x=>x.n)}
+function prepNow(L){const mx=maxSlot(L),cur=S.prep&&S.prep.length?S.prep:prepDefault(L);return cur.filter(n=>{const x=lookSp(n);return x&&x.lv<=mx})}
+function spellsAt(L,CH,FF){const inLv=x=>(x.from||1)<=L&&(x.to||20)>=L,known=[],gone=new Set();
+ CH.forEach(([l,c])=>{(c.cant||[]).forEach(n=>known.push(n));(c.sp||[]).forEach(n=>known.push(n));if(c.swap&&c.swap.out&&c.swap.in){gone.add(c.swap.out);known.push(c.swap.in)}});
+ FF.forEach(f=>((f.fx&&f.fx.spells)||[]).forEach(n=>known.push(n)));
+ const base=C.spells.filter(x=>!x.opt&&!x.prep&&inLv(x)),prep=B.prep?prepNow(L):[];
+ const out=base.concat(known.concat(prep).map(lookSp).filter(Boolean)).filter(x=>!gone.has(x.n));
+ return out.filter((x,i)=>out.findIndex(y=>y.n===x.n)===i)}
 const spell=n=>SPL().find(x=>x.n===n);
-const feat=n=>C.features.find(x=>x.n===n&&(x.from||1)<=D.L&&(x.to||20)>=D.L);
+const featOk=x=>(x.from||1)<=D.L&&(x.to||20)>=D.L&&(!x.feat||D.hasF(x.feat))&&(!x.inv||D.hasI(x.inv));
+const feat=n=>C.features.find(x=>x.n===n&&featOk(x));
+// i privilegi: quelli della scheda più quelli che vengono dalle scelte dei livelli
+function featList(){const SRCN=typeof SRC!=='undefined'?SRC:{};
+ const f=C.features.filter(featOk).map(x=>{if(!x.feat)return x;const e=D.CH.find(([l,c])=>c.feat===x.feat);if(!e)return x;const k=featAb(FEAT[x.feat],e[1]);return Object.assign({},x,{src:e[0]+'° livello'+(k?' · '+ABN[k]+' +1':'')})});
+ D.CH.forEach(([l,c])=>{
+  if(c.asi){const t=Object.keys(c.asi).filter(k=>c.asi[k]).map(k=>ABN[k]+' +'+c.asi[k]).join(', ');f.push({cat:'Talenti',n:'Aumento dei punteggi',src:l+'° livello',d:t+'.'})}
+  if(c.feat&&!C.features.some(x=>x.feat===c.feat)){const F=FEAT[c.feat];if(F){const k=featAb(F,c),pk=c.pick||{},ex=[];if(k)ex.push(ABN[k]+' +1');if(pk.opt)ex.push(pk.opt);if(pk.sk&&pk.sk.length)ex.push('competenza: '+pk.sk.join(', '));if(pk.exp&&pk.exp.length)ex.push('maestria: '+pk.exp.join(', '));if(pk.txt)ex.push(pk.txt);
+   f.push({cat:'Talenti',n:F.n,src:l+'° livello · '+(SRCN[F.src]||F.src),d:F.d+(ex.length?'\n<b>La tua scelta:</b> '+esc(ex.join(' · ')):'')})}}});
+ [...D.inv].forEach(id=>{if(C.features.some(x=>x.inv===id))return;const I=INV[id];if(I)f.push({cat:'Patto e suppliche',n:I.n,src:'Supplica',d:I.d})});
+ return f}
 const baseLv=sp=>sp.lv?(C.pact&&!sp.g?D.slots[0].lv:sp.lv):0;
-const conB=()=>D.m.cos+(C.saves.indexOf('cos')>=0?D.pb:0);
+const conB=()=>D.m.cos+(D.saves.indexOf('cos')>=0?D.pb:0);
 
 /* ================= dadi ================= */
 function rollE(expr,o){o=o||{};let tot=0;const out=[];
@@ -999,13 +1358,13 @@ const ACT={};
 let tabNext=null;
 ACT.tab=v=>{if(sliding){tabNext=v;return}const i=TABS.indexOf(v),j=TABS.indexOf(S.tab);if(i<0||i===j)return;if(still){tab(v,'');return}slideTo(v,i>j?1:-1)};
 ACT.motto=()=>{emit('motto',{});head()};
-ACT.init=()=>test({k:'init',ab:'des',b:D.m.des,l:'Iniziativa'});
+ACT.init=()=>test({k:'init',ab:'des',b:D.ini,l:'Iniziativa'});
 ACT.test=(v,el)=>test({k:el.dataset.k,ab:el.dataset.ab,sk:el.dataset.sk,b:+el.dataset.b,l:el.dataset.l});
 ACT.spatk=()=>test({k:'atk',b:D.sa,l:'Attacco con incantesimo'});
 ACT.vital=v=>{
  if(v==='hp')return ACT.tab('scontro');
  if(v==='ac')return say({rows:[{big:D.ac,l:'Classe Armatura',s:D.acParts.map((p,i)=>p[0]+' '+(i?'+':'')+p[1]).join(' · ')}]});
- if(v==='spd')return say({rows:[{big:fmtM(D.speed),l:'Velocità',s:D.spWhy?'base '+fmtM(C.speed)+' · '+D.spWhy:'camminare'}]});
+ if(v==='spd')return say({rows:[{big:fmtM(D.speed),l:'Velocità',s:D.spWhy?'base '+fmtM(D.spB)+' · '+D.spWhy:'camminare'}]});
  if(v==='pp')return test({k:'check',ab:'sag',sk:'Percezione',b:D.pp-10,l:'Percezione'});
  if(v==='dc')return say({rows:[{big:D.dc,l:'CD degli incantesimi',s:'attacco con incantesimo '+sg(D.sa)+' · '+ABN[C.cast]}],btns:[{t:'Attacco '+sg(D.sa),a:'spatk',cls:'acc'}]});
 };
@@ -1163,7 +1522,7 @@ function fightEnd(notes){S.round=0;S.mark=-1;S.table=0;
  for(const id in S.fx){const f=S.fx[id],d=FX[id];if(d.toggle||(f.r!=null&&f.r<=10)){notes.push(d.n);if(f.own&&f.conc&&S.conc){S.conc='';S.concR=null}delete S.fx[id]}}
  if(S.conc&&S.concR!=null&&S.concR<=10){notes.push(S.conc);S.conc='';S.concR=null}}
 ACT.round=v=>{
- if(v==='start'){commit();S.round=1;S.mark=-1;soft();test({k:'init',ab:'des',b:D.m.des,l:'Iniziativa · round 1'});emit('round',{n:1});return}
+ if(v==='start'){commit();S.round=1;S.mark=-1;soft();test({k:'init',ab:'des',b:D.ini,l:'Iniziativa · round 1'});emit('round',{n:1});return}
  commit();const notes=[];
  if(v==='next'){
   S.round++;roundTick(1,notes);
@@ -1193,50 +1552,205 @@ function setLevel(L,up){
  say({rows:[{big:L,cls:'acc',l:'Livello '+L,s:up?'punti ferita massimi '+D.hpMax+' · la scheda è aggiornata':p?p.d.replace(/\n/g,'<br>'):'punti ferita massimi '+D.hpMax}],btns:[{t:'Annulla',a:'undo'}],ms:6000});emit('level',{L:L});
 }
 
-/* ================= il passaggio di livello ================= */
+/* ================= il passaggio di livello: scelte guidate ================= */
 const LVS=[3,4,5];
-// la scheda com'è a un certo livello, senza toccare quella vera
-function snapAt(L){const kL=S.L,kH=S.hp;S.L=L;derive();
- const o={L:L,pb:D.pb,a:Object.assign({},D.a),m:Object.assign({},D.m),hp:D.base,dc:D.dc,sa:D.sa,
+const ROLEN={};(typeof ROLES!=='undefined'?ROLES:[]).forEach(r=>{ROLEN[r[0]]=r[1]});
+const clone=o=>o?JSON.parse(JSON.stringify(o)):{};
+// la scheda com'è a un certo livello, con le scelte in prova, senza toccare quella vera
+function snapAt(L,c,cl,prep){const kL=S.L,kH=S.hp,kC=CHX,kP=S.prep;S.L=L;CHX=c?{L:cl||L,c:c}:null;if(prep)S.prep=prep;derive();
+ const o={L:L,pb:D.pb,a:Object.assign({},D.a),m:Object.assign({},D.m),hp:D.base,dc:D.dc,sa:D.sa,ini:D.ini,spd:D.spB,pp:D.pp,
   slots:D.slots.map(x=>({id:x.id,lv:x.lv,n:x.n,max:x.max})),res:D.res.map(r=>({id:r.id,n:r.n,max:r.max})),
-  atk:D.atk.filter(a=>a&&a.n&&a.kind!=='smite').map(a=>({n:a.n,hit:a.hit,dmg:a.dmg,note:a.note||''})),
-  feat:C.features.filter(x=>(x.from||1)<=L&&(x.to||20)>=L).map(x=>({n:x.n,cat:x.cat,src:x.src,d:fn(x.d,D)})),
-  spl:(C.spells||[]).filter(x=>(x.from||1)<=L&&(x.to||20)>=L).map(x=>({n:x.n,lv:x.lv}))};
- S.L=kL;S.hp=kH;derive();return o}
-function lvDiff(A,B){const sec=[],row=(l,a,b,x)=>'<div class="lvr"><span>'+l+'</span>'+(a!=null&&a!==''?'<s>'+a+'</s><i aria-hidden="true">→</i>':'<s></s><i></i>')+'<b>'+b+'</b>'+(x?'<em>'+x+'</em>':'<em></em>')+'</div>';
- let h=row('Punti ferita massimi',A.hp,B.hp,'+'+(B.hp-A.hp))+row('Dadi Vita',A.L+'d'+C.hd,B.L+'d'+C.hd,'+'+(B.L-A.L));
- if(B.pb!==A.pb)h+=row('Bonus di competenza',sg(A.pb),sg(B.pb),'');
- sec.push(['Vita',h]);
- h='';AB.forEach(x=>{const k=x[0];if(A.a[k]!==B.a[k])h+=row(x[1],A.a[k]+' ('+sg(A.m[k])+')',B.a[k]+' ('+sg(B.m[k])+')','')});
- if(h)sec.push(['Caratteristiche',h]);
- h='';if(C.cast&&B.dc!==A.dc)h+=row('CD degli incantesimi',A.dc,B.dc,'');if(C.cast&&B.sa!==A.sa)h+=row('Attacco con incantesimi',sg(A.sa),sg(B.sa),'');
+  atk:D.atk.filter(a=>a&&a.n&&a.kind!=='smite'&&a.hit!=null).map(a=>({n:a.n,hit:a.hit,dmg:a.dmg,note:a.note||''})),
+  feat:featList().map(x=>({n:x.n,cat:x.cat,src:x.src,d:fn(x.d,D)})),spl:D.spl.map(x=>({n:x.n,lv:x.lv})),
+  saves:D.saves.slice(),skills:D.skills.slice(),exp:D.exp.slice(),known:D.spl.map(x=>x.n),inv:[...D.inv],prepN:B.prep?B.prep.n(D):0,maxSl:maxSlot(L)};
+ S.L=kL;S.hp=kH;CHX=kC;S.prep=kP;derive();return o}
+function lvDiff(P,Q){const sec=[],row=(l,a,b,x)=>'<div class="lvr"><span>'+l+'</span>'+(a!=null&&a!==''?'<s>'+a+'</s><i aria-hidden="true">→</i>':'<s></s><i></i>')+'<b>'+b+'</b>'+(x?'<em>'+x+'</em>':'<em></em>')+'</div>';
+ let h='';if(Q.L!==P.L)h+=row('Dadi Vita',P.L+'d'+C.hd,Q.L+'d'+C.hd,'+'+(Q.L-P.L));
+ if(Q.hp!==P.hp)h+=row('Punti ferita massimi',P.hp,Q.hp,(Q.hp>P.hp?'+':'')+(Q.hp-P.hp));
+ if(Q.pb!==P.pb)h+=row('Bonus di competenza',sg(P.pb),sg(Q.pb),'');
+ if(Q.ini!==P.ini)h+=row('Iniziativa',sg(P.ini),sg(Q.ini),'');if(Q.spd!==P.spd)h+=row('Velocità',fmtM(P.spd),fmtM(Q.spd),'');if(Q.pp!==P.pp)h+=row('Percezione passiva',P.pp,Q.pp,'');
+ if(h)sec.push(['Vita e movimento',h]);
+ h='';AB.forEach(x=>{const k=x[0];if(P.a[k]!==Q.a[k])h+=row(x[1],P.a[k]+' ('+sg(P.m[k])+')',Q.a[k]+' ('+sg(Q.m[k])+')','')});
+ Q.saves.filter(x=>P.saves.indexOf(x)<0).forEach(x=>{h+=row('Tiri salvezza su '+ABN[x],'','competente','nuovo')});
+ Q.skills.filter(x=>P.skills.indexOf(x)<0).forEach(x=>{h+=row(x,'','competente','nuovo')});Q.exp.filter(x=>P.exp.indexOf(x)<0).forEach(x=>{h+=row(x,'','maestria','nuova')});
+ if(h)sec.push(['Caratteristiche e competenze',h]);
+ h='';if(C.cast&&Q.dc!==P.dc)h+=row('CD degli incantesimi',P.dc,Q.dc,'');if(C.cast&&Q.sa!==P.sa)h+=row('Attacco con incantesimi',sg(P.sa),sg(Q.sa),'');
  const sn=n=>/^\d/.test(n)?'Slot di '+n:n;
- B.slots.forEach(b=>{const a=A.slots.find(x=>x.id===b.id);if(!a)h+=row(sn(b.n),'',b.max,'nuovi');
+ Q.slots.forEach(b=>{const a=P.slots.find(x=>x.id===b.id);if(!a)h+=row(sn(b.n),'',b.max,'nuovi');
   else if(a.lv!==b.lv)h+=row(b.n.replace(/\s*·?\s*\d+°.*$/,'')||'Slot',a.max+' di '+a.lv+'°',b.max+' di '+b.lv+'°','');
   else if(a.max!==b.max)h+=row(sn(b.n),a.max,b.max,'+'+(b.max-a.max))});
+ if(B.prep&&Q.prepN!==P.prepN)h+=row('Incantesimi preparati',P.prepN,Q.prepN,'+'+(Q.prepN-P.prepN));
  if(h)sec.push(['Magia',h]);
- h='';B.res.forEach(b=>{const a=A.res.find(x=>x.id===b.id);if(!a)h+=row(esc(b.n),'',b.max,'nuova');else if(a.max!==b.max)h+=row(esc(b.n),a.max,b.max,(b.max>a.max?'+':'')+(b.max-a.max))});
+ h='';Q.res.forEach(b=>{const a=P.res.find(x=>x.id===b.id);if(!a)h+=row(esc(b.n),'',b.max,'nuova');else if(a.max!==b.max)h+=row(esc(b.n),a.max,b.max,(b.max>a.max?'+':'')+(b.max-a.max))});
  if(h)sec.push(['Risorse',h]);
- h='';B.atk.forEach(b=>{const a=A.atk.find(x=>x.n===b.n);if(!a){h+=row(esc(b.n),'',sg(b.hit)+' · '+esc(b.dmg),'nuovo');return}
+ h='';Q.atk.forEach(b=>{const a=P.atk.find(x=>x.n===b.n);if(!a){h+=row(esc(b.n),'',sg(b.hit)+(b.dmg?' · '+esc(b.dmg):''),'nuovo');return}
   if(a.hit!==b.hit||a.dmg!==b.dmg)h+=row(esc(b.n),sg(a.hit)+' · '+esc(a.dmg),sg(b.hit)+' · '+esc(b.dmg),'');
   const na=a.note.split(' · '),nb=b.note.split(' · ').filter(x=>na.indexOf(x)<0);if(nb.length)h+='<p class="lvn2">'+esc(b.n)+': '+esc(nb.join(' · '))+'</p>'});
  if(h)sec.push(['Attacchi',h]);
- const nf=B.feat.filter(b=>!A.feat.some(a=>a.n===b.n));
+ const nf=Q.feat.filter(b=>!P.feat.some(a=>a.n===b.n));
  if(nf.length)sec.push(['Capacità nuove',nf.map(f=>'<div class="lvf"><h4>'+f.n+'</h4><div class="src">'+f.src+'</div>'+String(f.d).split('\n').map(x=>'<p>'+x+'</p>').join('')+'</div>').join('')]);
- const ns=B.spl.filter(b=>!A.spl.some(a=>a.n===b.n)),gs=A.spl.filter(a=>!B.spl.some(b=>b.n===a.n));
+ const ns=Q.spl.filter(b=>!P.spl.some(a=>a.n===b.n)),gs=P.spl.filter(a=>!Q.spl.some(b=>b.n===a.n));
  if(ns.length||gs.length)sec.push(['Incantesimi',(ns.length?'<div class="lvt">'+ns.map(x=>'<span class="on">'+esc(x.n)+'<small>'+(x.lv?x.lv+'°':'trucchetto')+'</small></span>').join('')+'</div>':'')+(gs.length?'<p class="lvn2">Lasciano il posto: '+gs.map(x=>esc(x.n)).join(', ')+'</p>':'')]);
  return sec}
-function levelUp(L){if(LVS.indexOf(L)<0||L<=S.L)return;const o=document.getElementById('lvup');if(o)o.remove();
- const A=snapAt(S.L),B=snapAt(L),p=C.path.find(x=>x.lv===L),sec=lvDiff(A,B);
- const w=document.createElement('div');w.id='lvup';w.setAttribute('role','dialog');w.setAttribute('aria-label','Livello '+L);
- w.innerHTML='<div class="lvw"><div class="lvh">'+(C.noPortrait?'':'<div class="lvp" aria-hidden="true"></div>')+'<small>'+esc(C.name)+'</small><b class="lvb" aria-hidden="true">'+L+'</b><h2>Livello '+L+'</h2>'+(p?'<p class="lvi">'+p.d.split('\n').map(esc).join('<br>')+'</p>':'')+'</div>'
-  +sec.map((x,i)=>'<div class="lvs" style="--i:'+i+'"><h3>'+x[0]+'</h3>'+x[1]+'</div>').join('')
-  +'<div class="lvk"><button class="btn acc" data-a="lvok" data-v="'+L+'">Sali al livello '+L+'</button><button class="btn ghost" data-a="lvno">Più tardi</button></div></div>';
- document.body.appendChild(w);API.buzz([30,40,30,40,120]);emit('lvopen',{L:L});
- requestAnimationFrame(()=>w.classList.add('on'))}
+
+// ---- le opzioni di ogni scelta
+const LISTS={w:'warlock',c:'chierico',p:'paladino'};
+const PROF={arm:C.arm||[],mart:!!C.mart};
+function featReq(f,A){const q=f.req||{};
+ if(q.c&&!C.cast)return 'serve saper lanciare incantesimi';
+ if(q.a&&PROF.arm.indexOf(q.a)<0)return 'serve la competenza nelle armature '+({l:'leggere',m:'medie',p:'pesanti'}[q.a]);
+ if(q.m&&!PROF.mart)return 'serve la competenza nelle armi da guerra';
+ if(q.r&&q.r.indexOf(C.race||'')<0)return 'solo per: '+q.r.join(', ');
+ if(q.f&&(C.feats3||[]).concat(D.feats).indexOf(q.f)<0)return 'serve prima il talento '+((FEAT[q.f]||{}).n||q.f);
+ if(q.s){const ks=Object.keys(q.s),ok=ks.filter(k=>A[k]>=q.s[k]);if(q.any?!ok.length:ok.length<ks.length)return ks.map(k=>ABN[k]+' '+q.s[k]).join(q.any?' o ':' e ');}
+ return ''}
+function tipOf(key){const t=B.tips||{},out=[];(W?W.role:[]).forEach(r=>{if(t[r]&&t[r][key])out.push(t[r][key])});return out[0]||''}
+const isDef=(k,v)=>{const d=B.def&&B.def[W.L];if(!d)return false;if(k==='feat')return d.feat===v;if(k==='asi')return !!d.asi;return (d[k]||[]).indexOf(v)>=0};
+function score(roles,key,k){let s=0;(roles||[]).forEach(r=>{if(W.role.indexOf(r)>=0)s+=2});if(tipOf(key))s+=5;if(k&&isDef(k,key))s+=3;return s}
+function optCard(o){// {id,n,sub,desc,roles,on,dis,why,act,badge}
+ return '<button class="lwo'+(o.on?' on':'')+(o.dis?' dis':'')+'" data-a="lw" data-v="'+esc(o.act)+'"'+(o.dis?' disabled':'')+'><span class="lwh"><b>'+esc(o.n)+'</b>'+(o.badge||'')+'</span>'
+  +(o.sub?'<small>'+esc(o.sub)+'</small>':'')+(o.why?'<em class="tip">'+esc(o.why)+'</em>':'')+(o.desc?'<span class="lwd">'+o.desc+'</span>':'')
+  +((o.roles||[]).length?'<span class="lwr">'+o.roles.map(r=>'<i class="r-'+r+(W.role.indexOf(r)>=0?' me':'')+'">'+esc(ROLEN[r]||r)+'</i>').join('')+'</span>':'')+'</button>'}
+const badges=(key,k,src)=>(isDef(k,key)?'<u class="pv">previsto</u>':'')+(tipOf(key)?'<u class="cs">consigliato</u>':'')+(src&&typeof OFF!=='undefined'&&OFF.has(src)?'<u class="ma">da approvare col master</u>':'');
+function filterBar(){const f=W.f||'rec';return '<div class="lwf"><input type="search" data-lwq placeholder="Cerca" value="'+esc(W.q||'')+'" aria-label="Cerca"><span class="lwc">'
+ +[['rec','Consigliati'],['all','Tutti']].concat((typeof ROLES!=='undefined'?ROLES:[]).map(r=>[r[0],r[1]])).map(x=>'<button class="'+(f===x[0]?'on':'')+'" data-a="lw" data-v="f:'+x[0]+'">'+esc(x[1])+'</button>').join('')+'</span></div>'}
+function pass(o,roles,key,k){const q=(W.q||'').trim().toLowerCase();if(q&&(o.n+' '+(o.d||'')).toLowerCase().indexOf(q)<0)return false;const f=W.f||'rec';
+ if(f==='all')return true;if(f==='rec')return score(roles,key,k)>=2||o.on;return (roles||[]).indexOf(f)>=0||o.on}
+
+// ---- i passi
+let W=null;
+const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.indexOf(x)>=0);
+function wSteps(L){const pts=(B.pts&&B.pts[L])||[];if(!pts.length&&!B.prep)return ['fine'];const st=['ruolo'];pts.forEach((p,i)=>st.push('p'+i));if(B.prep)st.push('prep');st.push('fine');return st}
+function wOpen(L,mode){const o=document.getElementById('lvup');if(o)o.remove();
+ const c=clone((S.ch&&S.ch[L])||(B.def&&B.def[L])||{});
+ W={L:L,mode:mode||'up',i:0,c:c,role:(S.role&&S.role.length?S.role:(B.role||[])).slice(),prep:null,f:'rec',q:'',tab:c.feat?'feat':'asi'};
+ if(mode==='prep'){W.steps=['prep'];W.prep=prepNow(S.L)}else W.steps=wSteps(L);
+ const w=document.createElement('div');w.id='lvup';w.setAttribute('role','dialog');w.setAttribute('aria-label',mode==='prep'?'Incantesimi preparati':'Livello '+L);document.body.appendChild(w);
+ wDraw(true);if(mode!=='prep'){API.buzz([30,40,30,40,120]);emit('lvopen',{L:L})}requestAnimationFrame(()=>w.classList.add('on'))}
+function wPt(){const s=W.steps[W.i];return s&&s[0]==='p'&&s!=='prep'?(B.pts[W.L]||[])[+s.slice(1)]:null}
+// la scheda dopo le scelte in prova: al nuovo livello, o al livello attuale se si rivedono scelte già fatte
+const wQ=prep=>W.mode==='prep'?snapAt(S.L,null,null,prep):W.mode==='edit'?snapAt(S.L,W.c,W.L,prep):snapAt(W.L,W.c,W.L,prep);
+function wDraw(first){const w=document.getElementById('lvup');if(!w)return;const s=W.steps[W.i];
+ let h='<div class="lvw">';
+ if(W.mode!=='prep')h+='<div class="lvh'+(W.i?' sm':'')+'">'+(C.noPortrait||W.i?'':'<div class="lvp" aria-hidden="true"></div>')+'<small>'+esc(C.name)+'</small><b class="lvb'+(first?' an':'')+'" aria-hidden="true">'+W.L+'</b><h2>Livello '+W.L+'</h2></div>';
+ W.an=!!first;
+ if(W.steps.length>1)h+='<div class="lwst" aria-hidden="true">'+W.steps.map((x,i)=>'<i class="'+(i<W.i?'d':i===W.i?'c':'')+'"></i>').join('')+'</div>';
+ h+=wBody(s);
+ const ok=wValid(s);
+ h+='<div class="lvk">'+(W.i>0?'<button class="btn ghost" data-a="lw" data-v="back">Indietro</button>':'<button class="btn ghost" data-a="lw" data-v="later">'+(W.mode==='up'?'Più tardi':'Chiudi')+'</button>')
+  +(s==='fine'?'<button class="btn acc" data-a="lw" data-v="ok">'+(W.mode==='up'?'Sali al livello '+W.L:'Conferma le scelte')+'</button>':s==='prep'&&W.mode==='prep'?'<button class="btn acc" data-a="lw" data-v="okprep"'+(ok?'':' disabled')+'>Prepara</button>':'<button class="btn acc" data-a="lw" data-v="next"'+(ok?'':' disabled')+'>'+(ok?'Avanti':wMissing(s))+'</button>')+'</div></div>';
+ const y=first?0:w.scrollTop;w.innerHTML=h;w.scrollTop=y;
+ const q=w.querySelector('[data-lwq]');if(q&&W.focusQ){q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(e){}}}
+function wBody(s){
+ if(s==='ruolo'){const p=C.path.find(x=>x.lv===W.L),pts=(B.pts&&B.pts[W.L])||[];
+  let h='<div class="lvs"><h3>Che ruolo vuoi avere nel gruppo?</h3><p class="lwi">Scegline uno o due: le opzioni adatte saranno in cima, con il motivo.</p><div class="lwrl">'
+   +(typeof ROLES!=='undefined'?ROLES:[]).map(r=>'<button class="'+(W.role.indexOf(r[0])>=0?'on':'')+'" data-a="lw" data-v="role:'+r[0]+'"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+'</small></button>').join('')+'</div></div>';
+  h+='<div class="lvs"><h3>A questo livello</h3>'+(pts.length?'<p class="lwi">Sceglierai: '+pts.map(x=>({asi:'punteggi o un talento',cant:'un trucchetto',spell:'un incantesimo nuovo',inv:'una supplica'}[x.k])).join(', ')+(B.prep?', e gli incantesimi preparati':'')+'.</p>':'<p class="lwi">Nessuna scelta da fare: '+(B.prep?'puoi rivedere gli incantesimi preparati, poi vedi':'vedi')+' cosa cambia.</p>')
+   +(p?'<details class="lwp"><summary>Il percorso previsto per '+esc(C.name.split(' ')[0])+'</summary><p>'+p.d.split('\n').map(esc).join('<br>')+'</p></details>':'')+'</div>';
+  return h}
+ if(s==='fine'){const P=snapAt(S.L),Q=wQ(B.prep?W.prep:null),sec=lvDiff(P,Q);
+  return '<div class="lvs"><h3>Cosa cambia</h3><p class="lwi">Controlla, poi conferma. Le scelte si possono rivedere dai Privilegi.</p></div>'+sec.map((x,i)=>'<div class="lvs'+(W.an?' an':'')+'" style="--i:'+i+'"><h3>'+x[0]+'</h3>'+x[1]+'</div>').join('')}
+ if(s==='prep')return wPrep();
+ const pt=wPt();if(!pt)return '';
+ if(pt.k==='asi')return wAsi();
+ if(pt.k==='cant'||pt.k==='spell')return wSpell(pt);
+ if(pt.k==='inv')return wInv(pt);
+ return ''}
+function wBefore(){return snapAt(Math.max(3,W.L-1))}
+function wAsi(){const A=wBefore(),c=W.c;let h='<div class="lvs"><h3>Punteggi o talento</h3><div class="lwtab"><button class="'+(W.tab==='asi'?'on':'')+'" data-a="lw" data-v="tab:asi">Aumenta i punteggi</button><button class="'+(W.tab==='feat'?'on':'')+'" data-a="lw" data-v="tab:feat">Scegli un talento</button></div>';
+ if(W.tab==='asi'){const a=c.asi||{},used=Object.values(a).reduce((t,x)=>t+x,0);
+  h+='<p class="lwi">Due punti: +2 a una caratteristica o +1 a due. Massimo 20. Ti restano <b>'+(2-used)+'</b>.</p><div class="lwab">'+AB.map(x=>{const k=x[0],v=A.a[k],n=v+(a[k]||0),t=tipOf(k);
+   return '<div class="lwar'+(a[k]?' on':'')+'"><span class="nm">'+x[1]+(t?'<em class="tip">'+esc(t)+'</em>':'')+'</span><span class="vv">'+v+(a[k]?' → <b>'+n+'</b>':'')+' <small>('+sg(mod(n))+')</small></span><button class="btn sm" data-a="lw" data-v="asi:'+k+':-1"'+(a[k]?'':' disabled')+' aria-label="Togli un punto a '+x[1]+'">−</button><button class="btn sm" data-a="lw" data-v="asi:'+k+':1"'+(used<2&&n<20&&(a[k]||0)<2?'':' disabled')+' aria-label="Aggiungi un punto a '+x[1]+'">+</button></div>'}).join('')+'</div></div>';
+  return h}
+ h+='</div>'+filterBar();
+ const taken=(C.feats3||[]).concat(D.CH.filter(([l])=>l!==W.L).map(([l,x])=>x.feat).filter(Boolean));
+ const list=(typeof FEATS!=='undefined'?FEATS:[]).map(f=>({f,why:featReq(f,A.a),sc:score(f.r,f.id,'feat')})).filter(x=>!(x.why&&/^solo per/.test(x.why))&&taken.indexOf(x.f.id)<0)
+  .filter(x=>pass({n:x.f.n,d:x.f.d,on:c.feat===x.f.id},x.f.r,x.f.id,'feat')).sort((a,b)=>(b.f.id===c.feat)-(a.f.id===c.feat)||(!!a.why-!!b.why)||b.sc-a.sc||a.f.n.localeCompare(b.f.n));
+ h+='<div class="lwl">'+(list.length?list.map(x=>{const f=x.f,on=c.feat===f.id;let sub=(SRC[f.src]||f.src)+(f.ab?' · '+f.ab.map(k=>ABN[k]).join(' o ')+' +1':'');
+  let o=optCard({n:f.n,sub:sub,desc:esc(f.d)+(x.why?'<span class="req">Requisito: '+esc(x.why)+'</span>':''),roles:f.r,on:on,dis:!!x.why,why:tipOf(f.id),act:'feat:'+f.id,badge:badges(f.id,'feat',f.src)});
+  if(on)o+=wFeatPick(f,A);return o}).join(''):'<p class="lwi">Nessun talento con questi filtri.</p>')+'</div>';
+ return h}
+function wFeatPick(f,A){const c=W.c,pk=c.pick||{};let h='<div class="lwsub">';
+ if(f.ab&&f.ab.length>1)h+='<p>Quale caratteristica aumenta di 1?</p><div class="lwch">'+f.ab.map(k=>'<button class="'+(c.ab===k?'on':'')+'" data-a="lw" data-v="fab:'+k+'"'+(A.a[k]>=20?' disabled':'')+'>'+ABN[k]+' '+A.a[k]+'</button>').join('')+'</div>';
+ const p=f.pick||{};
+ if(p.opt)h+='<p>Scegli:</p><div class="lwch">'+p.opt.map(x=>'<button class="'+(pk.opt===x?'on':'')+'" data-a="lw" data-v="fopt:'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>';
+ if(p.sk){const have=A.skills;h+='<p>Competenza in '+(p.sk>1?p.sk+' abilità':'un’abilità')+' ('+((pk.sk||[]).length)+' di '+p.sk+'):</p><div class="lwch">'+SK.filter(x=>have.indexOf(x[0])<0).map(x=>'<button class="'+((pk.sk||[]).indexOf(x[0])>=0?'on':'')+'" data-a="lw" data-v="fsk:'+esc(x[0])+'">'+esc(x[0])+'</button>').join('')+'</div>'}
+ if(p.exp){const have=A.skills.concat(pk.sk||[]).filter(x=>A.exp.indexOf(x)<0);h+='<p>Maestria (bonus di competenza doppio) in un’abilità che conosci:</p><div class="lwch">'+have.map(x=>'<button class="'+((pk.exp||[]).indexOf(x)>=0?'on':'')+'" data-a="lw" data-v="fexp:'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'}
+ if(p.txt)h+='<p>'+esc(p.txt)+':</p><input class="lwtx" data-lwt value="'+esc(pk.txt||'')+'" placeholder="Scrivilo qui: la scheda lo ricorda nei Privilegi">';
+ return h+'</div>'}
+function spellOpts(pt,lvOk){const ls=pt.list||'',extra=pt.extra||[];return Object.values(LIBSP).filter(x=>(x.lists.split('').some(l=>ls.indexOf(l)>=0)||extra.indexOf(x.n)>=0)&&lvOk(x.lv))
+ .concat(C.spells.filter(x=>extra.indexOf(x.n)>=0&&lvOk(x.lv)&&!LIBSP[x.n]).map(x=>Object.assign({role:[],src:''},x)))}
+function wSpell(pt){const A=wBefore(),c=W.c,key=pt.k==='cant'?'cant':'sp',sel=c[key]||[],n=pt.n||1,mx=pt.k==='cant'?0:maxSlot(W.L);
+ const lvOk=pt.k==='cant'?l=>l===0:l=>l>=1&&l<=mx,known=A.known;
+ let h='<div class="lvs"><h3>'+(pt.k==='cant'?'Un trucchetto nuovo':'Un incantesimo nuovo')+'</h3><p class="lwi">'+(pt.k==='cant'?'Dalla lista del '+LISTS[pt.list]+'. Si lancia a volontà.':'Dalla lista del '+LISTS[pt.list]+(pt.extra?' e del tuo patrono':'')+', fino al '+mx+'° livello.')+' Scelti: <b>'+sel.length+' di '+n+'</b>.</p></div>'+filterBar();
+ const opts=spellOpts(pt,lvOk).filter(x=>known.indexOf(x.n)<0||sel.indexOf(x.n)>=0).filter(x=>!(c.swap&&c.swap.in===x.n));
+ const list=opts.filter(x=>pass({n:x.n,d:typeof x.d==='function'?'':x.d,on:sel.indexOf(x.n)>=0},x.role,x.n,key)).sort((a,b)=>(sel.indexOf(b.n)>=0)-(sel.indexOf(a.n)>=0)||score(b.role,b.n,key)-score(a.role,a.n,key)||a.lv-b.lv||a.n.localeCompare(b.n));
+ h+='<div class="lwl">'+list.map(x=>optCard({n:x.n,sub:(x.lv?x.lv+'° livello':'trucchetto')+' · '+x.time+' · '+x.range+(x.conc?' · concentrazione':'')+(x.rit?' · rituale':''),desc:esc(fn(x.d,D)),roles:x.role,on:sel.indexOf(x.n)>=0,why:tipOf(x.n),act:key+':'+x.n,badge:badges(x.n,key,x.src)})).join('')+'</div>';
+ if(pt.swap){const sw=c.swap||{},can=known.map(lookSp).filter(x=>x&&x.lv>=1&&!x.g&&!x.rit&&(!x.tag||x.tag==='Altrove'));
+  h+='<div class="lvs"><h3>Sostituire un incantesimo che conosci</h3><p class="lwi">Facoltativo: a ogni livello puoi cambiarne uno con un altro della lista.</p><div class="lwch">'+can.map(x=>'<button class="'+(sw.out===x.n?'on':'')+'" data-a="lw" data-v="swo:'+esc(x.n)+'">'+esc(x.n)+'</button>').join('')+'</div>';
+  if(sw.out){const ins=spellOpts(pt,l=>l>=1&&l<=mx).filter(x=>known.indexOf(x.n)<0&&sel.indexOf(x.n)<0).sort((a,b)=>score(b.role,b.n,'sp')-score(a.role,a.n,'sp')||a.lv-b.lv);
+   h+='<p class="lwi">Al posto di '+esc(sw.out)+':</p><div class="lwch">'+ins.map(x=>'<button class="'+(sw.in===x.n?'on':'')+'" data-a="lw" data-v="swi:'+esc(x.n)+'">'+esc(x.n)+' <small>'+x.lv+'°</small></button>').join('')+'</div>'}
+  h+='</div>'}
+ return h}
+function invReq(f,A){if(f.lv&&W.L<f.lv)return 'dal '+f.lv+'° livello';if(f.p&&f.p!==C.pactBoon)return 'serve il Patto del '+f.p;if(f.req==='Deflagrazione Occulta'&&A.known.indexOf('Deflagrazione Occulta')<0)return 'serve Deflagrazione Occulta';if(f.req&&/Sortilegio/.test(f.req)&&A.known.indexOf('Sortilegio')<0)return 'serve Sortilegio';return ''}
+function wInv(pt){const A=wBefore(),c=W.c,sel=c.inv||[],n=pt.n||1,have=A.inv;
+ let h='<div class="lvs"><h3>Una supplica nuova</h3><p class="lwi">Scelte: <b>'+sel.length+' di '+n+'</b>.</p></div>'+filterBar();
+ const list=(typeof INVS!=='undefined'?INVS:[]).filter(f=>have.indexOf(f.id)<0||sel.indexOf(f.id)>=0).map(f=>({f,why:invReq(f,A)})).filter(x=>!/^serve il Patto/.test(x.why))
+  .filter(x=>pass({n:x.f.n,d:x.f.d,on:sel.indexOf(x.f.id)>=0},x.f.r,x.f.id,'inv')).sort((a,b)=>(sel.indexOf(b.f.id)>=0)-(sel.indexOf(a.f.id)>=0)||(!!a.why-!!b.why)||score(b.f.r,b.f.id,'inv')-score(a.f.r,a.f.id,'inv')||a.f.n.localeCompare(b.f.n));
+ h+='<div class="lwl">'+list.map(x=>optCard({n:x.f.n,sub:(SRC[x.f.src]||x.f.src)+(x.f.lv?' · dal '+x.f.lv+'° livello':''),desc:esc(x.f.d)+(x.why?'<span class="req">Requisito: '+esc(x.why)+'</span>':''),roles:x.f.r,on:sel.indexOf(x.f.id)>=0,dis:!!x.why,why:tipOf(x.f.id),act:'inv:'+x.f.id,badge:badges(x.f.id,'inv',x.f.src)})).join('')+'</div>';
+ if(pt.swap){const sw=c.invSwap||{};h+='<div class="lvs"><h3>Sostituire una supplica</h3><p class="lwi">Facoltativo: puoi cambiarne una che conosci.</p><div class="lwch">'+have.map(id=>'<button class="'+(sw.out===id?'on':'')+'" data-a="lw" data-v="iso:'+id+'">'+esc((INV[id]||{}).n||id)+'</button>').join('')+'</div>';
+  if(sw.out)h+='<div class="lwch">'+(typeof INVS!=='undefined'?INVS:[]).filter(f=>have.indexOf(f.id)<0&&sel.indexOf(f.id)<0&&!invReq(f,A)).map(f=>'<button class="'+(sw.in===f.id?'on':'')+'" data-a="lw" data-v="isi:'+f.id+'">'+esc(f.n)+'</button>').join('')+'</div>';
+  h+='</div>'}
+ return h}
+function wPrep(){const L=W.mode==='up'?W.L:S.L,Q=wQ(),N=Q.prepN,mx=Q.maxSl;if(!W.prep)W.prep=(S.prep&&S.prep.length?prepNow(S.L):prepDefault(L)).slice();
+ const always=C.spells.filter(x=>x.lv>=1&&x.tag&&!x.prep&&(x.from||1)<=L&&(x.to||20)>=L).map(x=>x.n);
+ const sel=W.prep.filter(n=>{const x=lookSp(n);return x&&x.lv<=mx});W.prep=sel;
+ let h='<div class="lvs"><h3>Incantesimi preparati</h3><p class="lwi">Ne prepari <b>'+N+'</b> dalla lista del '+LISTS[B.prep.list]+', fino al '+mx+'° livello. Di regola li cambi dopo un riposo lungo. Scelti: <b>'+sel.length+' di '+N+'</b>.</p>'
+  +(always.length?'<p class="lwi">Sempre preparati, in più: '+always.map(esc).join(', ')+'.</p>':'')+'</div>'+filterBar();
+ const opts=Object.values(LIBSP).filter(x=>x.lists.indexOf(B.prep.list)>=0&&x.lv>=1&&x.lv<=mx&&always.indexOf(x.n)<0).concat(C.spells.filter(x=>x.prep&&!LIBSP[x.n]&&x.lv<=mx).map(x=>Object.assign({role:[],src:''},x)));
+ const list=opts.filter(x=>pass({n:x.n,d:typeof x.d==='function'?'':x.d,on:sel.indexOf(x.n)>=0},x.role,x.n,'prep')).sort((a,b)=>(sel.indexOf(b.n)>=0)-(sel.indexOf(a.n)>=0)||a.lv-b.lv||score(b.role,b.n,'prep')-score(a.role,a.n,'prep')||a.n.localeCompare(b.n));
+ return h+'<div class="lwl">'+list.map(x=>{const sp=lookSp(x.n)||x;return optCard({n:x.n,sub:x.lv+'° livello · '+sp.time+' · '+sp.range+(sp.conc?' · concentrazione':''),desc:esc(fn(sp.d,D)),roles:x.role||[],on:sel.indexOf(x.n)>=0,dis:sel.indexOf(x.n)<0&&sel.length>=N,why:tipOf(x.n),act:'prep:'+x.n,badge:(prepDefault(L).indexOf(x.n)>=0?'<u class="pv">previsto</u>':'')+(tipOf(x.n)?'<u class="cs">consigliato</u>':'')})}).join('')+'</div>'}
+function wValid(s){if(s==='ruolo')return W.role.length>0;if(s==='fine')return true;
+ if(s==='prep'){const Q=wQ();return (W.prep||[]).length<=Q.prepN&&(W.prep||[]).length>0}
+ const pt=wPt();if(!pt)return true;const c=W.c;
+ if(pt.k==='asi'){if(W.tab==='asi')return Object.values(c.asi||{}).reduce((t,x)=>t+x,0)===2;const f=FEAT[c.feat];if(!f)return false;const p=f.pick||{},pk=c.pick||{};
+  if(f.ab&&f.ab.length>1&&!c.ab)return false;if(p.opt&&!pk.opt)return false;if(p.sk&&(pk.sk||[]).length!==p.sk)return false;if(p.exp&&(pk.exp||[]).length!==1)return false;return true}
+ if(pt.k==='cant')return (c.cant||[]).length===(pt.n||1);if(pt.k==='spell')return (c.sp||[]).length===(pt.n||1)&&(!c.swap||!c.swap.out||!!c.swap.in);
+ if(pt.k==='inv')return (c.inv||[]).length===(pt.n||1)&&(!c.invSwap||!c.invSwap.out||!!c.invSwap.in);return true}
+function wMissing(s){if(s==='ruolo')return 'Scegli un ruolo';if(s==='prep')return 'Troppi incantesimi';const pt=wPt();if(!pt)return 'Avanti';
+ if(pt.k==='asi')return W.tab==='asi'?'Distribuisci i 2 punti':'Completa il talento';return 'Scegli prima'}
+ACT.lw=v=>{if(!W)return;const [k,...r]=String(v).split(':'),a=r.join(':'),c=W.c;W.focusQ=false;
+ const tog=(arr,x,n)=>{const i=arr.indexOf(x);if(i>=0)arr.splice(i,1);else{if(n===1)arr.length=0;if(arr.length<n)arr.push(x)}return arr};
+ if(k==='later'){lvClose();if(W.mode==='up')emit('lvlater',{});W=null;return}
+ if(k==='back'){W.i=Math.max(0,W.i-1);W.q='';wDraw(true);return}
+ if(k==='next'){if(!wValid(W.steps[W.i]))return;W.i=Math.min(W.steps.length-1,W.i+1);W.q='';W.f='rec';wDraw(true);return}
+ if(k==='ok'){const L=W.L;commit();S.ch=Object.assign({},S.ch||{});S.ch[L]=clone(W.c);if(W.tab==='asi'){delete S.ch[L].feat;delete S.ch[L].ab;delete S.ch[L].pick}else delete S.ch[L].asi;S.role=W.role.slice();if(B.prep&&W.prep)S.prep=sameSet(W.prep,prepDefault(W.mode==='up'?L:S.L))&&!(S.prep&&S.prep.length)?null:W.prep.slice();
+  lvClose();const up=W.mode==='up'&&L>S.L;W=null;if(up){setLevel(L,true);try{document.body.classList.add('lvflash');setTimeout(()=>document.body.classList.remove('lvflash'),1300)}catch(e){}}else{soft();say({rows:[{big:'✓',cls:'acc',l:'Scelte aggiornate',s:'la scheda è ricalcolata'}],btns:[{t:'Annulla',a:'undo'}]})}return}
+ if(k==='okprep'){commit();const n=W.prep.length;S.prep=sameSet(W.prep,prepDefault(S.L))?null:W.prep.slice();lvClose();W=null;soft();say({rows:[{big:'✓',cls:'acc',l:'Incantesimi preparati',s:n+' pronti'}],btns:[{t:'Annulla',a:'undo'}]});return}
+ if(k==='role'){tog(W.role,a,2);if(W.role.length>2)W.role.shift()}
+ else if(k==='f')W.f=a;
+ else if(k==='tab'){W.tab=a}
+ else if(k==='asi'){const [ab,d]=a.split(':');c.asi=c.asi||{};c.asi[ab]=Math.max(0,(c.asi[ab]||0)+(+d));if(!c.asi[ab])delete c.asi[ab]}
+ else if(k==='feat'){if(c.feat===a){delete c.feat;delete c.ab;delete c.pick}else{c.feat=a;delete c.ab;c.pick={};const f=FEAT[a];if(f&&f.ab&&f.ab.length>1){const t=f.ab.find(x=>tipOf(x));if(t)c.ab=t}}}
+ else if(k==='fab')c.ab=a;
+ else if(k==='fopt'){c.pick=c.pick||{};c.pick.opt=a}
+ else if(k==='fsk'){c.pick=c.pick||{};c.pick.sk=tog(c.pick.sk||[],a,((FEAT[c.feat]||{}).pick||{}).sk||1)}
+ else if(k==='fexp'){c.pick=c.pick||{};c.pick.exp=tog(c.pick.exp||[],a,1)}
+ else if(k==='cant'||k==='sp'){const pt=wPt();c[k]=tog(c[k]||[],a,(pt&&pt.n)||1)}
+ else if(k==='swo'){c.swap=c.swap&&c.swap.out===a?null:{out:a,in:null}}
+ else if(k==='swi'){if(c.swap)c.swap.in=c.swap.in===a?null:a}
+ else if(k==='inv'){const pt=wPt();c.inv=tog(c.inv||[],a,(pt&&pt.n)||1)}
+ else if(k==='iso'){c.invSwap=c.invSwap&&c.invSwap.out===a?null:{out:a,in:null}}
+ else if(k==='isi'){if(c.invSwap)c.invSwap.in=c.invSwap.in===a?null:a}
+ else if(k==='prep'){const Q=wQ();W.prep=W.prep||[];const i=W.prep.indexOf(a);if(i>=0)W.prep.splice(i,1);else if(W.prep.length<Q.prepN)W.prep.push(a)}
+ wDraw()};
+document.addEventListener('input',e=>{if(!W)return;const t=e.target;if(t.hasAttribute&&t.hasAttribute('data-lwq')){W.q=t.value;W.focusQ=true;wDraw()}
+ else if(t.hasAttribute&&t.hasAttribute('data-lwt')){W.c.pick=W.c.pick||{};W.c.pick.txt=t.value}});
+function levelUp(L){if(LVS.indexOf(L)<0||L<=S.L)return;wOpen(L,'up')}
 const lvClose=()=>{const o=document.getElementById('lvup');if(!o)return;o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.remove(),still?0:380)};
-ACT.lvok=v=>{const L=+v;lvClose();if(LVS.indexOf(L)<0||L<=S.L)return;setLevel(L,true);try{const b=document.body;b.classList.add('lvflash');setTimeout(()=>b.classList.remove('lvflash'),1300)}catch(e){}};
-ACT.lvno=()=>{lvClose();emit('lvlater',{})};
+ACT.lvredo=v=>{const L=+v;if(L<4||L>S.L)return;wOpen(L,'edit')};
+ACT.prepOpen=()=>{if(B.prep)wOpen(S.L,'prep')};
+
 ACT.reset=()=>{if(!arm('reset'))return;commit();const k={L:S.L,tab:S.tab,notes:S.notes,purse:S.purse};S=Object.assign(DEF(),k);soft();say({rows:[{big:'↺',l:'Scheda azzerata',s:'note e borsa restano'}],btns:[{t:'Annulla',a:'undo'}]})};
 ACT.fear=()=>{S.fear=!S.fear;soft();emit('fear',{on:S.fear})};
 ACT.view=v=>{if(v==='1'&&C.noPortrait)return;const w=$('#view'),o=v==='1'||v==='2';w.classList.toggle('on',o);w.classList.toggle('sc',v==='2');if(o){w.querySelector('.cap').textContent=C.name;emit('view',{})}};
@@ -1258,8 +1772,8 @@ function head(){
  const mh=T.motto?T.motto(S,D):'';if(mh!==head.m){$('#motto').innerHTML=mh;head.m=mh}
  $('#v-hp b').innerHTML=S.hp+(S.thp?'<i>+'+S.thp+'</i>':'')+'<small>/'+D.hpMax+'</small>';
  $('#v-ac b').textContent=D.ac;$('#v-ac').classList.toggle('up',D.acUp);
- $('#v-ini b').textContent=sg(D.m.des);
- $('#v-spd b').textContent=fmtM(D.speed);$('#v-spd').classList.toggle('low',D.speed<C.speed);
+ $('#v-ini b').textContent=sg(D.ini);
+ $('#v-spd b').textContent=fmtM(D.speed);$('#v-spd').classList.toggle('low',D.speed<D.spB);
  if(C.cast){$('#v-dc b').textContent=D.dc}else{$('#v-dc b').textContent=D.pp;$('#v-dc span').textContent='Perc.';$('#v-dc').dataset.v='pp'}
  document.body.setAttribute('data-hp',S.hp<=0?'down':S.hp<=D.hpMax/4?'low':'');
  document.body.classList.toggle('fear',!!S.fear);
@@ -1282,11 +1796,11 @@ function status(){
 function rScheda(){
  let h='';
  h+=card('Caratteristiche','<div class="abil">'+AB.map(x=>'<button class="ab" data-a="test" data-k="check" data-ab="'+x[0]+'" data-b="'+D.m[x[0]]+'" data-l="Prova di '+x[1]+'"><span>'+x[0]+'</span><b>'+sg(D.m[x[0]])+'</b><i>'+D.a[x[0]]+'</i></button>').join('')+'</div>');
- h+=card('Tiri salvezza','<div class="two">'+AB.map(x=>{const p=C.saves.indexOf(x[0])>=0,b=D.m[x[0]]+(p?D.pb:0);return '<button class="row" data-a="test" data-k="save" data-ab="'+x[0]+'" data-b="'+b+'" data-l="Tiro salvezza su '+x[1]+'"><i class="pip'+(p?' p':'')+'"></i><span class="nm">'+x[1]+'</span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>'+(C.saveNote?'<p class="note">'+C.saveNote+'</p>':''));
- h+=card('Abilità','<div class="rows">'+SK.map(x=>{const n=x[0],k=x[1],p=C.skills.indexOf(n)>=0,b=D.m[k]+(p?D.pb:0),dz=C.skillDis&&C.skillDis[n];return '<button class="row" data-a="test" data-k="check" data-ab="'+k+'" data-sk="'+n+'" data-b="'+b+'" data-l="'+n+'"><i class="pip'+(p?' p':'')+'"></i><span class="nm">'+n+'<small>'+k.toUpperCase()+(dz?' · svantaggio':'')+(C.skillNote&&C.skillNote[n]?' · '+C.skillNote[n]:'')+'</small></span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>');
- const c=ctx('check');let pp=10+D.m.sag+(C.skills.indexOf('Percezione')>=0?D.pb:0);const ppd=c.dis.length&&!c.adv.length;if(ppd)pp-=5;
- h+=card('Sensi e competenze','<div class="kv"><div><b>Percezione passiva</b>'+pp+(ppd?' (svantaggio)':'')+(C.senses?' · '+C.senses:'')+'</div><div><b>Velocità</b>'+fmtM(C.speed)+'</div><div><b>Linguaggi</b>'+C.langs+'</div><div><b>Armature e armi</b>'+C.profs+'</div><div><b>Strumenti</b>'+fn(C.tools,D.L)+'</div></div>');
- h+=card('Equipaggiamento','<div class="prose"><p>'+fn(C.gear,D.L)+'</p></div><div class="purse">'+COINS.map((x,i)=>'<label class="coin"><span>'+x[0]+'</span><input type="number" inputmode="numeric" min="0" data-coin="'+i+'" value="'+(S.purse[i]||0)+'" aria-label="Monete di '+x[0]+'"><small>'+x[1]+'</small></label>').join('')+'</div>');
+ h+=card('Tiri salvezza','<div class="two">'+AB.map(x=>{const p=D.saves.indexOf(x[0])>=0,b=D.m[x[0]]+(p?D.pb:0);return '<button class="row" data-a="test" data-k="save" data-ab="'+x[0]+'" data-b="'+b+'" data-l="Tiro salvezza su '+x[1]+'"><i class="pip'+(p?' p':'')+'"></i><span class="nm">'+x[1]+'</span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>'+(C.saveNote?'<p class="note">'+C.saveNote+'</p>':''));
+ h+=card('Abilità','<div class="rows">'+SK.map(x=>{const n=x[0],k=x[1],p=D.skills.indexOf(n)>=0,e=p&&D.exp.indexOf(n)>=0,b=D.m[k]+(p?D.pb*(e?2:1):0),dz=C.skillDis&&C.skillDis[n];return '<button class="row" data-a="test" data-k="check" data-ab="'+k+'" data-sk="'+n+'" data-b="'+b+'" data-l="'+n+'"><i class="pip'+(p?' p':'')+(e?' e':'')+'"></i><span class="nm">'+n+'<small>'+k.toUpperCase()+(dz?' · svantaggio':'')+(C.skillNote&&C.skillNote[n]?' · '+C.skillNote[n]:'')+'</small></span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>');
+ const c=ctx('check');let pp=D.pp;const ppd=c.dis.length&&!c.adv.length;if(ppd)pp-=5;
+ h+=card('Sensi e competenze','<div class="kv"><div><b>Percezione passiva</b>'+pp+(ppd?' (svantaggio)':'')+(C.senses?' · '+C.senses:'')+'</div><div><b>Velocità</b>'+fmtM(D.spB)+'</div><div><b>Linguaggi</b>'+C.langs+'</div><div><b>Armature e armi</b>'+C.profs+'</div><div><b>Strumenti</b>'+fn(C.tools,D.L,D)+'</div></div>');
+ h+=card('Equipaggiamento','<div class="prose"><p>'+fn(C.gear,D.L,D)+'</p></div><div class="purse">'+COINS.map((x,i)=>'<label class="coin"><span>'+x[0]+'</span><input type="number" inputmode="numeric" min="0" data-coin="'+i+'" value="'+(S.purse[i]||0)+'" aria-label="Monete di '+x[0]+'"><small>'+x[1]+'</small></label>').join('')+'</div>');
  $('#s-scheda').innerHTML=h;
 }
 function dAvg(e,gwf){let dice=0,mod=0;(String(e).replace(/−/g,'-').replace(/\s/g,'').match(/[+-]?[^+-]+/g)||[]).forEach(p=>{const neg=p[0]==='-',q=p.replace(/^[+-]/,''),mm=q.match(/^(\d*)d(\d+)$/i);if(mm){const n=+mm[1]||1,f=+mm[2];const per=gwf?(2/f)*(f+1)/2+((f-2)/f)*(f+3)/2:(f+1)/2;dice+=(neg?-1:1)*n*per}else mod+=(neg?-1:1)*(+q||0)});return {dice:dice,mod:mod}}
@@ -1333,7 +1847,7 @@ function rScontro(){
  if(down)h+=deathCard(1);
  const pct=Math.max(0,Math.min(100,100*S.hp/D.hpMax)),tp=S.thp?Math.min(100,100*S.thp/D.hpMax):0;
  h+=card('Punti ferita','<div class="hpbig"><b>'+S.hp+'</b><span>/ '+D.hpMax+'</span>'+(S.thp?'<em>+'+S.thp+' temporanei</em>':'')+'</div><div class="bar"><i style="width:'+pct+'%"></i>'+(tp?'<u style="width:'+tp+'%"></u>':'')+'</div><div class="hpctl"><button class="btn dmg" data-a="hp" data-v="dmg">Danno</button><input id="hp-n" type="number" inputmode="numeric" min="0" value="'+hpN+'" aria-label="Quantità"><button class="btn heal" data-a="hp" data-v="heal">Cura</button><button class="btn acc" data-a="hp" data-v="thp">Temp</button></div>');
- const ids=C.fxShow(D.L).filter(id=>FX[id]);
+ const ids=C.fxShow(D.L,D).filter(id=>FX[id]);
  const chips=ids.map(id=>{const f=S.fx[id];const r=f&&S.round&&f.r!=null&&f.r<=100?'<i>'+f.r+'</i>':'';return '<button class="chip'+(f?' on':'')+(f&&f.own&&f.conc?' own':'')+'" data-a="fx" data-v="'+id+'">'+FX[id].n+r+'</button>'}).join('');
  const concL=S.conc?'<div class="conc"><span>Concentrazione<b>'+S.conc+(S.round&&S.concR!=null&&S.concR<=100?' · '+S.concR+' round':'')+'</b></span><button class="btn sm" data-a="conc" data-v="">Interrompi</button></div>':'';
  const ctl=S.round&&S.table?'<p class="note" style="margin-top:0">I round li segna il master: gli effetti scalano da soli all’inizio di ogni tuo turno.</p>':S.round?'<div class="duo"><button class="btn acc" data-a="round" data-v="next">Nuovo turno</button><button class="btn" data-a="round" data-v="end">Fine scontro</button></div>':'<button class="btn acc wide" data-a="round" data-v="start">Inizia lo scontro · iniziativa '+sg(D.m.des)+'</button>';
@@ -1341,7 +1855,7 @@ function rScontro(){
  if(C.calc)h+=calcCard();
  h+=card('Attacchi',D.atk.map(atkRow).join(''));
  h+=card('Risorse',D.res.map(resRow).join('')+(()=>{const left=D.L-Math.min(S.hd,D.L);return '<div class="trk"><div class="nm">Dadi Vita<small>d'+C.hd+' '+sg(D.m.cos)+'</small></div><button class="die" data-a="hd"'+(left?'':' disabled')+'><small>spendi</small>d'+C.hd+'</button>'+pips('hd','',D.L,left,{sq:1,lab:'Dado Vita'})+'</div>'})()+'<div class="trk"><div class="nm">Ispirazione</div>'+pips('insp','',1,S.insp?1:0,{sq:1,lab:'Ispirazione'})+'</div>');
- if(C.turn)h+=card('Nel turno','<div class="turnl">'+C.turn(D.L).map(x=>'<div><b>'+x[0]+'</b>'+x[1].map(lk).join(' · ')+'</div>').join('')+'</div>');
+ if(C.turn)h+=card('Nel turno','<div class="turnl">'+C.turn(D.L,D).map(x=>[x[0],x[1].filter(n=>!(lookSp(n)&&!spell(n)))]).filter(x=>x[1].length).map(x=>'<div><b>'+x[0]+'</b>'+x[1].map(lk).join(' · ')+'</div>').join('')+'</div>');
  const ac=CONDS.filter(c=>S.cond[c[0]]);const nC=ac.length+(S.exh?1:0);
  const lines=ac.map(c=>'<p><b>'+c[0]+'.</b> '+c[1]+(c[0]==='Spaventato'&&on('hero')?' Eroismo ti rende immune.':'')+'</p>').join('')+(S.exh?'<p><b>Indebolimento '+S.exh+'.</b> '+EXH.slice(1,S.exh+1).join(' ')+'</p>':'');
  h+=card('Condizioni','<div class="chips">'+CONDS.map(c=>'<button class="chip bad'+(S.cond[c[0]]?' on':'')+'" data-a="cond" data-v="'+c[0]+'">'+c[0]+'</button>').join('')+'</div><div class="trk exh"><div class="nm">Indebolimento</div><div class="pool"><button class="btn" data-a="exh" data-v="-1" aria-label="Meno">−</button><b>'+S.exh+'<span> / 6</span></b><button class="btn" data-a="exh" data-v="1" aria-label="Più">+</button></div></div>'+'<div class="trk exh"><div class="nm">Punti Stress</div><div class="pool"><button class="btn" data-a="stress" data-v="-1" aria-label="Meno stress"'+(S.stress?'':' disabled')+'>−</button><b>'+S.stress+'</b><button class="btn" data-a="stress" data-v="1" aria-label="Più stress">+</button></div></div>'+(lines?'<div class="cfx">'+lines+'</div>':''),{x:nC?'<span class="cnt">'+nC+'</span>':''});
@@ -1364,6 +1878,7 @@ function spellHtml(sp){
 function rMagia(){
  let h='';
  h+=card(C.castTitle,'<div class="castline"><div class="vital"><b>'+D.dc+'</b><span>CD</span></div><button class="vital" data-a="spatk"><b>'+sg(D.sa)+'</b><span>Attacco</span></button><div class="vital"><b>'+C.cast.toUpperCase()+'</b><span>Caratt.</span></div></div><p class="note">'+C.castNote(D)+'</p>');
+ if(B.prep){const N=B.prep.n(D),pr=prepNow(D.L);h+=card('Incantesimi preparati','<div class="trk"><div class="nm">'+pr.length+' di '+N+'<small>'+esc(pr.join(', '))+'</small></div><button class="btn sm" data-a="prepOpen">Cambia</button></div>'+(pr.length<N?'<p class="note">Puoi prepararne '+(N-pr.length)+' in più.</p>':''))}
  h+=card('Slot e concentrazione',D.slots.map(sl=>'<div class="trk"><div class="nm">'+sl.n+'<small>'+(sl.rest==='short'?'tornano con un riposo breve':'tornano con un riposo lungo')+'</small></div>'+pips('slot',sl.id,sl.max,sl.max-usedSlot(sl),{lab:sl.n})+'</div>').join('')+'<div class="trk"><div class="nm">Concentrazione<small>'+(S.conc?'<b class="cc">'+S.conc+'</b>':'nessuna')+'</small></div>'+(S.conc?'<button class="btn sm" data-a="conc" data-v="">Interrompi</button>':'')+'</div>');
  const G={},NM={'0':'Trucchetti','1':'1° livello','2':'2° livello','3':'3° livello'};
  SPL().forEach(x=>{const g=x.g||String(x.lv);(G[g]=G[g]||[]).push(x)});
@@ -1372,11 +1887,17 @@ function rMagia(){
 }
 function rDoti(){
  let h='';
- h+=card('Livello','<div class="seg">'+[3,4,5].map(l=>'<button class="btn'+(l===D.L?' on':'')+'" data-a="level" data-v="'+l+'">'+l+'</button>').join('')+'</div><div class="kv pair"><div><b>Competenza</b>'+sg(D.pb)+'</div><div><b>Dadi Vita</b>'+D.L+'d'+C.hd+'</div><div><b>PF massimi</b>'+D.base+'</div></div>');
- const f=C.features.filter(x=>(x.from||1)<=D.L&&(x.to||20)>=D.L);
+ const nxt=LVS.filter(l=>l>D.L);
+ h+=card('Livello '+D.L,'<div class="kv pair"><div><b>Competenza</b>'+sg(D.pb)+'</div><div><b>Dadi Vita</b>'+D.L+'d'+C.hd+'</div><div><b>PF massimi</b>'+D.base+'</div></div><p class="note">'+(nxt.length?'Il prossimo livello lo concede il master: quando arriva, la scheda ti guida nelle scelte.':'Sei al livello più alto previsto per questa campagna.')+'</p>');
+ const CH=D.CH.filter(([l])=>((B.pts&&B.pts[l])||[]).length||B.prep);
+ if(CH.length||B.prep)h+=card('Le tue scelte',CH.map(([l,c])=>{const t=[];if(c.asi)t.push(Object.keys(c.asi).map(k=>ABN[k]+' +'+c.asi[k]).join(', '));if(c.feat&&FEAT[c.feat])t.push(FEAT[c.feat].n+(featAb(FEAT[c.feat],c)&&FEAT[c.feat].ab.length>1?' ('+ABN[featAb(FEAT[c.feat],c)]+')':''));
+   (c.cant||[]).concat(c.sp||[]).forEach(n=>t.push(n));(c.inv||[]).forEach(id=>t.push((INV[id]||{}).n||id));if(c.swap&&c.swap.in)t.push(c.swap.in+' al posto di '+c.swap.out);if(c.invSwap&&c.invSwap.in)t.push(((INV[c.invSwap.in]||{}).n||'')+' al posto di '+((INV[c.invSwap.out]||{}).n||''));
+   return '<div class="trk"><div class="nm">'+l+'° livello<small>'+esc(t.join(' · ')||'nessuna scelta')+(S.ch&&S.ch[l]?'':' · il percorso previsto')+'</small></div><button class="btn sm" data-a="lvredo" data-v="'+l+'">Rivedi</button></div>'}).join('')
+  +(S.role&&S.role.length?'<p class="note">Il tuo ruolo nel gruppo: '+S.role.map(r=>ROLEN[r]||r).join(' e ')+'.</p>':''),{id:'chc'});
+ const f=featList();
  f.map(x=>x.cat).filter((c,i,a)=>a.indexOf(c)===i).forEach(c=>{h+=card(c,f.filter(x=>x.cat===c).map(x=>'<div class="feat"><h3>'+x.n+'</h3><div class="src">'+x.src+'</div>'+fn(x.d,D).split('\n').map(p=>'<p>'+p+'</p>').join('')+'</div>').join(''))});
  const nx=C.path.filter(p=>p.lv>D.L);
- if(nx.length)h+=card('Cammino',nx.map(p=>'<div class="feat"><h3>'+p.lv+'° livello</h3>'+p.d.split('\n').map(x=>'<p>'+x+'</p>').join('')+'</div>').join(''));
+ if(nx.length)h+=card('Il percorso previsto',nx.map(p=>'<div class="feat"><h3>'+p.lv+'° livello</h3>'+p.d.split('\n').map(x=>'<p>'+x+'</p>').join('')+'</div>').join('')+'<p class="note">È una proposta: quando sali di livello puoi scegliere altro.</p>');
  h+='<button class="btn wide ghost'+(armed==='reset'?' arm':'')+'" data-a="reset">'+(armed==='reset'?'Conferma: azzera la scheda':'Azzera la scheda')+'</button>';
  $('#s-doti').innerHTML=h;
 }
@@ -1591,10 +2112,10 @@ function syncSum(){derive();const ini=S.log.find(e=>/^Iniziativa/.test(e.l));
   sl:D.slots.map(sl=>({n:sl.n,l:sl.max-usedSlot(sl),m:sl.max})),res:D.res.map(r=>({n:r.n,l:r.max-usedRes(r),m:r.max})),hd:D.L-Math.min(S.hd,D.L),
   last:S.log[0]||null,ini:ini?{v:ini.v,t:ini.t}:null}}
 function specOf(o){let s=null;
- if(o.t==='save'&&ABN[o.ab]){const p=C.saves.indexOf(o.ab)>=0;s={k:'save',ab:o.ab,b:D.m[o.ab]+(p?D.pb:0),l:'Tiro salvezza su '+ABN[o.ab]}}
- else if(o.t==='skill'){const r=SK.find(x=>x[0]===o.sk);if(r){const p=C.skills.indexOf(o.sk)>=0;s={k:'check',ab:r[1],sk:o.sk,b:D.m[r[1]]+(p?D.pb:0),l:o.sk}}}
+ if(o.t==='save'&&ABN[o.ab]){const p=D.saves.indexOf(o.ab)>=0;s={k:'save',ab:o.ab,b:D.m[o.ab]+(p?D.pb:0),l:'Tiro salvezza su '+ABN[o.ab]}}
+ else if(o.t==='skill'){const r=SK.find(x=>x[0]===o.sk);if(r){const p=D.skills.indexOf(o.sk)>=0,e=p&&D.exp.indexOf(o.sk)>=0;s={k:'check',ab:r[1],sk:o.sk,b:D.m[r[1]]+(p?D.pb*(e?2:1):0),l:o.sk}}}
  else if(o.t==='check'&&ABN[o.ab])s={k:'check',ab:o.ab,b:D.m[o.ab],l:'Prova di '+ABN[o.ab]};
- else if(o.t==='init')s={k:'init',ab:'des',b:D.m.des,l:'Iniziativa'};
+ else if(o.t==='init')s={k:'init',ab:'des',b:D.ini,l:'Iniziativa'};
  return s}
 function askRoll(o){derive();const s=specOf(o);if(s)test(s);return !!s}
 // i dadi veri: il giocatore tira sul tavolo e tocca il numero uscito sul d20; il resto lo somma la scheda
@@ -1602,7 +2123,7 @@ function rollInfo(o){derive();const s=specOf(o);if(!s)return null;const c=ctx(s.
  return {l:s.l,b:s.b,md:md,why:whyTxt(s.force,md,c),dice:c.dice.map(x=>x[1])}}
 function askReal(o,nat){nat=Math.round(+nat);if(!(nat>=1&&nat<=20))return false;derive();const s=specOf(o);if(!s)return false;s.nat=nat;test(s);return true}
 function syncStress(n){n=Math.max(0,Math.floor(+n||0));if(n===(S.stress||0))return;commit();S.stress=n;soft();say({rows:[{big:n,cls:n?'lo':'',l:'Punti Stress'}],ms:3200})}
-window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,rest:v=>restNow(v==='long'?'long':'short'),combat:tableCombat,tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,info:rollInfo,real:askReal,lvup:L=>levelUp(+L),AB:AB,SK:SK,sg:sg};
+window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,rest:v=>restNow(v==='long'?'long':'short'),combat:tableCombat,tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,info:rollInfo,real:askReal,lvup:L=>levelUp(+L),lvdown:L=>{L=+L;if(LVS.indexOf(L)>=0&&L<S.L)setLevel(L)},AB:AB,SK:SK,sg:sg};
 })();
 
 </script>

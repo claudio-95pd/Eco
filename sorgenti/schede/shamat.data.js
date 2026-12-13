@@ -1,7 +1,15 @@
 const C={
 id:'shamat',name:'Shamat Darsen Tetralana',line:'Chierico · Dominio del Padre · Mezzo-tiefling',
 hd:8,cast:'sag',castTitle:'Il dono del Padre',
-abil:L=>({for:8,des:14,cos:14,int:10,sag:L>=4?18:17,car:10}),
+abil:()=>({for:8,des:14,cos:14,int:10,sag:17,car:10}),
+race:'lignaggio',arm:['l','m','s'],mart:0,feats3:['guaritore'],
+build:{role:['sup'],pts:{4:[{k:'asi'},{k:'cant',list:'c',n:1}],5:[]},def:{4:{feat:'cuoco',ab:'sag',cant:['Fiamma Sacra']}},prep:{list:'c',n:D=>Math.max(1,D.m.sag+D.L)},
+ tips:{
+  sup:{cuoco:'Saggezza 18 e cure in più a ogni riposo breve',sag:'Saggezza più alta: CD e cure migliori. Con 17 conviene un talento che dà +1 Saggezza','Parola Guaritrice':'Cura con l’azione bonus, da lontano','Preghiera di Guarigione':'Cura tutto il gruppo dopo lo scontro','Faro di Speranza':'Le cure danno il massimo per un minuto','Guida':'+1d4 alle prove degli alleati'},
+  dif:{magoGuerra:'Concentrazione sicura su Guardiani Spirituali e Blocca Persone',resiliente:'Su Costituzione: la concentrazione regge',robusto:'+8 punti ferita subito e 2 in più a ogni livello','Legame di Interdizione':'Proteggi chi sta in prima linea','Scudo della Fede':'+2 alla CA'},
+  dan:{'Guardiani Spirituali':'Dal 5°: danni ogni turno a chi ti sta attorno','Arma Spirituale':'Un attacco in più ogni turno con l’azione bonus','Parola di Radiosità':'Colpisce chi ti circonda','Rintocco dei Morti':'Più danni ai nemici già feriti'},
+  con:{'Blocca Persone':'Paralizza un umanoide: ogni colpo da vicino è critico','Silenzio':'Niente incantesimi nell’area','Comando':'Una parola e il nemico cade o fugge','Fiamma Sacra':'Danni anche dietro la copertura'},
+  fuo:{telepatico:'+1 Saggezza e parli nella mente di chi vedi',osservatore:'+1 Saggezza e Percezione passiva +5','Linguaggi':'Parli con chiunque','Parlare con i Morti':'Interroghi chi non può più mentire'}}},
 hp:{3:24,4:31,5:38},
 ac:D=>[['Giaco di maglia',13],['Destrezza',2],['Scudo',2]],
 speed:9,
@@ -10,11 +18,11 @@ skills:['Intuizione','Medicina','Percezione','Persuasione','Religione','Storia']
 senses:'scurovisione 18 m',
 langs:'Comune, Elfico, Nanico',
 profs:'Armature leggere e medie, scudi, armi semplici',
-tools:L=>L>=4?'Borsa da erborista, utensili da cuoco':'Borsa da erborista',
+tools:(L,D)=>D.hasF('cuoco')?'Borsa da erborista, utensili da cuoco':'Borsa da erborista',
 gear:L=>'Giaco di maglia sotto il saio, scudo, mazza, balestra leggera e 20 quadrelli, simbolo sacro del Padre (un pendente di legno), libro dei versetti, kit del guaritore, borsa da erborista, '+(L>=4?'utensili da cuoco, ':'')+'una pagnotta avvolta in un panno, dotazione da sacerdote.',
 castNote:D=>`Prepari ${D.m.sag+D.L} incantesimi oltre a quelli del Dominio. Ogni incantesimo di cura di 1° livello o superiore restituisce ${D.m.sag} punti ferita in più a ogni creatura curata: sono già nei tiri.`,
 slots:L=>[{id:'1',lv:1,max:4},{id:'2',lv:2,max:L>=4?3:2}].concat(L>=5?[{id:'3',lv:3,max:2}]:[]),
-restBonus:D=>[['Pane della Settima Sfornata',Math.max(1,D.m.sag)]].concat(D.L>=4?[['Cuoco','1d8']]:[]),
+restBonus:D=>[['Pane della Settima Sfornata',Math.max(1,D.m.sag)]].concat(D.hasF('cuoco')?[['Cuoco','1d8']]:[]),
 resources:(L,m,pb,D)=>[
  {id:'cd',n:'Incanalare Divinità',note:'azione · torna con un riposo breve',max:1,rest:'short',acts:[
   {n:'Perdono del Padre',fx:'perd',say:`Aura di 9 m che ti segue: chi bersaglia te o un alleato nell’aura fa prima un TS su Saggezza CD ${D.dc}.`},
@@ -22,12 +30,12 @@ resources:(L,m,pb,D)=>[
  {id:'kit',n:'Kit del guaritore',note:'usi rimasti · non si recupera riposando',max:10,pool:1,rest:'none',acts:[
   {n:'Stabilizza',say:'Azione. La creatura morente torna a 1 punto ferita.'},
   {n:'Cura',roll:'1d6+4',say:'Azione. Aggiungi i Dadi Vita massimi del bersaglio. Una volta per creatura tra un riposo e l’altro.'}]}
-].concat(L>=4?[{id:'boc',n:'Bocconcini',note:`azione bonus · ${pb} punti ferita temporanei · durano 8 ore`,max:pb,rest:'long',acts:[{n:'Mangiane uno',thp:pb}]}]:[]),
+].concat(D.hasF('cuoco')?[{id:'boc',n:'Bocconcini',note:`azione bonus · ${pb} punti ferita temporanei · durano 8 ore`,max:pb,rest:'long',acts:[{n:'Mangiane uno',thp:pb}]}]:[]),
 attacks:D=>{const m=D.m,pb=D.pb,L=D.L,k=L>=5?2:1,swl=(D.fx.sw&&D.fx.sw.lv)||2,sgl=(D.fx.sg&&D.fx.sg.lv)||3;return [
  {n:'Rintocco dei Morti',note:'18 m · TS Saggezza · necrotici',save:1,saveAb:'Saggezza',dmgs:[['illeso',k+'d8'],['ferito',k+'d12']]},
  {n:'Arma Spirituale',note:'azione bonus · forza · resta 1 minuto',cast:'Arma Spirituale',live:'sw',hit:D.sa,dmg:`${1+Math.floor((swl-2)/2)}d8+${m.sag}`,type:'forza'},
  {n:'Dardo Tracciante',note:'36 m · radiosi · vantaggio al prossimo attacco contro il bersaglio',cast:'Dardo Tracciante'}
-].concat(L>=5?[{n:'Guardiani Spirituali',note:'4,5 m · TS Saggezza · radiosi, metà se lo supera',cast:'Guardiani Spirituali',live:'sg',save:1,saveAb:'Saggezza',half:1,dmgs:[['radiosi',sgl+'d8']]}]:[]).concat([
+].concat(D.hasS('Guardiani Spirituali')?[{n:'Guardiani Spirituali',note:'4,5 m · TS Saggezza · radiosi, metà se lo supera',cast:'Guardiani Spirituali',live:'sg',save:1,saveAb:'Saggezza',half:1,dmgs:[['radiosi',sgl+'d8']]}]:[]).concat([
  {n:'Balestra leggera',note:'gittata 24/96 m · perforanti',hit:m.des+pb,dmg:`1d8+${m.des}`,type:'perforanti'},
  {n:'Mazza',note:'mischia · contundenti',hit:m.for+pb,dmg:'1d6'+(m.for<0?'-'+Math.abs(m.for):'+'+m.for),type:'contundenti'}
 ])},
@@ -36,10 +44,10 @@ fx:{
  sg:{n:'Guardiani Spirituali',r:100},
  perd:{n:'Perdono del Padre',r:10,incap:1,d:'chi bersaglia te o un alleato nell’aura fa prima un TS su Saggezza'}
 },
-fxShow:L=>['bless','sof','sw'].concat(L>=5?['sg']:[]).concat(['perd','hero','aid','guide','sanct','invis']),
-turn:L=>[
- ['Azione',['Rintocco dei Morti','Dardo Tracciante','Cura Ferite','Perdono del Padre','Guaritore'].concat(L>=5?['Guardiani Spirituali']:[])],
- ['Azione bonus',['Parola Guaritrice','Arma Spirituale','Santuario'].concat(L>=4?['Cuoco']:[]).concat(L>=5?['Parola Guaritrice di Massa']:[])],
+fxShow:(L,D)=>['bless','sof','sw'].concat(D.hasS('Guardiani Spirituali')?['sg']:[]).concat(['perd','hero','aid','guide','sanct','invis']),
+turn:(L,D)=>[
+ ['Azione',['Rintocco dei Morti','Dardo Tracciante','Cura Ferite','Perdono del Padre','Guaritore'].concat(D.hasS('Guardiani Spirituali')?['Guardiani Spirituali']:[])],
+ ['Azione bonus',['Parola Guaritrice','Arma Spirituale','Santuario'].concat(D.hasF('cuoco')?['Cuoco']:[]).concat(L>=5?['Parola Guaritrice di Massa']:[])],
  ['Reazione',['Attacco di opportunità con la mazza']],
  ['Regola',['Se lanci un incantesimo con l’azione bonus, con l’azione puoi lanciare solo un trucchetto']]
 ],
@@ -47,23 +55,23 @@ spells:[
  {n:'Guida',lv:0,conc:1,r:10,comp:'V, S',time:'1 azione',range:'Contatto',dur:'1 minuto',d:'La creatura toccata aggiunge 1d4 a una prova di caratteristica a sua scelta, prima o dopo aver tirato il dado.'},
  {n:'Rintocco dei Morti',lv:0,harm:1,comp:'V, S',time:'1 azione',range:'18 m',dur:'Istantanea',d:D=>{const k=D.L>=5?2:1;return `Una campana lugubre suona attorno al bersaglio. Tiro salvezza su Saggezza (CD ${D.dc}) o subisce ${k}d8 danni necrotici, ${k}d12 se gli manca anche un solo punto ferita.`},rolls:D=>{const k=D.L>=5?2:1;return [{t:'illeso',k:'dmg',e:k+'d8',save:'Saggezza'},{t:'ferito',k:'dmg',e:k+'d12',save:'Saggezza'}]}},
  {n:'Taumaturgia',lv:0,comp:'V',time:'1 azione',range:'9 m',dur:'Fino a 1 minuto',d:'Un piccolo prodigio: la voce tuona tre volte più forte, le fiamme tremano o cambiano colore, il terreno vibra, una porta o una finestra sbatte, gli occhi cambiano aspetto. Fino a tre effetti attivi insieme.'},
- {n:'Fiamma Sacra',lv:0,from:4,harm:1,comp:'V, S',time:'1 azione',range:'18 m',dur:'Istantanea',d:D=>`Tiro salvezza su Destrezza (CD ${D.dc}) o ${D.L>=5?2:1}d8 danni radiosi. La copertura non aiuta il bersaglio.`,rolls:D=>[{t:'radiosi',k:'dmg',e:(D.L>=5?2:1)+'d8',save:'Destrezza'}]},
+ {n:'Fiamma Sacra',lv:0,opt:1,harm:1,comp:'V, S',time:'1 azione',range:'18 m',dur:'Istantanea',d:D=>`Tiro salvezza su Destrezza (CD ${D.dc}) o ${D.L>=5?2:1}d8 danni radiosi. La copertura non aiuta il bersaglio.`,rolls:D=>[{t:'radiosi',k:'dmg',e:(D.L>=5?2:1)+'d8',save:'Destrezza'}]},
  {n:'Cura Ferite',lv:1,tag:'Dominio',heal:1,comp:'V, S',time:'1 azione',range:'Contatto',dur:'Istantanea',d:D=>`La creatura toccata recupera 1d8+${2*D.m.sag} punti ferita, Il Padre Segna la Via incluso, e può usare la reazione per muoversi di metà velocità senza provocare attacchi di opportunità. Con slot superiori: +1d8 per livello.`,rolls:(D,lv)=>[{t:'cura',k:'heal',e:`${lv||1}d8+${2*D.m.sag}`}]},
  {n:'Santuario',lv:1,tag:'Dominio',comp:'V, S, M (un piccolo specchio d’argento)',time:'1 azione bonus',range:'9 m',dur:'1 minuto',d:D=>`Chi vuole attaccare la creatura protetta o colpirla con un incantesimo dannoso deve prima superare un tiro salvezza su Saggezza (CD ${D.dc}), altrimenti sceglie un altro bersaglio o perde l’attacco. Termina se la creatura protetta attacca, lancia un incantesimo contro un nemico o infligge danni.`},
- {n:'Parola Guaritrice',lv:1,heal:1,comp:'V',time:'1 azione bonus',range:'18 m',dur:'Istantanea',d:D=>`Una creatura che puoi vedere recupera 1d4+${2*D.m.sag} punti ferita, Il Padre Segna la Via incluso, e può muoversi di metà velocità con la reazione. Rialza un compagno a terra senza avvicinarti. Con slot superiori: +1d4 per livello.`,rolls:(D,lv)=>[{t:'cura',k:'heal',e:`${lv||1}d4+${2*D.m.sag}`}]},
- {n:'Benedizione',lv:1,conc:1,r:10,fx:'bless',comp:'V, S, M (qualche goccia d’acqua santa)',time:'1 azione',range:'9 m',dur:'1 minuto',d:'Fino a tre creature aggiungono 1d4 ai tiri per colpire e ai tiri salvezza. Con slot superiori: una creatura in più per livello.'},
- {n:'Comando',lv:1,harm:1,comp:'V',time:'1 azione',range:'18 m',dur:'1 round',d:D=>`Pronunci un ordine di una parola. Il bersaglio effettua un tiro salvezza su Saggezza (CD ${D.dc}) o lo esegue nel suo prossimo turno: avvicinati, cadi, fermati, fuggi, lascia. Non ha effetto sui non morti né su chi non capisce la tua lingua. Con slot superiori: una creatura in più per livello.`},
- {n:'Dardo Tracciante',lv:1,harm:1,comp:'V, S',time:'1 azione',range:'36 m',dur:'1 round',d:'Attacco con incantesimo a distanza: 4d6 danni radiosi, e il prossimo tiro per colpire contro il bersaglio prima della fine del tuo prossimo turno ha vantaggio. Con slot superiori: +1d6 per livello.',rolls:(D,lv)=>[{t:'colpire',k:'atk',atk:{n:'Dardo Tracciante',hit:D.sa,dmg:`${3+(lv||1)}d6`,type:'radiosi'}}]},
+ {n:'Parola Guaritrice',prep:1,lv:1,heal:1,comp:'V',time:'1 azione bonus',range:'18 m',dur:'Istantanea',d:D=>`Una creatura che puoi vedere recupera 1d4+${2*D.m.sag} punti ferita, Il Padre Segna la Via incluso, e può muoversi di metà velocità con la reazione. Rialza un compagno a terra senza avvicinarti. Con slot superiori: +1d4 per livello.`,rolls:(D,lv)=>[{t:'cura',k:'heal',e:`${lv||1}d4+${2*D.m.sag}`}]},
+ {n:'Benedizione',prep:1,lv:1,conc:1,r:10,fx:'bless',comp:'V, S, M (qualche goccia d’acqua santa)',time:'1 azione',range:'9 m',dur:'1 minuto',d:'Fino a tre creature aggiungono 1d4 ai tiri per colpire e ai tiri salvezza. Con slot superiori: una creatura in più per livello.'},
+ {n:'Comando',prep:1,lv:1,harm:1,comp:'V',time:'1 azione',range:'18 m',dur:'1 round',d:D=>`Pronunci un ordine di una parola. Il bersaglio effettua un tiro salvezza su Saggezza (CD ${D.dc}) o lo esegue nel suo prossimo turno: avvicinati, cadi, fermati, fuggi, lascia. Non ha effetto sui non morti né su chi non capisce la tua lingua. Con slot superiori: una creatura in più per livello.`},
+ {n:'Dardo Tracciante',prep:1,lv:1,harm:1,comp:'V, S',time:'1 azione',range:'36 m',dur:'1 round',d:'Attacco con incantesimo a distanza: 4d6 danni radiosi, e il prossimo tiro per colpire contro il bersaglio prima della fine del tuo prossimo turno ha vantaggio. Con slot superiori: +1d6 per livello.',rolls:(D,lv)=>[{t:'colpire',k:'atk',atk:{n:'Dardo Tracciante',hit:D.sa,dmg:`${3+(lv||1)}d6`,type:'radiosi'}}]},
  {n:'Aiuto',lv:2,tag:'Dominio',fx:'aid',comp:'V, S, M (una striscia di stoffa bianca)',time:'1 azione',range:'9 m',dur:'8 ore',d:'Fino a tre creature aumentano di 5 i punti ferita massimi e attuali. Non richiede concentrazione: lo lanci al mattino e dura la giornata. Con slot superiori: +5 per livello.',onCast:(D,lv,S,notes)=>{const v=5*(lv-1);S.hp+=v;notes.push(`+${v} punti ferita massimi e attuali`)}},
  {n:'Calmare Emozioni',lv:2,tag:'Dominio',conc:1,r:10,comp:'V, S',time:'1 azione',range:'18 m',dur:'1 minuto',d:D=>`Una sfera di 6 metri di raggio; le creature dentro fanno un tiro salvezza su Carisma (CD ${D.dc}). Puoi sopprimere gli effetti che le rendono affascinate o spaventate, oppure renderle indifferenti verso chi era loro ostile finché non vengono attaccate. Può includerti.`},
- {n:'Arma Spirituale',lv:2,fx:'sw',harm:1,comp:'V, S',time:'1 azione bonus',range:'18 m',dur:'1 minuto',d:D=>`Un’arma spettrale di forza compare entro gittata e attacca subito: ${(D.sa>=0?'+':'')+D.sa} a colpire, 1d8+${D.m.sag} danni da forza. Nei turni successivi, con l’azione bonus la sposti di 6 metri e attacca di nuovo. Non richiede concentrazione. Con slot superiori: +1d8 ogni due livelli oltre il 2°.`,rolls:(D,lv)=>[{t:'colpire',k:'atk',atk:{n:'Arma Spirituale',hit:D.sa,dmg:`${1+Math.floor(((lv||2)-2)/2)}d8+${D.m.sag}`,type:'forza'}}]},
- {n:'Ristorare Inferiore',lv:2,comp:'V, S',time:'1 azione',range:'Contatto',dur:'Istantanea',d:'Pone fine a una malattia oppure a una condizione tra accecato, assordato, avvelenato e paralizzato.'},
- {n:'Blocca Persone',lv:2,from:4,conc:1,r:10,harm:1,comp:'V, S, M (un piccolo pezzo di ferro dritto)',time:'1 azione',range:'18 m',dur:'1 minuto',d:D=>`Un umanoide deve superare un tiro salvezza su Saggezza (CD ${D.dc}) o resta paralizzato. Ripete il tiro alla fine di ogni suo turno. I colpi entro 1,5 metri contro di lui sono critici. Con slot superiori: un umanoide in più per livello.`},
- {n:'Scudo della Fede',lv:1,from:4,to:4,conc:1,r:100,fx:'sof',comp:'V, S, M (una pergamena con un testo sacro)',time:'1 azione bonus',range:'18 m',dur:'10 minuti',d:'Una creatura a tua scelta ottiene +2 alla CA.'},
+ {n:'Arma Spirituale',prep:1,lv:2,fx:'sw',harm:1,comp:'V, S',time:'1 azione bonus',range:'18 m',dur:'1 minuto',d:D=>`Un’arma spettrale di forza compare entro gittata e attacca subito: ${(D.sa>=0?'+':'')+D.sa} a colpire, 1d8+${D.m.sag} danni da forza. Nei turni successivi, con l’azione bonus la sposti di 6 metri e attacca di nuovo. Non richiede concentrazione. Con slot superiori: +1d8 ogni due livelli oltre il 2°.`,rolls:(D,lv)=>[{t:'colpire',k:'atk',atk:{n:'Arma Spirituale',hit:D.sa,dmg:`${1+Math.floor(((lv||2)-2)/2)}d8+${D.m.sag}`,type:'forza'}}]},
+ {n:'Ristorare Inferiore',prep:1,lv:2,comp:'V, S',time:'1 azione',range:'Contatto',dur:'Istantanea',d:'Pone fine a una malattia oppure a una condizione tra accecato, assordato, avvelenato e paralizzato.'},
+ {n:'Blocca Persone',prep:1,lv:2,from:4,conc:1,r:10,harm:1,comp:'V, S, M (un piccolo pezzo di ferro dritto)',time:'1 azione',range:'18 m',dur:'1 minuto',d:D=>`Un umanoide deve superare un tiro salvezza su Saggezza (CD ${D.dc}) o resta paralizzato. Ripete il tiro alla fine di ogni suo turno. I colpi entro 1,5 metri contro di lui sono critici. Con slot superiori: un umanoide in più per livello.`},
+ {n:'Scudo della Fede',prep:1,lv:1,from:4,to:4,conc:1,r:100,fx:'sof',comp:'V, S, M (una pergamena con un testo sacro)',time:'1 azione bonus',range:'18 m',dur:'10 minuti',d:'Una creatura a tua scelta ottiene +2 alla CA.'},
  {n:'Creare Cibo e Acqua',lv:3,from:5,tag:'Dominio',comp:'V, S',time:'1 azione',range:'9 m',dur:'Istantanea',d:'Compaiono 22,5 kg di cibo e 120 litri d’acqua, abbastanza per quindici persone o cinque cavalcature per un giorno. Il cibo è insipido ma nutriente e va a male dopo 24 ore.'},
  {n:'Parola Guaritrice di Massa',lv:3,from:5,tag:'Dominio',heal:1,comp:'V',time:'1 azione bonus',range:'18 m',dur:'Istantanea',d:D=>`Fino a sei creature entro gittata recuperano 1d4+${2*D.m.sag} punti ferita ciascuna, Il Padre Segna la Via incluso, e possono muoversi di metà velocità con la reazione.`,rolls:(D,lv)=>[{t:'cura',k:'heal',e:`${Math.max(1,(lv||3)-2)}d4+${2*D.m.sag}`}]},
- {n:'Guardiani Spirituali',lv:3,from:5,conc:1,r:100,fx:'sg',harm:1,comp:'V, S, M (un simbolo sacro)',time:'1 azione',range:'Incantatore (4,5 m)',dur:'10 minuti',d:D=>`Spiriti protettori ti circondano. Per i nemici l’area è terreno difficile; chi vi entra per la prima volta in un turno o vi inizia il turno effettua un tiro salvezza su Saggezza (CD ${D.dc}): 3d8 danni radiosi, la metà se lo supera. Con slot superiori: +1d8 per livello.`,rolls:(D,lv)=>[{t:'radiosi',k:'dmg',e:`${lv||3}d8`,save:'Saggezza',half:1}]},
- {n:'Rinascita',lv:3,from:5,comp:'V, S, M (diamanti per 300 M.O., consumati)',time:'1 azione',range:'Contatto',dur:'Istantanea',d:'Una creatura morta da non più di 1 minuto torna in vita con 1 punto ferita. Non funziona su chi è morto di vecchiaia e non restituisce parti del corpo mancanti.'}
+ {n:'Guardiani Spirituali',prep:1,lv:3,from:5,conc:1,r:100,fx:'sg',harm:1,comp:'V, S, M (un simbolo sacro)',time:'1 azione',range:'Incantatore (4,5 m)',dur:'10 minuti',d:D=>`Spiriti protettori ti circondano. Per i nemici l’area è terreno difficile; chi vi entra per la prima volta in un turno o vi inizia il turno effettua un tiro salvezza su Saggezza (CD ${D.dc}): 3d8 danni radiosi, la metà se lo supera. Con slot superiori: +1d8 per livello.`,rolls:(D,lv)=>[{t:'radiosi',k:'dmg',e:`${lv||3}d8`,save:'Saggezza',half:1}]},
+ {n:'Rinascita',prep:1,lv:3,from:5,comp:'V, S, M (diamanti per 300 M.O., consumati)',time:'1 azione',range:'Contatto',dur:'Istantanea',d:'Una creatura morta da non più di 1 minuto torna in vita con 1 punto ferita. Non funziona su chi è morto di vecchiaia e non restituisce parti del corpo mancanti.'}
 ],
 features:[
  {cat:'Dominio del Padre',n:'Il Padre Segna la Via',src:'1° livello',d:D=>`Quando lanci un incantesimo di 1° livello o superiore che fa recuperare punti ferita, ogni creatura curata ne recupera ${D.m.sag} in più e può usare la reazione per muoversi fino a metà della sua velocità senza provocare attacchi di opportunità.`},
@@ -75,7 +83,7 @@ features:[
  {cat:'Chierico',n:'Incantesimi rituali',src:'1° livello',d:'Puoi lanciare come rituale un incantesimo preparato che ne abbia il descrittore, senza spendere slot.'},
  {cat:'Ordine dei Discepoli',n:'Cure alternative',src:'Background',d:'Hai accesso alla lista delle cure dell’Ordine e sai preparare alcune ricette e medicamenti. Con il talento Guaritore puoi usare medicamenti specifici al posto del kit.'},
  {cat:'Talenti',n:'Guaritore',src:'Lignaggio personalizzato',d:'Quando stabilizzi una creatura morente con il kit del guaritore, questa torna a 1 punto ferita.\nCon un’azione e un uso del kit curi 1d6+4 punti ferita, più un numero pari ai Dadi Vita massimi della creatura. Ogni creatura può riceverlo una sola volta tra un riposo e l’altro.'},
- {cat:'Talenti',n:'Cuoco',src:'4° livello',from:4,d:D=>`Saggezza 18 e utensili da cuoco. Durante un riposo breve cucini per ${4+D.pb} creature: chi spende almeno un Dado Vita recupera 1d8 punti ferita in più, che si sommano al Pane della Settima Sfornata.\nDopo un riposo lungo prepari ${D.pb} bocconcini che durano 8 ore. Mangiarne uno è un’azione bonus e dà ${D.pb} punti ferita temporanei.`},
+ {cat:'Talenti',n:'Cuoco',src:'4° livello',feat:'cuoco',d:D=>`Utensili da cuoco. Durante un riposo breve cucini per ${4+D.pb} creature: chi spende almeno un Dado Vita recupera 1d8 punti ferita in più, che si sommano al Pane della Settima Sfornata.\nDopo un riposo lungo prepari ${D.pb} bocconcini che durano 8 ore. Mangiarne uno è un’azione bonus e dà ${D.pb} punti ferita temporanei.`},
  {cat:'Sangue',n:'Mezzo-tiefling',src:'Lignaggio personalizzato',d:'Saggezza +2, scurovisione 18 metri e il talento Guaritore. Del sangue tiefling gli restano due corna ricurve tra i capelli e gli occhi color ambra.'}
 ],
 path:[

@@ -117,7 +117,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     dispatchEvent(new CustomEvent('eco-regia',{detail:{panel}}));
   }
   // le conferme in due tocchi restano armate anche se nel frattempo lo schermo si aggiorna
-  const ARM={},akey=t=>t.id?'#'+t.id:t.dataset.c?'[data-c="'+t.dataset.c+'"]':t.dataset.del?'[data-del="'+t.dataset.del+'"]':'';
+  const ARM={},akey=t=>{if(t.id)return '#'+t.id;const k=Object.keys(t.dataset)[0];return k?'[data-'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+'="'+String(t.dataset[k]).replace(/"/g,'\\"')+'"]':'button'};
   function confirmed(t,txt,back){const k=akey(t);if(ARM[k]&&ARM[k].u>Date.now()){delete ARM[k];return true}
     ARM[k]={u:Date.now()+3500,txt};t.classList.add('armed');t.textContent=txt;
     setTimeout(()=>{if(ARM[k]&&ARM[k].u<=Date.now()+60){delete ARM[k];const b=R.querySelector(k);if(b){b.classList.remove('armed');b.textContent=back}}},3600);return false}
@@ -272,9 +272,10 @@ export function start({F,db,table,PG,getKey,onKey}){
   const lvOf=id=>{const d=pg[id];return d&&d.sum&&d.sum.L||null};
   function livello(){const sel=PG.filter(p=>lvT.has(p.id)),low=sel.length?Math.min(...sel.map(p=>lvOf(p.id)||3)):3;
     const N=lvN&&lvN>low&&lvN<=LVMAX?lvN:Math.min(LVMAX,low+1),g=LVG&&LVG.pg||{};
-    let h='<div class="pan"><h3>Passaggio di livello</h3><p class="note">Scegli chi sale e a quale livello. Ogni giocatore vede sulla sua scheda cosa cambia e conferma da sé; se il telefono è chiuso, glielo propone appena lo apre.</p>';
+    let h='<div class="pan"><h3>Passaggio di livello</h3><p class="note">Scegli chi sale e a quale livello. Ogni giocatore fa le sue scelte sulla scheda (punteggi o talento, incantesimi, suppliche) con i consigli per il suo ruolo, e conferma da sé; se il telefono è chiuso, glielo propone appena lo apre. Per correggere un errore usa «Riporta».</p>';
     h+=PG.map(p=>{const L=lvOf(p.id),x=g[p.id],st=x?(L!=null&&L>=x.L?'<span class="lok">✓ è al livello '+L+'</span>':'<span class="lmu">livello '+x.L+' concesso · deve ancora confermare</span> <button class="bt ghost" data-lvx="'+p.id+'" type="button">Ritira</button>'):'';
-      return '<div class="lnr lvr"><span class="ck'+(lvT.has(p.id)?' on':'')+'" data-lt="'+p.id+'">'+esc(p.short)+'</span><span class="lmu">'+(L?'livello '+L:'non ancora collegato')+'</span><span>'+st+'</span></div>'}).join('');
+      const dn=L&&L>3&&!(x&&!x.down&&x.L>L)?' <button class="bt ghost" data-lvd="'+p.id+'" type="button">Riporta al '+(L-1)+'°</button>':'';
+      return '<div class="lnr lvr"><span class="ck'+(lvT.has(p.id)?' on':'')+'" data-lt="'+p.id+'">'+esc(p.short)+'</span><span class="lmu">'+(L?'livello '+L:'non ancora collegato')+'</span><span>'+(x&&x.down?'':st)+dn+'</span></div>'}).join('');
     const can=low<LVMAX&&sel.length;
     h+='<div class="frm" style="margin-top:10px">'+(low<LVMAX?[...Array(LVMAX-low).keys()].map(i=>low+1+i).map(l=>'<span class="ck'+(l===N?' on':'')+'" data-lvn="'+l+'">Livello '+l+'</span>').join(''):'')
       +'<button class="bt gold" id="lvgo" type="button"'+(can?'':' disabled')+'>'+(can?'Concedi il livello '+N+(sel.length<PG.length?' a '+sel.map(p=>esc(p.short)).join(', '):' a tutti'):sel.length?'Sono già al livello massimo delle schede':'Scegli chi sale')+'</button></div>';
@@ -394,6 +395,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(t.dataset.man){manual(t.dataset.man);return}
     if(t.dataset.lt){lvT.has(t.dataset.lt)?lvT.delete(t.dataset.lt):lvT.add(t.dataset.lt);draw();return}
     if(t.dataset.lvn){lvN=+t.dataset.lvn;draw();return}
+    if(t.dataset.lvd){const id=t.dataset.lvd,L=lvOf(id);if(!L||L<=3)return;if(!confirmed(t,'Conferma: livello '+(L-1),'Riporta al '+(L-1)+'°'))return;const m=Object.assign({},LVG&&LVG.pg||{});m[id]={L:L-1,at:Date.now(),down:1};lvWrite(m);return}
     if(t.dataset.lvx){const m=Object.assign({},LVG&&LVG.pg||{});delete m[t.dataset.lvx];lvWrite(m);return}
     if(t.id==='lvgo'){const sel=PG.filter(p=>lvT.has(p.id)),low=Math.min(...sel.map(p=>lvOf(p.id)||3)),N=lvN&&lvN>low&&lvN<=LVMAX?lvN:Math.min(LVMAX,low+1);if(!sel.length||low>=LVMAX)return;
       if(!confirmed(t,'Conferma: livello '+N,'Concedi il livello '+N))return;

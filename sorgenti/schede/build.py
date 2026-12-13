@@ -11,7 +11,7 @@ P={
 }
 def rgba(h,a):
     h=h.lstrip('#');return 'rgba(%d,%d,%d,%s)'%(int(h[0:2],16),int(h[2:4],16),int(h[4:6],16),a)
-T=open('template.html').read();BASE=open('base.css').read();ENG=open('engine.js').read().replace('/*@stress*/',open('stress.js').read())
+T=open('template.html').read();BASE=open('base.css').read();ENG=open('opzioni.js').read()+'\n'+open('engine.js').read().replace('/*@stress*/',open('stress.js').read())
 for k,p in P.items():
     import os,re
     src_old=next((f for f in (f'base/{k}.html',f'../../{k}.html') if os.path.exists(f)),None)
