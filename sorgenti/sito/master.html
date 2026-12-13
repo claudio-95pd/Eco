@@ -155,7 +155,7 @@ body aside#banco{border-left:1px solid rgba(227,199,122,.28);box-shadow:-24px 0 
 </style>
 </head>
 <body>
-<div class="top"><h1>I segreti di Dorea</h1><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><span id="lock"></span><button type="button" class="bt" id="invita" title="Il QR e il link per far entrare i giocatori">Invita i giocatori</button><a href="index.html#scegli">Cambia posto</a></div>
+<div class="top"><h1>I segreti di Dorea</h1><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><span id="lock"></span><button type="button" class="bt" id="invita" title="Il QR e il link per far entrare i giocatori">Invita i giocatori</button><button type="button" class="bt ghost" id="copia" title="Copia di sicurezza: scarica o ripristina tutto il tavolo">Backup</button><a href="index.html#scegli">Cambia posto</a></div>
 <nav class="mtabs" aria-label="Sezioni"><a href="#tavolo" data-p="tavolo">Tavolo</a><a href="#sessioni" data-p="sessioni">Sessioni</a><a href="#codex" data-p="codex">Codex</a><a href="#mappa" data-p="mappa">Mappa</a><a href="#biblioteca" data-p="biblioteca">Biblioteca</a></nav>
 <div class="pane" id="p-tavolo"><main class="grid" id="grid"></main></div>
 <div class="pane" id="p-sessioni" hidden><section class="ses" id="ses"><div class="sh"><h2>Sessioni</h2><button class="bt gold" id="nuova" type="button">Nuova sessione</button></div><div id="slist"></div></section></div>
@@ -167,6 +167,7 @@ body aside#banco{border-left:1px solid rgba(227,199,122,.28);box-shadow:-24px 0 
 import {ready,table} from './sync.js';
 import {showInvite} from './invito.js';
 document.getElementById('invita').addEventListener('click',()=>showInvite(table));
+document.getElementById('copia').addEventListener('click',()=>{if(!F)return;import('./archivio.js').then(m=>m.showArchive({F,db,table,getKey:()=>qkey})).catch(e=>console.warn('copia',e))});
 const PG=window.PG,$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const docs={},cmds={};let F=null,db=null,live=false;
@@ -285,6 +286,7 @@ addEventListener('hashchange',route);route();
 lockUI();
 render();setInterval(render,30000);
 ready.then(x=>{if(!x)return;F=x.F;db=x.db;
+  import('./archivio.js').then(m=>m.autoDaily({F,db,table,getKey:()=>qkey})).catch(()=>{});
   import('./penna.js').then(m=>m.start()).catch(e=>console.warn('penna',e));
   import('./moduli.js').then(m=>{m.start({F,db,table,getKey:()=>qkey,PREP});renderS()}).catch(e=>console.warn('moduli',e));
   import('./regia.js').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regia',e));

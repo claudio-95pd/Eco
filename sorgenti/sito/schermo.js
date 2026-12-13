@@ -2,13 +2,22 @@
 // l'ordine dei turni, i tiri appena fatti e lo stato del gruppo. Mostra solo quello che possono vedere tutti:
 // la parola del master qui serve soltanto per registrare, e la pagina del master su questo tablet la chiede comunque.
 import {ready,table,devInfo,BOOT} from './sync.js';
-import {plain} from './codex.js';
+import {plain,paras,rich,index} from './codex.js';
 import {left} from './scena.js';
 import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js';
 import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js';
 import {MAP_CSS,ONMAP,pinOf,pinsOn,watchMap,MAIN,grpPos,stage,mount} from './mappa.js';
 import * as SND from './suoni.js';
 import {qrSVG,joinURL,showInvite} from './invito.js';
+import {docHTML,DOC_CSS} from './documenti.js';
+{const c=document.createElement('style');c.textContent=DOC_CSS+`
+#sdoc{position:fixed;inset:0;z-index:32;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:4vh 4vw;background:radial-gradient(ellipse at 50% 40%,rgba(30,22,12,.78),rgba(4,4,6,.94));cursor:pointer;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+#sdoc.on{opacity:1;visibility:visible;transition:opacity .6s}
+#sdoc .sdw{max-height:84vh;overflow:hidden;display:flex;align-items:center;justify-content:center;transform:translateY(18px) scale(.97);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+#sdoc.on .sdw{transform:none}
+#sdoc .dpap{max-height:84vh;overflow:hidden}
+#sdoc .sdc{font:600 20px/1.2 "Alegreya SC",Georgia,serif;color:#f3e2b8;text-shadow:0 2px 8px rgba(0,0,0,.8);letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){#sdoc,#sdoc .sdw{transition:none}}`;document.head.appendChild(c)}
 {const c=document.createElement('style');c.textContent=MAP_CSS;document.head.appendChild(c)}
 {const c=document.createElement('style');c.textContent=SCREEN_CSS+FIRE_CSS;document.head.appendChild(c)}
 const PG=window.PG||[],$=s=>document.querySelector(s);
@@ -287,6 +296,14 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
     if(o&&old&&old.om&&!o.om&&o.t===old.t&&o.rv&&Date.now()-o.rv<20000)reveal();
     drawNpc()},()=>{});
   F.onSnapshot(D('stato','enigma'),d=>{EN=d.exists()?d.data():null;drawEn()},()=>{});
+  // un documento mostrato al gruppo: il foglio grande al centro, finché lo si tocca o passano tre minuti
+  let SDK='',sdT=0,unSD=null;const sdEl=()=>{let e=$('#sdoc');if(!e){e=document.createElement('div');e.id='sdoc';e.setAttribute('role','dialog');e.addEventListener('click',()=>sdHide());document.body.appendChild(e)}return e};
+  const sdHide=()=>{const e=$('#sdoc');if(e)e.classList.remove('on');clearTimeout(sdT);if(unSD){unSD();unSD=null}};
+  F.onSnapshot(D('stato','documento'),d=>{const o=d.exists()?d.data():null;if(!o||!o.on||!o.id||Date.now()-(o.at||0)>180000){sdHide();return}
+    const k=o.id+'|'+o.at;if(k===SDK)return;SDK=k;if(unSD)unSD();
+    unSD=F.onSnapshot(D('documenti',o.id),x=>{const m=x.exists()?x.data():null;if(!m||!m.pub){sdHide();return}const e=sdEl(),by=o.by&&o.by!=='m'?pgOf(o.by):null;
+      e.innerHTML='<div class="sdw">'+docHTML(Object.assign({id:o.id},m.pub),t=>paras(t,p=>rich(p,index([]))),{big:true})+'</div><div class="sdc">'+(by?esc(by.short||by.name)+' lo mostra al gruppo':'Dal master, per tutto il gruppo')+'</div>';
+      requestAnimationFrame(()=>e.classList.add('on'));fxs('pagina');clearTimeout(sdT);sdT=setTimeout(sdHide,Math.max(5000,180000-(Date.now()-(o.at||0))))},()=>{})},()=>{});
   F.onSnapshot(D('stato','falo'),d=>{const o=d.exists()?d.data():null;if(o&&o.id&&Date.now()-(o.at||0)<16000+60000&&LS.g('eco-scr-falo')!==o.id){LS.s('eco-scr-falo',o.id);falo(o)}},()=>{});
   F.onSnapshot(D('stato','serata'),d=>{SR=d.exists()?d.data():null;drawFine()},()=>{});
   F.onSnapshot(D('stato','atmo'),d=>{AT=d.exists()?d.data():null;atmoApply()},()=>{});

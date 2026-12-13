@@ -176,19 +176,19 @@ function test(spec){
  const c=ctx(spec.k,spec.ab,spec.sk);
  last={kind:'test',spec:spec};
  if(c.fail){say({rows:[{big:'✕',cls:'lo',l:spec.l,s:c.fail}]});logRoll(spec.l,'✕',c.fail);return}
- const md=pickMode(spec.force,c),r=d20(md);
+ const md=pickMode(spec.force,c),r=spec.nat?{k:spec.nat,txt:spec.nat+' col dado vero'}:d20(md);
  let tot=r.k+spec.b;const bits=['d20'+sg(spec.b)+' → '+r.txt+' '+sg(spec.b)];let guide=false;
  c.dice.forEach(x=>{const y=rollE(x[0]);tot+=y.tot;bits.push(x[1]+' +'+y.tot);if(x[2]==='guide')guide=true});
  const w=whyTxt(spec.force,md,c);
  const row={big:tot,cls:r.k===20?'hi':r.k===1?'lo':'',l:spec.l,s:bits.join(' · ')+(w?'<br>'+w:'')+(guide?'<br>Guida usata':''),anim:1};
- const out={rows:[row],btns:modeBtns(md)};
+ const out={rows:[row],btns:spec.nat?[]:modeBtns(md)};
  if(guide)delete S.fx.guide;
  if(spec.k==='death')deathResolve(r.k,tot,out);
  else if(spec.k==='conc')concResolve(tot,spec.dc,out);
  else if(guide)soft();
  say(out);
  logRoll(spec.l,tot,bits.join(' · '));
- emit('roll',{k:spec.k,label:spec.l,total:tot,nat:r.k,crit:false});
+ emit('roll',{k:spec.k,label:spec.l,total:tot,nat:r.k,crit:false,real:spec.nat?1:0});
 }
 function deathResolve(nat,tot,out){
  commit();let m;
@@ -521,12 +521,59 @@ function tableCombat(v,n){n=Math.max(1,n|0);
   if(notes.length)say({rows:[{big:n,cls:'acc',l:'Round '+n,s:notes.join(' · ')}],btns:[{t:'Annulla',a:'undo'}],ms:4200});return}
  if(v==='end'){if(!S.round)return;commit();const notes=[];fightEnd(notes);soft();
   if(notes.length)say({rows:[{big:'—',l:'Fine dello scontro',s:'terminano: '+notes.join(', ')}],btns:[{t:'Annulla',a:'undo'}],ms:3600})}}
-ACT.level=v=>{
- const L=+v;if(L===S.L)return;commit();const old=D.hpMax;S.L=L;derive();
+// salire di livello passa dalla schermata che mostra cosa cambia; scendere (una correzione) è immediato
+ACT.level=v=>{const L=+v;if(L===S.L||LVS.indexOf(L)<0)return;if(L>S.L){levelUp(L);return}setLevel(L)};
+function setLevel(L,up){
+ commit();const old=D.hpMax;S.L=L;derive();
  if(D.hpMax>old)S.hp=Math.min(D.hpMax,S.hp+(D.hpMax-old));
  soft();const p=C.path.find(x=>x.lv===L);
- say({rows:[{big:L,cls:'acc',l:'Livello '+L,s:p?p.d.replace(/\n/g,'<br>'):'punti ferita massimi '+D.hpMax}],btns:[{t:'Annulla',a:'undo'}],ms:6000});emit('level',{L:L});
-};
+ say({rows:[{big:L,cls:'acc',l:'Livello '+L,s:up?'punti ferita massimi '+D.hpMax+' · la scheda è aggiornata':p?p.d.replace(/\n/g,'<br>'):'punti ferita massimi '+D.hpMax}],btns:[{t:'Annulla',a:'undo'}],ms:6000});emit('level',{L:L});
+}
+
+/* ================= il passaggio di livello ================= */
+const LVS=[3,4,5];
+// la scheda com'è a un certo livello, senza toccare quella vera
+function snapAt(L){const kL=S.L,kH=S.hp;S.L=L;derive();
+ const o={L:L,pb:D.pb,a:Object.assign({},D.a),m:Object.assign({},D.m),hp:D.base,dc:D.dc,sa:D.sa,
+  slots:D.slots.map(x=>({id:x.id,lv:x.lv,n:x.n,max:x.max})),res:D.res.map(r=>({id:r.id,n:r.n,max:r.max})),
+  atk:D.atk.filter(a=>a&&a.n&&a.kind!=='smite').map(a=>({n:a.n,hit:a.hit,dmg:a.dmg,note:a.note||''})),
+  feat:C.features.filter(x=>(x.from||1)<=L&&(x.to||20)>=L).map(x=>({n:x.n,cat:x.cat,src:x.src,d:fn(x.d,D)})),
+  spl:(C.spells||[]).filter(x=>(x.from||1)<=L&&(x.to||20)>=L).map(x=>({n:x.n,lv:x.lv}))};
+ S.L=kL;S.hp=kH;derive();return o}
+function lvDiff(A,B){const sec=[],row=(l,a,b,x)=>'<div class="lvr"><span>'+l+'</span>'+(a!=null&&a!==''?'<s>'+a+'</s><i aria-hidden="true">→</i>':'<s></s><i></i>')+'<b>'+b+'</b>'+(x?'<em>'+x+'</em>':'<em></em>')+'</div>';
+ let h=row('Punti ferita massimi',A.hp,B.hp,'+'+(B.hp-A.hp))+row('Dadi Vita',A.L+'d'+C.hd,B.L+'d'+C.hd,'+'+(B.L-A.L));
+ if(B.pb!==A.pb)h+=row('Bonus di competenza',sg(A.pb),sg(B.pb),'');
+ sec.push(['Vita',h]);
+ h='';AB.forEach(x=>{const k=x[0];if(A.a[k]!==B.a[k])h+=row(x[1],A.a[k]+' ('+sg(A.m[k])+')',B.a[k]+' ('+sg(B.m[k])+')','')});
+ if(h)sec.push(['Caratteristiche',h]);
+ h='';if(C.cast&&B.dc!==A.dc)h+=row('CD degli incantesimi',A.dc,B.dc,'');if(C.cast&&B.sa!==A.sa)h+=row('Attacco con incantesimi',sg(A.sa),sg(B.sa),'');
+ const sn=n=>/^\d/.test(n)?'Slot di '+n:n;
+ B.slots.forEach(b=>{const a=A.slots.find(x=>x.id===b.id);if(!a)h+=row(sn(b.n),'',b.max,'nuovi');
+  else if(a.lv!==b.lv)h+=row(b.n.replace(/\s*·?\s*\d+°.*$/,'')||'Slot',a.max+' di '+a.lv+'°',b.max+' di '+b.lv+'°','');
+  else if(a.max!==b.max)h+=row(sn(b.n),a.max,b.max,'+'+(b.max-a.max))});
+ if(h)sec.push(['Magia',h]);
+ h='';B.res.forEach(b=>{const a=A.res.find(x=>x.id===b.id);if(!a)h+=row(esc(b.n),'',b.max,'nuova');else if(a.max!==b.max)h+=row(esc(b.n),a.max,b.max,(b.max>a.max?'+':'')+(b.max-a.max))});
+ if(h)sec.push(['Risorse',h]);
+ h='';B.atk.forEach(b=>{const a=A.atk.find(x=>x.n===b.n);if(!a){h+=row(esc(b.n),'',sg(b.hit)+' · '+esc(b.dmg),'nuovo');return}
+  if(a.hit!==b.hit||a.dmg!==b.dmg)h+=row(esc(b.n),sg(a.hit)+' · '+esc(a.dmg),sg(b.hit)+' · '+esc(b.dmg),'');
+  const na=a.note.split(' · '),nb=b.note.split(' · ').filter(x=>na.indexOf(x)<0);if(nb.length)h+='<p class="lvn2">'+esc(b.n)+': '+esc(nb.join(' · '))+'</p>'});
+ if(h)sec.push(['Attacchi',h]);
+ const nf=B.feat.filter(b=>!A.feat.some(a=>a.n===b.n));
+ if(nf.length)sec.push(['Capacità nuove',nf.map(f=>'<div class="lvf"><h4>'+f.n+'</h4><div class="src">'+f.src+'</div>'+String(f.d).split('\n').map(x=>'<p>'+x+'</p>').join('')+'</div>').join('')]);
+ const ns=B.spl.filter(b=>!A.spl.some(a=>a.n===b.n)),gs=A.spl.filter(a=>!B.spl.some(b=>b.n===a.n));
+ if(ns.length||gs.length)sec.push(['Incantesimi',(ns.length?'<div class="lvt">'+ns.map(x=>'<span class="on">'+esc(x.n)+'<small>'+(x.lv?x.lv+'°':'trucchetto')+'</small></span>').join('')+'</div>':'')+(gs.length?'<p class="lvn2">Lasciano il posto: '+gs.map(x=>esc(x.n)).join(', ')+'</p>':'')]);
+ return sec}
+function levelUp(L){if(LVS.indexOf(L)<0||L<=S.L)return;const o=document.getElementById('lvup');if(o)o.remove();
+ const A=snapAt(S.L),B=snapAt(L),p=C.path.find(x=>x.lv===L),sec=lvDiff(A,B);
+ const w=document.createElement('div');w.id='lvup';w.setAttribute('role','dialog');w.setAttribute('aria-label','Livello '+L);
+ w.innerHTML='<div class="lvw"><div class="lvh">'+(C.noPortrait?'':'<div class="lvp" aria-hidden="true"></div>')+'<small>'+esc(C.name)+'</small><b class="lvb" aria-hidden="true">'+L+'</b><h2>Livello '+L+'</h2>'+(p?'<p class="lvi">'+p.d.split('\n').map(esc).join('<br>')+'</p>':'')+'</div>'
+  +sec.map((x,i)=>'<div class="lvs" style="--i:'+i+'"><h3>'+x[0]+'</h3>'+x[1]+'</div>').join('')
+  +'<div class="lvk"><button class="btn acc" data-a="lvok" data-v="'+L+'">Sali al livello '+L+'</button><button class="btn ghost" data-a="lvno">Più tardi</button></div></div>';
+ document.body.appendChild(w);API.buzz([30,40,30,40,120]);emit('lvopen',{L:L});
+ requestAnimationFrame(()=>w.classList.add('on'))}
+const lvClose=()=>{const o=document.getElementById('lvup');if(!o)return;o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.remove(),still?0:380)};
+ACT.lvok=v=>{const L=+v;lvClose();if(LVS.indexOf(L)<0||L<=S.L)return;setLevel(L,true);try{const b=document.body;b.classList.add('lvflash');setTimeout(()=>b.classList.remove('lvflash'),1300)}catch(e){}};
+ACT.lvno=()=>{lvClose();emit('lvlater',{})};
 ACT.reset=()=>{if(!arm('reset'))return;commit();const k={L:S.L,tab:S.tab,notes:S.notes,purse:S.purse};S=Object.assign(DEF(),k);soft();say({rows:[{big:'↺',l:'Scheda azzerata',s:'note e borsa restano'}],btns:[{t:'Annulla',a:'undo'}]})};
 ACT.fear=()=>{S.fear=!S.fear;soft();emit('fear',{on:S.fear})};
 ACT.view=v=>{if(v==='1'&&C.noPortrait)return;const w=$('#view'),o=v==='1'||v==='2';w.classList.toggle('on',o);w.classList.toggle('sc',v==='2');if(o){w.querySelector('.cap').textContent=C.name;emit('view',{})}};
@@ -765,12 +812,17 @@ function syncSum(){derive();const ini=S.log.find(e=>/^Iniziativa/.test(e.l));
   fear:!!(S.fear&&C.fear),fearN:C.fear?C.fear.n:'',insp:!!S.insp,ds:S.ds,stable:!!S.stable,round:S.round||0,fx:act().filter(f=>!(f.own&&f.conc)).map(f=>f.n),
   sl:D.slots.map(sl=>({n:sl.n,l:sl.max-usedSlot(sl),m:sl.max})),res:D.res.map(r=>({n:r.n,l:r.max-usedRes(r),m:r.max})),hd:D.L-Math.min(S.hd,D.L),
   last:S.log[0]||null,ini:ini?{v:ini.v,t:ini.t}:null}}
-function askRoll(o){derive();let s=null;
+function specOf(o){let s=null;
  if(o.t==='save'&&ABN[o.ab]){const p=C.saves.indexOf(o.ab)>=0;s={k:'save',ab:o.ab,b:D.m[o.ab]+(p?D.pb:0),l:'Tiro salvezza su '+ABN[o.ab]}}
  else if(o.t==='skill'){const r=SK.find(x=>x[0]===o.sk);if(r){const p=C.skills.indexOf(o.sk)>=0;s={k:'check',ab:r[1],sk:o.sk,b:D.m[r[1]]+(p?D.pb:0),l:o.sk}}}
  else if(o.t==='check'&&ABN[o.ab])s={k:'check',ab:o.ab,b:D.m[o.ab],l:'Prova di '+ABN[o.ab]};
  else if(o.t==='init')s={k:'init',ab:'des',b:D.m.des,l:'Iniziativa'};
- if(s)test(s);return !!s}
+ return s}
+function askRoll(o){derive();const s=specOf(o);if(s)test(s);return !!s}
+// i dadi veri: il giocatore tira sul tavolo e tocca il numero uscito sul d20; il resto lo somma la scheda
+function rollInfo(o){derive();const s=specOf(o);if(!s)return null;const c=ctx(s.k,s.ab,s.sk);if(c.fail)return {l:s.l,fail:c.fail};const md=pickMode(s.force,c);
+ return {l:s.l,b:s.b,md:md,why:whyTxt(s.force,md,c),dice:c.dice.map(x=>x[1])}}
+function askReal(o,nat){nat=Math.round(+nat);if(!(nat>=1&&nat<=20))return false;derive();const s=specOf(o);if(!s)return false;s.nat=nat;test(s);return true}
 function syncStress(n){n=Math.max(0,Math.floor(+n||0));if(n===(S.stress||0))return;commit();S.stress=n;soft();say({rows:[{big:n,cls:n?'lo':'',l:'Punti Stress'}],ms:3200})}
-window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,rest:v=>restNow(v==='long'?'long':'short'),combat:tableCombat,tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,AB:AB,SK:SK};
+window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,rest:v=>restNow(v==='long'?'long':'short'),combat:tableCombat,tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,info:rollInfo,real:askReal,lvup:L=>levelUp(+L),AB:AB,SK:SK,sg:sg};
 })();

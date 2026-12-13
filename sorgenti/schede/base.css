@@ -307,3 +307,36 @@ body[data-sx="4"] #main,body[data-sx="4"] #hd{text-shadow:.7px 0 rgba(255,30,60,
 @keyframes sxout{0%{opacity:1}100%{opacity:0;filter:blur(2px);transform:translateY(6px)}}
 #toast b.sxbad{text-shadow:2px 0 rgba(255,30,70,.85),-2px 0 rgba(30,210,255,.75)}
 @media (prefers-reduced-motion:reduce){#sxl .sxcl path{stroke-dashoffset:0}}
+
+/* ---------- il passaggio di livello ---------- */
+#lvup{position:fixed;inset:0;z-index:98;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse 120% 60% at 50% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),rgba(5,6,9,.96);opacity:0;transition:opacity .35s ease}
+#lvup.on{opacity:1}#lvup.out{opacity:0}
+#lvup .lvw{max-width:560px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+#lvup .lvh{text-align:center;padding:4px 0 10px}
+#lvup .lvp{width:92px;height:112px;margin:0 auto 10px;background:var(--portrait) center top/cover;border:1.5px solid var(--accent);border-radius:var(--r);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent),0 12px 30px rgba(0,0,0,.5)}
+#lvup .lvh small{display:block;color:var(--muted);font-size:14px;letter-spacing:.04em}
+#lvup .lvb{display:block;font:400 clamp(84px,26vw,120px)/1 var(--display);color:var(--accent);text-shadow:0 0 28px color-mix(in srgb,var(--accent) 60%,transparent);margin:2px 0 -4px}
+#lvup.on .lvb{animation:lvnum .9s cubic-bezier(.2,.8,.2,1) both}
+#lvup h2{font-size:24px;color:var(--ink)}
+#lvup .lvi{margin:10px auto 0;max-width:440px;color:var(--ink);opacity:.88;font-size:15px;line-height:1.5}
+#lvup .lvs{margin-top:14px;padding:12px 14px;background:var(--card,var(--s2));border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--r)}
+#lvup.on .lvs{animation:lvin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.35s + var(--i)*.12s)}
+#lvup .lvs h3{font-size:16px;color:var(--accent);margin-bottom:6px;letter-spacing:.03em}
+#lvup .lvr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto 46px;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:15px}
+#lvup .lvr:first-of-type{border-top:0}
+#lvup .lvr s{color:var(--muted);text-decoration:none;opacity:.8}#lvup .lvr i{font-style:normal;color:var(--muted)}
+#lvup .lvr b{font-size:17px;color:var(--ink)}#lvup .lvr em{font-style:normal;font-size:13px;color:var(--good);text-align:right}
+#lvup .lvn2{margin:6px 0 2px;font-size:14px;color:var(--muted)}
+#lvup .lvf{padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}#lvup .lvf:first-of-type{border-top:0}
+#lvup .lvf h4{font:400 17px/1.25 var(--display);color:var(--ink);margin:0}
+#lvup .lvf .src{font-size:12.5px;color:var(--muted);margin:1px 0 4px}#lvup .lvf p{font-size:14.5px;line-height:1.45;margin:3px 0 0}
+#lvup .lvt{display:flex;flex-wrap:wrap;gap:6px}
+#lvup .lvt span{padding:5px 10px;border-radius:20px;border:1px solid var(--accent);font-size:14.5px}#lvup .lvt small{margin-left:6px;color:var(--muted);font-size:12px}
+#lvup .lvk{position:sticky;bottom:0;display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:18px;padding:12px 0 2px;background:linear-gradient(transparent,rgba(5,6,9,.96) 30%)}
+#lvup .lvk .btn{padding:14px 12px;font-size:16px}
+#lvup .lvk .btn.acc{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+body.lvflash::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 65%);animation:lvfl 1.2s ease both}
+@keyframes lvnum{0%{opacity:0;transform:scale(.4);filter:blur(6px)}60%{opacity:1;transform:scale(1.08);filter:none}100%{transform:none}}
+@keyframes lvin{from{opacity:0;transform:translateY(12px)}}
+@keyframes lvfl{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#lvup,#lvup *{animation:none!important;transition:none!important}body.lvflash::after{animation:none;opacity:0}}

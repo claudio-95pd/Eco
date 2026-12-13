@@ -22,6 +22,18 @@ export function start({F,db,code,dev,E,LS}){
 #tv button{flex:none;font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:10px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
 #tv button.gh{background:none;color:var(--muted);border-color:var(--line);font-weight:400;padding:10px 12px}
 @keyframes tvin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+#dv{position:fixed;inset:0;z-index:96;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,5,7,.72);animation:ciin .2s ease both}
+#dv .dvp{width:100%;max-width:520px;background:var(--surface);border:1px solid var(--accent);border-bottom:0;border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.6);animation:dvup .3s cubic-bezier(.2,.8,.2,1) both}
+#dv h3{margin:0;font:700 21px/1.2 var(--display);color:var(--accent)}
+#dv .dvs{margin:6px 0 0;color:var(--muted);font-size:14.5px;line-height:1.4}#dv .dvs b{color:var(--text,inherit)}
+#dv .dvm{margin:10px 0 0;padding:8px 11px;border-radius:9px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:14px}
+#dv .dvg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:14px 0 12px}
+#dv .dvg button{text-align:center;font:700 21px/1 var(--display);font-variant-numeric:tabular-nums;padding:13px 0;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,#000);color:inherit;cursor:pointer}
+#dv .dvg button:active{transform:scale(.95)}
+#dv .dvg .n20{border-color:#e3c77a;color:#f3d98c}#dv .dvg .n1{border-color:rgba(226,89,74,.7);color:#e98a7e}
+#dv .dvx{display:block;width:100%;font:inherit;font-size:15px;padding:11px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
+@keyframes dvup{from{transform:translateY(30px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#dv,#dv .dvp{animation:none}}
 @media (prefers-reduced-motion:reduce){#tv .tvi{animation:none}}
 #mview{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:14px}
 #mview img{max-width:100%;max-height:100%;border-radius:6px}
@@ -75,7 +87,8 @@ export function start({F,db,code,dev,E,LS}){
     else if(ev==='rest')logEv({e:'r',lg:d.long?1:0})}
 
   // --- tiri chiesti dal master
-  let reqs=[],done=new Set(),pend=null,stato=null,msgs=[],seenM=new Set(),hideM=new Set();
+  let reqs=[],done=new Set(),pend=null,stato=null,msgs=[],seenM=new Set(),hideM=new Set(),lvG=null,docs=[],seenD=new Set(),hideD=new Set();
+  try{JSON.parse(LS.g('eco-doc-'+code+'-'+me)||'[]').forEach(x=>seenD.add(x))}catch(e){}
   try{JSON.parse(LS.g('eco-ans-'+code)||'[]').forEach(x=>done.add(x))}catch(e){}
   try{JSON.parse(LS.g('eco-msg-'+code+'-'+me)||'[]').forEach(x=>seenM.add(x))}catch(e){}
   const keepDone=()=>LS.s('eco-ans-'+code,JSON.stringify([...done].slice(-80)));
@@ -87,15 +100,30 @@ export function start({F,db,code,dev,E,LS}){
     c.innerHTML='<b>'+n+'</b><small>'+(n===20?'20 naturale':'1 naturale')+'</small>';document.body.appendChild(c);setTimeout(()=>c.remove(),1700);vib(n===20?[30,30,30,30,140]:[180])};
   window.__ecoOn=(ev,d)=>{
     try{note(ev,d)}catch(e){}
+    if(ev==='level'||ev==='lvlater'){draw();if(ev==='level')F.setDoc(ref,{lv:{L:d.L,at:Date.now()}},{merge:true}).catch(()=>{})}
     if(ev==='roll'){const d20=d.k!=='raw'&&d.k!=='dmg'&&typeof d.nat==='number';
       F.setDoc(ref,{tiro:{l:String(d.label||''),v:d.total,n:d20?d.nat:null,k:String(d.k||''),at:Date.now()}},{merge:true}).catch(()=>{});
       if(d20&&(d.nat===20||d.nat===1)){setTimeout(()=>crit(d.nat),350);setTimeout(()=>snd(d.nat===20?'critico':'fallimento'),380)}
       snd('dado')}
     if(ev!=='roll'||!pend||Date.now()-pend.t>90000)return;
     if(pend.l&&d.label!==pend.l)return;pend.l=d.label;
-    F.setDoc(F.doc(db,'tavoli',code,'risposte',pend.id),{[me]:{v:d.total,n:d.nat,at:Date.now()}},{merge:true}).catch(()=>{});
+    F.setDoc(F.doc(db,'tavoli',code,'risposte',pend.id),{[me]:Object.assign({v:d.total,n:d.nat,at:Date.now()},d.real?{d:1}:{})},{merge:true}).catch(()=>{});
     done.add(pend.id);keepDone();draw()};
-  E.ACT.tira=v=>{const r=reqs.find(x=>x.id===v);if(!r)return;pend={id:r.id,t:Date.now(),l:null};E.ask(r)};
+  // chi tira con l'app e chi preferisce i dadi veri: la scheda ricorda l'ultima scelta
+  const DK='eco-dadi-'+code+'-'+me,realPref=()=>LS.g(DK)==='1';
+  E.ACT.tira=v=>{const r=reqs.find(x=>x.id===v);if(!r)return;LS.s(DK,'0');pend={id:r.id,t:Date.now(),l:null};E.ask(r)};
+  const shutDv=()=>{const o=document.getElementById('dv');if(o)o.remove()};
+  E.ACT.dadi=v=>{const r=reqs.find(x=>x.id===v);if(!r||!E.info)return;const i=E.info(r);if(!i)return;shutDv();
+    if(i.fail){E.say({rows:[{big:'✕',cls:'lo',l:i.l,s:i.fail}]});return}
+    const two=i.md==='adv'?'tira due d20 e tocca il più alto':i.md==='dis'?'tira due d20 e tocca il più basso':'';
+    const c=document.createElement('div');c.id='dv';c.setAttribute('role','dialog');c.setAttribute('aria-label','Il risultato dei dadi veri');
+    c.innerHTML='<div class="dvp"><h3>'+esc(what(r))+'</h3><p class="dvs">Tira il d20 sul tavolo e tocca il numero uscito: la scheda aggiunge <b>'+esc(E.sg?E.sg(i.b):String(i.b))+'</b>'+(i.dice&&i.dice.length?' e tira per te '+esc(i.dice.join(', ')):'')+'.</p>'
+      +(two?'<p class="dvm"><b>'+(i.md==='adv'?'Vantaggio':'Svantaggio')+'</b>: '+two+(i.why?' <span style="opacity:.75">('+esc(i.why.replace(/^(vantaggio|svantaggio): /,''))+')</span>':'')+'</p>':'')
+      +'<div class="dvg">'+Array.from({length:20},(_,k)=>'<button type="button" data-a="dadon" data-v="'+esc(r.id)+'|'+(k+1)+'"'+(k===19?' class="n20"':k===0?' class="n1"':'')+'>'+(k+1)+'</button>').join('')+'</div>'
+      +'<button type="button" class="dvx" data-a="dadix">Annulla</button></div>';
+    c.addEventListener('click',e=>{if(e.target===c)shutDv()});document.body.appendChild(c);vib(20)};
+  E.ACT.dadix=()=>shutDv();
+  E.ACT.dadon=v=>{const [id,n]=String(v).split('|'),r=reqs.find(x=>x.id===id);shutDv();if(!r)return;LS.s(DK,'1');pend={id:r.id,t:Date.now(),l:null};E.real(r,+n)};
   E.ACT.finturno=()=>{if(!stato)return;F.setDoc(F.doc(db,'tavoli',code,'scontro','fine'),{pg:me,r:stato.round,t:stato.turn,at:Date.now()}).catch(()=>{});
     stato=Object.assign({},stato,{_sent:1});draw()};
   E.ACT.leggi=v=>{if(E.ACT.diario)E.ACT.diario(v?'m:'+v:'msg')};
@@ -106,22 +134,33 @@ export function start({F,db,code,dev,E,LS}){
     // l'iniziativa chiesta non serve più se il master l'ha già nell'ordine, se lo scontro è andato avanti o è finito
     const stale=r=>{if(r.t!=='init'||!stato)return false;const e=(stato.order||[]).find(x=>x.id==='pg:'+me);
       return stato.on?((stato.round||1)>1||!!(e&&e.ini!=null)):(stato.at||0)>(r.at||0)};
-    reqs.filter(r=>!done.has(r.id)&&!stale(r)).slice(0,2).forEach(r=>{h+='<div class="tvi"><div class="tx"><b>'+esc(what(r))+'</b><small>lo chiede il master</small></div><button data-a="tira" data-v="'+esc(r.id)+'">Tira</button></div>'});
+    reqs.filter(r=>!done.has(r.id)&&!stale(r)).slice(0,2).forEach(r=>{h+='<div class="tvi"><div class="tx"><b>'+esc(what(r))+'</b><small>lo chiede il master</small></div>'+(realPref()?'<button data-a="dadi" data-v="'+esc(r.id)+'">Dadi veri</button><button class="gh" data-a="tira" data-v="'+esc(r.id)+'">App</button>':'<button data-a="tira" data-v="'+esc(r.id)+'">Tira</button><button class="gh" data-a="dadi" data-v="'+esc(r.id)+'">Dadi veri</button>')+'</div>'});
     if(stato&&stato.on&&stato.order&&stato.order.length){const o=stato.order,c=o[stato.turn],n=o[(stato.turn+1)%o.length];
       if(c&&c.id==='pg:'+me&&!stato._sent)h+='<div class="tvi turn"><div class="tx"><b>Tocca a te</b><small>Round '+(stato.round||1)+'</small></div><button class="gh" data-a="finturno">Fine del turno</button></div>';
       else if(n&&n.id==='pg:'+me&&o.length>1)h+='<div class="tvi soft"><div class="tx"><b>Dopo tocca a te</b><small>ora agisce '+esc(c?c.n:'')+'</small></div></div>'}
     const fresh=msgs.filter(m=>!seenM.has(m.id)&&!hideM.has(m.id)&&Date.now()-m.at<15*60e3);
     if(fresh.length&&!(window.__diaSec&&window.__diaSec()==='msg'))h+='<div class="tvi soft"><div class="tx"><b>Il master ti ha scritto</b><small>'+esc(fresh[0].titolo||'')+'</small></div><button data-a="leggi" data-v="'+esc(fresh[0].id)+'">Leggi</button><button class="gh" data-a="chiudimsg" data-v="'+esc(fresh[0].id)+'" aria-label="Chiudi">✕</button></div>';
+    const fd=docs.filter(d=>!seenD.has(d.id)&&!hideD.has(d.id)&&(d.mine||(d.sh&&d.sh.by!==me)));
+    if(fd.length&&!(window.__diaSec&&window.__diaSec()==='msg')){const d=fd[0],by=d.sh&&d.sh.by&&d.sh.by!=='m'&&d.sh.by!==me?d.sh.by:null;
+      h+='<div class="tvi soft"><div class="tx"><b>'+(by?esc(pgName(by))+' mostra un documento':d.mine&&d.to!=='tutti'?'Il master ti consegna un documento':'Un documento per il gruppo')+'</b><small>'+esc(d.locked?'si apre appena il master torna in linea':d.tit||'')+'</small></div><button data-a="leggidoc" data-v="'+esc(d.id)+'">Leggi</button><button class="gh" data-a="chiudidoc" data-v="'+esc(d.id)+'" aria-label="Chiudi">✕</button></div>'}
+    if(lvG&&E.S().L<lvG.L&&!document.getElementById('lvup'))h+='<div class="tvi"><div class="tx"><b>Livello '+lvG.L+'</b><small>il master te lo concede: guarda cosa cambia e conferma</small></div><button data-a="lvapri" data-v="'+lvG.L+'">Sali</button></div>';
     if(!navigator.onLine)h+='<div class="tvi soft"><div class="tx"><b>Senza rete</b><small>la scheda funziona: il tavolo si aggiorna appena torna la connessione</small></div></div>';
     if(window.__tvExtra)h+=window.__tvExtra();
     tv.innerHTML=h;pos();const mn=document.getElementById('main');if(mn)mn.style.paddingTop=h?(tv.offsetHeight+18)+'px':'';
 }
 
+  // --- il passaggio di livello concesso dal master: la scheda mostra cosa cambia, il giocatore conferma
+  const LK='eco-lv-'+code+'-'+me;
+  E.ACT.lvapri=v=>{if(E.lvup)E.lvup(+v)};
+  F.onSnapshot(F.doc(db,'tavoli',code,'stato','livello'),s=>{const o=s.exists()?s.data():null,g=o&&o.pg&&o.pg[me];lvG=g&&g.L?g:null;
+    if(lvG&&E.S().L<lvG.L&&LS.g(LK)!==String(lvG.at)){LS.s(LK,String(lvG.at));vib([40,40,40,40,160]);snd('fanfara');setTimeout(()=>{if(E.lvup&&E.S().L<lvG.L)E.lvup(lvG.L)},700)}
+    draw()},()=>{});
   window.__tvDraw=()=>draw();addEventListener('online',draw);addEventListener('offline',draw);
   // il proprio turno entra in scena come in un JRPG: fascia del colore del personaggio, ritratto e «Tocca a te»
   function cutin(r){const o=document.getElementById('cutin');if(o)o.remove();const c=document.createElement('div');c.id='cutin';c.setAttribute('role','alert');
     c.innerHTML='<div class="cb"></div><div class="cp" style="background-image:url(ritratti/'+encodeURIComponent(me)+'.jpg)"></div><div class="ct"><b>Tocca a te</b><small>Round '+(r||1)+'</small></div>';
     const close=()=>{if(!c.isConnected)return;c.classList.add('out');setTimeout(()=>c.remove(),340)};c.addEventListener('click',close);document.body.appendChild(c);setTimeout(close,1900)}
+  F.onSnapshot(F.collection(db,'tavoli',code,'risposte'),q=>{let ch=false;q.docs.forEach(d=>{const a=d.data();if(a&&a[me]&&!done.has(d.id)){done.add(d.id);ch=true}});if(ch){keepDone();draw()}},()=>{});
   F.onSnapshot(F.collection(db,'tavoli',code,'richieste'),q=>{
     const before=new Set(reqs.map(r=>r.id));
     reqs=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>(r.a||[]).indexOf(me)>=0&&Date.now()-(r.at||0)<30*60e3).sort((a,b)=>b.at-a.at);
@@ -173,6 +212,27 @@ export function start({F,db,code,dev,E,LS}){
     if(LS.g(SK)===String(SR.at))return;
     lazy().then(m=>{shut();const c=document.createElement('div');c.id='fsr';c.setAttribute('role','dialog');c.setAttribute('aria-label','Fine della serata');
       const meta=(window.ECO_PG||[]).find(p=>p.id===me)||{};c.innerHTML=m.phoneHTML(SR.r,me,meta.name||meta.short||me);document.body.appendChild(c);m.countUp(c);vib([30,40,30,40,90]);snd('fanfara')}).catch(()=>{})},()=>{});
+
+  // --- i documenti: quelli consegnati a questo personaggio (cifrati per i suoi dispositivi) e quelli mostrati al gruppo
+  const pgName=id=>{const p=(window.ECO_PG||[]).find(x=>x.id===id);return p?(p.short||p.name):id};
+  const DD=id=>F.doc(db,'tavoli',code,'documenti',id);
+  E.ACT.leggidoc=v=>{if(E.ACT.diario)E.ACT.diario('d:'+v)};
+  E.ACT.chiudidoc=v=>{hideD.add(v);draw()};
+  function readDoc(id){if(seenD.has(id))return;seenD.add(id);LS.s('eco-doc-'+code+'-'+me,JSON.stringify([...seenD].slice(-200)));
+    const d=docs.find(x=>x.id===id);if(d&&d.mine&&!d.locked)F.setDoc(DD(id),{op:{[me]:Date.now()}},{merge:true}).catch(()=>{});draw();if(window.__diaMsgs)window.__diaMsgs()}
+  async function showDoc(id){const d=docs.find(x=>x.id===id);if(!d||d.locked)throw new Error('chiuso');const at=Date.now();
+    if(!d.pub)await F.setDoc(DD(id),{pub:{tit:d.tit||'',tx:d.tx||'',img:d.img||null,k:d.k||'lettera',fi:d.fi||'',se:!!d.se},sh:{by:me,at},enc:F.deleteField()},{merge:true});
+    F.setDoc(F.doc(db,'tavoli',code,'stato','documento'),{id,by:me,on:true,at}).catch(()=>{})}
+  window.__ecoDocs={all:()=>docs,isNew:id=>!seenD.has(id),read:readDoc,show:showDoc,screen:id=>F.setDoc(F.doc(db,'tavoli',code,'stato','documento'),{id,by:me,on:true,at:Date.now()}).catch(()=>{})};
+  let docT=0;
+  F.onSnapshot(F.collection(db,'tavoli',code,'documenti'),async q=>{const out=[],t0=++docT;
+    for(const d of q.docs){const m=d.data(),to=m.to,mine=to==='tutti'||(Array.isArray(to)&&to.indexOf(me)>=0),base={id:d.id,at:m.at||0,to,sh:m.sh||null,mine};
+      if(m.pub)out.push(Object.assign(base,m.pub,{pub:1}));
+      else if(mine){let o=null;if(m.enc&&can){try{o=await open(m.enc,dev)}catch(e){}}out.push(o?Object.assign(base,o):Object.assign(base,{locked:1}))}}
+    if(t0!==docT)return;
+    const nw=out.some(x=>!seenD.has(x.id)&&!docs.find(y=>y.id===x.id)&&(x.mine||(x.sh&&x.sh.by!==me)));
+    const was=docs.length;docs=out.sort((a,b)=>(b.at||0)-(a.at||0));if(nw&&(was||Date.now()-Math.max(...out.map(x=>x.at||0))<120000)){vib([40,40,40]);snd('messaggio')}
+    if(window.__diaMsgs)window.__diaMsgs();draw()},()=>{});
 
   // --- messaggi dal master: a tutti, oppure riservati a questo personaggio
   const mview=src=>{const v=document.createElement('div');v.id='mview';v.innerHTML='<img alt="">';v.querySelector('img').src=src;v.addEventListener('click',()=>v.remove());document.body.appendChild(v)};
