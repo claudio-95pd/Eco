@@ -12,6 +12,19 @@ let wl=null;const wake=async()=>{try{if('wakeLock' in navigator&&document.visibi
 wake();document.addEventListener('visibilitychange',wake);addEventListener('pointerdown',wake,{passive:true});
 
 export const table=code;
+// ---- la versione: le pagine sanno quale stanno usando e propongono l'aggiornamento quando ne esce una nuova
+export const APPV='__APPV__';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
+const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+export function devInfo(){const u=navigator.userAgent,b=navigator.brave?'Brave':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox|FxiOS/.test(u)?'Firefox':/EdgA?\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Browser';
+  const os=/iPad/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':/Linux/.test(u)?'Linux':'';
+  return {b,os,app:STANDALONE(),v:APPV,at:Date.now()}}
+export const devTxt=c=>c?[c.b,c.os].filter(Boolean).join(' · ')+(c.app?' · app installata':''):'';
+export function update(){const go=()=>location.reload();try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(go):go()}catch(e){go()}}
+let updEl=null;
+function updBar(){if(updEl)return;const st=document.createElement('style');st.textContent='#updbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:96;display:flex;align-items:center;gap:12px;max-width:calc(100% - 20px);padding:8px 8px 8px 16px;border-radius:14px;background:rgba(29,24,36,.96);border:1px solid rgba(227,199,122,.55);color:#efe5d1;font:600 14px/1.25 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.55)}#updbar button{flex:none;font:700 14px system-ui,sans-serif;color:#231806;background:linear-gradient(180deg,#f4dfa0,#e3c77a 45%,#c99d4f);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}';document.head.appendChild(st);
+  updEl=document.createElement('div');updEl.id='updbar';updEl.setAttribute('role','status');updEl.innerHTML='<span>C’è una versione nuova dell’app</span><button type="button">Aggiorna</button>';updEl.querySelector('button').addEventListener('click',update);document.body.appendChild(updEl)}
+async function checkVer(){if(APPV.indexOf('APPV')>=0)return;try{const r=await fetch('versione.json?x='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v){LATEST=j.v;if(j.v!==APPV)updBar()}}catch(e){}}
+setTimeout(checkVer,4000);setInterval(checkVer,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 // ---- il collegamento al tavolo: si sa sempre se c'è, e se manca si riprova da soli
 export const NET={st:code?'wait':'none',since:Date.now(),F:null,db:null,ls:new Set(),
   set(st){if(st===this.st)return;this.st=st;this.since=Date.now();this.ls.forEach(f=>{try{f(st)}catch(e){}})},
@@ -138,9 +151,15 @@ if(E&&E.id){
         if(d.state!==J()){try{E.apply(JSON.parse(d.state))}catch(e){}}
         meta={j:J(),at:d.at||0};keep();
       }
-      if(first){first=false;if(J()===meta.j)seen();else push();
+      if(first){first=false;if(J()===meta.j)seen();else push();NET.track(F.setDoc(ref,{cli:devInfo()},{merge:true})).catch(()=>{});
         F.onSnapshot(cref,c=>{if(!c.exists())return;const o=c.data();
+          if(o.reload&&o.reload>BOOT&&Date.now()-o.reload<5*60e3){location.reload();return}
           if(o.k&&o.k!==LS.g(CK)){LS.s(CK,o.k);if(typeof o.stress==='number')E.setStress(o.stress);window.__ecoPush()}},()=>{});
+        // la prova del tavolo: si conferma da soli di averla ricevuta, e il giocatore risponde «Ci sono»
+        let appId=null;E.ACT.cisono=()=>{if(appId)NET.track(F.setDoc(ref,{app:{id:appId,r:Date.now(),t:Date.now()}},{merge:true})).catch(()=>{});E.say({rows:[{big:'',l:'Ci sei',s:'il master lo sa'}],ms:2500})};
+        F.onSnapshot(F.doc(db,'tavoli',code,'stato','appello'),a=>{const o=a.exists()?a.data():null;if(!o||!o.id||Date.now()-(o.at||0)>3*60e3||o.id===appId)return;appId=o.id;
+          NET.track(F.setDoc(ref,{app:{id:o.id,r:Date.now()}},{merge:true})).catch(()=>{});try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(x){}
+          E.say({rows:[{big:'',l:'Il master chiede: ci sei?',s:'tocca per rispondere'}],btns:[{t:'Ci sono',a:'cisono',cls:'acc'}],ms:60000})},()=>{});
       }
     },e=>console.warn('tavolo',e));
     import('./tavolo.js').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));

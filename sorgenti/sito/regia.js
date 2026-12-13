@@ -2,6 +2,7 @@
 import {seal,can} from './cripta.js';
 import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js';
 import {calc,empty,dayTxt} from './serata.js';
+import {latestV,devTxt,APPV} from './sync.js';
 export function start({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -13,6 +14,7 @@ export function start({F,db,table,PG,getKey,onKey}){
   const SK=['Acrobazia','Addestrare Animali','Arcano','Atletica','Furtività','Indagare','Inganno','Intimidire','Intrattenere','Intuizione','Medicina','Natura','Percezione','Persuasione','Rapidità di Mano','Religione','Sopravvivenza','Storia'];
   const ABN={};AB.forEach(a=>{ABN[a[0]]=a[1]});
   const what=r=>(r.t==='save'?'Tiro salvezza su '+ABN[r.ab]:r.t==='skill'?r.sk:r.t==='check'?'Prova di '+ABN[r.ab]:'Iniziativa')+(r.why?' · '+r.why:'');
+  let SCR=null,AP=null,lnkT=0;
   let pg={},reqs=[],ans={},stato=null,nem={},msgs=[],letti={},copie={},panel='',unNem=null,unCop=null,side='np',comp=null,clog=[];
   // nello scontro: pg: i personaggi, np: i nemici, al: gli alleati del gruppo mossi dal master
 
@@ -80,6 +82,12 @@ export function start({F,db,table,PG,getKey,onKey}){
 .pi input{width:76px;font:inherit;font-size:14.5px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;padding:6px 8px}
 .pq .note{margin:0}
 .fz{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.lnh{margin:0 0 6px;color:var(--muted);font-size:14px}
+.lnr{display:grid;grid-template-columns:14px minmax(140px,1fr) minmax(150px,1.2fr) minmax(110px,.9fr) auto;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(var(--m-lr,255,255,255),.08)}
+.lnr:first-of-type{margin-top:10px}.lnn b{display:block}.lnn small,.lnd{font-size:13px;color:var(--muted)}
+.ld{width:12px;height:12px;border-radius:50%;background:#e2786b;box-shadow:0 0 0 3px rgba(226,120,107,.18)}.ld.ok{background:#86d394;box-shadow:0 0 0 3px rgba(134,211,148,.18)}.ld.mid{background:#e8c76a;box-shadow:0 0 0 3px rgba(232,199,106,.18)}
+.lok{color:#86d394}.lko{color:#e2786b;font-weight:600}.lmu{color:var(--muted);font-size:13.5px}
+.rbar .bt.lnkw{border-color:rgba(226,120,107,.55)}
 .fz .ck input{display:none}
 .fzst{margin-top:10px;font-size:14px;color:var(--muted)}.fzst b{color:var(--ink);font-weight:600}
 .srt{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
@@ -92,11 +100,12 @@ export function start({F,db,table,PG,getKey,onKey}){
 
   // ------- disegno
   function draw(){
-    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">Scena</button><button class="bt'+(panel==='falo'?' on':'')+'" data-p="falo" type="button">Falò</button><button class="bt'+(panel==='fine'||(SER&&SER.on)?' on':'')+'" data-p="fine" type="button">Fine serata</button></div>';
+    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">Scena</button><button class="bt'+(panel==='falo'?' on':'')+'" data-p="falo" type="button">Falò</button><button class="bt'+(panel==='fine'||(SER&&SER.on)?' on':'')+'" data-p="fine" type="button">Fine serata</button><button class="bt'+(panel==='lnk'?' on':'')+(liveN()<PG.length?' lnkw':'')+'" data-p="lnk" type="button">Collegamenti · '+liveN()+'/'+PG.length+'</button></div>';
     if(stato&&stato.on||panel==='scontro')h+=fight();
     if(panel==='tiro')h+=tiro();
     if(panel==='msg')h+=posta();
     if(panel==='falo')h+=falo();
+    if(panel==='lnk')h+=colleg();
     if(panel==='fine'){wantSer();h+=fine()}
     const keep=saveForm();R.innerHTML=h;restoreForm(keep);rearm();
     dispatchEvent(new CustomEvent('eco-regia',{detail:{panel}}));
@@ -245,6 +254,19 @@ export function start({F,db,table,PG,getKey,onKey}){
     return h+'</div>'}
   // ------- il falò: un riposo per tutto il gruppo, ogni scheda recupera da sola
   let fzT=new Set(PG.map(p=>p.id)),fzL=false,FZ=null;
+  // ---- i collegamenti: chi c'è, da cosa, con quale versione; ricaricare a distanza; la prova del tavolo
+  const LIVE=150e3,live=d=>!!(d&&d.seen&&Date.now()-d.seen<LIVE),liveN=()=>PG.filter(p=>live(pg[p.id])).length;
+  function lrow(id,name,d,rl){const c=d&&d.cli,ok=live(d),mid=!ok&&d&&d.seen&&Date.now()-d.seen<10*60e3;
+    const st=ok?'collegato':d&&d.seen?(mid?'visto '+ago(d.seen):'non collegato · ultimo contatto '+ago(d.seen)):'mai collegato';
+    const L=latestV(),ver=!c||!c.v?'':c.v===L?'<span class="lok">versione aggiornata</span>':'<span class="lko">versione vecchia</span>';
+    const ap=AP&&Date.now()-(AP.at||0)<3*60e3?(d&&d.app&&d.app.id===AP.id?(d.app.t?'<span class="lok">✓ ci sono</span>':'<span class="lok">✓ ricevuta</span>'):'<span class="lmu">in attesa…</span>'):'';
+    return '<div class="lnr"><i class="ld '+(ok?'ok':mid?'mid':'off')+'"></i><div class="lnn"><b>'+esc(name)+'</b><small>'+esc(st)+'</small></div><div class="lnd">'+esc(devTxt(c)||'—')+(ver?'<br>'+ver:'')+'</div><div class="lna">'+ap+'</div><button class="bt ghost" type="button" data-rl="'+esc(rl)+'">Ricarica</button></div>'}
+  function colleg(){const fresh=AP&&Date.now()-(AP.at||0)<3*60e3,n=fresh?PG.filter(p=>pg[p.id]&&pg[p.id].app&&pg[p.id].app.id===AP.id).length:0,t=fresh?PG.filter(p=>pg[p.id]&&pg[p.id].app&&pg[p.id].app.id===AP.id&&pg[p.id].app.t).length:0;
+    let h='<div class="pan lnk"><h3>Collegamenti</h3><p class="lnh">Un giocatore è collegato se il suo telefono si è fatto sentire negli ultimi due minuti e mezzo. «Ricarica» fa ricaricare la sua pagina a distanza: serve quando è bloccato o ha una versione vecchia.</p>'+
+      '<div class="fz"><button class="bt gold" type="button" id="ping">Prova del tavolo</button><button class="bt" type="button" id="rlall">Ricarica tutti</button>'+(fresh?'<span class="lmu">Prova inviata '+ago(AP.at)+': '+n+' su '+PG.length+' l’hanno ricevuta, '+t+(t===1?' ha':' hanno')+' risposto «Ci sono»</span>':'<span class="lmu">La prova manda a tutti «Ci sei?»: chi la riceve si segna da solo, chi è al telefono risponde.</span>')+'</div>';
+    h+=PG.map(p=>lrow(p.id,p.short||p.name||p.id,pg[p.id],p.id)).join('');
+    h+=lrow('schermo','Schermo del tavolo',SCR,'schermo');
+    return h+'</div>'}
   function falo(){
     let h='<div class="pan"><h3>Il falò</h3>';
     if(stato&&stato.on)return h+'<p class="note">Durante lo scontro non si riposa: chiudi prima lo scontro.</p></div>';
@@ -254,6 +276,9 @@ export function start({F,db,table,PG,getKey,onKey}){
       h+='<p class="fzst">'+(FZ.long?'Riposo lungo':'Riposo breve')+' delle '+new Date(FZ.at).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+(done.length?' · hanno riposato <b>'+esc(done.join(', '))+'</b>':'')+(wait.length?' · in attesa: '+esc(wait.join(', '))+' (riposeranno appena aprono la scheda, entro venti minuti)':'')+'</p>'}
     return h+'</div>'}
   function lightFire(){const a=[...fzT];if(!a.length)return;const o={id:rid(),long:fzL,a,at:Date.now()};FZ=o;draw();F.setDoc(D('stato','falo'),o).catch(()=>note('Il falò non si è acceso: riprova.',1))}
+  F.onSnapshot(D('stato','schermo'),d=>{SCR=d.exists()?d.data():null;if(panel==='lnk')draw()},()=>{});
+  F.onSnapshot(D('stato','appello'),d=>{AP=d.exists()?d.data():null;if(panel==='lnk')draw()},()=>{});
+  setInterval(()=>{if(panel==='lnk'||Date.now()-lnkT>60e3){lnkT=Date.now();draw()}},20000);
   F.onSnapshot(D('stato','falo'),d=>{FZ=d.exists()?d.data():null;if(panel==='falo')draw()},()=>{});
 
   // ------- la fine della serata: il riepilogo si calcola qui e va su telefoni e schermo
@@ -308,6 +333,9 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(e.target.dataset.ini!==undefined&&stato){const o=stato.order.map(x=>x.id===e.target.dataset.ini?Object.assign({},x,{ini:e.target.value===''?null:+e.target.value}):x);setOrder(o)}});
   R.addEventListener('click',async e=>{const t=e.target.closest('button,.ck');if(!t)return;
     if(t.dataset.p){panel=panel===t.dataset.p?'':t.dataset.p;draw();return}
+    if(t.id==='ping'){AP={id:rid(),at:Date.now()};F.setDoc(D('stato','appello'),AP).catch(()=>{});draw();return}
+    if(t.dataset.rl){const id=t.dataset.rl;F.setDoc(D('cmd',id),{reload:Date.now()},{merge:true}).catch(()=>{});t.textContent='Ricarico…';t.disabled=true;return}
+    if(t.id==='rlall'){if(!confirmed(t,'Conferma: ricarica tutti','Ricarica tutti'))return;const at=Date.now();PG.concat([{id:'schermo'}]).forEach(p=>F.setDoc(D('cmd',p.id),{reload:at},{merge:true}).catch(()=>{}));draw();return}
     if(t.dataset.sb!==undefined){if(window.__banco)window.__banco.open();return}
     if(t.dataset.fz){fzL=t.dataset.fz==='l';draw();return}
     if(t.dataset.fzt){fzT.has(t.dataset.fzt)?fzT.delete(t.dataset.fzt):fzT.add(t.dataset.fzt);draw();return}
