@@ -15,7 +15,7 @@
 @media (min-aspect-ratio:1/1){#splash .sp-img{top:0;height:100%;-webkit-mask:linear-gradient(#000 55%,transparent 92%);mask:linear-gradient(#000 55%,transparent 92%)}#splash .sp-t{bottom:9%}}
 @media (prefers-reduced-motion:reduce){#splash img,#splash .sp-t b,#splash .sp-t i{transition:opacity .4s}#splash .sp-fog{animation:none}}
 </style>
-<script>(function(){var s=document.getElementById('splash');try{if(sessionStorage.getItem('eco-splash')){s.remove();return}sessionStorage.setItem('eco-splash','1')}catch(e){}
+<script>(function(){var s=document.getElementById('splash');try{var dd=new Date().toDateString();if(sessionStorage.getItem('eco-splash')||localStorage.getItem('eco-splash')===dd){s.remove();return}sessionStorage.setItem('eco-splash','1');localStorage.setItem('eco-splash',dd)}catch(e){}
 var t=0,done=function(){clearTimeout(t);if(!s.isConnected||s.classList.contains('out'))return;s.classList.add('out');setTimeout(function(){s.remove()},750)};
-s.addEventListener('click',done);var im=s.querySelector('img'),go=function(){if(s.classList.contains('go'))return;requestAnimationFrame(function(){s.classList.add('go')});t=setTimeout(done,3200)};
+s.addEventListener('click',done);var im=s.querySelector('img'),go=function(){if(s.classList.contains('go'))return;requestAnimationFrame(function(){s.classList.add('go')});t=setTimeout(done,2600)};
 if(im.complete)go();else{im.onload=go;im.onerror=go;setTimeout(go,1200)}})();</script>

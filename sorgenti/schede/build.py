@@ -22,7 +22,7 @@ for k,p in P.items():
         if not icon.startswith('data:'):icon=None
         th=re.search(r'--thumb:(url\(data:[^)]+\)|none);',old).group(1)
         if icon is None:icon=th[4:-1] if th!='none' else 'data:,'
-        po=re.search(r'--portrait:(url\(data:[^)]+\)|none);',old).group(1)
+        po=re.search(r'--portrait:(url\([^)]+\)|none);',old).group(1)
         img[k]={'p':po[4:-1] if po!='none' else 'none','t':th[4:-1] if th!='none' else 'none'}
         noP='' if po!='none' else '\nC.noPortrait=1;'
         ic=None
@@ -40,11 +40,19 @@ for k,p in P.items():
         b=io.BytesIO();ic.save(b,'JPEG',quality=82,optimize=True);icon='data:image/jpeg;base64,'+base64.b64encode(b.getvalue()).decode()
     tok=(f"--bg:{p['bg']};--surface:{p['surface']};--s2:{p['s2']};--line:{p['line']};--ink:{p['ink']};--muted:{p['muted']};--accent:{p['accent']};--danger:{p['danger']};--good:{p['good']};"
          f"--card:{rgba(p['surface'],p['card'])};--hdr:{rgba(p['surface'],.93)};--navbg:{rgba(p['surface'],.96)};--accentL:{rgba(p['accent'],.5)};--dangerL:{rgba(p['danger'],.5)};--goodL:{rgba(p['good'],.5)};")
-    import os
+    import os,hashlib
+    # le immagini grandi (ritratto e scena) stanno in file a parte: la pagina pesa meno e, dopo un aggiornamento, non si riscaricano
+    os.makedirs('out/img',exist_ok=True)
+    def ext(name,data):
+        open(f'out/img/{name}','wb').write(data);return f'img/{name}?v='+hashlib.sha1(data).hexdigest()[:8]
+    if os.path.exists(f'img/{k}-ritratto.jpg'):
+        img[k]['p']=ext(f'{k}-ritratto.jpg',open(f'img/{k}-ritratto.jpg','rb').read());noP=''
+    elif img[k]['p'].startswith('data:'):
+        img[k]['p']=ext(f'{k}-ritratto.jpg',base64.b64decode(img[k]['p'].split(',',1)[1]))
     sc=f'scene-{k}.jpg';scene='none';extra=''
     if os.path.exists(sc):
         si=Image.open(sc).convert('RGB');si.thumbnail((1200,800),Image.LANCZOS);bb=io.BytesIO();si.save(bb,'JPEG',quality=74,optimize=True,progressive=True)
-        scene='url(data:image/jpeg;base64,'+base64.b64encode(bb.getvalue()).decode()+')';extra='\nC.scene=1;'
+        scene='url('+ext(f'{k}-scena.jpg',bb.getvalue())+')';extra='\nC.scene=1;'
     h=(T.replace('__SCENE__',scene).replace('__TOKENS__',tok).replace('__BASE__',BASE).replace('__CSS__',open(k+'.css').read())
         .replace('__DATA__',open(k+'.data.js').read()).replace('__THEME__',open(k+'.theme2.js').read()+extra+noP).replace('__ENGINE__',ENG)
         .replace('__TITLE__',p['title']).replace('__SHORT__',p['short']).replace('__BG__',p['bg']).replace('__FONT__',p['font'])

@@ -51,6 +51,7 @@ APPV=_h.hexdigest()[:10]
 _s=open(f'{DST}/sync.js').read().replace('__APPV__',APPV);open(f'{DST}/sync.js','w').write(_s)
 json.dump({'v':APPV},open(f'{DST}/versione.json','w'))
 for d in ['ritratti','scene','suoni']:shutil.copytree(f'{SRC}/{d}',f'{DST}/{d}',dirs_exist_ok=True)
+shutil.copytree(f'{OUT}/img',f'{DST}/img',dirs_exist_ok=True)
 open(f'{DST}/.nojekyll','w').write('')
 json.dump({'name':'I segreti di Dorea','short_name':'Dorea','start_url':'./','scope':'./','display':'standalone','background_color':'#0b0d10','theme_color':'#0b0d10',
   'icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'},{'src':'icon-maskable-192.png','sizes':'192x192','type':'image/png','purpose':'maskable'},{'src':'icon-maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open(f'{DST}/manifest.webmanifest','w'),ensure_ascii=False)

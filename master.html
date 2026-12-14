@@ -41,6 +41,8 @@ button{font:inherit;color:inherit}
 .pg.down{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger) inset}
 .pg.idle .th{filter:grayscale(1) brightness(.6)}
 .hd{display:flex;gap:12px;align-items:center}
+/* le intestazioni hanno la stessa altezza: i punti ferita delle quattro schede stanno sulla stessa riga */
+@media (min-width:1100px){.pg .hd{min-height:82px}}
 .th{width:54px;height:66px;flex:none;border-radius:9px;border:1.5px solid var(--a);background:var(--s2) center top/cover}
 .hd h2{padding-right:58px;margin:0;font:600 23px/1.05 var(--f),Georgia,serif;color:var(--a)}
 .hd p{margin:3px 0 0;font-size:13px;color:var(--mu);line-height:1.25}
@@ -172,9 +174,9 @@ body aside#banco{border-left:1px solid rgba(227,199,122,.28);box-shadow:-24px 0 
 @media (min-aspect-ratio:1/1){#splash .sp-img{top:0;height:100%;-webkit-mask:linear-gradient(#000 55%,transparent 92%);mask:linear-gradient(#000 55%,transparent 92%)}#splash .sp-t{bottom:9%}}
 @media (prefers-reduced-motion:reduce){#splash img,#splash .sp-t b,#splash .sp-t i{transition:opacity .4s}#splash .sp-fog{animation:none}}
 </style>
-<script>(function(){var s=document.getElementById('splash');try{if(sessionStorage.getItem('eco-splash')){s.remove();return}sessionStorage.setItem('eco-splash','1')}catch(e){}
+<script>(function(){var s=document.getElementById('splash');try{var dd=new Date().toDateString();if(sessionStorage.getItem('eco-splash')||localStorage.getItem('eco-splash')===dd){s.remove();return}sessionStorage.setItem('eco-splash','1');localStorage.setItem('eco-splash',dd)}catch(e){}
 var t=0,done=function(){clearTimeout(t);if(!s.isConnected||s.classList.contains('out'))return;s.classList.add('out');setTimeout(function(){s.remove()},750)};
-s.addEventListener('click',done);var im=s.querySelector('img'),go=function(){if(s.classList.contains('go'))return;requestAnimationFrame(function(){s.classList.add('go')});t=setTimeout(done,3200)};
+s.addEventListener('click',done);var im=s.querySelector('img'),go=function(){if(s.classList.contains('go'))return;requestAnimationFrame(function(){s.classList.add('go')});t=setTimeout(done,2600)};
 if(im.complete)go();else{im.onload=go;im.onerror=go;setTimeout(go,1200)}})();</script>
 
 <div class="top"><h1>I segreti di Dorea</h1><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><span id="lock"></span><button type="button" class="bt" id="invita" title="Il QR e il link per far entrare i giocatori">Invita i giocatori</button><button type="button" class="bt ghost" id="copia" title="Copia di sicurezza: scarica o ripristina tutto il tavolo">Backup</button><a href="index.html#scegli">Cambia posto</a></div>
@@ -217,7 +219,7 @@ function card(p){
     (s.fx||[]).forEach(f=>t+='<span class="tg ok">'+esc(f)+'</span>');
     if(s.insp)t+='<span class="tg c">Ispirazione</span>';
     h+='<div class="tags">'+t+'</div>';
-    let pl='';(s.sl||[]).forEach(x=>pl+='<div class="pool"><span>Slot di '+esc(x.n)+'</span><span class="pp">'+pips(x.l,x.m)+'</span></div>');
+    let pl='';(s.sl||[]).forEach(x=>pl+='<div class="pool"><span>'+(/^\d/.test(x.n)?'Slot di ':'')+esc(x.n)+'</span><span class="pp">'+pips(x.l,x.m)+'</span></div>');
     (s.res||[]).forEach(x=>pl+='<div class="pool"><span>'+esc(x.n)+'</span><span class="pp">'+(x.m>6?'<b>'+x.l+' / '+x.m+'</b>':pips(x.l,x.m))+'</span></div>');
     pl+='<div class="pool"><span>Dadi Vita</span><span class="pp">'+pips(s.hd,s.L,1)+'</span></div>';
     h+='<div class="pools">'+pl+'</div>';

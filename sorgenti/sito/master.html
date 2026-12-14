@@ -41,6 +41,8 @@ button{font:inherit;color:inherit}
 .pg.down{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger) inset}
 .pg.idle .th{filter:grayscale(1) brightness(.6)}
 .hd{display:flex;gap:12px;align-items:center}
+/* le intestazioni hanno la stessa altezza: i punti ferita delle quattro schede stanno sulla stessa riga */
+@media (min-width:1100px){.pg .hd{min-height:82px}}
 .th{width:54px;height:66px;flex:none;border-radius:9px;border:1.5px solid var(--a);background:var(--s2) center top/cover}
 .hd h2{padding-right:58px;margin:0;font:600 23px/1.05 var(--f),Georgia,serif;color:var(--a)}
 .hd p{margin:3px 0 0;font-size:13px;color:var(--mu);line-height:1.25}
@@ -195,7 +197,7 @@ function card(p){
     (s.fx||[]).forEach(f=>t+='<span class="tg ok">'+esc(f)+'</span>');
     if(s.insp)t+='<span class="tg c">Ispirazione</span>';
     h+='<div class="tags">'+t+'</div>';
-    let pl='';(s.sl||[]).forEach(x=>pl+='<div class="pool"><span>Slot di '+esc(x.n)+'</span><span class="pp">'+pips(x.l,x.m)+'</span></div>');
+    let pl='';(s.sl||[]).forEach(x=>pl+='<div class="pool"><span>'+(/^\d/.test(x.n)?'Slot di ':'')+esc(x.n)+'</span><span class="pp">'+pips(x.l,x.m)+'</span></div>');
     (s.res||[]).forEach(x=>pl+='<div class="pool"><span>'+esc(x.n)+'</span><span class="pp">'+(x.m>6?'<b>'+x.l+' / '+x.m+'</b>':pips(x.l,x.m))+'</span></div>');
     pl+='<div class="pool"><span>Dadi Vita</span><span class="pp">'+pips(s.hd,s.L,1)+'</span></div>';
     h+='<div class="pools">'+pl+'</div>';
