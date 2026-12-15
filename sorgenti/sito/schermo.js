@@ -48,7 +48,11 @@ function next(){const it=Q.shift();if(!it){busy=false;return}busy=true;const el=
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();next()},450)},it.ms)}
 const fxScene=(t,s)=>fx((s?'<small>'+esc(s)+'</small>':'')+'<b>'+esc(t)+'</b><i></i>','fx-scene',4200);
 const fxBig=(t,s,c)=>fx('<b>'+esc(t)+'</b>'+(s?'<small>'+esc(s)+'</small>':''),'fx-big '+(c||''),2900);
-const fxCrit=(n,l)=>fx('<b>'+n+'</b><small>'+esc(l)+'</small>','fx-crit '+(n===20?'hi':'lo'),2300);
+// il d20 che rotola sullo schermo del tavolo, col colore e il ritratto di chi l'ha tirato
+const D20F=[['c','50,29 74,70 26,70'],['a','74,70 26,70 50,99'],['a','50,29 74,70 92,27'],['a','26,70 50,29 8,27'],['t','50,3 50,29 92,27'],['t','50,3 8,27 50,29'],['s','92,27 92,75 74,70'],['b','92,75 50,99 74,70'],['b','50,99 8,75 26,70'],['s','8,75 8,27 26,70']].map(f=>'<polygon class="'+f[0]+'" points="'+f[1]+'"/>').join('');
+const fxCrit=(n,l,p)=>{const hi=n===20;let sp='';if(hi)for(let i=0;i<26;i++)sp+='<i class="spk" style="--a:'+(i*360/26+Math.random()*8)+'deg;--d:'+(22+Math.random()*20)+'vh;--t:'+(700+Math.random()*600)+'ms"></i>';
+  fx('<div class="cdw">'+sp+'<i class="ring"></i><i class="ring r2"></i><svg class="cd20" viewBox="0 0 100 102" aria-hidden="true">'+D20F+(hi?'':'<path class="crk" pathLength="1" d="M50 31 L46 44 L53 51 L45 63 L49 70 M53 51 L62 56 L68 66"/>')+'<text x="50" y="57">'+n+'</text></svg>'
+   +(p?'<i class="who" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></i>':'')+'</div><b>'+(hi?'Venti naturale':'Uno naturale')+'</b><small>'+esc(l)+'</small>','fx-crit '+(hi?'hi':'lo'),hi?3200:2600,p?'--dc:'+p.accent:'')};
 // le condizioni di chi combatte: per i personaggi quelle della scheda, per gli altri quelle messe dal master
 function condList(e){const out=[],cd=e.cd||[];
   if(e.id.startsWith('pg:')){const d=PGD[e.id.slice(3)],s=d&&d.sum||{};(s.cond||[]).forEach(c=>out.push({c,x:cd.find(x=>x.c===c)}));if(s.exh)out.push({c:'Indebolimento '+s.exh});
@@ -154,7 +158,7 @@ function roll(id,t){const p=pgOf(id);if(!p)return;const box=$('#rolls'),n20=t.n=
   el.innerHTML='<i style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></i><div><b>'+esc(p.short)+'</b><span>'+esc(t.l||'Tiro')+(n20||n1?' · '+t.n+' naturale':'')+'</span></div><em>'+esc(t.v)+'</em>';
   box.appendChild(el);while(box.children.length>4)box.firstChild.remove();
   setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},n20||n1?45000:30000);
-  if(n20||n1)fxCrit(t.n,p.short+' · '+(t.l||'tiro'));fxs(n20?'critico':n1?'fallimento':'dado')}
+  if(n20||n1)fxCrit(t.n,p.short+' · '+(t.l||'tiro'),p);fxs(n20?'critico':n1?'fallimento':'dado')}
 
 /* ---------------- gli scontri ---------------- */
 function drawTl(){const tl=$('#tl'),o=FT&&FT.on&&FT.order||[];if(!o.length){tl.hidden=true;return}tl.hidden=false;

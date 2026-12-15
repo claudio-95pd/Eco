@@ -55,3 +55,5 @@ body.fear #vig{opacity:1;background:radial-gradient(ellipse at 50% 45%,transpare
 body.fear main{filter:saturate(.3)}
 @media (max-width:380px){.who h1{font-size:18px;letter-spacing:.1em}}
 header,nav{z-index:58}
+
+.mo-dice{--dc:#b8c6d0}

@@ -159,11 +159,35 @@ body.rest #party .pc{box-shadow:0 0 0 1px rgba(255,170,80,.35),0 0 40px rgba(255
 @keyframes sweep{from{transform:skewY(-5deg) translateX(-100%)}to{transform:skewY(-5deg)}}
 @keyframes face{from{opacity:0;transform:translateX(25%)}to{opacity:1;transform:none}}
 @keyframes txin{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
-.fx-crit{flex-direction:column}
-.fx-crit::before{content:'';position:absolute;width:90vh;height:90vh;background:repeating-conic-gradient(from 0deg,rgba(243,217,140,0) 0 8deg,rgba(243,217,140,.25) 8deg 11deg);-webkit-mask-image:radial-gradient(circle,#000 18%,transparent 66%);mask-image:radial-gradient(circle,#000 18%,transparent 66%);animation:rot 2.4s linear both}
-.fx-crit b{position:relative;font:700 30vh/1 "Alegreya SC",Georgia,serif;color:var(--gold2);text-shadow:0 0 40px rgba(243,217,140,.85),0 0 100px rgba(227,199,122,.5);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
-.fx-crit small{position:relative;font-size:28px;font-weight:700;color:var(--gold2);text-shadow:0 2px 12px #000}
-.fx-crit.lo::before{display:none}.fx-crit.lo b{color:#ef6b5c;text-shadow:0 0 30px rgba(0,0,0,.9);animation:pop .5s both,shake .5s .45s both}.fx-crit.lo small{color:#f0a196}
+.fx-crit{flex-direction:column;--dc:var(--gold2)}
+.fx-crit::before{content:'';position:absolute;width:110vh;height:110vh;background:repeating-conic-gradient(from 0deg,rgba(243,217,140,0) 0 8deg,color-mix(in srgb,var(--dc) 30%,transparent) 8deg 11deg);-webkit-mask-image:radial-gradient(circle,#000 14%,transparent 62%);mask-image:radial-gradient(circle,#000 14%,transparent 62%);animation:rot 3.2s linear both;opacity:0;animation-delay:.6s}
+.fx-crit.hi::before{animation:rot 3.2s .6s linear both,cfade .4s .6s both}
+.fx-crit.lo::before{display:none}
+@keyframes cfade{from{opacity:0}to{opacity:1}}
+.fx-crit .cdw{position:relative;width:40vh;height:40vh}
+.fx-crit .cd20{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3vh 4vh rgba(0,0,0,.7));animation:ctumble .75s cubic-bezier(.25,.7,.3,1) both}
+.fx-crit.hi .cd20{filter:drop-shadow(0 3vh 4vh rgba(0,0,0,.7)) drop-shadow(0 0 5vh var(--dc));animation:ctumble .75s cubic-bezier(.25,.7,.3,1) both,cpulse 1.2s .75s cubic-bezier(.2,1.4,.4,1) both}
+.fx-crit .cd20 polygon{stroke:color-mix(in srgb,var(--dc) 35%,#fff);stroke-width:.8;stroke-linejoin:round}
+.fx-crit .cd20 .c{fill:color-mix(in srgb,var(--dc) 78%,#fff)}.fx-crit .cd20 .a{fill:var(--dc)}.fx-crit .cd20 .t{fill:color-mix(in srgb,var(--dc) 82%,#fff)}
+.fx-crit .cd20 .s{fill:color-mix(in srgb,var(--dc) 62%,#000)}.fx-crit .cd20 .b{fill:color-mix(in srgb,var(--dc) 42%,#000)}
+.fx-crit .cd20 text{font:700 21px "Alegreya SC",Georgia,serif;fill:#0b0b0d;text-anchor:middle;dominant-baseline:central}
+.fx-crit.lo .cd20 polygon{fill:color-mix(in srgb,var(--dc) 22%,#1a0606)}.fx-crit.lo .cd20 text{fill:#ef6b5c}
+.fx-crit.lo .cd20{animation:ctumble .75s cubic-bezier(.25,.7,.3,1) both,shake .5s .75s both}
+.fx-crit .crk{fill:none;stroke:#160404;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ccrack .35s .8s ease-out forwards}
+@keyframes ccrack{to{stroke-dashoffset:0}}
+@keyframes ctumble{0%{opacity:0;transform:perspective(900px) translate3d(-20vh,-60vh,0) rotateZ(-300deg) rotateY(-40deg) rotateX(50deg) scale(.4)}12%{opacity:1}55%{transform:perspective(900px) translate3d(1vh,2vh,0) rotateZ(14deg) rotateY(320deg) rotateX(-12deg) scale(1.08)}72%{transform:perspective(900px) translate3d(0,-3vh,0) rotateZ(-6deg) rotateY(352deg) scale(.96)}100%{opacity:1;transform:perspective(900px) rotateY(360deg)}}
+@keyframes cpulse{0%{transform:scale(1)}20%{transform:scale(1.14)}100%{transform:scale(1.04)}}
+.fx-crit .ring{position:absolute;inset:0;border-radius:50%;border:3px solid var(--dc);opacity:0;animation:cring .9s .7s ease-out both}
+.fx-crit .ring.r2{animation-delay:.86s;border-width:1.5px}
+.fx-crit.lo .ring{display:none}
+@keyframes cring{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(2.8)}}
+.fx-crit .spk{position:absolute;left:50%;top:50%;width:1.2vh;height:1.2vh;margin:-.6vh;border-radius:50%;background:color-mix(in srgb,var(--dc) 45%,#fff);box-shadow:0 0 1.6vh var(--dc);opacity:0;animation:cspk var(--t) .72s cubic-bezier(.15,.7,.3,1) both}
+@keyframes cspk{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1*var(--d))) scale(0)}}
+.fx-crit .who{position:absolute;right:-4vh;bottom:-1vh;width:13vh;height:13vh;border-radius:50%;background:#1a1f27 center 16%/cover;border:3px solid var(--dc);box-shadow:0 1vh 3vh rgba(0,0,0,.8);animation:pop .5s .9s cubic-bezier(.2,1.4,.4,1) both}
+.fx-crit>b{position:relative;margin-top:4vh;font:700 7vh/1 "Alegreya SC",Georgia,serif;letter-spacing:.06em;color:color-mix(in srgb,var(--dc) 55%,#fff);text-shadow:0 0 4vh var(--dc),0 .4vh 1.4vh #000;animation:ccap .9s .8s cubic-bezier(.2,.8,.2,1) both}
+.fx-crit.lo>b{color:#ef6b5c;text-shadow:0 .4vh 1.4vh #000}
+.fx-crit small{position:relative;margin-top:1.4vh;font-size:26px;font-weight:700;color:var(--ink);text-shadow:0 2px 12px #000;animation:cfade .6s 1s both}
+@keyframes ccap{0%{opacity:0;letter-spacing:.5em;filter:blur(10px)}100%{opacity:1;letter-spacing:.06em;filter:none}}
 @keyframes rot{to{transform:rotate(45deg)}}@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @keyframes shake{20%{transform:translateX(-14px) rotate(-3deg)}40%{transform:translateX(12px) rotate(2deg)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
 .fx-big{flex-direction:column;background:radial-gradient(ellipse at center,rgba(7,8,11,.6),rgba(7,8,11,.1) 70%);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}

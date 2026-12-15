@@ -103,7 +103,7 @@ export function start({F,db,code,dev,E,LS}){
     if(ev==='level'||ev==='lvlater'){draw();if(ev==='level')F.setDoc(ref,{lv:{L:d.L,at:Date.now()}},{merge:true}).catch(()=>{})}
     if(ev==='roll'){const d20=d.k!=='raw'&&d.k!=='dmg'&&typeof d.nat==='number';
       F.setDoc(ref,{tiro:{l:String(d.label||''),v:d.total,n:d20?d.nat:null,k:String(d.k||''),at:Date.now()}},{merge:true}).catch(()=>{});
-      if(d20&&(d.nat===20||d.nat===1)){setTimeout(()=>crit(d.nat),350);setTimeout(()=>snd(d.nat===20?'critico':'fallimento'),380)}
+      if(d20&&(d.nat===20||d.nat===1)){if(!window.__ecoFX)setTimeout(()=>crit(d.nat),350);setTimeout(()=>snd(d.nat===20?'critico':'fallimento'),d.real?320:560)}
       snd('dado')}
     if(ev!=='roll'||!pend||Date.now()-pend.t>90000)return;
     if(pend.l&&d.label!==pend.l)return;pend.l=d.label;

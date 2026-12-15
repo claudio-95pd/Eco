@@ -171,7 +171,7 @@ function rollE(expr,o){o=o||{};let tot=0;const out=[];
   else{const v=+q||0;if(v){tot+=neg?-v:v;out.push((neg?'−':'+')+v)}}});
  return {tot:tot,txt:out.join(' ')};
 }
-function d20(md){const a=rnd(20);if(!md)return {k:a,txt:String(a)};const b=rnd(20);return {k:md==='adv'?Math.max(a,b):Math.min(a,b),txt:'['+a+' · '+b+']'}}
+function d20(md){const a=rnd(20);if(!md)return {k:a,txt:String(a),dd:[a]};const b=rnd(20),k=md==='adv'?Math.max(a,b):Math.min(a,b);return {k:k,txt:'['+a+' · '+b+']',dd:[a,b,k]}}
 function ctx(k,ab,sk){
  const adv=[],dis=[],dice=[];let fail='';const fr=cond('Spaventato');
  if(k==='atk'){
@@ -218,7 +218,7 @@ function animNums(root){
  const els=Array.prototype.slice.call(root.querySelectorAll('[data-n]'));if(!els.length)return;
  if(still){els.forEach(e=>{e.textContent=e.dataset.n});return}
  const t0=performance.now();
- const step=t=>{const done=t-t0>320;els.forEach(e=>{const f=e.dataset.n,n=parseInt(String(f).replace('−','-'),10);e.textContent=(done||isNaN(n)||/[^\d−-]/.test(f))?f:String(1+Math.floor(Math.random()*Math.max(20,Math.abs(n))))});if(!done)requestAnimationFrame(step)};
+ const step=t=>{const done=t-t0>520;els.forEach(e=>{const f=e.dataset.n,n=parseInt(String(f).replace('−','-'),10);e.textContent=(done||isNaN(n)||/[^\d−-]/.test(f))?f:String(1+Math.floor(Math.random()*Math.max(20,Math.abs(n))))});if(!done)requestAnimationFrame(step)};
  requestAnimationFrame(step);
 }
 
@@ -239,7 +239,7 @@ function test(spec){
  else if(guide)soft();
  say(out);
  logRoll(spec.l,tot,bits.join(' · '));
- emit('roll',{k:spec.k,label:spec.l,total:tot,nat:r.k,crit:false,real:spec.nat?1:0});
+ emit('roll',{k:spec.k,label:spec.l,total:tot,nat:r.k,crit:false,real:spec.nat?1:0,dice:r.dd?[r.dd]:(spec.nat===20||spec.nat===1)?[[spec.nat]]:null});
 }
 function deathResolve(nat,tot,out){
  commit();let m;
@@ -279,7 +279,7 @@ function attack(a,force,nn){
  for(let i=0;i<n;i++){
   const r=d20(md);let tot=r.k+a.hit;const bits=['d20'+sg(a.hit)+' → '+r.txt+' '+sg(a.hit)];
   c.dice.forEach(x=>{const y=rollE(x[0]);tot+=y.tot;bits.push(x[1]+' +'+y.tot)});
-  const b={tot:tot,nat:r.k,crit:r.k===20};
+  const b={tot:tot,nat:r.k,crit:r.k===20,dd:r.dd};
   if(C.calc&&S.tacSet){b.hit=r.k===20||(r.k!==1&&tot>=S.tac);bits.push((b.hit?'colpisce':'manca')+' la CA '+S.tac)}
   b.bits=bits.join(' · ');
   beamDmg(a,b,hexOn,markOk&&!given);if(b.mark)given=true;beams.push(b);
@@ -290,7 +290,7 @@ function attack(a,force,nn){
  last={kind:'atk',a:a,a0:a0,n:nn,force:force,md:md,w:[w].concat(gw).concat(br.map(x=>x+' termina')).filter(Boolean).join(' · '),beams:beams,extra:[],markWas:markWas,hexOn:hexOn};
  sayAtk(true);
  logRoll(a.n,beams.map(b=>b.tot).join(' · '),beams.map(b=>'danni '+b.dt).join(' · '));
- emit('roll',{k:'atk',label:a.n,total:beams[0].tot,nat:beams[0].nat,crit:beams.some(b=>b.crit),hit:beams.some(b=>b.hit!==false),dmg:beams.reduce((t,b)=>t+(b.hit===false?0:(+b.dt||0)),0)});
+ emit('roll',{k:'atk',label:a.n,total:beams[0].tot,nat:beams[0].nat,crit:beams.some(b=>b.crit),hit:beams.some(b=>b.hit!==false),dmg:beams.reduce((t,b)=>t+(b.hit===false?0:(+b.dt||0)),0),dice:beams.map(b=>b.dd)});
 }
 function beamDmg(a,b,hexOn,mark){
  const x=rollE(a.dmg,{crit:b.crit,gwf:a.gwf});b.dt=x.tot;b.dtxt=ex(a.dmg)+(b.crit?' critico':'')+' → '+x.txt;b.parts=[a.type+' '+x.tot];
@@ -525,7 +525,7 @@ ACT.pip=(v,el)=>{
  if(g==='ds0'||g==='ds1'){S.ds[g==='ds0'?0:1]=f?i:i+1}
  else if(g==='insp'){S.insp=!S.insp}
  else{const used=f?max-i:max-i-1;if(g==='res')S.res[id]=used;else if(g==='slot')S.slots[id]=used;else if(g==='hd')S.hd=used}
- soft();emit('pip',{g:g,id:id,spent:f});
+ soft();emit('pip',{g:g,id:id,i:i,spent:f});
 };
 ACT.pool=(v,el)=>{const r=D.res.find(x=>x.id===el.dataset.id);if(!r)return;S.res[r.id]=Math.max(0,Math.min(r.max,usedRes(r)+(+v)));soft()};
 ACT.resact=(v,el)=>{
@@ -699,7 +699,7 @@ function wOpen(L,mode){const o=document.getElementById('lvup');if(o)o.remove();
  W={L:L,mode:mode||'up',i:0,c:c,role:(S.role&&S.role.length?S.role:(B.role||[])).slice(),prep:null,f:'rec',q:'',tab:c.feat?'feat':'asi'};
  if(mode==='prep'){W.steps=['prep'];W.prep=prepNow(S.L)}else W.steps=wSteps(L);
  const w=document.createElement('div');w.id='lvup';w.setAttribute('role','dialog');w.setAttribute('aria-label',mode==='prep'?'Incantesimi preparati':'Livello '+L);document.body.appendChild(w);
- wDraw(true);if(mode!=='prep'){API.buzz([30,40,30,40,120]);emit('lvopen',{L:L})}requestAnimationFrame(()=>w.classList.add('on'))}
+ wDraw(true);if(mode!=='prep'){API.buzz([30,40,30,40,120]);emit('lvopen',{L:L,mode:mode})}requestAnimationFrame(()=>w.classList.add('on'))}
 function wPt(){const s=W.steps[W.i];return s&&s[0]==='p'&&s!=='prep'?(B.pts[W.L]||[])[+s.slice(1)]:null}
 // la scheda dopo le scelte in prova: al nuovo livello, o al livello attuale se si rivedono scelte già fatte
 const wQ=prep=>W.mode==='prep'?snapAt(S.L,null,null,prep):W.mode==='edit'?snapAt(S.L,W.c,W.L,prep):snapAt(W.L,W.c,W.L,prep);
@@ -870,6 +870,7 @@ function hpHud(){
   clearTimeout(hpT);if(tot<hpPrev){hpT=setTimeout(()=>{tr.style.width=p+'%'},420)}else tr.style.width=p+'%';
  }else tr.style.width=p+'%';
  hpPrev=tot;
+ try{if(window.__ecoFX)window.__ecoFX.on('state',{},API)}catch(x){}
 }
 function status(){
  const o=[];
@@ -1019,7 +1020,7 @@ function soft(){
 }
 
 /* ================= eventi ================= */
-function emit(e,d){try{if(T.on)T.on(e,d||{},API)}catch(x){}try{if(window.__ecoOn)window.__ecoOn(e,d||{})}catch(x){}}
+function emit(e,d){try{if(T.on)T.on(e,d||{},API)}catch(x){}try{if(window.__ecoFX)window.__ecoFX.on(e,d||{},API)}catch(x){}try{if(window.__ecoOn)window.__ecoOn(e,d||{})}catch(x){}}
 const API={$:$,S:()=>S,D:()=>D,head:()=>head(),say:say,
  flash(bg){const f=$('#fxl');f.style.background=bg;f.classList.remove('go');void f.offsetWidth;f.classList.add('go')},
  buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}},
