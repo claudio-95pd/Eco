@@ -24,6 +24,7 @@ export function start({F,db,code,dev,E,LS}){
 #tv .hitc{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 #tv .hitc button{padding:9px 12px;font-size:14.5px;background:var(--s2);color:var(--ink);border-color:var(--line)}
 #tv .hitc button.sent{opacity:.45;text-decoration:line-through}
+#tv .hitc button small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:1px}
 #tv .hitc button.half{background:transparent;color:var(--muted)}#tv .hitc button.half.on{color:var(--accent);border-color:var(--accent)}
 #tv button{flex:none;font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:10px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
 #tv button.gh{background:none;color:var(--muted);border-color:var(--line);font-weight:400;padding:10px 12px}
@@ -160,7 +161,7 @@ export function start({F,db,code,dev,E,LS}){
       else if(n&&n.id==='pg:'+me&&o.length>1)h+='<div class="tvi soft"><div class="tx"><b>Dopo tocca a te</b><small>ora agisce '+esc(c?c.n:'')+'</small></div></div>'}
     {const fs=foes();if(hit&&Date.now()-hit.at<45000&&fs.length){const n=hit.half?Math.floor(hit.n/2):hit.n;
       h+='<div class="tvi hit"><div class="tx"><b>'+n+' danni · '+esc(hit.l)+'</b><small>'+(hit.k==='dmg'?'tocca chi li prende, anche più di uno':'hai colpito? tocca il bersaglio')+'</small></div><button class="gh" data-a="colpox" aria-label="Chiudi">✕</button><div class="hitc">'
-       +fs.slice(0,10).map(e=>'<button data-a="colpo" data-v="'+esc(e.id)+'"'+(hit.sent.indexOf(e.id)>=0?' class="sent"':'')+'>'+esc(e.n)+'</button>').join('')+(hit.k==='dmg'?'<button class="half'+(hit.half?' on':'')+'" data-a="colpometa">Metà</button>':'')+'</div></div>'}}
+       +fs.slice(0,10).map(e=>'<button data-a="colpo" data-v="'+esc(e.id)+'"'+(hit.sent.indexOf(e.id)>=0?' class="sent"':'')+'>'+esc(e.n)+({fer:'<small>ferito</small>',mal:'<small>malconcio</small>',str:'<small>allo stremo</small>'}[e.st]||'')+'</button>').join('')+(hit.k==='dmg'?'<button class="half'+(hit.half?' on':'')+'" data-a="colpometa">Metà</button>':'')+'</div></div>'}}
     const fresh=msgs.filter(m=>!seenM.has(m.id)&&!hideM.has(m.id)&&Date.now()-m.at<15*60e3);
     if(fresh.length&&!(window.__diaSec&&window.__diaSec()==='msg'))h+='<div class="tvi soft"><div class="tx"><b>Il master ti ha scritto</b><small>'+esc(fresh[0].titolo||'')+'</small></div><button data-a="leggi" data-v="'+esc(fresh[0].id)+'">Leggi</button><button class="gh" data-a="chiudimsg" data-v="'+esc(fresh[0].id)+'" aria-label="Chiudi">✕</button></div>';
     const fd=docs.filter(d=>!seenD.has(d.id)&&!hideD.has(d.id)&&(d.mine||(d.sh&&d.sh.by!==me)));

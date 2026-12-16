@@ -115,6 +115,12 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 .top .net,.top a,#lock .ok{text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .top a{color:var(--ink);opacity:.8}.top a:hover{opacity:1}
 .top a{padding:8px 4px;border-bottom:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.pg{position:relative}
+.mhpf{position:fixed;z-index:40;font:700 40px/1 "Alegreya SC",Georgia,serif;pointer-events:none;text-shadow:0 2px 10px #000,0 0 20px currentColor;animation:mhpf 1.6s cubic-bezier(.2,.8,.3,1) both}
+.mhpf.dn{color:#ff7a68}.mhpf.up{color:#8fe39b}
+@keyframes mhpf{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}15%{opacity:1;transform:translate(-50%,-4px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-60px)}}
+.pg.hit{animation:mhit .5s ease-out}.pg.heal{box-shadow:0 0 0 2px rgba(143,227,155,.55),0 0 34px rgba(143,227,155,.3)}
+@keyframes mhit{0%,100%{transform:none}20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-2px)}}
 .pg .mhp{display:flex;align-items:center;gap:6px;margin:8px 0 2px}
 .pg .mhp input{width:64px;padding:6px 8px;background:rgba(0,0,0,.25);border:1px solid var(--ln,var(--line));border-radius:7px;color:var(--ink);font:inherit;font-size:14px}
 .pg .mhp button{padding:6px 10px;border-radius:7px;border:1px solid var(--ln,var(--line));background:rgba(0,0,0,.2);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
@@ -183,7 +189,7 @@ document.getElementById('invita').addEventListener('click',()=>showInvite(table)
 document.getElementById('copia').addEventListener('click',()=>{if(!F)return;import('./archivio.js').then(m=>m.showArchive({F,db,table,getKey:()=>qkey})).catch(e=>console.warn('copia',e))});
 const PG=window.PG,$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const docs={},cmds={},MH={};let F=null,db=null,live=false;
+const docs={},cmds={},MH={},HPV={};let F=null,db=null,live=false;
 const ago=t=>{if(!t)return '';const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
 const pips=(l,m,sq)=>{let h='';for(let i=0;i<m;i++)h+='<i class="'+(i<l?'f':'')+(sq?' sq':'')+'"></i>';return h};
 function stressOf(p){const d=docs[p.id],c=cmds[p.id];const s=d&&d.sum?d.sum.st||0:0;
@@ -218,7 +224,7 @@ function card(p){
   }
   h+='<div class="st'+(st.wait?' wait':'')+'"><span>Punti Stress</span><button data-id="'+p.id+'" data-v="-1" aria-label="Meno stress a '+esc(p.short)+'"'+(st.n?'':' disabled')+'>−</button><b>'+st.n+'</b><button data-id="'+p.id+'" data-v="1" aria-label="Più stress a '+esc(p.short)+'">+</button></div>';
   if(s&&s.last)h+='<p class="last"><b>'+esc(s.last.v)+'</b>'+esc(s.last.l)+' · '+ago(s.last.t)+'</p>';
-  return '<article class="pg'+(s&&s.hp<=0?' down':'')+(s?'':' idle')+'" style="'+vars+'">'+h+'</article>';
+  return '<article class="pg'+(s&&s.hp<=0?' down':'')+(s?'':' idle')+'" data-pg="'+p.id+'" style="'+vars+'">'+h+'</article>';
 }
 function render(){
   const ss=PG.map(p=>docs[p.id]&&docs[p.id].sum).filter(Boolean),fight=ss.some(s=>s.round>0);
@@ -227,6 +233,12 @@ function render(){
   if(fight)order.sort((a,b)=>{const x=docs[a.id]&&docs[a.id].sum&&docs[a.id].sum.ini,y=docs[b.id]&&docs[b.id].sum&&docs[b.id].sum.ini;return (y?parseInt(y.v,10):-99)-(x?parseInt(x.v,10):-99)});
   const fa=document.activeElement,fid=fa&&fa.dataset&&fa.dataset.mh;
   $('#grid').innerHTML=order.map(card).join('');
+  // chi perde o recupera PF: il numero sale dalla carta, come sullo schermo del tavolo
+  PG.forEach(p=>{const s=docs[p.id]&&docs[p.id].sum;if(!s){HPV[p.id]=null;return}const tot=Math.max(0,s.hp|0)+(s.thp|0),pv=HPV[p.id];HPV[p.id]=tot;
+    if(pv==null||pv===tot||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const a=document.querySelector('.pg[data-pg="'+p.id+'"]');if(!a)return;
+    // il numero sta fuori dalla carta, così un nuovo disegno della griglia non lo interrompe
+    const r=a.getBoundingClientRect(),f=document.createElement('b');f.className='mhpf '+(tot<pv?'dn':'up');f.textContent=(tot<pv?'−':'+')+Math.abs(tot-pv);
+    f.style.left=(r.left+r.width/2)+'px';f.style.top=(r.top+118)+'px';document.body.appendChild(f);a.classList.add(tot<pv?'hit':'heal');setTimeout(()=>f.remove(),1700)});
   if(fid){const i=document.querySelector('[data-mh="'+fid+'"]');if(i){i.focus();try{const v=i.value;i.value='';i.value=v}catch(x){}}}
   const n=$('#net');n.classList.toggle('ok',live);n.lastChild.textContent=!table?'manca il codice del tavolo':live?'in linea':'in attesa';
 }
