@@ -478,6 +478,45 @@ body.lvflash::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:
 #lvup .lvk .btn:disabled{opacity:.55}
 .pip.e{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--accent)}
 
+/* cerca nella scheda */
+#findb{align-self:center;flex:none;width:34px;height:34px;margin:-6px -6px -6px 0;display:flex;align-items:center;justify-content:center;color:var(--muted);border-radius:50%}
+#findb svg,#find .fb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#findb:active{scale:.9;color:var(--accent)}
+header.slim #findb{width:30px;height:30px}
+#find{position:fixed;left:0;top:0;right:0;bottom:0;z-index:87;display:flex;flex-direction:column;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transform:translateY(-12px);transition:opacity .2s,transform .2s}
+#find.on{opacity:1;transform:none}
+#find[hidden]{display:none}
+#find .fb{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;border-bottom:1px solid var(--line);color:var(--muted)}
+#find input{flex:1;min-width:0;background:var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;font-size:17px;color:var(--ink);outline:none}
+#find input:focus{border-color:var(--accent)}
+#find .fr{flex:1;overflow-y:auto;padding:8px 14px 30px;-webkit-overflow-scrolling:touch}
+#find .fh{color:var(--muted);font-size:14.5px;margin:18px 2px}
+#find .fi{display:block;width:100%;text-align:left;padding:11px 2px;border-bottom:1px solid var(--line)}
+#find .fi b{display:block;font-family:var(--display);font-weight:400;font-size:18px;color:var(--ink)}
+#find .fi small{display:block;font-size:11.5px;letter-spacing:.06em;color:var(--accent);margin:2px 0 3px}
+#find .fi span{display:block;font-size:13.5px;line-height:1.4;color:var(--muted)}
+#find mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+#find .fi:active{background:var(--s2)}
+@media (min-width:760px){#find .fb,#find .fr{width:100%;max-width:760px;margin:0 auto}}
+.found{animation:found 2s ease-out}
+@keyframes found{0%,30%{box-shadow:0 0 0 2px var(--accent),0 0 22px color-mix(in srgb,var(--accent) 45%,transparent)}100%{box-shadow:0 0 0 2px transparent}}
+
+/* dadi liberi */
+.tray{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.tdie{position:relative;display:flex;align-items:center;justify-content:center;height:46px;border-radius:var(--r);background:var(--s2);border:1px solid var(--line);transition:border-color .15s,background-color .15s,scale .12s}
+.tdie b{font-family:var(--display);font-weight:400;font-size:16px}
+.tdie.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--s2))}
+.tdie.on b{color:var(--accent)}
+.tdie i{position:absolute;top:-7px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--accent);color:var(--bg);font-style:normal;font-size:11.5px;font-weight:700;line-height:19px;text-align:center}
+.tdie:active{scale:.94}
+.tline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.texp{font-family:var(--display);font-size:20px;color:var(--ink)}
+.texp.z{font-family:inherit;font-size:14px;color:var(--muted)}
+.tline .texp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmod{display:flex;align-items:center;gap:8px;flex:none}
+.tmod b{min-width:30px;text-align:center;font-family:var(--display);font-size:18px}
+@media (max-width:370px){.tdie b{font-size:14px}.tray{gap:4px}}
+
 /* ================= momenti ================= */
 .btn:active,.pp:active,.vital:active{scale:.95}
 .pp.pop{animation:ppop .5s cubic-bezier(.2,1.5,.4,1)}
@@ -704,7 +743,7 @@ if(im.complete)go();else{im.onload=go;im.onerror=go;setTimeout(go,1200)}})();</s
   <div class="top">
     <button id="thumb" data-a="view" data-v="1" aria-label="Ritratto"></button>
     <div class="idb">
-      <div class="who"><h1 id="h-name"></h1><span class="lv" id="h-lv"></span></div>
+      <div class="who"><h1 id="h-name"></h1><span class="lv" id="h-lv"></span><button id="findb" data-a="find" aria-label="Cerca nella scheda"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button></div>
       <div class="sub" id="h-sub"></div>
       <button id="motto" data-a="motto" aria-label="Motto"></button>
     </div>
@@ -1732,6 +1771,11 @@ ACT.hp=(v,el,amt)=>{
  }else if(v==='heal'){healSelf(n);soft();say({rows:[{big:'+'+n,cls:'ok',l:'Cura',s:'PF '+S.hp+' / '+D.hpMax}],btns:[{t:'Annulla',a:'undo'}]});emit('hp',{kind:'heal',n:n,hp:S.hp,max:D.hpMax})}
  else{S.thp=Math.max(S.thp,n);soft();say({rows:[{big:'+'+S.thp,cls:'acc',l:'Punti ferita temporanei',s:'non si sommano: tieni il valore più alto'}],btns:[{t:'Annulla',a:'undo'}]})}
 };
+/* il tasto Indietro di Android chiude il pannello aperto invece di uscire dalla scheda */
+const OV=[];
+function ovPush(close){OV.push(close);try{history.pushState({eco:OV.length},'')}catch(x){}}
+function ovDone(){OV.pop();try{if(history.state&&history.state.eco)history.back()}catch(x){}}
+addEventListener('popstate',()=>{const f=OV.pop();if(f)f(true)});
 /* il tastierino dei punti ferita: numeri grandi, niente tastiera del telefono, e l'anteprima di dove si arriva */
 const HK={m:'dmg',v:''};
 const HKL={dmg:'Danno',heal:'Cura',thp:'Temporanei'};
@@ -1766,8 +1810,8 @@ function hpkDraw(){const k=hpkEl(),n=parseInt(HK.v||'0',10)||0,M=Math.max(1,D.hp
  const g=k.querySelector('.kgo');g.disabled=!n;g.className='kgo '+HK.m;
  g.textContent=!n?'Scrivi un numero':HK.m==='dmg'?'Subisci '+n+(n===1?' danno':' danni'):HK.m==='heal'?'Recupera '+n+' PF':'Prendi '+n+' temporanei';
 }
-function hpk(m){derive();HK.m=m||'dmg';HK.v='';const k=hpkEl();hpkDraw();hideToast();k.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>k.classList.add('on')));document.body.classList.add('kopen')}
-function hpkClose(){const k=$('#hpk');if(!k||k.hidden)return;k.classList.remove('on');document.body.classList.remove('kopen');setTimeout(()=>{if(!k.classList.contains('on'))k.hidden=true},still?0:260)}
+function hpk(m){derive();HK.m=m||'dmg';HK.v='';const k=hpkEl();hpkDraw();hideToast();if(k.hidden)ovPush(p=>hpkClose(p));k.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>k.classList.add('on')));document.body.classList.add('kopen')}
+function hpkClose(pop){const k=$('#hpk');if(!k||k.hidden)return;if(pop!==true)ovDone();k.classList.remove('on');document.body.classList.remove('kopen');setTimeout(()=>{if(!k.classList.contains('on'))k.hidden=true},still?0:260)}
 ACT.hpk=v=>hpk(v);
 ACT.hpkx=()=>hpkClose();
 ACT.hpkm=v=>{HK.m=v;hpkDraw()};
@@ -1956,6 +2000,8 @@ function wSteps(L){const pts=(B.pts&&B.pts[L])||[];if(!pts.length&&!B.prep)retur
 function wOpen(L,mode){const o=document.getElementById('lvup');if(o)o.remove();
  const c=clone((S.ch&&S.ch[L])||(B.def&&B.def[L])||{});
  W={L:L,mode:mode||'up',i:0,c:c,role:(S.role&&S.role.length?S.role:(B.role||[])).slice(),prep:null,f:'rec',q:'',tab:c.feat?'feat':'asi'};
+ // Indietro di Android: un passo indietro nella procedura, e dal primo passo la chiude come «Più tardi»
+ W.ov=p=>{if(!W)return;if(W.i>0){W.i--;W.q='';wDraw(true);ovPush(W.ov)}else{W.popped=1;ACT.lw('later')}};ovPush(W.ov);
  if(mode==='prep'){W.steps=['prep'];W.prep=prepNow(S.L)}else W.steps=wSteps(L);
  const w=document.createElement('div');w.id='lvup';w.setAttribute('role','dialog');w.setAttribute('aria-label',mode==='prep'?'Incantesimi preparati':'Livello '+L);document.body.appendChild(w);
  wDraw(true);if(mode!=='prep'){API.buzz([30,40,30,40,120]);emit('lvopen',{L:L,mode:mode})}requestAnimationFrame(()=>w.classList.add('on'))}
@@ -2079,13 +2125,13 @@ ACT.lw=v=>{if(!W)return;const [k,...r]=String(v).split(':'),a=r.join(':'),c=W.c;
 document.addEventListener('input',e=>{if(!W)return;const t=e.target;if(t.hasAttribute&&t.hasAttribute('data-lwq')){W.q=t.value;W.focusQ=true;wDraw()}
  else if(t.hasAttribute&&t.hasAttribute('data-lwt')){W.c.pick=W.c.pick||{};W.c.pick.txt=t.value}});
 function levelUp(L){if(LVS.indexOf(L)<0||L<=S.L)return;wOpen(L,'up')}
-const lvClose=()=>{const o=document.getElementById('lvup');if(!o)return;o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.remove(),still?0:380)};
+const lvClose=()=>{if(W&&W.ov&&!W.popped&&OV[OV.length-1]===W.ov)ovDone();const o=document.getElementById('lvup');if(!o)return;o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.remove(),still?0:380)};
 ACT.lvredo=v=>{const L=+v;if(L<4||L>S.L)return;wOpen(L,'edit')};
 ACT.prepOpen=()=>{if(B.prep)wOpen(S.L,'prep')};
 
 ACT.reset=()=>{if(!arm('reset'))return;commit();const k={L:S.L,tab:S.tab,notes:S.notes,purse:S.purse};S=Object.assign(DEF(),k);soft();say({rows:[{big:'↺',l:'Scheda azzerata',s:'note e borsa restano'}],btns:[{t:'Annulla',a:'undo'}]})};
 ACT.fear=()=>{S.fear=!S.fear;soft();emit('fear',{on:S.fear})};
-ACT.view=v=>{if(v==='1'&&C.noPortrait)return;const w=$('#view'),o=v==='1'||v==='2';w.classList.toggle('on',o);w.classList.toggle('sc',v==='2');if(o){w.querySelector('.cap').textContent=C.name;emit('view',{})}};
+ACT.view=(v,el,pop)=>{if(v==='1'&&C.noPortrait)return;const w=$('#view'),o=v==='1'||v==='2',was=w.classList.contains('on');if(o&&!was)ovPush(p=>ACT.view('0',null,p));if(!o&&was&&pop!==true)ovDone();w.classList.toggle('on',o);w.classList.toggle('sc',v==='2');if(o){w.querySelector('.cap').textContent=C.name;emit('view',{})}};
 ACT.goto=v=>{
  const sp=spell(v),t=sp?'magia':'doti';ACT.tab(t);
  requestAnimationFrame(()=>{let x=null;
@@ -2191,6 +2237,20 @@ function resRow(r){
 function deathCard(top){
  return card('Tiri salvezza contro morte','<div class="trk"><div class="nm">Tiro<small>10 o più è un successo · 20 ti rialza · 1 vale due fallimenti</small></div><button class="die" data-a="death"'+(S.ds[1]>=3||S.stable?' disabled':'')+'><small>tira</small>d20</button></div><div class="trk"><div class="nm">Successi</div>'+pips('ds0','',3,S.ds[0],{sq:1,lab:'Successo'})+'</div><div class="trk"><div class="nm">Fallimenti</div>'+pips('ds1','',3,S.ds[1],{sq:1,lab:'Fallimento'})+'</div>',{cls:top?'urgent':'',x:S.stable?'<span class="cnt ok">Stabile</span>':S.ds[1]>=3?'<span class="cnt">Morte</span>':''});
 }
+/* i dadi liberi: per quando il master dice «tira un d6» o «due d4 e aggiungi uno» */
+const TRAY={d:{},m:0},TF=[4,6,8,10,12,20,100];
+function trayExpr(){const p=TF.filter(f=>TRAY.d[f]).map(f=>TRAY.d[f]+'d'+f);return p.length?p.join('+')+(TRAY.m?(TRAY.m>0?'+':'-')+Math.abs(TRAY.m):''):''}
+function trayCard(){const ex=trayExpr();
+ return card('Dadi',
+  '<div class="tray">'+TF.map(f=>'<button class="tdie'+(TRAY.d[f]?' on':'')+'" data-a="tray" data-v="'+f+'" aria-label="Aggiungi un d'+f+'"><b>d'+f+'</b>'+(TRAY.d[f]?'<i>'+TRAY.d[f]+'</i>':'')+'</button>').join('')+'</div>'
+  +'<div class="tline"><span class="texp'+(ex?'':' z')+'">'+(ex?esc(ex.replace(/\+/g,' + ').replace(/-/g,' − ')):'Tocca i dadi da tirare')+'</span>'
+  +'<span class="tmod"><button class="btn sm" data-a="traym" data-v="-1" aria-label="Meno uno">−</button><b>'+(TRAY.m>0?'+':TRAY.m<0?'−':'±')+Math.abs(TRAY.m)+'</b><button class="btn sm" data-a="traym" data-v="1" aria-label="Più uno">+</button></span></div>'
+  +'<div class="duo"><button class="btn" data-a="trayx"'+(ex?'':' disabled')+'>Azzera</button><button class="btn acc" data-a="traygo"'+(ex?'':' disabled')+'>'+(ex?'Tira':'Tira')+'</button></div>',{id:'trayc'})}
+function trayDraw(){const c=$('#trayc');if(c)c.outerHTML=trayCard()}
+ACT.tray=v=>{const f=+v;TRAY.d[f]=Math.min(20,(TRAY.d[f]||0)+1);trayDraw()};
+ACT.traym=v=>{TRAY.m=Math.max(-20,Math.min(20,TRAY.m+(+v)));trayDraw()};
+ACT.trayx=()=>{TRAY.d={};TRAY.m=0;trayDraw()};
+ACT.traygo=()=>{const ex=trayExpr();if(!ex)return;rawRoll(ex,'Dadi liberi · '+ex.replace(/\+/g,' + ').replace(/-/g,' − '),{nocrit:1})};
 function logCard(){return card('Ultimi tiri',S.log.length?'<div class="log">'+S.log.slice(0,10).map(e=>'<div><b>'+esc(e.v)+'</b><span>'+esc(e.l)+'<small>'+esc(e.d)+'</small></span><i>'+ago(e.t)+'</i></div>').join('')+'</div>':'<p class="note">Ancora nessun tiro.</p>',{id:'logc'})}
 const lk=x=>(spell(x)||feat(x))?'<button class="lk" data-a="goto" data-v="'+esc(x)+'">'+x+'</button>':x;
 function rScontro(){
@@ -2212,7 +2272,7 @@ function rScontro(){
  h+=card('Condizioni','<div class="chips">'+CONDS.map(c=>'<button class="chip bad'+(S.cond[c[0]]?' on':'')+'" data-a="cond" data-v="'+c[0]+'">'+c[0]+'</button>').join('')+'</div><div class="trk exh"><div class="nm">Indebolimento</div><div class="pool"><button class="btn" data-a="exh" data-v="-1" aria-label="Meno">−</button><b>'+S.exh+'<span> / 6</span></b><button class="btn" data-a="exh" data-v="1" aria-label="Più">+</button></div></div>'+'<div class="trk exh"><div class="nm">Punti Stress</div><div class="pool"><button class="btn" data-a="stress" data-v="-1" aria-label="Meno stress"'+(S.stress?'':' disabled')+'>−</button><b>'+S.stress+'</b><button class="btn" data-a="stress" data-v="1" aria-label="Più stress">+</button></div></div>'+(lines?'<div class="cfx">'+lines+'</div>':''),{x:nC?'<span class="cnt">'+nC+'</span>':''});
  if(C.fear)h+=card('Paura','<div class="trk"><div class="nm">'+C.fear.n+'<small>'+C.fear.note+'</small></div><button class="btn'+(S.fear?' arm':'')+'" data-a="fear">'+(S.fear?C.fear.off:C.fear.on)+'</button></div>');
  if(!down)h+=deathCard(0);
- h+=logCard();
+ h+=trayCard();h+=logCard();
  h+='<div class="duo rest"><button class="btn'+(armed==='short'?' arm':'')+'" data-a="rest" data-v="short">'+(armed==='short'?'Conferma riposo breve':'Riposo breve')+'</button><button class="btn'+(armed==='long'?' arm':'')+'" data-a="rest" data-v="long">'+(armed==='long'?'Conferma riposo lungo':'Riposo lungo')+'</button></div>';
  $('#s-scontro').innerHTML=h;
 }
@@ -2269,6 +2329,46 @@ function navOn(t,frac){const bs=$$('nav button').filter(b=>b.style.display!=='no
 function navDrag(frac){const mk=$('#navi');if(!mk)return;mk.style.transition='none';navOn(S.tab,Math.max(-1,Math.min(1,frac)))}
 function navRel(){const mk=$('#navi');if(mk)mk.style.transition=''}
 addEventListener('resize',()=>navOn(S.tab));
+/* cerca nella scheda: incantesimi, privilegi, attacchi, oggetti, risorse e le regole delle condizioni */
+const TABN={scheda:'Scheda',scontro:'Scontro',magia:'Magia',doti:'Privilegi',storia:'Storia'};
+const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let FIX=null;
+// il testo di un blocco con gli spazi tra un pezzo e l'altro
+const txtOf=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const a=[];let n;while((n=w.nextNode())){const s=n.textContent.trim();if(s)a.push(s)}return a.join(' ').replace(/\s+/g,' ').replace(/ ([·,.;:])/g,'$1')};
+const titleOf=el=>{for(const s of ['h3','summary .nm','.nm>b','.nm','b']){const h=el.querySelector(s);if(h){const c=h.cloneNode(true);c.querySelectorAll('small,u,i,.tag,button').forEach(x=>x.remove());const t=c.textContent.replace(/\s+/g,' ').trim();if(t)return t}}return ''};
+function findIndex(){const out=[],cur=S.tab;
+ Object.keys(R).forEach(t=>{const b=$('nav [data-v="'+t+'"]');if(!b||b.style.display==='none')return;R[t]();const sec=$('#s-'+t);if(!sec)return;
+  const seen=new Set();
+  sec.querySelectorAll('.feat,details,.trk,.atk,.row').forEach((el,i)=>{const ti=titleOf(el);if(!ti||ti.length>70)return;
+   const cd=el.closest('.card'),ch=cd&&cd.querySelector('h2');seen.add(cd);
+   out.push({t:t,q:'.feat,details,.trk,.atk,.row',i:i,ti:ti,ctx:ch?ch.textContent.trim():'',tx:txtOf(el)})});
+  sec.querySelectorAll('.card').forEach((cd,i)=>{const ch=cd.querySelector('h2');if(!ch)return;out.push({t:t,q:'.card',i:i,ti:ch.textContent.trim(),ctx:'',tx:txtOf(cd),card:1})})});
+ CONDS.forEach(c=>out.push({cond:1,ti:c[0],ctx:'Condizione',tx:c[1]}));
+ R[cur]();return out}
+function findDraw(){const box=$('#find');if(!box)return;const q=fold(box.querySelector('input').value.trim()),L=box.querySelector('.fr');
+ if(q.length<2){L.innerHTML='<p class="fh">Un incantesimo, un privilegio, un oggetto, una condizione: scrivi due lettere.</p>';return}
+ // prima i titoli che iniziano così, poi le parole dei titoli, poi il resto; i blocchi generici contano meno
+ const wd=(f,q)=>f.startsWith(q)||f.indexOf(' '+q)>=0||f.indexOf('\'' +q)>=0||f.indexOf('’'+q)>=0;
+ const sc=[];FIX.forEach(x=>{const ft=fold(x.ti),fx=fold(x.tx);let s=0;if(ft.startsWith(q))s=4;else if(wd(ft,q))s=3;else if(ft.indexOf(q)>=0)s=1.6;else if(wd(fx,q))s=1.2;else if(fx.indexOf(q)>=0)s=.5;if(x.card)s*=.6;if(s)sc.push([s,x])});
+ sc.sort((a,b)=>b[0]-a[0]);
+ // un risultato per elemento: se un privilegio corrisponde, la scheda che lo contiene non si ripete
+ const keep=[],titles=new Set();sc.forEach(([s,x])=>{const k=(x.t||'c')+'|'+x.ti;if(titles.has(k))return;if(x.card&&s<2&&keep.some(([,y])=>y.ctx===x.ti&&y.t===x.t))return;titles.add(k);keep.push([s,x])});
+ if(!keep.length){L.innerHTML='<p class="fh">Niente con «'+esc(box.querySelector('input').value.trim())+'».</p>';return}
+ const hl=(s,raw)=>{const f=fold(s),i=f.indexOf(q);if(i<0)return esc(s);return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))};
+ const snip=x=>{const f=fold(x.tx),i=f.indexOf(q);let s=x.tx;if(x.cond)return esc(s);if(i<0||fold(x.ti).indexOf(q)>=0){s=x.tx.indexOf(x.ti)===0?x.tx.slice(x.ti.length).replace(/^[\s·,.:]+/,''):x.tx;return esc(s.length>110?s.slice(0,110)+'…':s)}
+  const a=Math.max(0,i-45);const part=(a?'…':'')+x.tx.slice(a,i+q.length+65)+(i+q.length+65<x.tx.length?'…':'');return hl(part)};
+ L.innerHTML=keep.slice(0,40).map(([s,x],n)=>'<button class="fi'+(x.cond?' fc':'')+'" data-a="findgo" data-v="'+FIX.indexOf(x)+'"><b>'+hl(x.ti)+'</b><small>'+(x.cond?'Condizione':esc(TABN[x.t]+(x.ctx&&x.ctx!==x.ti?' · '+x.ctx:'')))+'</small><span>'+snip(x)+'</span></button>').join('')}
+ACT.find=()=>{hideToast();FIX=findIndex();let box=$('#find');if(!box){box=document.createElement('div');box.id='find';box.setAttribute('role','dialog');box.setAttribute('aria-label','Cerca nella scheda');
+  box.innerHTML='<div class="fb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca nella scheda" aria-label="Cerca"><button class="btn sm" data-a="findx">Chiudi</button></div><div class="fr"></div>';
+  document.body.appendChild(box);box.querySelector('input').addEventListener('input',findDraw);box.addEventListener('keydown',e=>{if(e.key==='Escape')ACT.findx();if(e.key==='Enter'){const f=box.querySelector('.fi');if(f)f.click()}})}
+ if(box.hidden!==false||!box.classList.contains('on'))ovPush(p=>findClose(p));box.hidden=false;const inp=box.querySelector('input');inp.value='';findDraw();requestAnimationFrame(()=>{box.classList.add('on');inp.focus()})};
+function findClose(pop){const box=$('#find');if(!box||box.hidden)return;if(pop!==true)ovDone();box.classList.remove('on');box.hidden=true;FIX=null}
+ACT.findx=()=>findClose();
+ACT.findgo=v=>{const x=FIX&&FIX[+v];if(!x)return;if(x.cond){findClose();say({rows:[{big:'◆',cls:'acc',l:x.ti,s:x.tx}],ms:9000});return}
+ findClose();if(S.tab!==x.t)tab(x.t);
+ requestAnimationFrame(()=>{const sec=$('#s-'+x.t),el=sec&&sec.querySelectorAll(x.q)[x.i];if(!el)return;
+  if(el.tagName==='DETAILS')el.open=true;const det=el.closest('details');if(det)det.open=true;
+  el.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});el.classList.remove('found');void el.offsetWidth;el.classList.add('found');setTimeout(()=>el.classList.remove('found'),2200)})};
 function tab(t,dir){if(!R[t])return;S.tab=t;R[t]();show(dir);$('#main').scrollTop=0;slimOff();save();emit('tab',{t:t})}
 function soft(){
  derive();head();
