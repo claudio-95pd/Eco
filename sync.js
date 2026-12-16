@@ -13,7 +13,7 @@ wake();document.addEventListener('visibilitychange',wake);addEventListener('poin
 
 export const table=code;
 // ---- la versione: le pagine sanno quale stanno usando e propongono l'aggiornamento quando ne esce una nuova
-export const APPV='165bd7c2c7';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
+export const APPV='de5c27a6aa';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
 const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 export function devInfo(){const u=navigator.userAgent,b=navigator.brave?'Brave':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox|FxiOS/.test(u)?'Firefox':/EdgA?\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Browser';
   const os=/iPad/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':/Linux/.test(u)?'Linux':'';
@@ -159,7 +159,7 @@ if(E&&E.id){
       if(first){first=false;if(J()===meta.j)seen();else push();NET.track(F.setDoc(ref,{cli:devInfo()},{merge:true})).catch(()=>{});
         F.onSnapshot(cref,c=>{if(!c.exists())return;const o=c.data();
           if(o.reload&&o.reload>BOOT&&Date.now()-o.reload<5*60e3){location.reload();return}
-          if(o.k&&o.k!==LS.g(CK)){LS.s(CK,o.k);if(typeof o.stress==='number')E.setStress(o.stress);window.__ecoPush()}},()=>{});
+          if(o.k&&o.k!==LS.g(CK)){LS.s(CK,o.k);if(o.op==='hp'){if(Date.now()-(o.at||0)<10*60e3&&E.hpCmd)E.hpCmd(o.t,+o.n)}else if(typeof o.stress==='number')E.setStress(o.stress);window.__ecoPush()}},()=>{});
         // la prova del tavolo: si conferma da soli di averla ricevuta, e il giocatore risponde «Ci sono»
         let appId=null;E.ACT.cisono=()=>{if(appId)NET.track(F.setDoc(ref,{app:{id:appId,r:Date.now(),t:Date.now()}},{merge:true})).catch(()=>{});E.say({rows:[{big:'',l:'Ci sei',s:'il master lo sa'}],ms:2500})};
         F.onSnapshot(F.doc(db,'tavoli',code,'stato','appello'),a=>{const o=a.exists()?a.data():null;if(!o||!o.id||Date.now()-(o.at||0)>3*60e3||o.id===appId)return;appId=o.id;

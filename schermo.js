@@ -141,10 +141,14 @@ party.innerHTML=PG.map(p=>'<div class="pc win" data-pg="'+esc(p.id)+'" style="--
 function drawParty(){const cur=FT&&FT.on&&FT.order&&FT.order[FT.turn];
   PG.forEach(p=>{const el=party.querySelector('[data-pg="'+p.id+'"]'),d=PGD[p.id],s=d&&d.sum,away=!s||Date.now()-(d.seen||d.at||0)>20*60e3;
     el.classList.toggle('away',away);el.classList.toggle('now',!!(cur&&cur.id==='pg:'+p.id));const st=el.querySelector('.st');
-    if(!s){if(st.__h!=='x'){st.__h='x';st.innerHTML='<div class="aw">Non ancora al tavolo</div>'}return}
+    if(!s){el.__hp=null;if(st.__h!=='x'){st.__h='x';st.innerHTML='<div class="aw">Non ancora al tavolo</div>'}return}
     const hp=Math.max(0,s.hp|0),M=Math.max(1,s.hpM|0),down=(s.hp|0)<=0,pc=Math.max(0,Math.min(100,hp/M*100)),col=pc>50?'#6fbf73':pc>25?'#e3c77a':'#e2594a';
     el.classList.toggle('down',down);
     if(!st.querySelector('.hv')){st.__h='';st.innerHTML='<div class="hp"><span class="hv"></span><span class="hm"></span><span class="tp"></span></div><div class="bar"><i></i></div><div class="cd"></div>'}
+    // un colpo o una cura si vedono sul ritratto: il numero sale e svanisce, la carta trema o si illumina
+    const tot=hp+(s.thp|0),pv=el.__hp;el.__hp=tot;
+    if(pv!=null&&tot!==pv){const dlt=tot-pv,fl=document.createElement('b');fl.className='hpf '+(dlt<0?'dn':'up');fl.textContent=(dlt<0?'−':'+')+Math.abs(dlt);el.appendChild(fl);setTimeout(()=>fl.remove(),1800);
+      el.classList.remove('hit','heal');void el.offsetWidth;el.classList.add(dlt<0?'hit':'heal');setTimeout(()=>el.classList.remove('hit','heal'),900)}
     st.querySelector('.hv').textContent=hp;st.querySelector('.hm').textContent='/ '+M;st.querySelector('.tp').textContent=s.thp?'+'+s.thp:'';
     const b=st.querySelector('.bar i');b.style.width=pc+'%';b.style.background=col;
     const ch=[];if(down){const ds=Array.isArray(s.ds)?s.ds:[0,0];ch.push('<span>A terra</span><span class="ds">'+[0,1,2].map(i=>'<b class="'+(i<ds[0]?'s':'')+'"></b>').join('')+' '+[0,1,2].map(i=>'<b class="'+(i<ds[1]?'f':'')+'"></b>').join('')+'</span>')}

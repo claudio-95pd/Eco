@@ -1767,19 +1767,19 @@ ACT.cond=v=>{
 ACT.stress=v=>{commit();S.stress=Math.max(0,S.stress+(+v));soft();say({rows:[{big:S.stress,cls:S.stress?'lo':'',l:'Punti Stress'}],btns:[{t:'Annulla',a:'undo'}],ms:2400})};
 ACT.exh=v=>{commit();S.exh=Math.max(0,Math.min(6,S.exh+(+v)));soft();say({rows:[{big:S.exh,cls:S.exh?'lo':'',l:'Indebolimento',s:S.exh?EXH.slice(1,S.exh+1).join(' '):'nessun effetto'}],btns:[{t:'Annulla',a:'undo'}],ms:3200})};
 let hpN=1,lohN=5;
-ACT.hp=(v,el,amt)=>{
- const inp=$('#hp-n');const n=Math.max(0,amt!=null?amt:(parseInt(inp&&inp.value,10)||0));if(!n)return;hpN=n;
+ACT.hp=(v,el,amt,src)=>{
+ const inp=$('#hp-n');const by=src?' · dal master':'';const n=Math.max(0,amt!=null?amt:(parseInt(inp&&inp.value,10)||0));if(!n)return;hpN=n;
  commit();const before=S.hp;
  if(v==='dmg'){
   const notes=damage(n);derive();
-  const rows=[{big:'−'+n,cls:'lo',l:'Danno',s:'PF '+S.hp+' / '+D.hpMax+(notes.length?'<br>'+notes.join(' · '):'')}];
+  const rows=[{big:'−'+n,cls:'lo',l:'Danno'+by,s:'PF '+S.hp+' / '+D.hpMax+(notes.length?'<br>'+notes.join(' · '):'')}];
   const btns=[];let ms=5000;
   if(S.conc&&S.hp>0){const dc=Math.max(10,Math.floor(n/2));rows.push({big:dc,sm:1,l:'Concentrazione · '+S.conc,s:'TS Costituzione CD '+dc});btns.push({t:'Tira '+sg(conB()),a:'concsave',v:dc,cls:'acc'});ms=14000}
   if(before<=0)btns.push({t:'Era un critico',a:'dsextra'});
   btns.push({t:'Annulla',a:'undo'});
   soft();say({rows:rows,btns:btns,ms:ms});
   emit('hp',{kind:'dmg',n:n,hp:S.hp,max:D.hpMax});if(S.hp<=0&&before>0){$('#main').scrollTop=0;emit('down',{})}
- }else if(v==='heal'){healSelf(n);soft();say({rows:[{big:'+'+n,cls:'ok',l:'Cura',s:'PF '+S.hp+' / '+D.hpMax}],btns:[{t:'Annulla',a:'undo'}]});emit('hp',{kind:'heal',n:n,hp:S.hp,max:D.hpMax})}
+ }else if(v==='heal'){healSelf(n);soft();say({rows:[{big:'+'+n,cls:'ok',l:'Cura'+by,s:'PF '+S.hp+' / '+D.hpMax}],btns:[{t:'Annulla',a:'undo'}]});emit('hp',{kind:'heal',n:n,hp:S.hp,max:D.hpMax})}
  else{S.thp=Math.max(S.thp,n);soft();say({rows:[{big:'+'+S.thp,cls:'acc',l:'Punti ferita temporanei',s:'non si sommano: tieni il valore più alto'}],btns:[{t:'Annulla',a:'undo'}]})}
 };
 /* il tasto Indietro di Android chiude il pannello aperto invece di uscire dalla scheda */
@@ -2610,7 +2610,7 @@ function rollInfo(o){derive();const s=specOf(o);if(!s)return null;const c=ctx(s.
  return {l:s.l,b:s.b,md:md,why:whyTxt(s.force,md,c),dice:c.dice.map(x=>x[1])}}
 function askReal(o,nat){nat=Math.round(+nat);if(!(nat>=1&&nat<=20))return false;derive();const s=specOf(o);if(!s)return false;s.nat=nat;test(s);return true}
 function syncStress(n){n=Math.max(0,Math.floor(+n||0));if(n===(S.stress||0))return;commit();S.stress=n;soft();say({rows:[{big:n,cls:n?'lo':'',l:'Punti Stress'}],ms:3200})}
-window.__eco={id:C.id,S:()=>S,D:()=>D,ACT:ACT,rest:v=>restNow(v==='long'?'long':'short'),combat:tableCombat,tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,info:rollInfo,real:askReal,lvup:L=>levelUp(+L),lvdown:L=>{L=+L;if(LVS.indexOf(L)>=0&&L<S.L)setLevel(L)},AB:AB,SK:SK,sg:sg};
+window.__eco={hpCmd:(t,n)=>{if(!(n>0)||['dmg','heal','thp'].indexOf(t)<0)return;try{navigator.vibrate&&navigator.vibrate(t==='dmg'?[60,40,60]:30)}catch(x){}ACT.hp(t,null,Math.min(999,n|0),'master')},id:C.id,S:()=>S,D:()=>D,ACT:ACT,rest:v=>restNow(v==='long'?'long':'short'),combat:tableCombat,tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,info:rollInfo,real:askReal,lvup:L=>levelUp(+L),lvdown:L=>{L=+L;if(LVS.indexOf(L)>=0&&L<S.L)setLevel(L)},AB:AB,SK:SK,sg:sg};
 })();
 
 </script>

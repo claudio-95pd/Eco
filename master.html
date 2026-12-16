@@ -115,6 +115,13 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 .top .net,.top a,#lock .ok{text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .top a{color:var(--ink);opacity:.8}.top a:hover{opacity:1}
 .top a{padding:8px 4px;border-bottom:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.pg .mhp{display:flex;align-items:center;gap:6px;margin:8px 0 2px}
+.pg .mhp input{width:64px;padding:6px 8px;background:rgba(0,0,0,.25);border:1px solid var(--ln,var(--line));border-radius:7px;color:var(--ink);font:inherit;font-size:14px}
+.pg .mhp button{padding:6px 10px;border-radius:7px;border:1px solid var(--ln,var(--line));background:rgba(0,0,0,.2);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.pg .mhp button[data-mhd]{color:#ef8f80}.pg .mhp button[data-mhc]{color:#8fd19a}
+.pg .mhp button:hover{border-color:var(--a)}
+.pg .mhp small{font-size:12px;color:var(--muted)}
+.pg .mhp.wait input{opacity:.6}
 .sempty{max-width:560px;margin:30px 0;color:var(--muted);font-size:15px;line-height:1.55}
 .rnd .kbh{flex-basis:100%;text-align:right;font-size:12px;color:var(--muted);opacity:.75}
 @media (hover:none){.rnd .kbh{display:none}}
@@ -198,11 +205,11 @@ document.getElementById('invita').addEventListener('click',()=>showInvite(table)
 document.getElementById('copia').addEventListener('click',()=>{if(!F)return;import('./archivio.js').then(m=>m.showArchive({F,db,table,getKey:()=>qkey})).catch(e=>console.warn('copia',e))});
 const PG=window.PG,$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const docs={},cmds={};let F=null,db=null,live=false;
+const docs={},cmds={},MH={};let F=null,db=null,live=false;
 const ago=t=>{if(!t)return '';const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
 const pips=(l,m,sq)=>{let h='';for(let i=0;i<m;i++)h+='<i class="'+(i<l?'f':'')+(sq?' sq':'')+'"></i>';return h};
 function stressOf(p){const d=docs[p.id],c=cmds[p.id];const s=d&&d.sum?d.sum.st||0:0;
-  if(c&&c.k&&(!d||d.ck!==c.k))return {n:c.stress,wait:true};return {n:s,wait:false}}
+  if(c&&c.k&&typeof c.stress==='number'&&(!d||d.ck!==c.k))return {n:c.stress,wait:true};return {n:s,wait:false}}
 function card(p){
   const d=docs[p.id],s=d&&d.sum,st=stressOf(p);
   const vars='--a:'+p.accent+';--sf:'+p.surface+';--s2:'+p.s2+';--ln:'+p.line+';--mu:'+p.muted+';--f:'+p.font;
@@ -214,6 +221,9 @@ function card(p){
     const hp=Math.max(0,s.hp|0),pct=Math.max(0,Math.min(100,100*hp/s.hpM)),hc=pct>50?'var(--good)':pct>25?'#e3c77a':'var(--danger)';
     if(s.hp<=0)h+='<div class="ko">'+(s.ds&&s.ds[1]>=3?'Morto':s.stable?'Stabile':'A terra')+'<small>successi <span class="pp">'+pips(s.ds?s.ds[0]:0,3,1)+'</span> fallimenti <span class="pp">'+pips(s.ds?s.ds[1]:0,3,1)+'</span></small></div>';
     else h+='<div class="hp" style="--hc:'+hc+'"><b>'+hp+'<span> / '+s.hpM+'</span></b>'+(s.thp?'<em>+'+s.thp+' temporanei</em>':'<em></em>')+'<div class="bar"><i style="width:'+pct+'%"></i>'+(s.thp?'<u style="width:'+Math.min(100,100*s.thp/s.hpM)+'%"></u>':'')+'</div></div>';
+    // il master toglie o ridà punti ferita da qui: arrivano sul telefono, che fa i conti (temporanei, concentrazione) e permette di annullare
+    const hw=cmds[p.id]&&cmds[p.id].op==='hp'&&(!d||d.ck!==cmds[p.id].k);
+    h+='<div class="mhp'+(hw?' wait':'')+'"><input type="number" min="1" max="999" inputmode="numeric" placeholder="PF" data-mh="'+p.id+'" value="'+esc(MH[p.id]||'')+'" aria-label="Punti ferita da togliere o ridare a '+esc(p.short)+'"><button type="button" data-mhd="'+p.id+'">Danno</button><button type="button" data-mhc="'+p.id+'">Cura</button>'+(hw?'<small>in arrivo…</small>':'')+'</div>';
     const iniOk=s.ini&&Date.now()-s.ini.t<3*3600e3;
     h+='<dl class="vit"><div><dt>CA</dt><dd>'+s.ac+'</dd></div><div class="'+(iniOk?'hi':'')+'"><dt>Iniz.</dt><dd>'+(iniOk?esc(s.ini.v):'—')+'</dd></div><div><dt>Perc.</dt><dd>'+s.pp+'</dd></div><div><dt>CD</dt><dd>'+(s.dc||'—')+'</dd></div><div><dt>Vel.</dt><dd>'+s.spd+' m</dd></div></dl>';
     let t='';(s.cond||[]).forEach(c=>t+='<span class="tg bad">'+esc(c)+'</span>');
@@ -237,9 +247,15 @@ function render(){
   const rd=$('#rd');const r=Math.max(0,...ss.map(s=>s.round||0));rd.hidden=!r;rd.textContent='Round '+r;
   let order=PG.slice();
   if(fight)order.sort((a,b)=>{const x=docs[a.id]&&docs[a.id].sum&&docs[a.id].sum.ini,y=docs[b.id]&&docs[b.id].sum&&docs[b.id].sum.ini;return (y?parseInt(y.v,10):-99)-(x?parseInt(x.v,10):-99)});
+  const fa=document.activeElement,fid=fa&&fa.dataset&&fa.dataset.mh;
   $('#grid').innerHTML=order.map(card).join('');
+  if(fid){const i=document.querySelector('[data-mh="'+fid+'"]');if(i){i.focus();try{const v=i.value;i.value='';i.value=v}catch(x){}}}
   const n=$('#net');n.classList.toggle('ok',live);n.lastChild.textContent=!table?'manca il codice del tavolo':live?'in linea':'in attesa';
 }
+document.addEventListener('input',e=>{const i=e.target.closest('[data-mh]');if(i)MH[i.dataset.mh]=i.value});
+function mhSend(id,t){const n=parseInt(MH[id]||'',10);if(!(n>0)||!F)return;const o={op:'hp',t:t,n:Math.min(999,n),at:Date.now(),k:Math.random().toString(36).slice(2,10)};cmds[id]=o;MH[id]='';render();F.setDoc(F.doc(db,'tavoli',table,'cmd',id),o).catch(()=>{})}
+document.addEventListener('keydown',e=>{const i=e.target.closest&&e.target.closest('[data-mh]');if(i&&e.key==='Enter'){e.preventDefault();mhSend(i.dataset.mh,e.shiftKey?'heal':'dmg')}});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-mhd],[data-mhc]');if(d){mhSend(d.dataset.mhd||d.dataset.mhc,d.dataset.mhd?'dmg':'heal');return}});
 document.addEventListener('click',e=>{const b=e.target.closest('.st button');if(!b||!F)return;
   const id=b.dataset.id,cur=stressOf({id}).n,n=Math.max(0,cur+(+b.dataset.v));if(n===cur)return;
   const o={stress:n,at:Date.now(),k:Math.random().toString(36).slice(2,10)};cmds[id]=o;render();
