@@ -147,6 +147,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     ans[rq]=Object.assign({},ans[rq]||{},{[id]:{v,at:Date.now(),m:1}});if(i)i.value='';draw();
     F.setDoc(D('risposte',rq),{[id]:{v,at:Date.now(),m:1}},{merge:true}).catch(()=>note('Il risultato non è stato salvato: riprova.',1));
     const rr=reqs.find(x=>x.id===rq),dn=rr?dmgOf(rr,v):0;if(dn>0)F.setDoc(D('cmd',id),{op:'hp',t:'dmg',n:dn,why:'TS '+(v>=rr.dc?'riuscito: metà danni':'fallito'),at:Date.now(),k:Math.random().toString(36).slice(2,10)}).catch(()=>{})}
+  R.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.pgv){e.preventDefault();const b=R.querySelector('[data-'+(e.shiftKey?'pgh':'pgd')+'="'+t.dataset.pgv+'"]');if(b)b.click();return}});
   R.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.f&&t.dataset.f.startsWith('man:')){e.preventDefault();const [,rq,id]=t.dataset.f.split(':');manual(rq+'|'+id)}});
   function syncDet(){const t=R.querySelector('[data-f="tt"]');if(!t)return;const ab=R.querySelector('[data-f="ab"]'),sk=R.querySelector('[data-f="sk"]');
     ab.style.display=t.value==='save'||t.value==='check'?'':'none';sk.style.display=t.value==='skill'?'':'none'}
@@ -258,6 +259,8 @@ export function start({F,db,table,PG,getKey,onKey}){
         const dead=!isPg&&hpOf(e)&&hpOf(e).hp<=0;
         h+='<div class="tr f-'+(isPg?'pg':isAl?'al':'en')+(i===stato.turn?' cur':'')+(dead?' dead':'')+'"><input type="number" value="'+(e.ini==null?'':e.ini)+'" data-ini="'+esc(e.id)+'" data-f="ini:'+esc(e.id)+'" aria-label="Iniziativa di '+esc(e.n)+'"><div class="nm"><b>'+esc(e.n)+(isPg?'':'<span class="tag">'+(isAl?'alleato':'nemico')+'</span>')+'</b>'+(sub?'<small class="'+cls.trim()+'">'+esc(sub)+'</small>':'')+chips(e)+'</div>';
         if(!isPg&&k)h+='<div class="hp"><input type="number" min="1" placeholder="PF" data-hpv="'+esc(e.id)+'" data-f="hpv:'+esc(e.id)+'" aria-label="Punti ferita"><button class="bt" data-dmg="'+esc(e.id)+'" type="button">Danno</button><button class="bt ghost" data-heal="'+esc(e.id)+'" type="button">Cura</button></div>';
+        // anche i personaggi si colpiscono da qui: il danno arriva sul telefono, che fa i conti e permette di annullare
+        else if(isPg&&pg[e.id.slice(3)]&&pg[e.id.slice(3)].sum)h+='<div class="hp"><input type="number" min="1" placeholder="PF" data-pgv="'+esc(e.id.slice(3))+'" data-f="pgv:'+esc(e.id.slice(3))+'" aria-label="Punti ferita da togliere o ridare"><button class="bt" data-pgd="'+esc(e.id.slice(3))+'" type="button">Danno</button><button class="bt ghost" data-pgh="'+esc(e.id.slice(3))+'" type="button">Cura</button></div>';
         else h+='<span></span>';
         h+='<div class="act"><button class="cnd'+(comp&&comp.row===e.id?' on':'')+'" data-cnd="'+esc(e.id)+'" type="button">Condizione</button>'+(isPg?'':'<button class="sw" data-sw="'+esc(e.id)+'" type="button" title="'+(isAl?'Passa con i nemici':'Passa con gli alleati')+'">'+(isAl?'→ nemici':'→ alleati')+'</button>')+'<button class="x" data-rm="'+esc(e.id)+'" aria-label="Togli '+esc(e.n)+'" type="button">✕</button></div></div>';if(comp&&comp.row===e.id)h+=compHTML()});
       h+='</div>';const out=PG.filter(p=>!o.some(e=>e.id==='pg:'+p.id));
@@ -409,6 +412,9 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(t.dataset.pm){pmode=t.dataset.pm;draw();return}
     if(panel==='msg'&&pmode==='doc'&&DOCM.click(t,confirmed,R))return;
     if(t.dataset.man){manual(t.dataset.man);return}
+    if(t.dataset.pgd||t.dataset.pgh){const id=t.dataset.pgd||t.dataset.pgh,inp=R.querySelector('[data-pgv="'+id+'"]'),v=parseInt(inp&&inp.value,10);if(!(v>0)){if(inp)inp.focus();return}inp.value='';
+      F.setDoc(D('cmd',id),{op:'hp',t:t.dataset.pgd?'dmg':'heal',n:Math.min(999,v),at:Date.now(),k:Math.random().toString(36).slice(2,10)}).catch(()=>note('Non è arrivato: riprova.',1));
+      clog.unshift(short(id)+': '+(t.dataset.pgd?'−':'+')+v+' PF dal master');clog=clog.slice(0,8);draw();return}
     if(t.dataset.cundo){const u=CU[t.dataset.cundo];if(!u)return;delete CU[t.dataset.cundo];const n=hpOf({id:u.id});if(n){saveNem(u.id.slice(3),Object.assign({},n,{hp:Math.min(n.hpM||9999,(n.hp|0)+u.d)}))}
       clog=clog.map(l=>typeof l==='object'&&l.u===t.dataset.cundo?Object.assign({},l,{done:1}):l);draw();return}
     if(t.dataset.half){halfDmg=!halfDmg;t.classList.toggle('on',halfDmg);return}
