@@ -19,6 +19,12 @@ export function start({F,db,code,dev,E,LS}){
 #tv .tx{flex:1;min-width:0}#tv .tx b{display:block;font-size:16px;line-height:1.2}#tv .tx small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 #tv .turn .tx b{font-family:var(--display);font-size:21px;color:var(--accent);letter-spacing:.02em}
 #tv .tvi{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#tv .tvi.hit{flex-wrap:wrap;border-color:var(--danger)}
+#tv .tvi.hit .tx b{color:var(--danger)}
+#tv .hitc{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+#tv .hitc button{padding:9px 12px;font-size:14.5px;background:var(--s2);color:var(--ink);border-color:var(--line)}
+#tv .hitc button.sent{opacity:.45;text-decoration:line-through}
+#tv .hitc button.half{background:transparent;color:var(--muted)}#tv .hitc button.half.on{color:var(--accent);border-color:var(--accent)}
 #tv button{flex:none;font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:10px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
 #tv button.gh{background:none;color:var(--muted);border-color:var(--line);font-weight:400;padding:10px 12px}
 @keyframes tvin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
@@ -101,6 +107,9 @@ export function start({F,db,code,dev,E,LS}){
   window.__ecoOn=(ev,d)=>{
     try{note(ev,d)}catch(e){}
     if(ev==='level'||ev==='lvlater'){draw();if(ev==='level')F.setDoc(ref,{lv:{L:d.L,at:Date.now()}},{merge:true}).catch(()=>{})}
+    // durante lo scontro un danno può andare dritto a un nemico: il giocatore sceglie chi, il master lo segna
+    if(ev==='roll'&&stato&&stato.on&&((d.k==='atk'&&d.dmg>0)||d.k==='dmg'||(d.k==='raw'&&!/^Dadi liberi/.test(String(d.label||''))))&&foes().length){
+      hit={n:d.k==='atk'?d.dmg:d.total,l:String(d.label||''),k:d.k,at:Date.now(),sent:[],half:false};setTimeout(draw,800);clearTimeout(hitT);hitT=setTimeout(draw,45000)}
     if(ev==='roll'){const d20=d.k!=='raw'&&d.k!=='dmg'&&typeof d.nat==='number';
       F.setDoc(ref,{tiro:{l:String(d.label||''),v:d.total,n:d20?d.nat:null,k:String(d.k||''),at:Date.now()}},{merge:true}).catch(()=>{});
       if(d20&&(d.nat===20||d.nat===1)){if(!window.__ecoFX)setTimeout(()=>crit(d.nat),350);setTimeout(()=>snd(d.nat===20?'critico':'fallimento'),d.real?320:560)}
@@ -132,7 +141,13 @@ export function start({F,db,code,dev,E,LS}){
     stato=Object.assign({},stato,{_sent:1});draw()};
   E.ACT.leggi=v=>{if(E.ACT.diario)E.ACT.diario(v?'m:'+v:'msg')};
   E.ACT.chiudimsg=v=>{hideM.add(v);draw()};
-  let lastTurn='';
+  let lastTurn='',hit=null,hitT=0;
+  const foes=()=>stato&&stato.on?(stato.order||[]).filter(e=>e.id.startsWith('np:')&&e.st!=='ko'):[];
+  E.ACT.colpo=v=>{const e=(stato&&stato.order||[]).find(x=>x.id===v);if(!hit||!e)return;const n=hit.half?Math.floor(hit.n/2):hit.n;if(n<=0)return;
+    F.setDoc(F.doc(db,'tavoli',code,'colpi',Math.random().toString(36).slice(2,12)),{by:me,to:v,n:n,l:hit.l,at:Date.now()}).catch(()=>{});
+    hit.sent.push(v);if(hit.k!=='dmg')hit=null;draw();vib(25);E.say({rows:[{big:'−'+n,cls:'acc',l:e.n,s:'il master lo segna'}],ms:2600})};
+  E.ACT.colpometa=()=>{if(hit){hit.half=!hit.half;draw()}};
+  E.ACT.colpox=()=>{hit=null;draw()};
   function draw(){
     let h='';
     // l'iniziativa chiesta non serve più se il master l'ha già nell'ordine, se lo scontro è andato avanti o è finito
@@ -142,6 +157,9 @@ export function start({F,db,code,dev,E,LS}){
     if(stato&&stato.on&&stato.order&&stato.order.length){const o=stato.order,c=o[stato.turn],n=o[(stato.turn+1)%o.length];
       if(c&&c.id==='pg:'+me&&!stato._sent)h+='<div class="tvi turn"><div class="tx"><b>Tocca a te</b><small>Round '+(stato.round||1)+'</small></div><button class="gh" data-a="finturno">Fine del turno</button></div>';
       else if(n&&n.id==='pg:'+me&&o.length>1)h+='<div class="tvi soft"><div class="tx"><b>Dopo tocca a te</b><small>ora agisce '+esc(c?c.n:'')+'</small></div></div>'}
+    {const fs=foes();if(hit&&Date.now()-hit.at<45000&&fs.length){const n=hit.half?Math.floor(hit.n/2):hit.n;
+      h+='<div class="tvi hit"><div class="tx"><b>'+n+' danni · '+esc(hit.l)+'</b><small>'+(hit.k==='dmg'?'tocca chi li prende, anche più di uno':'hai colpito? tocca il bersaglio')+'</small></div><button class="gh" data-a="colpox" aria-label="Chiudi">✕</button><div class="hitc">'
+       +fs.slice(0,10).map(e=>'<button data-a="colpo" data-v="'+esc(e.id)+'"'+(hit.sent.indexOf(e.id)>=0?' class="sent"':'')+'>'+esc(e.n)+'</button>').join('')+(hit.k==='dmg'?'<button class="half'+(hit.half?' on':'')+'" data-a="colpometa">Metà</button>':'')+'</div></div>'}}
     const fresh=msgs.filter(m=>!seenM.has(m.id)&&!hideM.has(m.id)&&Date.now()-m.at<15*60e3);
     if(fresh.length&&!(window.__diaSec&&window.__diaSec()==='msg'))h+='<div class="tvi soft"><div class="tx"><b>Il master ti ha scritto</b><small>'+esc(fresh[0].titolo||'')+'</small></div><button data-a="leggi" data-v="'+esc(fresh[0].id)+'">Leggi</button><button class="gh" data-a="chiudimsg" data-v="'+esc(fresh[0].id)+'" aria-label="Chiudi">✕</button></div>';
     const fd=docs.filter(d=>!seenD.has(d.id)&&!hideD.has(d.id)&&(d.mine||(d.sh&&d.sh.by!==me)));

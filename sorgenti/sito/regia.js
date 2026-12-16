@@ -476,6 +476,14 @@ export function start({F,db,table,PG,getKey,onKey}){
     commit(o,stato.pend||[]);pushAll(push)}
   // le vecchie condizioni mandate ai telefoni si puliscono da sole
   {let un=null;un=F.onSnapshot(Cl('effetti'),q=>{if(un)un();q.docs.forEach(d=>{if(Date.now()-(d.data().at||0)>12*3600e3)F.deleteDoc(D('effetti',d.id)).catch(()=>{})})},()=>{})}
+  // i colpi mandati dai telefoni: il danno scende dai PF del nemico e finisce nel registro dello scontro
+  const seenC=new Set();
+  function colpoIn(id,o){if(seenC.has(id))return;const e=(stato&&stato.order||[]).find(x=>x.id===o.to);if(!e)return;seenC.add(id);
+    const k=getKey(),n=k?hpOf(e):null;let line=short(o.by)+' → '+e.n+': ';
+    if(n&&n.hpM){const hp=Math.max(0,(n.hp|0)-o.n);saveNem(o.to.slice(3),Object.assign({},n,{hp}));afterDamage(o.to,o.n,hp);line+='−'+o.n+' PF'+(hp<=0?', a terra':' ('+hp+' / '+n.hpM+')')}
+    else line+=o.n+' danni'+(k?' (i suoi PF non sono segnati)':' (serve la parola del master per aggiornare i PF)');
+    clog.unshift(line+(o.l?' · '+o.l:''));clog=clog.slice(0,8);F.setDoc(D('colpi',id),{ok:Date.now()},{merge:true}).catch(()=>{});draw()}
+  F.onSnapshot(Cl('colpi'),q=>{q.docs.forEach(d=>{const o=d.data();if(o.ok||Date.now()-(o.at||0)>3600e3)return;colpoIn(d.id,o)})},()=>{});
   F.onSnapshot(Cl('richieste'),q=>{reqs=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.at-a.at);draw()},()=>{});
   F.onSnapshot(Cl('risposte'),q=>{q.docs.forEach(d=>{ans[d.id]=d.data()});
     if(stato&&stato.on)(stato.pend||[]).forEach(p=>{if(!p.rq||!ans[p.rq])return;const a=ans[p.rq][p.who.slice(3)];if(a)resolve(p.id,a.v>=p.cd,'tiro '+a.v)});
