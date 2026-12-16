@@ -47,6 +47,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 #dia .dn{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--navbg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 #dia .dn button{position:relative;padding:12px 2px 11px;font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:700;border-top:2px solid transparent;margin-top:-1px;text-align:center}
 #dia .dn button.on{color:var(--accent);border-top-color:var(--accent)}
+@media (min-width:760px) and (min-height:640px){#dia .dwi{max-width:720px;font-size:17px}#dia .dn{padding-left:max(0px,calc((100% - 720px)/2));padding-right:max(0px,calc((100% - 720px)/2))}#dia .dn button{font-size:12px;padding:15px 2px 14px}#dia .dh h2{font-size:22px}}
 #dia .dn button i{position:absolute;top:7px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--accent);display:none}
 #dia .dn button.un i{display:block}
 #dia .ci{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
