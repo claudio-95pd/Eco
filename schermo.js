@@ -164,6 +164,10 @@ function roll(id,t){const p=pgOf(id);if(!p)return;const box=$('#rolls'),n20=t.n=
   setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},n20||n1?45000:30000);
   if(n20||n1)fxCrit(t.n,p.short+' · '+(t.l||'tiro'),p);fxs(n20?'critico':n1?'fallimento':'dado')}
 
+function feedHit(o){const p=pgOf(o.by);if(!p)return;const e=FT&&(FT.order||[]).find(x=>x.id===o.to),box=$('#rolls'),el=document.createElement('div');
+  el.className='rl win hitf';el.style.setProperty('--c',p.accent);
+  el.innerHTML='<i style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></i><div><b>'+esc(p.short)+' → '+esc(e?e.n:'un nemico')+'</b><span>'+esc(o.l||'colpo')+'</span></div><em>−'+esc(o.n)+'</em>';
+  box.appendChild(el);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},30000);fxs('colpo')}
 /* ---------------- gli scontri ---------------- */
 function drawTl(){const tl=$('#tl'),o=FT&&FT.on&&FT.order||[];if(!o.length){tl.hidden=true;return}tl.hidden=false;
   tl.querySelector('.rd').textContent='Round '+(FT.round||1);const t=Math.min(FT.turn||0,o.length-1),fit=Math.max(4,Math.min(9,Math.floor((innerWidth-240)/84))),rot=o.slice(t).concat(o.slice(0,t)).slice(0,fit);
@@ -299,6 +303,8 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(D('cmd','schermo'),d=>{const o=d.exists()?d.data():null;if(o&&o.reload&&o.reload>BOOT&&Date.now()-o.reload<5*60e3)location.reload()},()=>{});
   let appId=null;F.onSnapshot(D('stato','appello'),d=>{const o=d.exists()?d.data():null;if(!o||!o.id||o.id===appId||Date.now()-(o.at||0)>3*60e3)return;appId=o.id;F.setDoc(D('stato','schermo'),{app:{id:o.id,r:Date.now(),t:Date.now()}},{merge:true}).catch(()=>{})},()=>{});
   F.onSnapshot(C('sessioni'),q=>{for(const k in SES)delete SES[k];q.docs.forEach(d=>{SES[d.id]=Object.assign({id:d.id},d.data())});drawStart()},()=>{});
+  // i colpi mandati dai telefoni entrano nella colonna dei tiri: chi, contro chi, quanto
+  const hitSeen=new Set();F.onSnapshot(C('colpi'),q=>{q.docs.forEach(d=>{const o=d.data();if(hitSeen.has(d.id)||!(o.at>T0))return;hitSeen.add(d.id);feedHit(o)})},()=>{});
   F.onSnapshot(C('pg'),q=>{q.docs.forEach(d=>{const o=d.data();PGD[d.id]=o;const t=o.tiro;if(t&&t.at>T0&&rollsSeen[d.id]!==t.at){rollsSeen[d.id]=t.at;roll(d.id,t)}});drawParty();if(FT&&FT.on){drawTl();condFeed()}},()=>{});
   F.onSnapshot(D('scontro','stato'),s=>onFight(s.exists()?s.data():null),()=>{});
   F.onSnapshot(D('stato','scena'),d=>{const o=d.exists()?d.data():null,old=SC;SC=o;drawScene();if(MM)drawMap();if(o&&o.nar&&o.narAt&&o.narAt!==narSeen&&Date.now()-o.narAt<120000){narSeen=o.narAt;nar(o.nar)}
