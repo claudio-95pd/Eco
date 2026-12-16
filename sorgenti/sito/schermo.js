@@ -169,7 +169,12 @@ function drawTl(){const tl=$('#tl'),o=FT&&FT.on&&FT.order||[];if(!o.length){tl.h
   tl.querySelector('.rd').textContent='Round '+(FT.round||1);const t=Math.min(FT.turn||0,o.length-1),fit=Math.max(4,Math.min(9,Math.floor((innerWidth-240)/84))),rot=o.slice(t).concat(o.slice(0,t)).slice(0,fit);
   const h=rot.map((e,i)=>{const p=e.id.startsWith('pg:')&&pgOf(e.id.slice(3)),sd=side(e),ko=e.st==='ko';
     return '<li data-id="'+esc(e.id)+'" class="'+sd+(i===0?' cur':'')+(ko?' ko':'')+'" style="--c:'+SIDE_C[sd]+'"><div class="av"'+(p?' style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"':'')+'>'+(p?'':'<b>'+esc(ini(e.n))+'</b>')+'</div><div class="nm">'+esc(p?p.short:e.n)+'</div>'+(!p&&e.st?'<span class="sv s-'+e.st+'">'+stName(e)+'</span>':'')+ciHTML(e)+'</li>'}).join('');
-  const ol=tl.querySelector('ol');if(ol.__h!==h){ol.__h=h;ol.innerHTML=h}}
+  const ol=tl.querySelector('ol');if(ol.__h!==h){ol.__h=h;ol.innerHTML=h}
+  // un nemico che peggiora trema e si arrossa; uno che cade viene tagliato e si spegne
+  const RK={ok:0,fer:1,mal:2,str:3,ko:4};o.forEach(e=>{if(e.id.startsWith('pg:'))return;const pv=TLST[e.id];TLST[e.id]=e.st||'';
+    if(pv==null||!e.st||(RK[e.st]||0)<=(RK[pv]||0))return;const li=ol.querySelector('li[data-id="'+CSS.escape(e.id)+'"]');if(!li)return;
+    li.classList.remove('hurt','fall');void li.offsetWidth;li.classList.add(e.st==='ko'?'fall':'hurt');setTimeout(()=>li.classList.remove('hurt','fall'),1400)})}
+const TLST={};
 function ciHTML(e){const L=condList(e);if(!L.length)return '';const sh=L.slice(0,4);
   return '<div class="ci">'+sh.map(o=>'<i style="--k:'+colOf(o.c)+'" title="'+esc(o.c)+'">'+icon(o.c,15)+'</i>').join('')+(L.length>4?'<i class="more">+'+(L.length-4)+'</i>':'')+'</div>'}
 // toccando qualcuno nell'ordine dei turni: le sue condizioni, con la regola in breve

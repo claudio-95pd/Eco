@@ -41,6 +41,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #tl[hidden]{display:none}
 #tl .rd{font:700 18px "Alegreya SC",Georgia,serif;color:var(--gold);white-space:nowrap;padding-right:4px}
 #tl ol{list-style:none;margin:-18px -10px;padding:18px 10px;display:flex;align-items:flex-start;gap:12px;overflow:hidden}
+#tl li.hurt .av{animation:tlhurt .65s ease-out}
+@keyframes tlhurt{0%{box-shadow:0 0 0 0 rgba(255,90,70,.9),0 0 30px rgba(255,80,60,.8)}20%{translate:-6px 0}40%{translate:5px 0}60%{translate:-3px 0}80%{translate:2px 0}100%{translate:0 0;box-shadow:0 4px 14px rgba(0,0,0,.6)}}
+#tl li.fall{position:relative}#tl li.ko.fall{opacity:1}#tl li.ko.fall .av{filter:none}
+#tl li.fall .av{animation:tlfall 1.1s ease-out}
+@keyframes tlfall{0%{filter:brightness(2.2) saturate(1.4);scale:1.18}35%{filter:brightness(1.4);scale:1.05}100%{filter:grayscale(1);scale:1}}
+#tl li.fall::after{content:"";position:absolute;left:50%;top:34px;width:86px;height:3px;margin-left:-43px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff 30%,#ffd0c4 70%,transparent);box-shadow:0 0 12px #ff7a5c;transform:rotate(-38deg) scaleX(0);animation:tlslash .55s .05s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes tlslash{0%{transform:rotate(-38deg) scaleX(0);opacity:1}60%{transform:rotate(-38deg) scaleX(1);opacity:1}100%{transform:rotate(-38deg) scaleX(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#tl li.hurt .av,#tl li.fall .av,#tl li.fall::after{animation:none}}
 #tl li{width:70px;display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;transition:opacity .3s}
 #tl .av{width:58px;height:58px;border-radius:50%;background:#1a1f27 center 16%/cover;border:2px solid var(--c,#555);box-shadow:0 4px 14px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font:700 20px "Alegreya SC",Georgia,serif;color:#f2d6cf}
 #tl li.cur{width:96px}#tl li.cur .av{width:84px;height:84px;border-width:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent),0 0 26px var(--c,#e3c77a)}
