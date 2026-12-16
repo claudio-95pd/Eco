@@ -36,7 +36,7 @@ export function start({F,db,table,PG,getKey,onKey}){
 .rq .h{font-size:14px;color:var(--muted)}.rq .h b{color:var(--ink);font-weight:700}
 .rq .v{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pill{font-size:14px;padding:5px 10px;border-radius:20px;background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.1)}
-.pill b{font-size:16px;margin-left:4px}.pill i{font-style:normal;font-size:12px;opacity:.7;margin-left:5px}
+.pill b{font-size:16px;margin-left:4px}.pill i{font-style:normal;font-size:12px;opacity:.7;margin-left:5px}.pill i.dm{opacity:1;color:#ef9b8c}
 .pill.w{display:inline-flex;align-items:center;gap:6px}.pill.w input{width:58px;padding:3px 6px;font-size:14px;border-radius:7px}.pill.w button{font:inherit;font-size:13px;padding:3px 9px;border-radius:7px;border:1px solid rgba(227,199,122,.5);background:none;color:#e3c77a;cursor:pointer}.pill.ok{border-color:rgba(143,207,154,.6);color:var(--good)}.pill.no{border-color:rgba(224,118,107,.6);color:var(--danger)}.pill.w{color:var(--muted)}
 .trk{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}
 .tr{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.06)}
@@ -127,21 +127,26 @@ export function start({F,db,table,PG,getKey,onKey}){
   function restoreForm(k){R.querySelectorAll('[data-f]').forEach(e=>{if(k.o[e.dataset.f]!==undefined&&e.type!=='file'){if(e.type==='checkbox')e.checked=k.o[e.dataset.f];else e.value=k.o[e.dataset.f]}});
     if(k.f){const e=R.querySelector('[data-f="'+k.f+'"]');if(e)e.focus()}syncDet()}
   let tgt=new Set(PG.map(p=>p.id));
+  let halfDmg=true;
+  const dmgOf=(r,v)=>!r.dmg||!r.dc?0:v>=r.dc?(r.half?Math.floor(r.dmg/2):0):r.dmg;
   function tiro(){
     let h='<div class="pan"><h3>Chiedi un tiro</h3><div class="frm"><select data-f="tt"><option value="save">Tiro salvezza</option><option value="skill">Abilità</option><option value="check">Caratteristica</option><option value="init">Iniziativa</option></select>';
     h+='<select data-f="ab">'+AB.map(a=>'<option value="'+a[0]+'">'+a[1]+'</option>').join('')+'</select><select data-f="sk">'+SK.map(s=>'<option>'+s+'</option>').join('')+'</select>';
     h+='<input type="number" data-f="cd" placeholder="CD" min="1" max="40" aria-label="Classe Difficoltà">';
+    // un tiro salvezza può portare danni: chi fallisce li prende interi, chi riesce la metà (o niente); i telefoni li applicano da soli
+    h+='<input type="number" data-f="dg" placeholder="Danni" min="1" max="999" aria-label="Danni se fallisce il tiro salvezza" title="Danni a chi fallisce il tiro salvezza"><label class="ck'+(halfDmg?' on':'')+'" data-half="1" title="Chi riesce prende metà danni">metà se riesce</label>';
     h+=PG.map(p=>'<span class="ck'+(tgt.has(p.id)?' on':'')+'" data-t="'+p.id+'">'+esc(p.short)+'</span>').join('')+'<button class="bt gold" id="chiedi" type="button">Chiedi</button></div>';
     const last=reqs.slice(0,4);
     if(last.length)h+='<div class="res">'+last.map(r=>{const a=ans[r.id]||{};
-      return '<div class="rq"><div class="h"><b>'+esc(what(r))+'</b>'+(r.dc?' · CD '+r.dc:'')+' · '+ago(r.at)+'</div><div class="v">'+(r.a||[]).map(id=>{const x=a[id];
+      return '<div class="rq"><div class="h"><b>'+esc(what(r))+'</b>'+(r.dc?' · CD '+r.dc:'')+(r.dmg?' · '+r.dmg+' danni'+(r.half?', metà se riesce':''):'')+' · '+ago(r.at)+'</div><div class="v">'+(r.a||[]).map(id=>{const x=a[id];
         if(!x)return '<span class="pill w">'+esc(short(id))+' …<input type="number" inputmode="numeric" data-f="man:'+esc(r.id)+':'+esc(id)+'" placeholder="a voce" aria-label="Il risultato detto da '+esc(short(id))+'"><button type="button" data-man="'+esc(r.id)+'|'+esc(id)+'">Segna</button></span>';const ok=r.dc?x.v>=r.dc:null;
-        return '<span class="pill'+(ok===true?' ok':ok===false?' no':'')+'">'+esc(short(id))+'<b>'+x.v+'</b>'+(x.n===20?' · 20 naturale':x.n===1?' · 1 naturale':'')+(x.m?'<i>a voce</i>':x.d?'<i>dadi veri</i>':'')+'</span>'}).join('')+'</div></div>'}).join('')+'</div><p class="note">Chi tira con i dadi veri può segnare il numero dal telefono. Se non lo fa, scrivi tu il risultato che ti dice e premi «Segna».</p>';
+        return '<span class="pill'+(ok===true?' ok':ok===false?' no':'')+'">'+esc(short(id))+'<b>'+x.v+'</b>'+(x.n===20?' · 20 naturale':x.n===1?' · 1 naturale':'')+(x.m?'<i>a voce</i>':x.d?'<i>dadi veri</i>':'')+(r.dmg?'<i class="dm">'+(dmgOf(r,x.v)?'−'+dmgOf(r,x.v)+' PF':'nessun danno')+'</i>':'')+'</span>'}).join('')+'</div></div>'}).join('')+'</div><p class="note">Chi tira con i dadi veri può segnare il numero dal telefono. Se non lo fa, scrivi tu il risultato che ti dice e premi «Segna».</p>';
     return h+'</div>'}
   // il risultato detto a voce da chi tira con i dadi veri: lo segna il master
   function manual(k){const [rq,id]=k.split('|'),i=R.querySelector('[data-f="man:'+rq+':'+id+'"]'),v=i?parseInt(i.value,10):NaN;if(isNaN(v)){if(i)i.focus();return}
     ans[rq]=Object.assign({},ans[rq]||{},{[id]:{v,at:Date.now(),m:1}});if(i)i.value='';draw();
-    F.setDoc(D('risposte',rq),{[id]:{v,at:Date.now(),m:1}},{merge:true}).catch(()=>note('Il risultato non è stato salvato: riprova.',1))}
+    F.setDoc(D('risposte',rq),{[id]:{v,at:Date.now(),m:1}},{merge:true}).catch(()=>note('Il risultato non è stato salvato: riprova.',1));
+    const rr=reqs.find(x=>x.id===rq),dn=rr?dmgOf(rr,v):0;if(dn>0)F.setDoc(D('cmd',id),{op:'hp',t:'dmg',n:dn,why:'TS '+(v>=rr.dc?'riuscito: metà danni':'fallito'),at:Date.now(),k:Math.random().toString(36).slice(2,10)}).catch(()=>{})}
   R.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.f&&t.dataset.f.startsWith('man:')){e.preventDefault();const [,rq,id]=t.dataset.f.split(':');manual(rq+'|'+id)}});
   function syncDet(){const t=R.querySelector('[data-f="tt"]');if(!t)return;const ab=R.querySelector('[data-f="ab"]'),sk=R.querySelector('[data-f="sk"]');
     ab.style.display=t.value==='save'||t.value==='check'?'':'none';sk.style.display=t.value==='skill'?'':'none'}
@@ -404,6 +409,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(t.dataset.pm){pmode=t.dataset.pm;draw();return}
     if(panel==='msg'&&pmode==='doc'&&DOCM.click(t,confirmed,R))return;
     if(t.dataset.man){manual(t.dataset.man);return}
+    if(t.dataset.half){halfDmg=!halfDmg;t.classList.toggle('on',halfDmg);return}
     if(t.dataset.lt){lvT.has(t.dataset.lt)?lvT.delete(t.dataset.lt):lvT.add(t.dataset.lt);draw();return}
     if(t.dataset.lvn){lvN=+t.dataset.lvn;draw();return}
     if(t.dataset.lvd){const id=t.dataset.lvd,L=lvOf(id);if(!L||L<=3)return;if(!confirmed(t,'Conferma: livello '+(L-1),'Riporta al '+(L-1)+'°'))return;const m=Object.assign({},LVG&&LVG.pg||{});m[id]={L:L-1,at:Date.now(),down:1};lvWrite(m);return}
@@ -413,6 +419,7 @@ export function start({F,db,table,PG,getKey,onKey}){
       const m=Object.assign({},LVG&&LVG.pg||{}),at=Date.now();sel.forEach(p=>{if((lvOf(p.id)||0)<N)m[p.id]={L:N,at}});lvWrite(m);return}
     if(t.id==='chiedi'){const v=f=>R.querySelector('[data-f="'+f+'"]').value,ty=v('tt');if(!tgt.size)return;
       const r={t:ty,a:[...tgt],at:Date.now()};if(ty==='save'||ty==='check')r.ab=v('ab');if(ty==='skill')r.sk=v('sk');if(v('cd'))r.dc=+v('cd');
+      if(ty==='save'&&r.dc&&+v('dg')>0){r.dmg=Math.min(999,+v('dg'));if(halfDmg)r.half=1;R.querySelector('[data-f="dg"]').value=''}
       const id=rid();reqs.unshift(Object.assign({id},r));draw();F.setDoc(D('richieste',id),r).catch(()=>{});return}
     if(t.id==='addn'){const v=f=>R.querySelector('[data-f="'+f+'"]').value.trim();const nm=v('nn');if(!nm)return;
       const q=Math.max(1,Math.min(12,+v('nq')||1)),hp=+v('np')||0,ca=+v('nc')||0,mod=+v('ni')||0,o=(stato&&stato.order||[]).slice();remember(nm,{hp,ca,mod});

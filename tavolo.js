@@ -108,6 +108,10 @@ export function start({F,db,code,dev,E,LS}){
     if(ev!=='roll'||!pend||Date.now()-pend.t>90000)return;
     if(pend.l&&d.label!==pend.l)return;pend.l=d.label;
     F.setDoc(F.doc(db,'tavoli',code,'risposte',pend.id),{[me]:Object.assign({v:d.total,n:d.nat,at:Date.now()},d.real?{d:1}:{})},{merge:true}).catch(()=>{});
+    // tiro salvezza con danni: il telefono applica da sé il danno giusto, dopo aver lasciato vedere il tiro
+    {const rq=reqs.find(x=>x.id===pend.id);if(rq&&rq.dmg&&rq.dc&&E.hpCmd){const ok=d.total>=rq.dc,n=ok?(rq.half?Math.floor(rq.dmg/2):0):rq.dmg;
+      if(n>0)setTimeout(()=>E.hpCmd('dmg',n,ok?'TS riuscito: metà danni':'TS fallito'),1900);
+      else setTimeout(()=>E.say({rows:[{big:'✓',cls:'ok',l:'Nessun danno',s:'tiro salvezza riuscito'}],ms:3500}),1900)}}
     done.add(pend.id);keepDone();draw()};
   // chi tira con l'app e chi preferisce i dadi veri: la scheda ricorda l'ultima scelta
   const DK='eco-dadi-'+code+'-'+me,realPref=()=>LS.g(DK)==='1';
