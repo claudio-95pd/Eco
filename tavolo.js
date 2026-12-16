@@ -106,6 +106,7 @@ export function start({F,db,code,dev,E,LS}){
     c.innerHTML='<b>'+n+'</b><small>'+(n===20?'20 naturale':'1 naturale')+'</small>';document.body.appendChild(c);setTimeout(()=>c.remove(),1700);vib(n===20?[30,30,30,30,140]:[180])};
   window.__ecoOn=(ev,d)=>{
     try{note(ev,d)}catch(e){}
+    if(ev==='cast')snd('incantesimo');else if(ev==='down')snd('crollo');else if(ev==='rest'&&!(Date.now()-(window.__ecoFalo||0)<8000))snd(d.long?'notte':'fuoco');
     if(ev==='level'||ev==='lvlater'){draw();if(ev==='level')F.setDoc(ref,{lv:{L:d.L,at:Date.now()}},{merge:true}).catch(()=>{})}
     // durante lo scontro un danno può andare dritto a un nemico: il giocatore sceglie chi, il master lo segna
     if(ev==='roll'&&stato&&stato.on&&((d.k==='atk'&&d.dmg>0)||d.k==='dmg'||(d.k==='raw'&&!/^Dadi liberi/.test(String(d.label||''))))&&foes().length){
@@ -145,7 +146,7 @@ export function start({F,db,code,dev,E,LS}){
   const foes=()=>stato&&stato.on?(stato.order||[]).filter(e=>e.id.startsWith('np:')&&e.st!=='ko'):[];
   E.ACT.colpo=v=>{const e=(stato&&stato.order||[]).find(x=>x.id===v);if(!hit||!e)return;const n=hit.half?Math.floor(hit.n/2):hit.n;if(n<=0)return;
     F.setDoc(F.doc(db,'tavoli',code,'colpi',Math.random().toString(36).slice(2,12)),{by:me,to:v,n:n,l:hit.l,at:Date.now()}).catch(()=>{});
-    hit.sent.push(v);if(hit.k!=='dmg')hit=null;draw();vib(25);E.say({rows:[{big:'−'+n,cls:'acc',l:e.n,s:'il master lo segna'}],ms:2600})};
+    hit.sent.push(v);if(hit.k!=='dmg')hit=null;draw();vib(25);snd('colpo');E.say({rows:[{big:'−'+n,cls:'acc',l:e.n,s:'il master lo segna'}],ms:2600})};
   E.ACT.colpometa=()=>{if(hit){hit.half=!hit.half;draw()}};
   E.ACT.colpox=()=>{hit=null;draw()};
   function draw(){
@@ -217,7 +218,7 @@ export function start({F,db,code,dev,E,LS}){
   const FALO_CSS=`#falo{position:fixed;inset:0;z-index:97;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 62%,rgba(70,30,8,.88),rgba(5,4,3,.96) 70%);color:#f6e7c6;text-align:center;cursor:pointer;animation:fsin .5s ease both}
 #falo b{margin-top:22px;font:700 clamp(34px,10vw,46px)/1 "Alegreya SC",Georgia,serif;color:#ffd58a;text-shadow:0 0 22px rgba(255,150,50,.55)}#falo small{font-size:16px;color:#d9c29a}
 #falo.out{animation:fsout .5s ease both}@keyframes fsout{to{opacity:0}}`;
-  function fire(long){lazy().then(m=>{const o=document.getElementById('falo');if(o)o.remove();const t=m.restTxt(long),c=document.createElement('div');c.id='falo';c.setAttribute('role','status');
+  function fire(long){window.__ecoFalo=Date.now();lazy().then(m=>{const o=document.getElementById('falo');if(o)o.remove();const t=m.restTxt(long),c=document.createElement('div');c.id='falo';c.setAttribute('role','status');
     c.innerHTML=m.fireHTML(150)+'<b>'+esc(t[0])+'</b><small>'+esc(t[1])+'</small>';
     const close=()=>{if(!c.isConnected)return;c.classList.add('out');setTimeout(()=>c.remove(),480)};c.addEventListener('click',close);document.body.appendChild(c);snd('fuoco');setTimeout(close,3800)}).catch(()=>{})}
   F.onSnapshot(F.doc(db,'tavoli',code,'stato','falo'),async s=>{const o=s.exists()?s.data():null;if(!o||!o.id||LS.g(FK)===o.id)return;LS.s(FK,o.id);

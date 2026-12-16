@@ -57,7 +57,11 @@ const FX={
   scoperta(o,t){[0,3,7,10,14].forEach((s,i)=>bell(o,t+i*.11,N(69+s),.12,1.8))},
   fanfara(o,t){[[62,0],[66,0],[69,0],[74,.42]].forEach(([n,d])=>tone(o,t+d,{f:N(n),type:'sawtooth',g:.09,dur:d?1.4:.36,lp:700,lp2:d?2600:1400,a:.02}));drum(o,t,.4,110);drum(o,t+.42,.5,90)},
   fuoco(o,t){for(let i=0;i<26;i++)burst(o,t+R(0,2.2),{f:R(1500,4500),q:1.5,dur:R(.004,.02),g:R(.08,.35)});burst(o,t,{f:500,type:'lowpass',dur:2.3,g:.12,a:.4})},
-  pagare(o,t){[0,.07,.15].forEach(d=>tone(o,t+d,{f:R(2400,3400),g:.08,dur:.25}))}
+  pagare(o,t){[0,.07,.15].forEach(d=>tone(o,t+d,{f:R(2400,3400),g:.08,dur:.25}))},
+  incantesimo(o,t){sweep(o,t,{type:'bandpass',q:3,f:[[0,600],[1,4200]],g:[[0,0],[.4,.12],[1,0]],dur:.9});[0,4,7,11,14].forEach((x,i)=>bell(o,t+.08+i*.06,N(76+x),.07,1.2))},
+  notte(o,t){[0,7,12].forEach((x,i)=>bell(o,t+i*.35,N(57+x),.09,2.6));sweep(o,t,{type:'lowpass',q:.7,f:[[0,300],[1,900]],g:[[0,0],[.5,.08],[1,0]],dur:2.6})},
+  crollo(o,t){drum(o,t,.55,70);drum(o,t+.32,.4,62);tone(o,t,{f:98,f2:55,type:'triangle',g:.25,dur:1.2})},
+  colpo(o,t){metal(o,t,R(380,460),.3,.6);burst(o,t,{f:1600,q:.8,dur:.12,g:.5})}
 };
 export function sfx(k){if(!FX[k]||!ac()||!running())return;try{FX[k](FXB,AC.currentTime+.02)}catch(e){}}
 

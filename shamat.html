@@ -1260,7 +1260,7 @@ function level(L){
 
 /* ---------- il riposo ---------- */
 function rest(long){
- if(still||mode()!=='all')return;const old=document.getElementById('mores');if(old)old.remove();
+ if(still||mode()!=='all'||Date.now()-(window.__ecoFalo||0)<8000)return;const old=document.getElementById('mores');if(old)old.remove();
  let h='';
  if(long){let st='';for(let i=0;i<46;i++)st+='<i style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*62)+'%;--t:'+(900+Math.random()*1400)+'ms;--dl:'+(Math.random()*800)+'ms;--s:'+(.5+Math.random()*1.1)+'"></i>';
   h='<div class="night"></div><div class="stars">'+st+'</div><div class="moon"></div><div class="dawn"></div><div class="txt"><b>Riposo lungo</b><small>la notte passa</small></div>'}
