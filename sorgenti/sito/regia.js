@@ -232,10 +232,21 @@ export function start({F,db,table,PG,getKey,onKey}){
     commit(o,stato.pend||[],{});pushAll(push)}
   // al tavolo: chi ha la scheda aperta da meno di dieci minuti (se nessuno, tutti: si sta provando)
   const present=()=>{const h=PG.filter(p=>pg[p.id]&&pg[p.id].seen&&Date.now()-pg[p.id].seen<10*60e3);return h.length?h:PG};
+  // il master al computer: scorciatoie da tastiera (mai mentre scrive in un campo)
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const tg=e.target;
+    if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    const pt=document.getElementById('p-tavolo');if(!pt||pt.hidden)return;
+    const k=(e.key||'').toLowerCase();
+    if(stato&&stato.on&&(k==='n'||k==='arrowright'||k===' ')){e.preventDefault();step(1);return}
+    if(stato&&stato.on&&(k==='p'||k==='arrowleft')){e.preventDefault();step(-1);return}
+    const map={t:'tiro',s:'scontro',m:'msg',f:'falo',l:'lv',c:'lnk'};
+    if(map[k]){e.preventDefault();panel=panel===map[k]?'':map[k];draw();return}
+    if(k==='escape'&&panel){panel='';comp=null;draw()}});
   function fight(){
     const k=getKey();let h='<div class="pan">';
     if(stato&&stato.on){const o=stato.order||[];
-      h+='<div class="rnd"><b>Round '+(stato.round||1)+'</b><button class="bt" data-c="prev" type="button">Indietro</button><button class="bt gold" data-c="next" type="button">Turno successivo</button><button class="bt ghost" data-c="end" type="button">Fine dello scontro</button></div>'+pendHTML()+'<div class="trk">';
+      h+='<div class="rnd"><b>Round '+(stato.round||1)+'</b><button class="bt" data-c="prev" type="button">Indietro</button><button class="bt gold" data-c="next" type="button">Turno successivo</button><button class="bt ghost" data-c="end" type="button">Fine dello scontro</button><span class="kbh">tasti: N o → turno successivo · P o ← indietro</span></div>'+pendHTML()+'<div class="trk">';
       o.forEach((e,i)=>{const isPg=e.id.startsWith('pg:'),isAl=e.id.startsWith('al:');let sub='',cls='';
         if(isPg){const s=pg[e.id.slice(3)]&&pg[e.id.slice(3)].sum;if(s){sub=Math.max(0,s.hp|0)+' / '+s.hpM+' PF · CA '+s.ac+((s.cond||[]).length?' · '+s.cond.join(', '):'');if(s.hp<=0)cls=' bad'}}
         else{const n=hpOf(e);if(n){sub=Math.max(0,n.hp)+' / '+n.hpM+' PF'+(n.ca?' · CA '+n.ca:'')}else if(!k)sub='i punti ferita si vedono con la parola del master'}
@@ -288,7 +299,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     const st=ok?'collegato':d&&d.seen?(mid?'visto '+ago(d.seen):'non collegato · ultimo contatto '+ago(d.seen)):'mai collegato';
     const L=latestV(),ver=!c||!c.v?'':c.v===L?'<span class="lok">versione aggiornata</span>':'<span class="lko">versione vecchia</span>';
     const ap=AP&&Date.now()-(AP.at||0)<3*60e3?(d&&d.app&&d.app.id===AP.id?(d.app.t?'<span class="lok">✓ ci sono</span>':'<span class="lok">✓ ricevuta</span>'):'<span class="lmu">in attesa…</span>'):'';
-    return '<div class="lnr"><i class="ld '+(ok?'ok':mid?'mid':'off')+'"></i><div class="lnn"><b>'+esc(name)+'</b><small>'+esc(st)+'</small></div><div class="lnd">'+esc(devTxt(c)||'—')+(ver?'<br>'+ver:'')+'</div><div class="lna">'+ap+'</div><button class="bt ghost" type="button" data-rl="'+esc(rl)+'">Ricarica</button></div>'}
+    return '<div class="lnr"><i class="ld '+(ok?'ok':mid?'mid':'off')+'"></i><div class="lnn"><b>'+esc(name)+'</b><small>'+esc(st)+'</small></div><div class="lnd">'+esc(devTxt(c)||'—')+(ver?'<br>'+ver:'')+(d&&d.err&&Date.now()-(d.err.at||0)<12*3600e3?'<br><span class="lko" title="'+esc(d.err.m||'')+'">'+(d.err.n>1?d.err.n+' errori':'un errore')+' '+ago(d.err.at)+': '+esc(String(d.err.m||'').slice(0,70))+'</span>':'')+'</div><div class="lna">'+ap+'</div><button class="bt ghost" type="button" data-rl="'+esc(rl)+'">Ricarica</button></div>'}
   function colleg(){const fresh=AP&&Date.now()-(AP.at||0)<3*60e3,n=fresh?PG.filter(p=>pg[p.id]&&pg[p.id].app&&pg[p.id].app.id===AP.id).length:0,t=fresh?PG.filter(p=>pg[p.id]&&pg[p.id].app&&pg[p.id].app.id===AP.id&&pg[p.id].app.t).length:0;
     let h='<div class="pan lnk"><h3>Collegamenti</h3><p class="lnh">Un giocatore è collegato se il suo telefono si è fatto sentire negli ultimi due minuti e mezzo. «Ricarica» fa ricaricare la sua pagina a distanza: serve quando è bloccato o ha una versione vecchia.</p>'+
       '<div class="fz"><button class="bt gold" type="button" id="ping">Prova del tavolo</button><button class="bt" type="button" id="rlall">Ricarica tutti</button>'+(fresh?'<span class="lmu">Prova inviata '+ago(AP.at)+': '+n+' su '+PG.length+' l’hanno ricevuta, '+t+(t===1?' ha':' hanno')+' risposto «Ci sono»</span>':'<span class="lmu">La prova manda a tutti «Ci sei?»: chi la riceve si segna da solo, chi è al telefono risponde.</span>')+'</div>';

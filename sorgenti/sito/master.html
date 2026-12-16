@@ -114,6 +114,10 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 .top h1{font:700 34px/1 "Alegreya SC",Georgia,serif;letter-spacing:.035em;background:linear-gradient(180deg,var(--gold-hi) 8%,var(--gold) 52%,var(--gold-lo) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.65))}
 .top .net,.top a,#lock .ok{text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .top a{color:var(--ink);opacity:.8}.top a:hover{opacity:1}
+.top a{padding:8px 4px;border-bottom:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.sempty{max-width:560px;margin:30px 0;color:var(--muted);font-size:15px;line-height:1.55}
+.rnd .kbh{flex-basis:100%;text-align:right;font-size:12px;color:var(--muted);opacity:.75}
+@media (hover:none){.rnd .kbh{display:none}}
 .top .rd{background:rgba(21,18,27,.7);backdrop-filter:blur(4px)}
 #lock input{background:rgba(17,14,22,.85)}
 /* le schede: un nastro con il rombo dorato sotto quella aperta */
@@ -245,6 +249,7 @@ function fill(a,x){
   if(window.__reg)window.__reg.fill(a,x.id);
   if(open_.has(x.id))a.querySelectorAll('.sb > label textarea, .sb .prv textarea').forEach(t=>{if(document.activeElement!==t)grow(t)})}
 function renderS(){const L=$('#slist'),list=ordered();
+  if(!list.length){if(!L.querySelector('.sempty'))L.innerHTML='<p class="sempty">Ancora nessuna sessione. «Nuova sessione» crea la pagina della prossima serata: la prepari prima e, a serata finita, ci trovi la cronaca e il riassunto.</p>';return}
   if(!open_.size&&list.length)open_.add(list[0].id);
   [...L.children].forEach(a=>{if(!SES[a.dataset.id])a.remove()});
   list.forEach((x,i)=>{let a=L.querySelector('[data-id="'+CSS.escape(x.id)+'"]');if(!a)a=art(x);

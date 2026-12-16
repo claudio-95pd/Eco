@@ -1026,9 +1026,25 @@ const API={$:$,S:()=>S,D:()=>D,head:()=>head(),say:say,
  buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}},
  setFear(v){S.fear=!!v;soft();emit('fear',{on:S.fear})},
  sprite(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c}};
+/* se un gesto va storto la scheda non si blocca: lo dice, conserva l'errore per il master e offre di ricaricare */
+function oops(x,where){
+ const m=String(x&&x.message||x||'errore').slice(0,200);
+ if(/ResizeObserver|Script error/i.test(m))return;
+ try{console.error('ECO:',m,where||'')}catch(z){}
+ const en={m:m,w:String(where||''),at:Date.now()};
+ try{const L=JSON.parse(localStorage.getItem('eco-errori')||'[]');L.unshift(en);localStorage.setItem('eco-errori',JSON.stringify(L.slice(0,12)))}catch(z){}
+ try{if(window.__ecoErr)window.__ecoErr(en)}catch(z){}
+ if(where)say({rows:[{big:'!',cls:'lo',l:'Qualcosa non ha funzionato',s:'la scheda è salva: riprova, o ricarica la pagina'}],btns:[{t:'Ricarica',a:'ricarica'}],ms:9000});
+}
+ACT.ricarica=()=>location.reload();
+addEventListener('error',ev=>oops(ev.error||ev.message,''));
+addEventListener('unhandledrejection',ev=>{const r=ev.reason;if(r&&/firebase|firestore|network|fetch|Failed to fetch|offline/i.test(String(r.message||r)))return;oops(r,'')});
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');
- if(t){if(t.disabled)return;const f=ACT[t.dataset.a];if(f){e.preventDefault();if(t.closest('#toast')){clearTimeout(tT);tT=setTimeout(hideToast,9000)}f(t.dataset.v,t)}return}
+ if(t){if(t.disabled)return;const f=ACT[t.dataset.a];if(f){e.preventDefault();if(t.closest('#toast')){clearTimeout(tT);tT=setTimeout(hideToast,9000)}
+  try{f(t.dataset.v,t)}catch(x){oops(x,t.dataset.a)}}return}
+ // i pallini sono piccoli: un tocco vicino vale come tocco sul pallino più vicino
+ const zone=e.target.closest('.trk');if(zone){let best=null,bd=1e9;zone.querySelectorAll('.pp').forEach(p=>{const r=p.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<bd){bd=d;best=p}});if(best&&bd<30&&!best.disabled){ACT.pip(best.dataset.v,best);return}}
  if(e.target.closest('#toast')){hideToast();return}
  const v=e.target.closest('.veil');if(v)v.classList.toggle('show');
 });

@@ -85,8 +85,11 @@ if(E&&E.id){
   const netTxt=()=>({ok:'<span style="color:var(--good)">●</span> Collegato al tavolo',wait:'<span style="color:var(--muted)">●</span> Mi collego al tavolo…',off:'<span style="color:var(--danger)">●</span> Non collegato al tavolo',none:'<span style="color:var(--danger)">●</span> Nessun tavolo: apri il link del master'})[NET.st]||'';
   const instHTML=()=>INST.standalone()?'':INST.can()?'<button class="btn" data-a="installa" style="grid-column:1/-1">Installa l’app</button>':IOSDEV?'<button class="btn" data-a="installa" style="grid-column:1/-1">Come installare l’app</button>':'';
   const netHTML=()=>'<p class="note" style="margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+netTxt()+(NET.st==='off'?' <button class="btn" data-a="ricollega" style="margin-left:auto">Ricollega</button>':NET.st==='none'?' <button class="btn" data-a="entra" style="margin-left:auto">Entra al tavolo</button>':'')+'</p>';
-  const postoHTML=()=>E.card('Il tavolo',netHTML()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="diario" data-v="">Diario</button><button class="btn" data-a="posto">Cambia posto</button><button class="btn" data-a="suoni" style="grid-column:1/-1">'+(sOn()?'Suoni accesi':'Suoni spenti')+'</button>'+instHTML()+'</div>',{id:'posto'});
+  const postoHTML=()=>E.card('Il tavolo',netHTML()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="diario" data-v="">Diario</button><button class="btn" data-a="posto">Cambia posto</button><button class="btn" data-a="suoni">'+(sOn()?'Suoni accesi':'Suoni spenti')+'</button><button class="btn" data-a="animazioni">'+({all:'Animazioni: tutte',crit:'Animazioni: 20 e 1',off:'Animazioni spente'}[fxM()])+'</button>'+instHTML()+'</div>',{id:'posto'});
   // i suoni del telefono: spenti finché non li accendi tu, e valgono solo su questo dispositivo
+  // le animazioni dei momenti: tutte, solo i 20 e gli 1 naturali, nessuna; anche questo vale solo su questo dispositivo
+  const fxM=()=>{const v=LS.g('eco-fx');return v==='crit'||v==='off'?v:'all'};
+  E.ACT.animazioni=()=>{const n={all:'crit',crit:'off',off:'all'}[fxM()];LS.s('eco-fx',n);place('posto',postoHTML(),sec('storia'),'end')};
   E.ACT.suoni=()=>{const on=!sOn();LS.s('eco-suoni',on?'1':'0');place('posto',postoHTML(),sec('storia'),'end');
     if(on)import('./suoni.js').then(m=>{m.ac();setTimeout(()=>m.sfx('dado'),60)}).catch(()=>{})};
   function place(id,html,sec,where){const el=document.getElementById(id);
@@ -151,6 +154,8 @@ if(E&&E.id){
         if(d.state!==J()){try{E.apply(JSON.parse(d.state))}catch(e){}}
         meta={j:J(),at:d.at||0};keep();
       }
+      // gli errori della scheda arrivano al master (Collegamenti), al massimo uno ogni mezzo minuto
+      if(!window.__ecoErr){let lastE=0,nE=0;window.__ecoErr=en=>{nE++;const now=Date.now();if(now-lastE<30000)return;lastE=now;F.setDoc(ref,{err:{m:en.m,w:en.w||'',n:nE,at:en.at,v:APPV}},{merge:true}).catch(()=>{})}}
       if(first){first=false;if(J()===meta.j)seen();else push();NET.track(F.setDoc(ref,{cli:devInfo()},{merge:true})).catch(()=>{});
         F.onSnapshot(cref,c=>{if(!c.exists())return;const o=c.data();
           if(o.reload&&o.reload>BOOT&&Date.now()-o.reload<5*60e3){location.reload();return}

@@ -23,7 +23,7 @@ header{flex:none;padding:10px 14px 8px;background:var(--hdr);border-bottom:1px s
 .sub{color:var(--muted);font-size:14px;margin-top:2px;max-height:40px;overflow:hidden;transition:max-height .24s ease,opacity .18s ease,margin .24s ease}
 #motto{display:block;width:100%;text-align:left;margin-top:5px;font-family:var(--display);font-size:14px;color:var(--muted);font-style:italic;line-height:1.3;min-height:18px;max-height:44px;overflow:hidden;transition:max-height .24s ease,opacity .18s ease,margin .24s ease,min-height .24s ease}
 .vitals{display:grid;grid-template-columns:1.45fr repeat(4,1fr);gap:6px;margin-top:10px}
-.vital{position:relative;display:block;text-align:center;background:var(--s2);border:1px solid transparent;border-radius:var(--r);padding:6px 2px 5px;transition:border-color .15s,padding .24s ease,transform .12s ease}
+.vital{position:relative;display:block;text-align:center;background:var(--s2);border:1px solid transparent;border-radius:var(--r);padding:6px 2px 5px;transition:border-color .15s,padding .24s ease,transform .12s ease,scale .12s ease}
 /* la barra dei PF: si svuota subito, la scia rossa la segue con un attimo di ritardo */
 .vital.hp{overflow:hidden;padding-bottom:8px}
 header.slim .vital.hp{padding-bottom:7px}
@@ -77,6 +77,14 @@ section.on.fr{animation-name:tr}section.on.fl{animation-name:tl}
 section.on.noanim{animation:none}
 section.peek{display:flex;position:absolute;left:14px;right:14px;margin:0 auto;will-change:transform;pointer-events:none}
 section.on{will-change:auto}
+/* su iPad e schermi larghi le schede si dispongono su due colonne: si vede il doppio senza scorrere */
+@media (min-width:760px){
+ section{max-width:1160px}
+ section.on,section.peek{display:block;columns:2 340px;column-gap:16px}
+ section>*{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 16px}
+ section>.hero{column-span:all;-webkit-column-span:all}
+ section>.hero.scene{aspect-ratio:auto;height:min(42vh,440px)}
+}
 main{position:relative;overflow-x:hidden}
 @keyframes tin{from{opacity:.35}to{opacity:1}}
 @keyframes tr{from{opacity:.35;transform:translateX(16px)}to{opacity:1;transform:none}}
@@ -129,7 +137,7 @@ body[data-hp="low"] .bar i{background:var(--danger)}
 .hpctl{display:grid;grid-template-columns:1fr 64px 1fr 1fr;gap:8px}
 .hpctl input,.lohctl input{width:100%;background:var(--s2);border:1px solid var(--line);border-radius:var(--r);font-size:18px;text-align:center;padding:9px 2px;-moz-appearance:textfield}
 .hpctl input::-webkit-outer-spin-button,.hpctl input::-webkit-inner-spin-button,.lohctl input::-webkit-outer-spin-button,.lohctl input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.btn{display:inline-block;background:var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:10px 8px;font-weight:700;font-size:15px;text-align:center;line-height:1.2;transition:transform .12s ease,border-color .15s}
+.btn{display:inline-block;background:var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:10px 8px;font-weight:700;font-size:15px;text-align:center;line-height:1.2;transition:transform .12s ease,scale .12s ease,border-color .15s}
 .btn:active{border-color:var(--accent)}
 .btn.dmg{color:var(--danger)}.btn.heal{color:var(--good)}.btn.acc{color:var(--accent)}
 .btn.arm,.btn.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
@@ -167,7 +175,7 @@ button.die:active{border-color:var(--accent);color:var(--accent)}
 .trk.col{flex-wrap:wrap}
 .trk.col .nm{flex-basis:60%}
 .pips{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:58%}
-.pp{width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);background:transparent;flex:none;transition:background .15s,border-color .15s,transform .12s ease}
+.pp{width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);background:transparent;flex:none;transition:background .15s,border-color .15s,transform .12s ease,scale .12s ease}
 .pp.f{background:var(--accent);border-color:var(--accent)}
 .pp.sq{border-radius:6px}
 .pool{display:flex;align-items:center;gap:8px}
@@ -445,11 +453,11 @@ body.lvflash::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:
 .pip.e{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--accent)}
 
 /* ================= momenti ================= */
-.btn:active,.pp:active,.vital:active{transform:scale(.95)}
+.btn:active,.pp:active,.vital:active{scale:.95}
 .pp.pop{animation:ppop .5s cubic-bezier(.2,1.5,.4,1)}
 .pp.unpop{animation:punpop .45s ease-out}
-@keyframes ppop{0%{transform:scale(.55);box-shadow:0 0 0 0 var(--accent)}55%{transform:scale(1.22)}100%{transform:scale(1);box-shadow:0 0 0 12px transparent}}
-@keyframes punpop{0%{transform:scale(1.12);box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 10px transparent}}
+@keyframes ppop{0%{scale:.55;box-shadow:0 0 0 0 var(--accent)}55%{scale:1.22}100%{scale:1;box-shadow:0 0 0 12px transparent}}
+@keyframes punpop{0%{scale:1.12;box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}100%{scale:1;box-shadow:0 0 0 10px transparent}}
 
 /* il d20 */
 .mo-dice{position:fixed;left:0;right:0;top:21%;z-index:79;display:flex;justify-content:center;align-items:center;gap:24px;pointer-events:none;--sz:118px;--dc:var(--accent);transition:opacity .35s,transform .35s}
