@@ -196,7 +196,7 @@ export function start({F,db,table,PG,getKey,onKey}){
       return '<div class="pi"><div class="tx"><b>'+esc(nameOf(p.who))+'</b> · TS su '+esc(CABN[p.ab]||'')+' CD '+p.cd+' · '+(p.k==='conc'?'per restare concentrato':'contro '+esc(p.cn))+(p.rq?'<small>il tiro arriva dal suo telefono</small>':'')+'</div>'+
         (isPg?'':'<input type="number" data-f="pb:'+esc(p.id)+'" placeholder="bonus" value="'+(b!=null?b:'')+'" aria-label="Bonus al tiro salvezza"><button class="bt" type="button" data-pr="'+esc(p.id)+'">Tira</button>')+
         '<button class="bt ghost" type="button" data-pok="'+esc(p.id)+'">Riuscito</button><button class="bt ghost" type="button" data-pko="'+esc(p.id)+'">Fallito</button></div>'}).join('')+
-      clog.map(l=>'<p class="note">'+esc(l)+'</p>').join('')+'</div>'}
+      clog.map(l=>typeof l==='string'?'<p class="note">'+esc(l)+'</p>':'<p class="note">'+esc(l.t)+(l.u&&!l.done?' <button class="bt ghost cu" type="button" data-cundo="'+esc(l.u)+'">Annulla</button>':l.done?' · annullato':'')+'</p>').join('')+'</div>'}
   function compHTML(){const o=stato.order,cur=o[stato.turn],by=cur?cur.id:'';
     return '<div class="cmp">'+
       '<div class="crow"><span class="lb">Su</span>'+o.map(e=>'<span class="ck tg'+(comp.t.has(e.id)?' on':'')+'" data-ct="'+esc(e.id)+'">'+esc(e.n)+'</span>').join('')+'</div>'+
@@ -409,6 +409,8 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(t.dataset.pm){pmode=t.dataset.pm;draw();return}
     if(panel==='msg'&&pmode==='doc'&&DOCM.click(t,confirmed,R))return;
     if(t.dataset.man){manual(t.dataset.man);return}
+    if(t.dataset.cundo){const u=CU[t.dataset.cundo];if(!u)return;delete CU[t.dataset.cundo];const n=hpOf({id:u.id});if(n){saveNem(u.id.slice(3),Object.assign({},n,{hp:Math.min(n.hpM||9999,(n.hp|0)+u.d)}))}
+      clog=clog.map(l=>typeof l==='object'&&l.u===t.dataset.cundo?Object.assign({},l,{done:1}):l);draw();return}
     if(t.dataset.half){halfDmg=!halfDmg;t.classList.toggle('on',halfDmg);return}
     if(t.dataset.lt){lvT.has(t.dataset.lt)?lvT.delete(t.dataset.lt):lvT.add(t.dataset.lt);draw();return}
     if(t.dataset.lvn){lvN=+t.dataset.lvn;draw();return}
@@ -477,12 +479,14 @@ export function start({F,db,table,PG,getKey,onKey}){
   // le vecchie condizioni mandate ai telefoni si puliscono da sole
   {let un=null;un=F.onSnapshot(Cl('effetti'),q=>{if(un)un();q.docs.forEach(d=>{if(Date.now()-(d.data().at||0)>12*3600e3)F.deleteDoc(D('effetti',d.id)).catch(()=>{})})},()=>{})}
   // i colpi mandati dai telefoni: il danno scende dai PF del nemico e finisce nel registro dello scontro
-  const seenC=new Set();
+  const seenC=new Set(),CU={};
   function colpoIn(id,o){if(seenC.has(id))return;const e=(stato&&stato.order||[]).find(x=>x.id===o.to);if(!e)return;seenC.add(id);
     const k=getKey(),n=k?hpOf(e):null;let line=short(o.by)+' → '+e.n+': ';
-    if(n&&n.hpM){const hp=Math.max(0,(n.hp|0)-o.n);saveNem(o.to.slice(3),Object.assign({},n,{hp}));afterDamage(o.to,o.n,hp);line+='−'+o.n+' PF'+(hp<=0?', a terra':' ('+hp+' / '+n.hpM+')')}
+    let un=null;
+    if(n&&n.hpM){const hp=Math.max(0,(n.hp|0)-o.n);un={id:o.to,d:(n.hp|0)-hp};saveNem(o.to.slice(3),Object.assign({},n,{hp}));afterDamage(o.to,o.n,hp);line+='−'+o.n+' PF'+(hp<=0?', a terra':' ('+hp+' / '+n.hpM+')')}
     else line+=o.n+' danni'+(k?' (i suoi PF non sono segnati)':' (serve la parola del master per aggiornare i PF)');
-    clog.unshift(line+(o.l?' · '+o.l:''));clog=clog.slice(0,8);F.setDoc(D('colpi',id),{ok:Date.now()},{merge:true}).catch(()=>{});draw()}
+    // un tocco sbagliato del giocatore si rimedia da qui: «Annulla» ridà al nemico i PF tolti
+    if(un){CU[id]=un;clog.unshift({t:line+(o.l?' · '+o.l:''),u:id})}else clog.unshift(line+(o.l?' · '+o.l:''));clog=clog.slice(0,8);F.setDoc(D('colpi',id),{ok:Date.now()},{merge:true}).catch(()=>{});draw()}
   F.onSnapshot(Cl('colpi'),q=>{q.docs.forEach(d=>{const o=d.data();if(o.ok||Date.now()-(o.at||0)>3600e3)return;colpoIn(d.id,o)})},()=>{});
   F.onSnapshot(Cl('richieste'),q=>{reqs=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.at-a.at);draw()},()=>{});
   F.onSnapshot(Cl('risposte'),q=>{q.docs.forEach(d=>{ans[d.id]=d.data()});
