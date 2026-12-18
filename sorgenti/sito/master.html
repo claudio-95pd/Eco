@@ -95,6 +95,16 @@ button{font:inherit;color:inherit}
 .sr .del{font-size:13px;padding:6px 10px}.sr .del.armed{border-color:var(--danger);color:var(--danger)}
 .sb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 14px 14px}
 .ss.closed .sb{display:none}
+#slist{position:relative}
+.sr .grip{width:26px;height:34px;flex:none;display:grid;place-items:center;border:0;border-radius:7px;background:none;color:rgba(227,199,122,.5);cursor:grab;touch-action:none;padding:0;margin-right:-6px}
+.sr .grip:hover,.sr .grip:focus-visible{color:#e3c77a;background:rgba(227,199,122,.09)}.sr .grip:focus-visible{outline:1px solid #e3c77a;outline-offset:-1px}
+.sr .grip svg{width:10px;height:16px;fill:currentColor}
+#slist.dragging{user-select:none;-webkit-user-select:none}#slist.dragging,#slist.dragging *{cursor:grabbing}
+#slist .ss.lift{position:relative;z-index:5;box-shadow:0 20px 44px rgba(0,0,0,.6),0 0 0 1px rgba(227,199,122,.6);transition:box-shadow .15s}
+#slist .ss.lift .sr{background:rgba(227,199,122,.07)}
+#slist .ss.moved .sr{animation:smv 1.1s ease-out}
+@keyframes smv{0%{background:rgba(227,199,122,.22)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){#slist .ss.moved .sr{animation:none}}
 @media(max-width:900px){.sb{grid-template-columns:minmax(0,1fr)}}
 .fl{display:flex;flex-direction:column;gap:6px}
 .fl span{font-size:14px;font-weight:700}.fl small{font-weight:400;color:var(--muted);margin-left:6px}
@@ -177,7 +187,7 @@ body aside#banco{border-left:1px solid rgba(227,199,122,.28);box-shadow:-24px 0 
 <div class="top"><h1>I segreti di Dorea</h1><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><span id="lock"></span><button type="button" class="bt" id="invita" title="Il QR e il link per far entrare i giocatori">Invita i giocatori</button><button type="button" class="bt ghost" id="copia" title="Copia di sicurezza: scarica o ripristina tutto il tavolo">Backup</button><a href="index.html#scegli">Cambia posto</a></div>
 <nav class="mtabs" aria-label="Sezioni"><a href="#tavolo" data-p="tavolo">Tavolo</a><a href="#sessioni" data-p="sessioni">Sessioni</a><a href="#codex" data-p="codex">Codex</a><a href="#mappa" data-p="mappa">Mappa</a><a href="#biblioteca" data-p="biblioteca">Biblioteca</a></nav>
 <div class="pane" id="p-tavolo"><main class="grid" id="grid"></main></div>
-<div class="pane" id="p-sessioni" hidden><section class="ses" id="ses"><div class="sh"><h2>Sessioni</h2><button class="bt gold" id="nuova" type="button">Nuova sessione</button></div><div id="slist"></div></section></div>
+<div class="pane" id="p-sessioni" hidden><section class="ses" id="ses"><div class="sh"><h2>Sessioni</h2><button class="bt ghost" id="sord" type="button" hidden title="Riordina le sessioni dalla più recente alla più vecchia, secondo la data al tavolo">Metti in ordine di data</button><button class="bt gold" id="nuova" type="button">Nuova sessione</button></div><div id="slist"></div></section></div>
 <div class="pane" id="p-codex" hidden></div>
 <div class="pane" id="p-mappa" hidden></div>
 <div class="pane" id="p-biblioteca" hidden></div>
@@ -252,17 +262,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('.st button');if(
   F.setDoc(F.doc(db,'tavoli',table,'cmd',id),o).catch(()=>{})});
 
 /* sessioni: titolo, preparazione (protetta dalla parola del master) e riassunto per i giocatori */
+let drag=null;
+const byDate=list=>list.map((x,i)=>({x,i})).sort((a,b)=>(b.x.dt||'9').localeCompare(a.x.dt||'9')||a.i-b.i).map(o=>o.x.id);
 const SES={},PREP={};window.__ecoPrep=PREP;const open_=new Set(),dirty={},timers={},keyCbs=[];let word=null,qkey=null,unPrep=null;
 try{word=localStorage.getItem('eco-parola')}catch(e){}
 async function keyOf(w){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(table+':'+w));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
 function lockUI(){const l=$('#lock');
   l.innerHTML=qkey?'<span class="ok">Parola del master inserita</span><button class="bt ghost" id="blocca" type="button" title="Toglie la parola da questo dispositivo">Blocca</button>':'<input id="parola" type="password" placeholder="Parola del master" autocomplete="current-password" aria-label="Parola del master"><button class="bt" id="apri" type="button">Apri</button>'}
-function ordered(){return Object.values(SES).sort((a,b)=>(b.n||0)-(a.n||0))}
+function ordered(){return Object.values(SES).sort((a,b)=>(b.n||0)-(a.n||0)||(a.id<b.id?1:a.id>b.id?-1:0))}
 function grow(t){if(!t.offsetParent)return;t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight+2)+'px'}
 addEventListener('resize',()=>document.querySelectorAll('#slist .ss:not(.closed) .sb > label textarea, #slist .ss:not(.closed) .prv textarea').forEach(grow));
 addEventListener('eco-pane',e=>{if(e.detail&&e.detail.p==='sessioni')setTimeout(()=>document.querySelectorAll('#slist .ss:not(.closed) .sb > label textarea, #slist .ss:not(.closed) .prv textarea').forEach(grow),0)});
 function art(x){const a=document.createElement('article');a.className='ss';a.dataset.id=x.id;
-  a.innerHTML='<div class="sr"><button class="tg2" type="button" aria-label="Apri o chiudi">▾</button><input class="tt" aria-label="Titolo della sessione"><label class="dl">nel mondo<input class="dm" placeholder="es. 12 Floris, 100 DfI" autocomplete="off"></label><label class="dl">al tavolo<input class="dt" type="date"></label><span class="sv"></span><button class="bt del" type="button">Elimina</button></div><div class="sb"><div class="pcol"><label class="fl prv"><span>Preparazione<small>solo per il master</small></span><div class="pw"></div></label></div><label class="fl"><span>Riassunto<small>lo leggono i giocatori</small></span><textarea class="rs" placeholder="Com’è andata, cosa ricordano i personaggi"></textarea></label></div>';
+  a.innerHTML='<div class="sr"><button class="grip" type="button" aria-label="Sposta la sessione" title="Trascina per spostarla (o frecce ↑ ↓)"><svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="2.5" r="1.5"/><circle cx="7.5" cy="2.5" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13.5" r="1.5"/><circle cx="7.5" cy="13.5" r="1.5"/></svg></button><button class="tg2" type="button" aria-label="Apri o chiudi">▾</button><input class="tt" aria-label="Titolo della sessione"><label class="dl">nel mondo<input class="dm" placeholder="es. 12 Floris, 100 DfI" autocomplete="off"></label><label class="dl">al tavolo<input class="dt" type="date"></label><span class="sv"></span><button class="bt del" type="button">Elimina</button></div><div class="sb"><div class="pcol"><label class="fl prv"><span>Preparazione<small>solo per il master</small></span><div class="pw"></div></label></div><label class="fl"><span>Riassunto<small>lo leggono i giocatori</small></span><textarea class="rs" placeholder="Com’è andata, cosa ricordano i personaggi"></textarea></label></div>';
   return a}
 function fill(a,x){
   const tt=a.querySelector('.tt'),rs=a.querySelector('.rs'),pw=a.querySelector('.pw');
@@ -276,7 +288,7 @@ function fill(a,x){
   if(window.__mods)window.__mods.fill(a,x.id);
   if(window.__reg)window.__reg.fill(a,x.id);
   if(open_.has(x.id))a.querySelectorAll('.sb > label textarea, .sb .prv textarea').forEach(t=>{if(document.activeElement!==t)grow(t)})}
-function renderS(){const L=$('#slist'),list=ordered();
+function renderS(){if(drag&&drag.on){drag.re=1;return}const L=$('#slist'),list=ordered();sordUI(list);
   if(!list.length){if(!L.querySelector('.sempty'))L.innerHTML='<p class="sempty">Ancora nessuna sessione. «Nuova sessione» crea la pagina della prossima serata: la prepari prima e, a serata finita, ci trovi la cronaca e il riassunto.</p>';return}
   if(!open_.size&&list.length)open_.add(list[0].id);
   [...L.children].forEach(a=>{if(!SES[a.dataset.id])a.remove()});
@@ -308,6 +320,44 @@ function newSes(){if(!F)return null;const n=Math.max(0,...Object.values(SES).map
   const td=new Date(),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0'),at:Date.now()};SES[id]=Object.assign({id},o);open_.clear();open_.add(id);renderS();
   dirty[id+':s']=1;F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(()=>{dirty[id+':s']=0}).catch(()=>{});return id}
 window.__ecoNewSes=newSes;
+/* l'ordine delle sessioni: si trascinano dalla maniglia (o con le frecce) e il numero segue il posto, dalla più vecchia (1) alla più recente */
+function sordUI(list){const b=$('#sord');if(!b)return;const ids=list.map(x=>x.id);b.hidden=list.filter(x=>x.dt).length<2||byDate(list).join()===ids.join()}
+function renumber(ids,who){const N=ids.length,ch=[];
+  ids.forEach((id,i)=>{const x=SES[id];if(!x)return;const n=N-i;if((x.n||0)===n)return;const o={n};
+    if(!dirty[id+':s']&&/^Sessione \d+$/.test(String(x.titolo||'').trim()))o.titolo='Sessione '+n;
+    Object.assign(x,o);ch.push([id,o])});
+  renderS();if(!ch.length)return;
+  (who||[]).forEach(id=>{const a=$('#slist [data-id="'+CSS.escape(id)+'"]');if(a){a.classList.remove('moved');void a.offsetWidth;a.classList.add('moved')}});
+  ch.forEach(([id,o])=>{if(F)F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o,{merge:true}).then(()=>mark(id,'salvato')).catch(()=>mark(id,'non salvato'))})}
+function dragMove(){const d=drag;if(!d||!d.on)return;const L=d.L,top=L.getBoundingClientRect().top,want=d.y-top-d.off,mid=want+d.a.offsetHeight/2;
+  const sib=[...L.children].filter(x=>x!==d.a&&x.dataset.id);let ref=null;
+  for(const s of sib)if(mid<s.offsetTop+s.offsetHeight/2){ref=s;break}
+  if(ref!==d.a.nextElementSibling&&!(ref===null&&d.a===L.lastElementChild)){
+    const was=new Map(sib.map(s=>[s,s.offsetTop]));L.insertBefore(d.a,ref);
+    sib.forEach(s=>{const dy=was.get(s)-s.offsetTop;if(!dy)return;s.style.transition='none';s.style.transform='translateY('+dy+'px)';void s.offsetWidth;s.style.transition='transform .18s cubic-bezier(.2,.8,.2,1)';s.style.transform=''})}
+  d.a.style.transform='translateY('+(want-d.a.offsetTop)+'px)'}
+function dragTick(){const d=drag;if(!d||!d.on)return;const e=60,v=d.y<e?-(e-d.y)/3:d.y>innerHeight-e?(d.y-innerHeight+e)/3:0;
+  if(v){scrollBy(0,Math.max(-18,Math.min(18,v)));dragMove()}d.raf=requestAnimationFrame(dragTick)}
+function dragEnd(ok){const d=drag;if(!d)return;drag=null;cancelAnimationFrame(d.raf);if(!d.on)return;
+  const L=d.L,a=d.a;L.classList.remove('dragging');if(d.shut)a.classList.remove('closed');
+  a.style.transition='transform .18s cubic-bezier(.2,.8,.2,1)';a.style.transform='';setTimeout(()=>{a.classList.remove('lift');a.style.transition=''},200);
+  [...L.children].forEach(s=>{if(s!==a){s.style.transform='';s.style.transition=''}});
+  if(ok)renumber([...L.children].filter(x=>x.dataset.id).map(x=>x.dataset.id),[d.id]);else renderS();
+  const g=a.querySelector('.grip');if(g)g.focus({preventScroll:true})}
+document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('#slist .grip');if(!g||e.button)return;e.preventDefault();
+  const a=g.closest('.ss');drag={a,L:$('#slist'),id:a.dataset.id,y0:e.clientY,y:e.clientY,on:false,raf:0};try{g.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener('pointermove',e=>{const d=drag;if(!d)return;d.y=e.clientY;
+  if(!d.on){if(Math.abs(d.y-d.y0)<5)return;d.on=true;const L=d.L;d.shut=!d.a.classList.contains('closed');
+    if(d.shut)d.a.classList.add('closed');d.off=d.y0-L.getBoundingClientRect().top-d.a.offsetTop;
+    L.classList.add('dragging');d.a.classList.add('lift');d.raf=requestAnimationFrame(dragTick)}
+  e.preventDefault();dragMove()});
+document.addEventListener('pointerup',()=>dragEnd(true));document.addEventListener('pointercancel',()=>dragEnd(false));
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('#slist .grip');if(!g)return;
+  if(e.key==='Escape'&&drag){dragEnd(false);return}
+  if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();
+  const id=g.closest('.ss').dataset.id,ids=ordered().map(x=>x.id),i=ids.indexOf(id),j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=ids.length)return;
+  ids.splice(i,1);ids.splice(j,0,id);renumber(ids,[id]);const ng=$('#slist [data-id="'+CSS.escape(id)+'"] .grip');if(ng){ng.focus({preventScroll:true});ng.scrollIntoView({block:'nearest'})}});
+document.addEventListener('click',e=>{if(e.target.id!=='sord')return;const list=ordered(),ids=byDate(list),moved=ids.filter((id,i)=>list[i].id!==id);renumber(ids,moved)});
 window.__ecoOpenSes=id=>{if(!SES[id])return;open_.add(id);if(location.hash.slice(1).split('/')[0]!=='sessioni')location.hash='sessioni';renderS()};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='parola')$('#apri').click()});
 async function openPrep(){if(!F||!word||!crypto.subtle)return;qkey=await keyOf(word);lockUI();keyCbs.forEach(f=>f());
