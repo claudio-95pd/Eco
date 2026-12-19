@@ -10,6 +10,7 @@ import {MAP_CSS,ONMAP,pinOf,pinsOn,watchMap,MAIN,grpPos,stage,mount} from './map
 import * as SND from './suoni.js';
 import {qrSVG,joinURL,showInvite} from './invito.js';
 import {docHTML,DOC_CSS} from './documenti.js';
+import {screen as clScreen} from './clessidra.js';
 {const c=document.createElement('style');c.textContent=DOC_CSS+`
 #sdoc{position:fixed;inset:0;z-index:32;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:4vh 4vw;background:radial-gradient(ellipse at 50% 40%,rgba(30,22,12,.78),rgba(4,4,6,.94));cursor:pointer;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 #sdoc.on{opacity:1;visibility:visible;transition:opacity .6s}
@@ -326,6 +327,7 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(D('stato','falo'),d=>{const o=d.exists()?d.data():null;if(o&&o.id&&Date.now()-(o.at||0)<16000+60000&&LS.g('eco-scr-falo')!==o.id){LS.s('eco-scr-falo',o.id);falo(o)}},()=>{});
   F.onSnapshot(D('stato','serata'),d=>{SR=d.exists()?d.data():null;drawFine()},()=>{});
   F.onSnapshot(D('stato','atmo'),d=>{AT=d.exists()?d.data():null;atmoApply()},()=>{});
+  clScreen({F,D,fxs});
   F.onSnapshot(D('stato','sfx'),d=>onSfx((d.exists()&&d.data().q)||[]),()=>{});
   F.onSnapshot(D('stato','banco'),d=>{BKU=(d.exists()&&d.data().user)||[];SND.setUser(BKU)},()=>{});
   SND.setUserLoader(async id=>{const u=BKU.find(x=>x.id===id);if(!u)throw new Error('sparito');const p=[];

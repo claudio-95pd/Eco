@@ -61,7 +61,10 @@ const FX={
   incantesimo(o,t){sweep(o,t,{type:'bandpass',q:3,f:[[0,600],[1,4200]],g:[[0,0],[.4,.12],[1,0]],dur:.9});[0,4,7,11,14].forEach((x,i)=>bell(o,t+.08+i*.06,N(76+x),.07,1.2))},
   notte(o,t){[0,7,12].forEach((x,i)=>bell(o,t+i*.35,N(57+x),.09,2.6));sweep(o,t,{type:'lowpass',q:.7,f:[[0,300],[1,900]],g:[[0,0],[.5,.08],[1,0]],dur:2.6})},
   crollo(o,t){drum(o,t,.55,70);drum(o,t+.32,.4,62);tone(o,t,{f:98,f2:55,type:'triangle',g:.25,dur:1.2})},
-  colpo(o,t){metal(o,t,R(380,460),.3,.6);burst(o,t,{f:1600,q:.8,dur:.12,g:.5})}
+  colpo(o,t){metal(o,t,R(380,460),.3,.6);burst(o,t,{f:1600,q:.8,dur:.12,g:.5})},
+  // la clessidra girata sul tavolo, poi la sabbia che comincia a scendere; e il rintocco quando è vuota
+  clessidra(o,t){drum(o,t,.3,170);burst(o,t,{f:1100,q:1.4,dur:.09,g:.4});drum(o,t+.11,.14,210);sweep(o,t+.25,{type:'highpass',q:.6,f:[[0,3200],[1,5600]],g:[[0,0],[.25,.05],[1,0]],dur:1.8})},
+  scaduto(o,t){bell(o,t,N(57),.2,3.4);bell(o,t+1.2,N(52),.18,3.8)}
 };
 export function sfx(k){if(!FX[k]||!ac()||!running())return;try{FX[k](FXB,AC.currentTime+.02)}catch(e){}}
 

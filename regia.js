@@ -4,6 +4,7 @@ import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from '
 import {calc,empty,dayTxt} from './serata.js';
 import {latestV,devTxt,APPV} from './sync.js';
 import {master as docMaster,DOC_CSS,docHTML} from './documenti.js';
+import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js';
 export function start({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -100,16 +101,19 @@ export function start({F,db,table,PG,getKey,onKey}){
 .srt th{font-weight:600;color:var(--muted);font-size:12.5px}.srt td b{color:#e3c77a;font-weight:600}.srt td small{display:block;color:var(--muted);font-size:12.5px}
 .srx{margin-top:10px;font-size:14px;line-height:1.5}.srx b{color:var(--muted);font-weight:500}
 .frm input[type=time]{width:132px}`;
-  document.head.appendChild(css);
+  css.textContent+=CL_CSS;document.head.appendChild(css);
+  // la clessidra: il riquadro si ridisegna dopo, quando la regia è pronta
+  const CLM=clMaster({F,D,rid,redraw:()=>setTimeout(()=>{if(panel==='cles')draw()},0),note:(t,b)=>note(t,b)});
   const R=document.createElement('section');R.id='regia';$('#grid').before(R);
 
   // ------- disegno
   function draw(){
-    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">Scena</button><button class="bt'+(panel==='falo'?' on':'')+'" data-p="falo" type="button">Falò</button><button class="bt'+(panel==='fine'||(SER&&SER.on)?' on':'')+'" data-p="fine" type="button">Fine serata</button><button class="bt'+(panel==='lv'?' on':'')+'" data-p="lv" type="button">Livello</button><button class="bt'+(panel==='lnk'?' on':'')+(liveN()<PG.length?' lnkw':'')+'" data-p="lnk" type="button">Collegamenti · '+liveN()+'/'+PG.length+'</button></div>';
+    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">Scena</button><button class="bt'+(panel==='cles'||CLM.live()?' on':'')+'" data-p="cles" type="button">'+esc(CLM.label())+'</button><button class="bt'+(panel==='falo'?' on':'')+'" data-p="falo" type="button">Falò</button><button class="bt'+(panel==='fine'||(SER&&SER.on)?' on':'')+'" data-p="fine" type="button">Fine serata</button><button class="bt'+(panel==='lv'?' on':'')+'" data-p="lv" type="button">Livello</button><button class="bt'+(panel==='lnk'?' on':'')+(liveN()<PG.length?' lnkw':'')+'" data-p="lnk" type="button">Collegamenti · '+liveN()+'/'+PG.length+'</button></div>';
     if(stato&&stato.on||panel==='scontro')h+=fight();
     if(panel==='tiro')h+=tiro();
     if(panel==='msg')h+=posta();
     if(panel==='falo')h+=falo();
+    if(panel==='cles')h+=CLM.html();
     if(panel==='lnk')h+=colleg();
     if(panel==='lv')h+=livello();
     if(panel==='fine'){wantSer();h+=fine()}
@@ -385,6 +389,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(e.target.dataset.ini!==undefined&&stato){const o=stato.order.map(x=>x.id===e.target.dataset.ini?Object.assign({},x,{ini:e.target.value===''?null:+e.target.value}):x);setOrder(o)}});
   R.addEventListener('click',async e=>{const t=e.target.closest('button,.ck');if(!t)return;
     if(t.dataset.p){panel=panel===t.dataset.p?'':t.dataset.p;draw();return}
+    if(CLM.click(t))return;
     if(t.id==='ping'){AP={id:rid(),at:Date.now()};F.setDoc(D('stato','appello'),AP).catch(()=>{});draw();return}
     if(t.dataset.rl){const id=t.dataset.rl;F.setDoc(D('cmd',id),{reload:Date.now()},{merge:true}).catch(()=>{});t.textContent='Ricarico…';t.disabled=true;return}
     if(t.id==='rlall'){if(!confirmed(t,'Conferma: ricarica tutti','Ricarica tutti'))return;const at=Date.now();PG.concat([{id:'schermo'}]).forEach(p=>F.setDoc(D('cmd',p.id),{reload:at},{merge:true}).catch(()=>{}));draw();return}
@@ -513,5 +518,5 @@ export function start({F,db,table,PG,getKey,onKey}){
   function keyed(){const k=getKey();if(unNem)unNem();if(unCop)unCop();unNem=unCop=null;
     if(k){unNem=F.onSnapshot(Cl('quaderni',k,'nemici'),q=>{q.docs.forEach(d=>{nem[d.id]=d.data()});draw()},()=>{});
       unCop=F.onSnapshot(Cl('quaderni',k,'inviati'),q=>{q.docs.forEach(d=>{copie[d.id]=d.data()});draw();resealMsgs()},()=>{})}draw()}
-  onKey(keyed);keyed();onKey(()=>DOCM.keyChanged());setInterval(draw,30000);
+  onKey(keyed);keyed();onKey(()=>DOCM.keyChanged());setInterval(draw,30000);setInterval(()=>CLM.tick(R),250);
 }
