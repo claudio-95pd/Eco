@@ -32,7 +32,11 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #meta{display:flex;align-items:center;gap:14px;font-size:16px;color:var(--mut);text-shadow:0 1px 8px rgba(0,0,0,.9);padding-top:6px}
 #rec{display:flex;align-items:center;gap:7px;color:var(--ink)}#rec[hidden]{display:none}
 #rec i{width:10px;height:10px;border-radius:50%;background:#ef5b4c;box-shadow:0 0 10px #ef5b4c;animation:pulse 1.6s ease-in-out infinite}
-#rec b{font-variant-numeric:tabular-nums;font-weight:500}
+#rec b{font-variant-numeric:tabular-nums;font-weight:500}#rec{cursor:pointer}
+#regb{display:flex;align-items:center;gap:8px;height:40px;padding:0 15px;border-radius:20px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);font-size:15px;color:var(--mut)}#regb[hidden]{display:none}
+#regb i{width:9px;height:9px;border-radius:50%;background:#ef5b4c;opacity:.75}
+#regb.again{border-color:rgba(239,91,76,.6);color:var(--ink);background:rgba(80,14,10,.55)}#regb.again i{opacity:1;box-shadow:0 0 8px #ef5b4c}
+#start #gorec{display:inline-flex;align-items:center;gap:9px}#start #gorec i{width:10px;height:10px;border-radius:50%;background:#ef5b4c}
 @keyframes pulse{50%{opacity:.3}}
 #gear{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);font-size:20px;line-height:1;color:var(--mut)}
 
@@ -277,6 +281,15 @@ body.enig #zoom,body.enig #npc,body.enig #rolls{opacity:0!important;visibility:h
 #en .pp.done .ans{grid-column:2;grid-row:1/span 9;align-self:center;flex-direction:column;justify-content:center;gap:18px;margin:0 10px 0 0;max-width:42vw;text-align:center}
 #en .pp.done .ans b{font-size:clamp(48px,5.6vw,84px);padding:8px 28px 10px}
 #en .pp.ok{filter:drop-shadow(0 0 40px rgba(243,217,140,.55))}
+/* l'immagine dell'indovinello: un foglio incollato sulla pergamena; toccandola si apre in grande */
+#en .pp.wi{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr) auto}#en .pp.wi.nt:not(.done){grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+#en .pp.wi>.hd,#en .pp.wi>.x,#en .pp.wi>.hs,#en .pp.wi>.tr,#en .pp.wi>.lt,#en .pp.wi>.ans{grid-column:2}#en .pp.wi>.cdl,#en .pp.wi.done>.ans{grid-column:3}
+#en .pp.wi.done{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}#en .pp.wi.done>.ans{grid-column:2;grid-row:auto;align-self:start;flex-direction:row;justify-content:flex-start;gap:22px;margin:20px 0 0;max-width:none;text-align:left}#en .pp.wi.done>.ans b{font-size:clamp(40px,4.4vw,64px)}
+#en .eimg{grid-column:1;grid-row:1/span 9;align-self:center;margin:0;padding:9px;background:#f8f0dc;box-shadow:0 12px 28px rgba(60,35,10,.38),inset 0 0 0 1px rgba(110,74,30,.3);transform:rotate(-1.4deg);pointer-events:auto;cursor:zoom-in;animation:ink 1.2s .5s ease both}
+#en .eimg img{display:block;width:100%;max-height:calc(100vh - 392px);object-fit:contain}
+#eiz{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(5,5,8,.9);cursor:zoom-out;animation:eizin .4s ease both}
+#eiz img{max-width:94vw;max-height:92vh;object-fit:contain;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+@keyframes eizin{from{opacity:0}to{opacity:1}}
 #en .pp.ok .seal{background:radial-gradient(circle at 36% 30%,#f6dc8e,#a77a24 72%);color:#4a300a}
 #en .pp.late:not(.done){filter:saturate(.7) brightness(.9)}
 #en .burst{position:absolute;left:50%;top:50%;width:140vh;height:140vh;margin:-70vh 0 0 -70vh;z-index:-2;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(243,217,140,0) 0 7deg,rgba(243,217,140,.3) 7deg 10deg);-webkit-mask-image:radial-gradient(circle,#000 14%,transparent 62%);mask-image:radial-gradient(circle,#000 14%,transparent 62%);animation:burst 3.4s ease-out both}
@@ -289,6 +302,7 @@ body.enig #zoom,body.enig #npc,body.enig #rolls{opacity:0!important;visibility:h
 @keyframes flick{0%{transform:scaleY(1) rotate(-2deg)}50%{transform:scaleY(1.12) rotate(2deg)}100%{transform:scaleY(.94) rotate(-1deg)}}
 @keyframes smoke{from{opacity:.9;transform:translateY(0) scaleX(1)}to{opacity:0;transform:translateY(-60px) scaleX(2.2)}}
 @keyframes burst{0%{opacity:0;transform:rotate(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:rotate(40deg) scale(1.1)}}
+@media (orientation:portrait){#en .pp.wi,#en .pp.wi.nt:not(.done){grid-template-columns:minmax(0,1fr) auto}#en .pp.wi>.hd,#en .pp.wi>.x,#en .pp.wi>.hs,#en .pp.wi>.tr,#en .pp.wi>.lt,#en .pp.wi>.ans,#en .pp.wi.done>.ans,#en .eimg{grid-column:1}#en .pp.wi>.cdl{grid-column:2}#en .eimg{grid-row:auto;justify-self:center;margin-top:16px;max-width:100%}#en .eimg img{width:auto;max-height:24vh}}
 @media (orientation:portrait){#en .pp.done .ans{grid-column:1;grid-row:auto;align-self:start;flex-direction:row;margin-top:18px;max-width:none;text-align:left}#en .pp.done .ans b{font-size:clamp(40px,7vw,60px)}#en{top:110px;bottom:360px;width:94vw}#en .pp{padding:56px 28px 28px 34px;gap:0 18px}#en .cdl{width:60px}}
 /* la scena pulita: tocca il nome del luogo per guardarla senza nient'altro davanti */
 #where{cursor:pointer}
@@ -330,7 +344,7 @@ body.clean #shade{opacity:.35}
 <div id="offl" hidden role="status">Senza rete · lo schermo si aggiorna appena torna</div>
 <div id="bg"><div class="l"></div><div class="l"></div></div>
 <div id="shade"></div>
-<header id="top"><div id="where"><b>I segreti di Dorea</b><span></span></div><div id="meta"><span id="ses"></span><span id="rec" hidden><i></i><b>0:00:00</b></span><button id="gear" type="button" aria-label="Impostazioni">⋯</button></div></header>
+<header id="top"><div id="where"><b>I segreti di Dorea</b><span></span></div><div id="meta"><span id="ses"></span><span id="rec" hidden title="Si registra: tocca per fermare"><i></i><b>0:00:00</b></span><button id="regb" type="button" hidden><i></i><span>Registra</span></button><button id="gear" type="button" aria-label="Impostazioni">⋯</button></div></header>
 <section id="tl" class="win" hidden aria-label="Ordine dei turni"><span class="rd"></span><ol></ol></section>
 <aside id="npc" aria-live="polite"><div class="pf"></div><div class="nb win"><b></b><span></span></div></aside>
 <aside id="rolls" aria-live="polite"></aside>

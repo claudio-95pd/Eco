@@ -1,6 +1,7 @@
 // la scena al tavolo: il master mostra un luogo, un volto o un indovinello, e lo schermo del tavolo e i telefoni lo mettono in scena.
 // Dati pubblici: tavoli/{t}/stato/scena {t,s,img,cx,at}, tavoli/{t}/stato/png {on,t,s,img,cx,z,om,rv,at},
 // tavoli/{t}/stato/enigma {on,k,tit,x,src,ind,ni,hs,t0,dur,tel,st,by,ans,at} e tavoli/{t}/tentativi/{id} {e,pg,x,ok,at}.
+// L'immagine di un indovinello sta in tavoli/{t}/stato/enigmaimg {k,img,at}: scritta una volta, così indizi e tentativi non la rispediscono a tutti.
 // cx è l'id della voce del Codex solo se è già svelata: così un luogo in bozza si può mostrare senza svelarne la voce.
 // La risposta di un indovinello non è mai pubblica finché non viene risolto: i telefoni la verificano confrontando un'impronta.
 // L'archivio degli indovinelli sta sotto la parola del master: tavoli/{t}/quaderni/{chiave}/enigmi/{id}.
@@ -20,11 +21,16 @@ export async function impronta(k,s){const b=await crypto.subtle.digest('SHA-256'
 export const left=e=>e&&e.dur?Math.max(0,e.t0+e.dur*1000-Date.now()):null;
 const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const rid=()=>Math.random().toString(36).slice(2,10);
+// l'immagine di un indovinello: rimpicciolita su fondo pergamena (le parti trasparenti non diventano nere)
+async function shrinkImg(f,max=1600,lim=430000){const b=await createImageBitmap(f);let m=max,q=.82,out='';
+  for(let i=0;i<7;i++){const s=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);
+    const x=c.getContext('2d');x.fillStyle='#efe3c5';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<lim)break;m*=.84;q=Math.max(.6,q-.05)}
+  return out}
 
 /* ---------------- il master ---------------- */
 export function master({F,db,table,PG,getKey,onKey}){
   const D=n=>F.doc(db,'tavoli',table,'stato',n),QK=(...p)=>getKey&&getKey()?F.doc(db,'tavoli',table,'quaderni',getKey(),...p):null;
-  let SC=null,PN=null,EN=null,LIB={},TEN=[],on=false,q='',tab='scena',sel=null,dirty=false,unLib=null,omb=false;
+  let SC=null,PN=null,EN=null,LIB={},TEN=[],on=false,q='',tab='scena',sel=null,dirty=false,unLib=null,omb=false,fimg='';
   const cxAll=()=>window.__cxAll?window.__cxAll():[];
   const pg=id=>(PG||[]).find(p=>p.id===id);
   const pubId=t=>{const id=window.__cxFind?window.__cxFind(t):null,e=id&&cxAll().find(x=>x.id===id);return e&&e.st==='pub'?id:''};
@@ -44,6 +50,7 @@ export function master({F,db,table,PG,getKey,onKey}){
     const hs=[];for(const a of acc){const h=await impronta(k,a);if(!hs.includes(h))hs.push(h)}
     const old=EN&&EN.on&&EN.k;if(old)wipe(old);
     await F.setDoc(D('enigma'),{on:true,k,id:e.id,tit:e.tit||'',x:e.x||'',src:e.src||'',ind:[],ni:(e.ind||[]).length,hs,t0:Date.now(),dur:+e.dur||0,tel:e.tel!==false,st:'aperto',by:'',ans:'',at:Date.now()}).catch(()=>{});
+    F.setDoc(D('enigmaimg'),{k,img:e.img||'',at:Date.now()}).catch(()=>{});
     if(QK('enigmi',e.id))F.setDoc(QK('enigmi',e.id),{usato:Date.now()},{merge:true}).catch(()=>{})}
   const en=o=>F.setDoc(D('enigma'),Object.assign({at:Date.now()},o),{merge:true}).catch(()=>{});
   function wipe(k){TEN.filter(t=>t.e===k).forEach(t=>F.deleteDoc(F.doc(db,'tavoli',table,'tentativi',t.id)).catch(()=>{}))}
@@ -90,6 +97,11 @@ export function master({F,db,table,PG,getKey,onKey}){
 #scn .fi textarea{min-height:110px;resize:vertical;line-height:1.5}#scn .fi textarea.ind{min-height:70px}
 #scn .fi .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 #scn .fi label.ck{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14.5px}
+#scn .fi .eim{display:flex;flex-direction:column;gap:6px}#scn .fi .eim .lb{font-size:13.5px;color:var(--muted)}
+#scn .fi .eimb{min-height:84px;border:1px dashed rgba(var(--m-lr,255,255,255),.22);border-radius:9px;display:flex;align-items:center;justify-content:center;padding:8px;background:var(--m-in,#0e1217)}
+#scn .fi .eimb.over{border-color:#e3c77a;background:rgba(227,199,122,.08)}#scn .fi .eimb img{display:block;max-width:100%;max-height:220px;border-radius:6px}
+#scn .fi .eimb em{font-style:normal;font-size:13.5px;color:var(--muted);text-align:center;padding:0 10px}
+#scn .fi .eib{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#scn .fi .eim label.bt{display:inline-flex;flex-direction:row;align-items:center;color:var(--ink);font-size:14px;cursor:pointer}
 #scn .fi .bts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#scn .fi .bts .sv{font-size:13px;color:var(--muted)}
 #scn .bt.armed{border-color:var(--danger);color:var(--danger)}
 #scn .live{border:1px solid rgba(227,199,122,.45);border-radius:12px;padding:12px 14px;margin:0 0 14px;background:#14130f}
@@ -142,11 +154,12 @@ export function master({F,db,table,PG,getKey,onKey}){
   function drawList(){const el=S.querySelector('.el');if(el)el.innerHTML=listHTML()}
   function drawEnigmi(P){const e=sel&&sel!=='new'?LIB[sel]:null,nw=sel==='new';
     if(!getKey||!getKey()){P.innerHTML='<p class="note">Gli indovinelli si scrivono con la parola del master.</p>'+liveHTML();return}
-    const f=e||{tit:'',x:'',src:'',ans:'',alt:'',ind:[],dur:0,tel:true};
+    const f=e||{tit:'',x:'',src:'',ans:'',alt:'',ind:[],dur:0,tel:true,img:''};fimg=f.img||'';
     P.innerHTML=liveHTML()+'<div data-scr="en"></div><div class="eg"><div class="el">'+listHTML()+'</div>'+
       (e||nw?'<div class="fi"><label>Titolo<input name="tit" value="'+esc(f.tit)+'" placeholder="L’iscrizione sulla porta"></label>'+
         '<label>L’indovinello<textarea name="x" placeholder="Un verso per riga">'+esc(f.x)+'</textarea></label>'+
         '<label>Da dove viene (facoltativo)<input name="src" value="'+esc(f.src)+'" placeholder="Inciso sull’architrave della cripta"></label>'+
+        '<div class="eim">'+eimHTML()+'</div>'+
         '<div class="row"><label>La risposta, solo per te<input name="ans" value="'+esc(f.ans)+'" autocomplete="off"></label><label>Altre risposte buone<input name="alt" value="'+esc(f.alt)+'" placeholder="separate da virgole" autocomplete="off"></label></div>'+
         '<label>Indizi, uno per riga, da dare quando vuoi<textarea class="ind" name="ind">'+esc((f.ind||[]).join('\n'))+'</textarea></label>'+
         '<div class="row"><label>Tempo<select name="dur">'+[[0,'Senza tempo'],[60,'1 minuto'],[120,'2 minuti'],[180,'3 minuti'],[300,'5 minuti'],[600,'10 minuti']].map(([v,t])=>'<option value="'+v+'"'+(+f.dur===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
@@ -166,12 +179,18 @@ export function master({F,db,table,PG,getKey,onKey}){
       actions:[{t:'Mostra al tavolo',fn:img=>{if(PN&&PN.t)show({k:'png',t:PN.t,s:PN.s,img,cx:PN.cx||'',om:PN.om})}}]}),
     bat:()=>({kind:'battute',label:'Fai parlare il volto in scena',field:'La situazione (facoltativa)',input:v=>PN&&PN.on&&PN.t&&!PN.om?{chi:PN.t,sit:v}:PN&&PN.t?{chi:PN.t,sit:v}:null})};
   const cxText=t=>{const e=cxAll().find(x=>x.t===t);return e?e.x:''};
+  // l'immagine dell'indovinello nel modulo: si sceglie, si trascina o si incolla
+  function eimHTML(){return '<span class="lb">Immagine (facoltativa): la vedono il tablet e i telefoni</span><div class="eimb">'+(fimg?'<img alt="" src="'+fimg+'">':'<em>Scegli un’immagine, trascinala qui o incollala con Ctrl+V</em>')+'</div>'+
+    '<div class="eib"><label class="bt">'+(fimg?'Cambia immagine':'Scegli un’immagine')+'<input type="file" accept="image/*" name="eimgf" hidden></label>'+(fimg?'<button type="button" class="bt ghost" data-eimx>Togli l’immagine</button>':'')+'<span class="eimm note" style="margin:0"></span></div>'}
+  function setImg(v){fimg=v||'';const b=S.querySelector('.fi .eim');if(b)b.innerHTML=eimHTML();dirty=true;later()}
+  async function takeImg(f){if(!f||!/^image\//.test(f.type||''))return;const m=S.querySelector('.fi .eimm');if(m)m.textContent='preparo l’immagine…';
+    try{setImg(await shrinkImg(f))}catch(x){const m2=S.querySelector('.fi .eimm');if(m2)m2.textContent='Questa immagine non si apre.'}}
   function scr(P){if(!window.__scriba)return;P.querySelectorAll('[data-scr]').forEach(ph=>{const k=ph.dataset.scr;let el=SCR[k];if(!el){el=SCR[k]=document.createElement('div');const c=SCFG[k]();if(c.img)window.__scriba.imgBox(el,c);else window.__scriba.box(el,c)}
     const key=k==='desc'||k==='dimg'?SC&&SC.t:k==='bat'||k==='pimg'?PN&&PN.t:'';if(el.__k!==key){el.__k=key;const o=el.querySelector('.scrout');if(o)o.innerHTML=''}ph.replaceWith(el)})}
   async function fillRiddle(r){await flush();tab='enigmi';sel='new';dirty=false;draw();const fi=S.querySelector('.fi');if(!fi)return;const set=(n,v)=>{const e=fi.querySelector('[name="'+n+'"]');if(e)e.value=v};
     set('tit',r.titolo||'');set('x',r.testo||'');set('src',r.provenienza||'');set('ans',r.risposta||'');set('alt',(r.altre||[]).join(', '));set('ind',(r.indizi||[]).join('\n'));dirty=true;later()}
   function form(){const fi=S.querySelector('.fi'),v=n=>fi.querySelector('[name="'+n+'"]');
-    return {tit:v('tit').value.trim(),x:v('x').value.replace(/\s+$/,''),src:v('src').value.trim(),ans:v('ans').value.trim(),alt:v('alt').value.trim(),ind:v('ind').value.split('\n').map(s=>s.trim()).filter(Boolean),dur:+v('dur').value,tel:v('tel').checked}}
+    return {tit:v('tit').value.trim(),x:v('x').value.replace(/\s+$/,''),src:v('src').value.trim(),ans:v('ans').value.trim(),alt:v('alt').value.trim(),ind:v('ind').value.split('\n').map(s=>s.trim()).filter(Boolean),dur:+v('dur').value,tel:v('tel').checked,img:fimg}}
   async function save(quiet){const o=form();if(!o.x){if(!quiet)S.querySelector('.fi [name=x]').focus();return null}const id=sel&&sel!=='new'?sel:'e'+Date.now().toString(36)+rid().slice(0,3);
     o.at=Date.now();LIB[id]=Object.assign({id},LIB[id]||{},o);sel=id;dirty=false;try{await F.setDoc(QK('enigmi',id),o,{merge:true})}catch(e){}return LIB[id]}
 
@@ -179,7 +198,11 @@ export function master({F,db,table,PG,getKey,onKey}){
   // prima di cambiare scheda o indovinello, quello che hai scritto si salva da solo
   const flush=async()=>{clearTimeout(tSave);if(dirty&&S.querySelector('.fi'))await save(true)};
   S.addEventListener('input',e=>{if(e.target.classList.contains('sq')){q=e.target.value;draw();return}if(e.target.closest('.fi')){dirty=true;later()}});
-  S.addEventListener('change',e=>{if(e.target.matches('[data-omb]'))omb=e.target.checked;else if(e.target.closest('.fi')){dirty=true;later()}});
+  S.addEventListener('change',e=>{if(e.target.name==='eimgf'){takeImg(e.target.files&&e.target.files[0]);return}if(e.target.matches('[data-omb]'))omb=e.target.checked;else if(e.target.closest('.fi')){dirty=true;later()}});
+  S.addEventListener('paste',e=>{if(!S.querySelector('.fi'))return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.kind==='file'&&/^image\//.test(i.type));if(!it)return;e.preventDefault();takeImg(it.getAsFile())});
+  S.addEventListener('dragover',e=>{const b=e.target.closest&&e.target.closest('.eimb');if(!b)return;e.preventDefault();b.classList.add('over')});
+  S.addEventListener('dragleave',e=>{const b=e.target.closest&&e.target.closest('.eimb');if(b)b.classList.remove('over')});
+  S.addEventListener('drop',e=>{const b=e.target.closest&&e.target.closest('.eimb');if(!b)return;e.preventDefault();b.classList.remove('over');takeImg(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0])});
   S.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('sft'))S.querySelector('[data-sfree]').click()});
   S.addEventListener('click',async e=>{const t=e.target;
     const tb=t.closest('[data-tab]');if(tb){await flush();tab=tb.dataset.tab;draw();return}
@@ -189,6 +212,7 @@ export function master({F,db,table,PG,getKey,onKey}){
     if(t.closest('[data-po]')){png({om:true});return}
     if(t.closest('[data-pv]')){png({om:false,rv:Date.now()});return}
     if(t.closest('[data-sfree]')){const i=S.querySelector('.sft'),v=i.value.trim();if(!v)return;show({k:'scena',t:v,s:'',img:'',cx:pubId(v)});i.value='';return}
+    if(t.closest('[data-eimx]')){setImg('');return}
     if(t.closest('[data-en]')){await flush();sel='new';dirty=false;draw();const i=S.querySelector('.fi [name=tit]');if(i)i.focus();return}
     const es=t.closest('[data-es]');if(es){await flush();sel=es.dataset.es;dirty=false;draw();return}
     if(t.closest('[data-esave]')){clearTimeout(tSave);const r=await save();if(r){draw();const sv=S.querySelector('.fi .sv');if(sv)sv.textContent='salvato'}return}
@@ -201,7 +225,7 @@ export function master({F,db,table,PG,getKey,onKey}){
     if(t.closest('[data-er]')){const by=S.querySelector('[data-eby]');en({st:'risolto',by:by?by.value:'',ans:L&&L.ans||EN.ans||''});return}
     if(t.closest('[data-ea]')){en({st:'svelato',ans:L&&L.ans||''});return}
     const ok=t.closest('[data-eok]');if(ok){const a=TEN.find(x=>x.id===ok.dataset.eok);if(a){F.setDoc(F.doc(db,'tavoli',table,'tentativi',a.id),{ok:true},{merge:true}).catch(()=>{});en({st:'risolto',by:a.pg,ans:L&&L.ans||a.x})}return}
-    if(t.closest('[data-ec]')){const k=EN.k;en({on:false});wipe(k);return}});
+    if(t.closest('[data-ec]')){const k=EN.k;en({on:false});wipe(k);F.setDoc(D('enigmaimg'),{k:'',img:'',at:Date.now()}).catch(()=>{});return}});
   listen();
 }
 
@@ -229,6 +253,7 @@ export async function giocatore({E,LS,code,ready}){
 #enig .pg{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#f3e8cf,#e2cfa6 70%,#c9ad78);color:#2b1d0e;border-radius:18px 18px 0 0;padding:22px 22px calc(env(safe-area-inset-bottom,0px) + 18px);box-shadow:0 -10px 40px rgba(0,0,0,.6)}
 #enig .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 #enig h3{margin:0;font:700 26px/1.1 "Alegreya SC",Georgia,serif}#enig .src{margin:4px 0 0;font-style:italic;font-size:15px;color:#6b5230}
+#enig .im{display:block;width:100%;max-height:44vh;object-fit:contain;margin:14px 0 0;border-radius:10px;cursor:zoom-in}
 #enig .x{margin:16px 0 0;font:500 19px/1.55 "Alegreya","Alegreya Sans",Georgia,serif;white-space:pre-line}
 #enig .cl{background:none;border:0;font-size:24px;line-height:1;color:#6b5230;padding:2px 4px;cursor:pointer}
 #enig .hi{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:rgba(107,82,48,.12);font-size:15.5px}#enig .hi b{color:#7a4f12}
@@ -243,7 +268,7 @@ export async function giocatore({E,LS,code,ready}){
 @keyframes sh{20%{transform:translateX(-10px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){#scnc,#scnc *,#enig,#enig *{animation:none!important}}`;
   document.head.appendChild(css);
-  let PN=null,EN=null,TEN=[],last=0,openE=false,fb='';
+  let PN=null,EN=null,ENI=null,TEN=[],last=0,openE=false,fb='';
   const card=o=>{const old=document.getElementById('scnc');if(old)old.remove();const c=document.createElement('div');c.id='scnc';c.setAttribute('role','dialog');c.setAttribute('aria-label','Nuova scena: '+o.t);
     c.innerHTML='<div class="sx-i"></div><div class="sx-t">'+(o.s?'<small>'+esc(o.s)+'</small>':'')+'<b>'+esc(o.t)+'</b><i class="sx-r"></i></div>';
     if(o.img)c.querySelector('.sx-i').style.backgroundImage='url("'+String(o.img).replace(/"/g,'%22')+'")';
@@ -255,6 +280,7 @@ export async function giocatore({E,LS,code,ready}){
   F.onSnapshot(D('enigma'),d=>{const o=d.exists()?d.data():null,nuovo=o&&o.on&&(!EN||EN.k!==o.k),vinto=o&&o.on&&EN&&EN.k===o.k&&EN.st==='aperto'&&o.st==='risolto';EN=o;
     if(nuovo){fb='';try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}}if(vinto&&o.by!==me){try{navigator.vibrate&&navigator.vibrate([30,40,30,40,160])}catch(e){}}if(!o||!o.on)openE=false;redraw();paint()},()=>{});
   F.onSnapshot(F.collection(db,'tavoli',code,'tentativi'),s=>{TEN=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>a.at-b.at);paint()},()=>{});
+  F.onSnapshot(D('enigmaimg'),d=>{ENI=d.exists()?d.data():null;paint()},()=>{});
   setInterval(()=>{if(openE&&EN&&EN.dur)paint(true)},1000);
   const pgN=id=>{const p=(window.ECO_PG||window.PG||[]).find(x=>x.id===id);return p?(p.short||p.name):id||'?'};
   // nella striscia sotto l'intestazione: il volto in scena e l'indovinello aperto
@@ -271,9 +297,10 @@ export async function giocatore({E,LS,code,ready}){
     if(tick&&o){const tm=o.querySelector('.tm');if(tm)tm.textContent=l>0?'Tempo: '+mmss(l):'Il tempo è scaduto';return}
     const keep=o&&o.querySelector('input'),val=keep?keep.value:'',foc=keep&&document.activeElement===keep;
     if(!o){o=document.createElement('div');o.id='enig';o.setAttribute('role','dialog');o.setAttribute('aria-label','Indovinello');document.body.appendChild(o);
-      o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.cl')){openE=false;o.remove()}});
+      o.addEventListener('click',e=>{if(e.target.closest('.im')){if(window.__ecoMsgs)window.__ecoMsgs.view(e.target.closest('.im').src);return}if(e.target===o||e.target.closest('.cl')){openE=false;o.remove()}});
       o.addEventListener('submit',e=>{e.preventDefault();try_(o.querySelector('input').value)})}
     o.innerHTML='<div class="pg"><div class="hd"><div><h3>'+esc(EN.tit||'Indovinello')+'</h3>'+(EN.src?'<p class="src">'+esc(EN.src)+'</p>':'')+'</div><button class="cl" type="button" aria-label="Chiudi">✕</button></div>'+
+      (ENI&&ENI.k===EN.k&&ENI.img?'<img class="im" alt="L’immagine dell’indovinello" src="'+ENI.img+'">':'')+
       '<p class="x">'+esc(EN.x)+'</p>'+(EN.ind||[]).map((h,i)=>'<p class="hi"><b>Indizio '+(i+1)+'.</b> '+esc(h)+'</p>').join('')+
       (EN.dur&&!done?'<p class="tm">'+(l>0?'Tempo: '+mmss(l):'Il tempo è scaduto')+'</p>':'')+
       (T.length?'<div class="tr">'+T.slice(-10).map(t=>'<span>'+esc(pgN(t.pg))+': '+(t.ok?esc(t.x)+' ✓':'<s>'+esc(t.x)+'</s>')+'</span>').join('')+'</div>':'')+

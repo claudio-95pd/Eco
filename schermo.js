@@ -34,7 +34,7 @@ const SIDE_C={pg:'#e3c77a',al:'#6fbf8a',en:'#c4473a'};
 const stName=e=>side(e)==='al'&&e.st==='ko'?'A terra':ST_N[e.st];
 const ini=n=>{const w=String(n||'?').trim().split(/\s+/);return (w[0][0]+(w[1]?(/^\d+$/.test(w[1])?w[1]:w[1][0]):'')).toUpperCase().slice(0,3)};
 const url=u=>'url("'+String(u).replace(/"/g,'%22')+'")';
-const KQ='eco-scr-'+(table||''),KON='eco-scr-on-'+(table||'');
+const KQ='eco-scr-'+(table||''),KON='eco-scr-on-'+(table||''),KR='eco-scr-rec-'+(table||'');
 let qk=LS.g(KQ);const kcbs=[];
 const SES={};let F=null,db=null,PGD={},SC=null,PN=null,EN=null,TEN=[],FT=null,prevFT=null,seen={ft:0,sc:0,pn:0},rollsSeen={},T0=Date.now(),recapOf=null;
 
@@ -100,7 +100,12 @@ function reveal(){const b=$('#npc');[Z,b].forEach(x=>{x.classList.remove('rv');v
 /* ---------------- l'indovinello ---------------- */
 // una pergamena: i versi si scrivono uno alla volta, gli indizi arrivano quando il master li dà,
 // i tentativi sbagliati restano barrati, la candela si consuma col tempo. La risposta compare solo a indovinello risolto.
-const EB=$('#en');let enK='',enSt='',enHints=0,enOut=false;const enSeen=new Set();
+const EB=$('#en');let enK='',enSt='',enHints=0,enOut=false,ENI=null;const enSeen=new Set();
+// l'immagine dell'indovinello arriva a parte (stato/enigmaimg), una volta sola: indizi e tentativi non la rispediscono
+function enImg(e){const pp=EB.querySelector('.pp');if(!pp)return;const im=ENI&&ENI.k===e.k&&ENI.img||'';let fg=pp.querySelector('.eimg');
+  if(!im){if(fg){fg.remove();pp.classList.remove('wi');fitEn()}return}
+  if(fg&&fg.__src===im)return;if(!fg){fg=document.createElement('figure');fg.className='eimg';fg.innerHTML='<img alt="">';pp.querySelector('.hd').after(fg)}
+  fg.__src=im;const i=fg.querySelector('img');i.onload=()=>fitEn();i.src=im;pp.classList.add('wi');setTimeout(fitEn,1300)}
 const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 // il testo si fa più piccolo solo quanto basta perché tutto stia sulla pergamena
 function fitEn(){const pp=EB.querySelector('.pp');if(!pp)return;let fs=Math.round(Math.min(44,Math.max(26,innerWidth/30))),n=0;
@@ -108,7 +113,7 @@ function fitEn(){const pp=EB.querySelector('.pp');if(!pp)return;let fs=Math.roun
     for(const c of pp.children){if(c.hidden||c.matches('.paper,.seal,.cdl'))continue;m=Math.max(m,c.getBoundingClientRect().bottom)}return m>r.bottom-pb+1};
   pp.style.setProperty('--fs',fs+'px');while(over()&&fs>18&&n++<26){fs-=2;pp.style.setProperty('--fs',fs+'px')}}
 function drawEn(){const e=EN&&EN.on?EN:null;document.body.classList.toggle('enig',!!e);
-  if(!e){if(!EB.hidden&&!EB.classList.contains('out')){EB.classList.add('out');setTimeout(()=>{if(!(EN&&EN.on)){EB.hidden=true;EB.classList.remove('out');EB.innerHTML='';enK=''}},700)}drawZoom();return}
+  if(!e){if(!EB.hidden&&!EB.classList.contains('out')){EB.classList.add('out');setTimeout(()=>{if(!(EN&&EN.on)){EB.hidden=true;EB.classList.remove('out');EB.innerHTML='';enK=''}},700)}{const z=$('#eiz');if(z)z.remove()}drawZoom();return}
   EB.classList.remove('out');EB.hidden=false;
   if(enK!==e.k){enK=e.k;enSt='';enHints=0;enOut=false;enSeen.clear();
     EB.innerHTML='<div class="pp"><div class="paper"></div><div class="seal">?</div><div class="hd"><h2>'+esc(e.tit||'Un indovinello')+'</h2>'+(e.src?'<p>'+esc(e.src)+'</p>':'')+'</div>'+
@@ -124,7 +129,7 @@ function drawEn(){const e=EN&&EN.on?EN:null;document.body.classList.toggle('enig
     if(e.st==='risolto'&&enSt==='aperto'){const b=document.createElement('div');b.className='burst';EB.prepend(b);setTimeout(()=>b.remove(),3500)}}
   else if(done&&e.ans){const b=EB.querySelector('.ans b');if(b&&b.textContent!==e.ans)b.textContent=e.ans}
   if(!done){const a=EB.querySelector('.ans');if(!a.hidden){a.hidden=true;a.innerHTML='';fit=true}}
-  EB.querySelector('.cdl').hidden=!e.dur||done;enSt=e.st;tickEn();if(fit)fitEn();drawZoom()}
+  EB.querySelector('.cdl').hidden=!e.dur||done;enSt=e.st;tickEn();enImg(e);if(fit)fitEn();drawZoom()}
 function tickEn(){const e=EN&&EN.on?EN:null;if(!e||!e.dur||EB.hidden)return;const c=EB.querySelector('.cdl');if(!c||c.hidden)return;
   const l=left(e),f=Math.max(0,Math.min(1,l/(e.dur*1000))),cd=c.querySelector('.cd'),pp=EB.querySelector('.pp');
   cd.style.setProperty('--h',(5+f*95)+'%');c.classList.toggle('low',l>0&&f<.2);c.classList.toggle('out',l<=0);pp.classList.toggle('late',l<=0);
@@ -204,10 +209,11 @@ function drawStart(){const sq=$('#sqr');if(sq&&table){sq.hidden=false;if(!sq.dat
   const cur=sesNow(),n=cur?cur.n:Math.max(0,...Object.values(SES).map(s=>s.n||0))+1;
   $('#start .sub').textContent=(cur?(cur.titolo||'Sessione '+n):'Sessione '+n)+(cur&&cur.dm?' · '+cur.dm:'');
   const rq=$('#start .rq');if(rq.contains(document.activeElement))return;
-  rq.innerHTML=!table?'Apri questa pagina dal link del tavolo.':qk?'<i></i><span>La serata si registra da questo tablet</span>':'<span>Per registrare la serata serve la parola del master:</span><input type="password" id="pw" placeholder="Parola del master" autocomplete="off"><button type="button" id="pwok">Ricorda</button>';
+  rq.innerHTML=!table?'Apri questa pagina dal link del tavolo.':qk?'<button type="button" id="gorec"><i></i>Si gioca e registra</button>':'<span>Per registrare la serata serve la parola del master:</span><input type="password" id="pw" placeholder="Parola del master" autocomplete="off"><button type="button" id="pwok">Ricorda</button>';
   const sl=$('#ses');if(sl)sl.textContent=cur?(cur.titolo||'Sessione '+cur.n)+(cur.dm?' · '+cur.dm:''):''}
 async function setWord(w){w=String(w||'').trim();if(!w||!crypto.subtle)return;qk=await keyOf(w);LS.s(KQ,qk);kcbs.forEach(f=>f());if(document.activeElement)document.activeElement.blur();drawStart();drawMenu()}
-function play(){$('#start').hidden=true;LS.s(KON,ymd(new Date()));if(qk&&window.__reg)window.__reg.quick();else if(qk)setTimeout(()=>{if(window.__reg)window.__reg.quick()},1500)}
+// «Si gioca» non registra: la registrazione parte solo dal tasto ● in alto, da «Si gioca e registra» o dal menu
+function play(rec){$('#start').hidden=true;LS.s(KON,ymd(new Date()));if(!rec||!qk)return;if(window.__reg)window.__reg.quick();else setTimeout(()=>{if(window.__reg)window.__reg.quick()},1500)}
 function showRecap(s){if(!s)return;recapOf=s;$('#recap h2').textContent=s.titolo||('Sessione '+s.n);
   $('#recap .tx').innerHTML=plain(s.riassunto||'').split(/\n\s*\n/).filter(x=>x.trim()).map(p=>'<p>'+esc(p.trim())+'</p>').join('');$('#recap').hidden=false;$('#recap .tx').scrollTop=0}
 function stopVoice(){try{speechSynthesis.cancel()}catch(e){}$('#voice').textContent='Leggi ad alta voce'}
@@ -226,7 +232,11 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#nar')){$('#nar').hidden=true;document.body.classList.remove('narr');return}
   if(t.closest('#npc')){if(PN&&PN.on&&PN.img){lz=true;drawZoom()}return}
   if(t.closest('#zoom')){lz=false;revealUntil=0;if(PN&&PN.z)zShut=String(PN.at);drawZoom();return}
-  if(t.id==='go'){SND.ac();setTimeout(()=>{atmoApply();audioState()},200);try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){}play();showRecap(sesPrev());return}
+  if(t.id==='go'||t.closest('#gorec')){const rec=!!t.closest('#gorec');SND.ac();setTimeout(()=>{atmoApply();audioState()},200);try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){}play(rec);showRecap(sesPrev());return}
+  if(t.closest('#regb')){if(window.__reg)window.__reg.quick();setTimeout(recUI,900);return}
+  if(t.closest('#rec')){drawMenu();$('#menu').hidden=false;return}
+  if(t.closest('#en .eimg')){const s=t.closest('.eimg').__src;if(!s)return;const z=document.createElement('div');z.id='eiz';z.innerHTML='<img alt="">';z.firstChild.src=s;document.body.appendChild(z);return}
+  if(t.closest('#eiz')){t.closest('#eiz').remove();return}
   if(t.id==='pwok'){await setWord($('#pw').value);return}
   if(t.id==='voice'){voice();return}
   if(t.id==='recgo'||t.id==='recap'){stopVoice();$('#recap').hidden=true;return}
@@ -235,8 +245,8 @@ document.addEventListener('click',async e=>{const t=e.target;
   const m=t.closest('[data-m]');if(!m)return;const a=m.dataset.m;
   if(a==='close'){$('#menu').hidden=true;return}
   if(a==='qr'){$('#menu').hidden=true;showInvite(table,{share:false});return}
-  if(a==='stop'){if(window.__reg)window.__reg.stop();setTimeout(drawMenu,300);return}
-  if(a==='rec'){if(window.__reg)window.__reg.quick();setTimeout(drawMenu,800);return}
+  if(a==='stop'){if(window.__reg)window.__reg.stop();setTimeout(()=>{drawMenu();recUI()},300);return}
+  if(a==='rec'){if(window.__reg)window.__reg.quick();setTimeout(()=>{drawMenu();recUI()},800);return}
   if(a==='pw'){await setWord($('#pw2').value);return}
   if(a==='recap'){$('#menu').hidden=true;showRecap(sesPrev());return}
   if(a==='fs'){try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){}$('#menu').hidden=true;return}
@@ -244,7 +254,12 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(a==='forget'){qk=null;LS.d(KQ);kcbs.forEach(f=>f());drawMenu();drawStart();return}
   if(a==='seat'){location.href='index.html#scegli'}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='pw'||e.target.id==='pw2'))setWord(e.target.value)});
-setInterval(()=>{const s=window.__reg&&window.__reg.state(),r=$('#rec');r.hidden=!(s&&s.on);if(s&&s.on)r.querySelector('b').textContent=clock(s.ms)},1000);
+// in alto: il tempo della registrazione mentre si registra, altrimenti il tasto per avviarla.
+// KR ricorda che si stava registrando: se il tablet si spegne o si ricarica a metà, il tasto propone di riprendere
+let recWas=false;function recUI(){const s=window.__reg&&window.__reg.state(),on=!!(s&&s.on),r=$('#rec'),b=$('#regb');r.hidden=!on;if(on)r.querySelector('b').textContent=clock(s.ms);
+  if(on)LS.s(KR,ymd(new Date()));else if(recWas)LS.d(KR);recWas=on;
+  if(b){b.hidden=on||!qk||!window.__reg;const again=LS.g(KR)===ymd(new Date());b.classList.toggle('again',again);b.lastChild.textContent=again?'Riprendi a registrare':'Registra'}}
+setInterval(recUI,1000);
 setInterval(drawParty,60000);
 
 /* ---------------- il falò ---------------- */
@@ -316,6 +331,7 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
     if(o&&old&&old.om&&!o.om&&o.t===old.t&&o.rv&&Date.now()-o.rv<20000)reveal();
     drawNpc()},()=>{});
   F.onSnapshot(D('stato','enigma'),d=>{EN=d.exists()?d.data():null;drawEn()},()=>{});
+  F.onSnapshot(D('stato','enigmaimg'),d=>{ENI=d.exists()?d.data():null;if(EN&&EN.on)drawEn()},()=>{});
   // un documento mostrato al gruppo: il foglio grande al centro, finché lo si tocca o passano tre minuti
   let SDK='',sdT=0,unSD=null;const sdEl=()=>{let e=$('#sdoc');if(!e){e=document.createElement('div');e.id='sdoc';e.setAttribute('role','dialog');e.addEventListener('click',()=>sdHide());document.body.appendChild(e)}return e};
   const sdHide=()=>{const e=$('#sdoc');if(e)e.classList.remove('on');clearTimeout(sdT);if(unSD){unSD();unSD=null}};
@@ -342,4 +358,4 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   window.__ecoNewSes=()=>{const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:ymd(new Date()),at:Date.now()};
     SES[id]=Object.assign({id},o);F.setDoc(D('sessioni',id),o).catch(()=>{});return id};
   import('./registro.js').then(m=>{m.start({F,db,table,PG,getKey:()=>qk,onKey:cb=>kcbs.push(cb),SES,headless:true});
-    if(resume&&qk)setTimeout(()=>{if(window.__reg&&!window.__reg.state().on)window.__reg.quick()},1200)}).catch(e=>console.warn('registro',e))});
+    recUI()}).catch(e=>console.warn('registro',e))});
