@@ -193,7 +193,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
   window.__diaSec=()=>ov.hidden||!stack.length?null:secOf(stack[stack.length-1]);
 
   // ---- Codex
-  const row=(e,wc)=>'<button class="dr'+(cxNew(e)?' nw':'')+'" data-a="dv" data-v="e:'+esc(e.id)+'"><b>'+esc(e.t)+'</b><small>'+(upd8(e)?'<em>nuovo appunto</em> ':'')+(wc?esc(CN[catOf(e)])+(e.g?' · '+esc(e.g):'')+' — ':'')+esc(rowSub(e))+'</small></button>';
+  const row=(e,wc)=>'<button class="dr'+(cxNew(e)?' nw':'')+'" data-a="dv" data-v="e:'+esc(e.id)+'"><b>'+esc(e.t)+'</b><small>'+(upd8(e)?'<em>'+((e.ru||0)>(seenCx[e.id]||0)?'nuove informazioni':'nuovo appunto')+'</em> ':'')+(wc?esc(CN[catOf(e)])+(e.g?' · '+esc(e.g):'')+' — ':'')+esc(rowSub(e))+'</small></button>';
   const rowSub=e=>{const S=summary(e),f=S.facts.filter(x=>x[0]!=='Offre').slice(0,1).map(x=>x[1]).join('');return [f,S.txt].filter(Boolean).join(' · ')||first((liveNotes(e).slice(-1)[0]||{}).x)};
   const hay=e=>norm(plain([e.t].concat(e.al||[]).join(' ')+' '+(e.g||'')+' '+fieldText(e)+' '+(e.tp||'')+' '+(e.ss||'')+' '+liveNotes(e).map(n=>n.x).join(' ')));
   const seg=(a,cur,o)=>'<div class="dseg" role="group">'+o.map(x=>'<button data-a="'+a+'" data-v="'+x[0]+'" aria-pressed="'+(cur===x[0])+'"'+(cur===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>';

@@ -170,7 +170,8 @@ export function timeline(e,ses){const byId={};ses.forEach(s=>{byId[s.id]=s});con
   B.forEach(b=>b.notes.sort((a,z)=>(a.c||a.at||0)-(z.c||z.at||0)));
   return [...B.values()].sort((a,b)=>(a.key==='_')-(b.key==='_')||a.n-b.n)}
 export const firstSes=(e,ses)=>timeline(e,ses).find(b=>b.key!=='_'&&b.n>0)||null;
-export const stamp=e=>Math.max(e.rv||0,...liveNotes(e).map(n=>n.c||0));
+// ru: l'ultima volta che il master ha svelato un riquadro di una voce già svelata
+export const stamp=e=>Math.max(e.rv||0,e.ru||0,...liveNotes(e).map(n=>n.c||0));
 
 // ---- incollare senza perdere la struttura: da Notion, Word, Google Docs, pagine web o testo semplice
 export function tidy(t){return String(t||'').replace(/\r\n?/g,'\n').replace(/ /g,' ').split('\n').map(l=>l.replace(/\s+$/,'')
@@ -222,7 +223,7 @@ const FMT=[['h','Titolo','Titolo di sezione: ## all’inizio della riga'],['ul',
 export function master({F,db,table,getKey,onKey,root}){
   const $=s=>root.querySelector(s);
   const D=(...p)=>F.doc(db,'tavoli',table,...p),Cl=(...p)=>F.collection(db,'tavoli',table,...p);
-  let pub={},drafts={},seeds=[],via=new Set(),ses=[],sel=null,want=null,cat='',st='',q='',dirty=0,timer=0,timerId=null,unD=null,unM=null,mode='g',pendNote=null,ign=new Set(),fdOpen=false,pvOpen=new Set(),sec={},unS=null,secT=0;
+  let pub={},drafts={},seeds=[],via=new Set(),ses=[],sel=null,want=null,cat='',st='',q='',dirty=0,timer=0,timerId=null,unD=null,unM=null,mode='g',pendNote=null,ign=new Set(),fdOpen=false,pvOpen=new Set(),sec={},hid={},unS=null,secT=0,hidT=0;
   try{mode=localStorage.getItem('eco-cxm-mode')==='s'?'s':'g'}catch(x){}
   // finché una scrittura locale non torna indietro dal server, vale la versione locale
   const hold={},held=id=>hold[id]&&Date.now()-hold[id]<4000,touch=id=>{hold[id]=Date.now()};
@@ -287,6 +288,15 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
 .cxe .cxtpl textarea{min-height:74px}.cxtpl{display:flex;flex-direction:column;gap:12px}.cxtpl:empty{display:none}
 .cxtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.cxtl:empty{display:none}
 .cxfb>span{color:#e3c77a}
+/* i riquadri nascosti: il testo sta nel quaderno del master finché non lo sveli */
+.cxtpl .fl>span{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px}.cxtpl .fl>span small{margin-left:0}
+.cxtpl .fhid{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(var(--m-lr,255,255,255),.16);background:none;color:var(--muted);font:600 12.5px/1 inherit;padding:5px 10px;border-radius:999px;cursor:pointer}
+.cxtpl .fhid svg{width:15px;height:15px;flex:none}.cxtpl .fhid:hover{color:var(--ink);border-color:rgba(var(--m-lr,255,255,255),.32)}
+.cxtpl .fht{display:none}.cxtpl .hidf .fht{display:inline;color:#ec8b7e!important;font-weight:600!important}
+.cxtpl .hidf>span{color:#ec8b7e}
+.cxtpl .hidf .fx{border-style:dashed!important;border-color:rgba(226,120,107,.55)!important;background:repeating-linear-gradient(135deg,rgba(226,120,107,.06) 0 10px,transparent 10px 20px),var(--m-in,#0e1217)!important}
+.cxtpl .hidf .fhid{color:#fff0ec;border-color:rgba(226,120,107,.6);background:rgba(226,120,107,.18)}.cxtpl .hidf .fhid:hover{background:rgba(226,120,107,.3)}
+.cxtpl .fl.flash .fx{animation:cxflash 1.4s ease-out}@keyframes cxflash{0%{box-shadow:0 0 0 3px rgba(227,199,122,.55)}100%{box-shadow:0 0 0 3px rgba(227,199,122,0)}}
 .cxsec>span{color:#ec8b7e}.cxsec textarea{min-height:74px!important;border-color:rgba(226,120,107,.45)!important;background:linear-gradient(180deg,rgba(226,120,107,.07),transparent 60px),var(--m-in,#0e1217)!important}
 .cxsec textarea:focus{border-color:#e2786b!important;box-shadow:0 0 0 3px rgba(226,120,107,.18)!important}
 .cxfmt{position:sticky;top:-14px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 -18px;padding:8px 18px;background:linear-gradient(180deg,var(--m-s1,#12161b) 80%,transparent);border-bottom:1px solid rgba(var(--m-lr,255,255,255),.08)}
@@ -349,19 +359,30 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
       if(!T){box.innerHTML='';return}
       const ln=T.f.filter(x=>x[3]==='line'),bx=T.f.filter(x=>x[3]!=='line');
       let h='<div class="cxtl">'+(T.sel?'<label class="fl"><span>'+esc(T.sel[1])+'</span><select class="fsel" data-k="'+T.sel[0]+'"><option value="">—</option>'+T.sel[2].map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label>':'')+
-        ln.map(x=>'<label class="fl"><span>'+esc(x[1])+'</span><input class="fx" data-k="'+x[0]+'" data-l="'+esc(x[1])+'" placeholder="'+esc(x[2]||'')+'" autocomplete="off"></label>').join('')+'</div>';
-      h+=bx.map(x=>'<label class="fl cxfb"><span>'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</span><textarea class="fx" data-k="'+x[0]+'" data-l="'+esc(x[1])+'"'+(x[3]==='tab'?' data-tab="1"':'')+' placeholder="'+esc(x[3]==='tab'?'Spada lunga | 15 mo | ben bilanciata':'')+'"></textarea></label>').join('');
+        ln.map(x=>'<label class="fl" data-fk="'+x[0]+'"><span>'+esc(x[1])+hidB(x[0])+'</span><input class="fx" data-k="'+x[0]+'" data-l="'+esc(x[1])+'" placeholder="'+esc(x[2]||'')+'" autocomplete="off"></label>').join('')+'</div>';
+      h+=bx.map(x=>'<label class="fl cxfb" data-fk="'+x[0]+'"><span>'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+hidB(x[0])+'</span><textarea class="fx" data-k="'+x[0]+'" data-l="'+esc(x[1])+'"'+(x[3]==='tab'?' data-tab="1"':'')+' placeholder="'+esc(x[3]==='tab'?'Spada lunga | 15 mo | ben bilanciata':'')+'"></textarea></label>').join('');
       box.innerHTML=h}
-    if(!T)return;const F=e.f||{};
-    box.querySelectorAll('.fx').forEach(el=>{const v=F[el.dataset.k]||'';if(fresh||(el!==ae&&!dirty&&el.value!==v))el.value=v;if(el.tagName==='TEXTAREA')growF(el)});
+    if(!T)return;const F=e.f||{},Hf=hid[sel]||{},it=items().get(sel),pubE=!!(it&&it.st==='pub'),kk=!!getKey();
+    box.querySelectorAll('[data-fk]').forEach(lb=>{const k=lb.dataset.fk,h=k in Hf,b=lb.querySelector('.fhid'),tg=lb.querySelector('.fht');lb.classList.toggle('hidf',h);
+      if(b){b.hidden=!kk;const want=h?'s':'n';if(b.dataset.st!==want){b.dataset.st=want;b.innerHTML=(h?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Svela</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>Nascondi</span>')}
+        b.title=h?(pubE?'Svela questo riquadro: i giocatori lo leggono subito':'Rendilo visibile: lo leggeranno quando sveli la voce'):'Nascondi questo riquadro ai giocatori finché non lo sveli'}
+      if(tg)tg.textContent=pubE?'nascosto ai giocatori':'resterà nascosto anche a voce svelata'});
+    box.querySelectorAll('.fx').forEach(el=>{const v=(el.dataset.k in Hf?Hf[el.dataset.k]:F[el.dataset.k])||'';if(fresh||(el!==ae&&!dirty&&el.value!==v))el.value=v;if(el.tagName==='TEXTAREA')growF(el)});
     const fs=box.querySelector('.fsel');if(fs&&(fresh||(fs!==ae&&!dirty)))fs.value=e[fs.dataset.k]||''}
+  // il tasto di ogni riquadro: si ridisegna solo quando cambia stato
+  function hidB(k){return '<small class="fht"></small><button type="button" class="fhid" data-fh="'+k+'"></button>'}
+  const isHid=k=>!!(sel&&hid[sel]&&k in hid[sel]);
+  // segreti e riquadri nascosti stanno nello stesso documento del quaderno: si riscrive sempre intero
+  function writeSec(id){const k=getKey();if(!k||!id)return Promise.resolve();
+    if(id===sel&&hid[id]){const H=Object.assign({},hid[id]);ED.querySelectorAll('.cxtpl .fx').forEach(el=>{if(el.dataset.k in H)H[el.dataset.k]=el.value});hid[id]=H}
+    const x=sec[id]||'',hf=hid[id]||{};if(!x.trim()&&!Object.keys(hf).length)return F.deleteDoc(D('quaderni',k,'segreti',id));
+    return F.setDoc(D('quaderni',k,'segreti',id),{x,hf,at:Date.now()})}
   function renderSec(){const ta=ED.querySelector('.sx');if(!ta)return;const lb=ta.closest('.cxsec'),k=getKey();lb.hidden=!k||!sel;
     if(!sel)return;const v=sec[sel]||'';if(ta.dataset.id!==sel||(document.activeElement!==ta&&!secT&&ta.value!==v)){ta.value=v;ta.dataset.id=sel}growF(ta)}
   function saveSec(){clearTimeout(secT);const id=sel,ta=ED.querySelector('.sx'),v=ta.value,k=getKey();
-    secT=setTimeout(()=>{secT=0;if(!k||!id)return;if(v.trim()){sec[id]=v;F.setDoc(D('quaderni',k,'segreti',id),{x:v,at:Date.now()}).then(()=>mark('salvato')).catch(()=>mark('non salvato'))}
-      else{delete sec[id];F.deleteDoc(D('quaderni',k,'segreti',id)).catch(()=>{})}},700)}
+    secT=setTimeout(()=>{secT=0;if(!k||!id)return;if(v.trim())sec[id]=v;else delete sec[id];writeSec(id).then(()=>mark('salvato')).catch(()=>mark('non salvato'))},700)}
   window.__cxSec=id=>sec[id]||'';
-  window.__cxSecSet=(id,x)=>{const k=getKey();if(!k||!id||!String(x||'').trim())return;sec[id]=String(x);F.setDoc(D('quaderni',k,'segreti',id),{x:String(x),at:Date.now()}).catch(()=>{})};
+  window.__cxSecSet=(id,x)=>{const k=getKey();if(!k||!id||!String(x||'').trim())return;sec[id]=String(x);writeSec(id).catch(()=>{})};
   function growF(t){t.style.height='auto';t.style.height=Math.max(74,t.scrollHeight+2)+'px'}
   // la barra agisce sul campo dove si sta scrivendo
   function fmt(a){const t=lastTA&&ED.contains(lastTA)?lastTA:ED.querySelector('.tx');if(!t)return;const v=t.value,s0=t.selectionStart,s1=t.selectionEnd;
@@ -390,7 +411,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     return m}
   const cleanN=a=>(Array.isArray(a)?a:[]).filter(n=>n&&n.k).map(n=>{const r={k:String(n.k),s:n.s||'',x:String(n.x||''),at:n.at||Date.now()};if(n.sn)r.sn=n.sn;if(n.c)r.c=n.c;return r});
   const cleanF=f=>{const r={};if(f&&typeof f==='object')Object.keys(f).forEach(k=>{if(/^[a-z]{1,12}$/.test(k)&&typeof f[k]==='string'&&f[k].trim())r[k]=f[k].slice(0,20000)});return r};
-  const clean=o=>{const r={};['t','c','g','al','x','img','rv','nt','mp','mpm','f','tp','ss'].forEach(k=>{if(o[k]!==undefined&&o[k]!==null&&o[k]!=='')r[k]=o[k]});
+  const clean=o=>{const r={};['t','c','g','al','x','img','rv','ru','nt','mp','mpm','f','tp','ss'].forEach(k=>{if(o[k]!==undefined&&o[k]!==null&&o[k]!=='')r[k]=o[k]});
     if(r.mpm){const m={};if(typeof r.mpm==='object')Object.keys(r.mpm).forEach(k=>{const v=r.mpm[k];if(/^[a-z0-9]{1,16}$/i.test(k)&&Array.isArray(v)&&v.length===2)m[k]=v});if(Object.keys(m).length)r.mpm=m;else delete r.mpm}
     if(r.f){r.f=cleanF(r.f);if(!Object.keys(r.f).length)delete r.f}['tp','ss'].forEach(k=>{if(r[k]!=null&&typeof r[k]!=='string')delete r[k]});r.al=r.al||[];r.x=r.x||'';r.t=r.t||'';r.nt=cleanN(r.nt);if(!r.nt.length)delete r.nt;r.c=CN[r.c]?r.c:'altro';r.at=Date.now();return r};
   const pubSes=()=>ses.filter(s=>(s.riassunto||'').trim()).sort((a,b)=>(a.n||0)-(b.n||0));
@@ -532,7 +553,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     if(!k)return Promise.reject(new Error('parola'));drafts[it.id]=o;return F.setDoc(D('quaderni',k,'codex',it.id),o)}
   function collect(it){return clean(Object.assign({},it.e,{t:ED.querySelector('.tt').value.trim(),c:ED.querySelector('.ca').value,g:ED.querySelector('.gr').value.trim(),
     al:ED.querySelector('.al').value.split(',').map(s=>s.trim()).filter(Boolean),x:ED.querySelector('.tx').value,
-    f:(()=>{const f=Object.assign({},it.e.f||{});ED.querySelectorAll('.cxtpl .fx').forEach(el=>{if(el.value.trim())f[el.dataset.k]=el.value;else delete f[el.dataset.k]});return f})(),
+    f:(()=>{const f=Object.assign({},it.e.f||{}),H=hid[it.id]||{};Object.keys(H).forEach(k=>{delete f[k]});ED.querySelectorAll('.cxtpl .fx').forEach(el=>{if(el.dataset.k in H)return;if(el.value.trim())f[el.dataset.k]=el.value;else delete f[el.dataset.k]});return f})(),
     ...(()=>{const fs=ED.querySelector('.cxtpl .fsel'),o={};if(fs)o[fs.dataset.k]=fs.value||null;return o})(),
     nt:[...ED.querySelectorAll('.nts .nt')].map(el=>{const k=el.dataset.k,old=(it.e.nt||[]).find(n=>n.k===k)||{},sid=el.querySelector('.ns').value,x=el.querySelector('.nx').value,sx=ses.find(z=>z.id===sid);
       const n={k,s:sid,x,at:old.x===x&&old.s===sid?(old.at||Date.now()):Date.now()};if(sx)n.sn=sx.n;else if(old.sn&&old.s===sid)n.sn=old.sn;if(old.c)n.c=old.c;else if(x.trim())n.c=Date.now();return n})}))}
@@ -572,6 +593,9 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     if(t.id==='cxq'){q=t.value.trim();const all=[...items().values()];renderSide(all);renderList(all);return}
     if(!ED.contains(t)||t.type==='file'||!sel)return;
     if(t.classList.contains('sx')){growF(t);mark('…');saveSec();return}
+    // un riquadro nascosto si salva nel quaderno, non nella voce
+    if(t.classList.contains('fx')&&isHid(t.dataset.k)){if(t.tagName==='TEXTAREA')growF(t);const id=sel;hid[id]=Object.assign({},hid[id],{[t.dataset.k]:t.value});mark('…');clearTimeout(hidT);
+      hidT=setTimeout(()=>{hidT=0;writeSec(id).then(()=>{if(sel===id)mark('salvato')}).catch(()=>{if(sel===id)mark('non salvato')})},700);return}
     if(t.tagName==='TEXTAREA')(t.classList.contains('nx')?growN:t.classList.contains('fx')?growF:growT)(t);dirty=1;save();preview()});
   root.addEventListener('change',async e=>{const t=e.target;if(!ED.contains(t)||!sel)return;const id=sel;
     if(t.classList.contains('ca')){dirty=1;if(cat&&!q)cat=t.value;const it=items().get(id);if(it)renderTpl(Object.assign({},collect(it),{c:t.value}),true);flush();save();preview();return}
@@ -590,12 +614,20 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     const dt=t.closest('#cxorf details > summary');if(dt){fdOpen=!dt.parentNode.open;return}
     const pa=t.closest('.cxpv a[data-v]');if(pa){e.preventDefault();select(pa.dataset.v);return}
     if(!sel)return;const id=sel,it=items().get(id);if(!it)return;
+    // nascondere o svelare un riquadro: il testo passa tra la voce e il quaderno del master
+    const fh=t.closest('.fhid');if(fh){e.preventDefault();if(!k)return;const fk=fh.dataset.fh;flush();clearTimeout(hidT);hidT=0;const cur=items().get(id);if(!cur)return;
+      const el=ED.querySelector('.cxtpl .fx[data-k="'+fk+'"]'),v=el?el.value:'',H=Object.assign({},hid[id]||{}),f=Object.assign({},cur.e.f||{});
+      try{if(fk in H){delete H[fk];if(v.trim())f[fk]=v;else delete f[fk];
+          await write(cur,clean(Object.assign({},cur.e,{f},cur.st==='pub'&&v.trim()?{ru:Date.now()}:{})));hid[id]=H;await writeSec(id)}
+        else{H[fk]=v;hid[id]=H;await writeSec(id);delete f[fk];await write(cur,clean(Object.assign({},cur.e,{f})))}
+        mark('salvato')}catch(x){mark('non salvato')}
+      render();const lb=ED.querySelector('.cxtpl [data-fk="'+fk+'"]');if(lb){lb.classList.remove('flash');void lb.offsetWidth;lb.classList.add('flash')}return}
     if(t.closest('.ntadd')){addNote();return}
     const nd=t.closest('.ntdel');if(nd){if(!nd.classList.contains('armed')){nd.classList.add('armed');nd.textContent='Conferma';setTimeout(()=>{nd.classList.remove('armed');nd.textContent='Togli'},3500);return}
       const k=nd.closest('.nt').dataset.k;nd.closest('.nt').remove();flush();const cur=items().get(id);write(cur,clean(Object.assign({},cur.e,{nt:(cur.e.nt||[]).filter(n=>n.k!==k)}))).then(()=>{mark('salvato');render()}).catch(()=>mark('non salvato'));render();return}
     if(t.closest('.rmi')){flush();write(it,clean(Object.assign({},it.e,{img:''}))).then(render).catch(()=>{});render();return}
     if(t.closest('.cxsv')){flush();const cur=items().get(id);touch(id);
-      if(cur.st==='pub'){if(!k)return;const o=clean(pub[id]);delete o.rv;drafts[id]=o;delete pub[id];render();
+      if(cur.st==='pub'){if(!k)return;const o=clean(pub[id]);delete o.rv;delete o.ru;drafts[id]=o;delete pub[id];render();
         await F.setDoc(D('quaderni',k,'codex',id),o).catch(()=>{});F.deleteDoc(D('codex',id)).catch(()=>{})}
       else{const o=clean(Object.assign({},cur.e,{rv:Date.now()}));pub[id]=o;delete drafts[id];render();
         await F.setDoc(D('codex',id),o).catch(()=>{});if(k)F.deleteDoc(D('quaderni',k,'codex',id)).catch(()=>{})}
@@ -656,10 +688,12 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   fetch('codex-bozze.json').then(r=>r.ok?r.json():[]).then(j=>{seeds=(Array.isArray(j)?j:[]).filter(s=>s&&s.id&&s.t);tryWant();render()}).catch(()=>{});
   F.onSnapshot(Cl('codex'),qs=>{const n={};qs.docs.forEach(d=>{n[d.id]=d.data()});pub=merge(n,pub);tryWant();render()},()=>{});
   F.onSnapshot(Cl('sessioni'),qs=>{ses=qs.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
-  function keyed(){const k=getKey();if(unD)unD();if(unM)unM();if(unS)unS();unD=unM=unS=null;drafts={};via=new Set();sec={};
+  function keyed(){const k=getKey();if(unD)unD();if(unM)unM();if(unS)unS();unD=unM=unS=null;drafts={};via=new Set();sec={};hid={};
     if(k){unD=F.onSnapshot(Cl('quaderni',k,'codex'),qs=>{const n={};qs.docs.forEach(d=>{n[d.id]=d.data()});drafts=merge(n,drafts);tryWant();render()},()=>{});
       // i segreti delle voci: nel quaderno del master, mai nel documento pubblico della voce
-      unS=F.onSnapshot(Cl('quaderni',k,'segreti'),qs=>{const n={};qs.docs.forEach(d=>{const x=d.data().x;if(x)n[d.id]=x});sec=n;renderSec();dispatchEvent(new Event('eco-cx'))},()=>{});
+      unS=F.onSnapshot(Cl('quaderni',k,'segreti'),qs=>{const n={},h={};qs.docs.forEach(d=>{const o=d.data();if(o.x)n[d.id]=o.x;if(o.hf&&typeof o.hf==='object'&&Object.keys(o.hf).length)h[d.id]=o.hf});
+        // mentre scrivi in un riquadro nascosto vale quello che hai scritto
+        if(hidT&&sel&&hid[sel])h[sel]=hid[sel];sec=n;hid=h;renderSec();if(sel)renderEd();dispatchEvent(new Event('eco-cx'))},()=>{});
       unM=F.onSnapshot(D('quaderni',k,'meta','codex'),s=>{via=new Set(s.exists()&&s.data().via||[]);ign=new Set(s.exists()&&s.data().ign||[]);render()},()=>{})}
     render()}
   onKey(keyed);keyed();
