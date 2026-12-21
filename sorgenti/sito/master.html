@@ -193,7 +193,7 @@ body aside#banco{border-left:1px solid rgba(227,199,122,.28);box-shadow:-24px 0 
 <div class="pane" id="p-biblioteca" hidden></div>
 <script>window.PG=__PG__;</script>
 <script type="module">
-import {ready,table} from './sync.js';
+import {ready,table,sendCmd,waiting} from './sync.js';
 import {showInvite} from './invito.js';
 document.getElementById('invita').addEventListener('click',()=>showInvite(table));
 document.getElementById('copia').addEventListener('click',()=>{if(!F)return;import('./archivio.js').then(m=>m.showArchive({F,db,table,getKey:()=>qkey})).catch(e=>console.warn('copia',e))});
@@ -202,8 +202,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const docs={},cmds={},MH={},HPV={};let F=null,db=null,live=false;
 const ago=t=>{if(!t)return '';const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
 const pips=(l,m,sq)=>{let h='';for(let i=0;i<m;i++)h+='<i class="'+(i<l?'f':'')+(sq?' sq':'')+'"></i>';return h};
-function stressOf(p){const d=docs[p.id],c=cmds[p.id];const s=d&&d.sum?d.sum.st||0:0;
-  if(c&&c.k&&typeof c.stress==='number'&&(!d||d.ck!==c.k))return {n:c.stress,wait:true};return {n:s,wait:false}}
+function stressOf(p){const d=docs[p.id],w=waiting(cmds[p.id],'stress').pop();return w?{n:w.stress,wait:true}:{n:d&&d.sum?d.sum.st||0:0,wait:false}}
 function card(p){
   const d=docs[p.id],s=d&&d.sum,st=stressOf(p);
   const vars='--a:'+p.accent+';--sf:'+p.surface+';--s2:'+p.s2+';--ln:'+p.line+';--mu:'+p.muted+';--f:'+p.font;
@@ -216,8 +215,8 @@ function card(p){
     if(s.hp<=0)h+='<div class="ko">'+(s.ds&&s.ds[1]>=3?'Morto':s.stable?'Stabile':'A terra')+'<small>successi <span class="pp">'+pips(s.ds?s.ds[0]:0,3,1)+'</span> fallimenti <span class="pp">'+pips(s.ds?s.ds[1]:0,3,1)+'</span></small></div>';
     else h+='<div class="hp" style="--hc:'+hc+'"><b>'+hp+'<span> / '+s.hpM+'</span></b>'+(s.thp?'<em>+'+s.thp+' temporanei</em>':'<em></em>')+'<div class="bar"><i style="width:'+pct+'%"></i>'+(s.thp?'<u style="width:'+Math.min(100,100*s.thp/s.hpM)+'%"></u>':'')+'</div></div>';
     // il master toglie o ridà punti ferita da qui: arrivano sul telefono, che fa i conti (temporanei, concentrazione) e permette di annullare
-    const hw=cmds[p.id]&&cmds[p.id].op==='hp'&&(!d||d.ck!==cmds[p.id].k);
-    h+='<div class="mhp'+(hw?' wait':'')+'"><input type="number" min="1" max="999" inputmode="numeric" placeholder="PF" data-mh="'+p.id+'" value="'+esc(MH[p.id]||'')+'" aria-label="Punti ferita da togliere o ridare a '+esc(p.short)+'"><button type="button" data-mhd="'+p.id+'">Danno</button><button type="button" data-mhc="'+p.id+'">Cura</button>'+(hw?'<small>in arrivo…</small>':'')+'</div>';
+    const wq=waiting(cmds[p.id],'hp'),hw=wq.length;
+    h+='<div class="mhp'+(hw?' wait':'')+'"><input type="number" min="1" max="999" inputmode="numeric" placeholder="PF" data-mh="'+p.id+'" value="'+esc(MH[p.id]||'')+'" aria-label="Punti ferita da togliere o ridare a '+esc(p.short)+'"><button type="button" data-mhd="'+p.id+'">Danno</button><button type="button" data-mhc="'+p.id+'">Cura</button>'+(hw?'<small>'+(on?'in arrivo…':'arriverà quando apre la scheda: '+wq.map(x=>(x.t==='dmg'?'−':'+')+x.n).join(', '))+'</small>':'')+'</div>';
     const iniOk=s.ini&&Date.now()-s.ini.t<3*3600e3;
     h+='<dl class="vit"><div><dt>CA</dt><dd>'+s.ac+'</dd></div><div class="'+(iniOk?'hi':'')+'"><dt>Iniz.</dt><dd>'+(iniOk?esc(s.ini.v):'—')+'</dd></div><div><dt>Perc.</dt><dd>'+s.pp+'</dd></div><div><dt>CD</dt><dd>'+(s.dc||'—')+'</dd></div><div><dt>Vel.</dt><dd>'+s.spd+' m</dd></div></dl>';
     let t='';(s.cond||[]).forEach(c=>t+='<span class="tg bad">'+esc(c)+'</span>');
@@ -253,13 +252,14 @@ function render(){
   const n=$('#net');n.classList.toggle('ok',live);n.lastChild.textContent=!table?'manca il codice del tavolo':live?'in linea':'in attesa';
 }
 document.addEventListener('input',e=>{const i=e.target.closest('[data-mh]');if(i)MH[i.dataset.mh]=i.value});
-function mhSend(id,t){const n=parseInt(MH[id]||'',10);if(!(n>0)||!F)return;const o={op:'hp',t:t,n:Math.min(999,n),at:Date.now(),k:Math.random().toString(36).slice(2,10)};cmds[id]=o;MH[id]='';render();F.setDoc(F.doc(db,'tavoli',table,'cmd',id),o).catch(()=>{})}
+function mhSend(id,t){const n=parseInt(MH[id]||'',10);if(!(n>0)||!F)return;MH[id]='';queue(id,{op:'hp',t:t,n:Math.min(999,n)})}
+// il comando va in fila sul tavolo; qui si segna subito come «in arrivo»
+function queue(id,c){const [o,p]=sendCmd(F,db,id,c);cmds[id]=Object.assign({},cmds[id],{q:Object.assign({},cmds[id]&&cmds[id].q,{[o.k]:o})});render();p.catch(()=>{})}
 document.addEventListener('keydown',e=>{const i=e.target.closest&&e.target.closest('[data-mh]');if(i&&e.key==='Enter'){e.preventDefault();mhSend(i.dataset.mh,e.shiftKey?'heal':'dmg')}});
 document.addEventListener('click',e=>{const d=e.target.closest('[data-mhd],[data-mhc]');if(d){mhSend(d.dataset.mhd||d.dataset.mhc,d.dataset.mhd?'dmg':'heal');return}});
 document.addEventListener('click',e=>{const b=e.target.closest('.st button');if(!b||!F)return;
   const id=b.dataset.id,cur=stressOf({id}).n,n=Math.max(0,cur+(+b.dataset.v));if(n===cur)return;
-  const o={stress:n,at:Date.now(),k:Math.random().toString(36).slice(2,10)};cmds[id]=o;render();
-  F.setDoc(F.doc(db,'tavoli',table,'cmd',id),o).catch(()=>{})});
+  queue(id,{op:'stress',stress:n})});
 
 /* sessioni: titolo, preparazione (protetta dalla parola del master) e riassunto per i giocatori */
 let drag=null;
@@ -295,13 +295,15 @@ function renderS(){if(drag&&drag.on){drag.re=1;return}const L=$('#slist'),list=o
   list.forEach((x,i)=>{let a=L.querySelector('[data-id="'+CSS.escape(x.id)+'"]');if(!a)a=art(x);
     if(L.children[i]!==a)L.insertBefore(a,L.children[i]||null);fill(a,x)});if(window.__cxSesHint)window.__cxSesHint()}
 function mark(id,t){const a=$('#slist [data-id="'+CSS.escape(id)+'"]');if(a)a.querySelector('.sv').textContent=t}
-function saveS(id,kind){clearTimeout(timers[id+kind]);mark(id,'…');timers[id+kind]=setTimeout(()=>{
+function saveS(id,kind,now){clearTimeout(timers[id+kind]);mark(id,'…');const go=()=>{delete timers[id+kind];const tok=dirty[id+':'+kind]=Date.now()+Math.random(),fine=()=>{if(dirty[id+':'+kind]===tok)dirty[id+':'+kind]=0;mark(id,'salvato')};
   const a=$('#slist [data-id="'+CSS.escape(id)+'"]');if(!a||!F)return;const x=SES[id]||{};
   if(kind==='s'){const o={n:x.n||1,titolo:a.querySelector('.tt').value.trim()||('Sessione '+(x.n||1)),riassunto:a.querySelector('.rs').value,dm:a.querySelector('.dm').value.trim(),dt:a.querySelector('.dt').value,at:Date.now()};SES[id]=Object.assign({id},o);
-    F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(()=>{dirty[id+':s']=0;mark(id,'salvato')}).catch(()=>mark(id,'non salvato'))}
+    F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(fine).catch(()=>mark(id,'non salvato'))}
   else if(qkey){const pr=a.querySelector('.pr');const o={testo:pr.value,at:Date.now()};PREP[id]=Object.assign({},PREP[id],o);
-    F.setDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id),o,{merge:true}).then(()=>{dirty[id+':p']=0;mark(id,'salvato')}).catch(()=>mark(id,'non salvato'))}
- },700)}
+    F.setDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id),o,{merge:true}).then(fine).catch(()=>mark(id,'non salvato'))}
+ };if(now)go();else timers[id+kind]=setTimeout(go,700)}
+// finestra chiusa o messa da parte subito dopo aver scritto: si salva senza aspettare
+const flushS=()=>{for(const k in timers){const m=k.match(/^(.*)([sp])$/);if(m)saveS(m[1],m[2],1)}};document.addEventListener('visibilitychange',()=>{if(document.hidden)flushS()});addEventListener('pagehide',flushS);
 document.addEventListener('input',e=>{const a=e.target.closest('.ss');if(!a||e.target.closest('.mods,.rg'))return;const id=a.dataset.id;
   if(e.target.matches('textarea'))grow(e.target);
   if(e.target.matches('.pr')){dirty[id+':p']=1;saveS(id,'p')}else{dirty[id+':s']=1;saveS(id,'s')}});

@@ -12,6 +12,15 @@ let wl=null;const wake=async()=>{try{if('wakeLock' in navigator&&document.visibi
 wake();document.addEventListener('visibilitychange',wake);addEventListener('pointerdown',wake,{passive:true});
 
 export const table=code;
+// ---- i comandi per una scheda (PF, stress, effetti) stanno in fila in cmd/{pg}.q: se il telefono è spento o senza rete li trova tutti
+// quando torna, non solo l'ultimo. I campi fuori dalla fila servono ai telefoni con una versione vecchia dell'app
+export const newId=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+export function sendCmd(F,db,id,c){const k=newId(),o=Object.assign({at:Date.now(),k},c);for(const x in o)if(o[x]===undefined)delete o[x];
+  return [o,F.setDoc(F.doc(db,'tavoli',code,'cmd',id),{q:{[k]:o},op:o.op,t:o.t||'',n:o.n||0,why:o.why||'',hd:o.hd||0,stress:o.op==='stress'?o.stress:null,at:o.at,k},{merge:true})]}
+export const CMDTTL=12*3600e3;
+export const waiting=(c,op)=>Object.values(c&&c.q||{}).filter(x=>x&&x.op===op&&Date.now()-(x.at||0)<CMDTTL).sort((a,b)=>a.at-b.at);
+// una ricarica chiesta dal master vale una volta sola, anche se l'orologio di questo dispositivo non va d'accordo col suo
+export function reloadOnce(at){if(!at)return false;const K='eco-rl';if(LS.g(K)===String(at))return false;const fresh=Math.abs(Date.now()-at)<10*60e3;LS.s(K,String(at));if(!fresh||LS.g(K)!==String(at))return false;location.reload();return true}
 // ---- la versione: le pagine sanno quale stanno usando e propongono l'aggiornamento quando ne esce una nuova
 export const APPV='__APPV__';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
 const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -131,14 +140,19 @@ if(E&&E.id){
   ready.then(x=>{
     if(!x){if(code)NET.set('off');return}const {F,db}=x;
     const ref=F.doc(db,'tavoli',code,'pg',E.id),cref=F.doc(db,'tavoli',code,'cmd',E.id);
-    const MK='eco-sync-'+E.id,CK='eco-cmd-'+E.id;
+    const MK='eco-sync-'+E.id,CK='eco-cmd-'+E.id,TK='eco-mod-'+E.id;
     let meta={};try{meta=JSON.parse(LS.g(MK)||'{}')||{}}catch(e){}
     const J=()=>JSON.stringify(E.state());
     const keep=()=>LS.s(MK,JSON.stringify(meta));
-    let first=true,tm=0;
-    function push(){if(first)return;const j=J();if(j===meta.j)return;const at=Date.now();meta={j,at};keep();
-      NET.track(F.setDoc(ref,{state:j,sum:E.sum(),dev,at,seen:at,ck:LS.g(CK)||''},{merge:true})).catch(e=>console.warn('tavolo',e))}
-    window.__ecoPush=()=>{clearTimeout(tm);tm=setTimeout(push,700)};
+    // i comandi già eseguiti (gli ultimi quaranta), condivisi tra i dispositivi dello stesso giocatore
+    const doneK=()=>(LS.g(CK)||'').split(' ').filter(Boolean),addK=ks=>LS.s(CK,[...new Set(doneK().concat(ks))].slice(-40).join(' '));
+    let first=true,tm=0,lastJ=J();
+    // meta.j è l'ultimo stato mandato, meta.ok dice se il server l'ha confermato: se l'app si chiude prima, alla riapertura si rimanda
+    function push(){clearTimeout(tm);if(first)return;const j=J();if(j===meta.j&&meta.ok!==0)return;const at=Date.now();meta={j,at,ok:0};keep();
+      NET.track(F.setDoc(ref,{state:j,sum:E.sum(),dev,at,seen:at,ck:LS.g(CK)||''},{merge:true})).then(()=>{if(meta.j===j){meta.ok=1;keep()}}).catch(e=>console.warn('tavolo',e))}
+    window.__ecoPush=()=>{const j=J();if(j!==lastJ){lastJ=j;LS.s(TK,String(Date.now()))}clearTimeout(tm);tm=setTimeout(push,700)};
+    // telefono che si blocca o app che va in secondo piano: si manda subito, senza aspettare
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});addEventListener('pagehide',()=>push());
     const seen=()=>{if(!first&&!document.hidden)NET.track(F.setDoc(ref,{seen:Date.now()},{merge:true})).catch(()=>{})};
     setInterval(seen,60000);document.addEventListener('visibilitychange',seen);
     // al ritorno sull'app (telefono sbloccato, app riaperta) si ricontrolla subito il collegamento
@@ -148,18 +162,29 @@ if(E&&E.id){
       if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites)NET.set('ok');
       if(s.metadata.hasPendingWrites||(s.metadata.fromCache&&first))return;
       const d=s.exists()?s.data():null;
-      if(d&&d.ck&&d.ck!==LS.g(CK))LS.s(CK,d.ck);
+      if(d&&d.ck)addK(String(d.ck).split(' '));
       // lo stato scritto da un altro dispositivo dello stesso giocatore vince, se qui non c'è niente di nuovo da inviare
-      if(d&&d.state&&d.dev!==dev&&d.state!==meta.j&&(!meta.j||J()===meta.j)){
-        if(d.state!==J()){try{E.apply(JSON.parse(d.state))}catch(e){}}
-        meta={j:J(),at:d.at||0};keep();
+      // (cambi fatti qui e mai arrivati al tavolo: vince chi ha toccato la scheda per ultimo)
+      const now=J(),unsent=!!meta.j&&(now!==meta.j||meta.ok===0);
+      if(d&&d.state&&d.state===now){if(meta.j!==now||meta.ok===0){meta={j:now,at:d.at||0,ok:1};keep()}}
+      else if(d&&d.state&&d.dev!==dev&&d.state!==meta.j&&(!unsent||(first&&(d.at||0)>(+LS.g(TK)||0)))){
+        try{E.apply(JSON.parse(d.state))}catch(e){}lastJ=J();
+        meta={j:lastJ,at:d.at||0,ok:1};keep();
       }
       // gli errori della scheda arrivano al master (Collegamenti), al massimo uno ogni mezzo minuto
       if(!window.__ecoErr){let lastE=0,nE=0;window.__ecoErr=en=>{nE++;const now=Date.now();if(now-lastE<30000)return;lastE=now;F.setDoc(ref,{err:{m:en.m,w:en.w||'',n:nE,at:en.at,v:APPV}},{merge:true}).catch(()=>{})}}
-      if(first){first=false;if(J()===meta.j)seen();else push();NET.track(F.setDoc(ref,{cli:devInfo()},{merge:true})).catch(()=>{});
+      if(first){first=false;if(J()===meta.j&&meta.ok!==0)seen();else push();NET.track(F.setDoc(ref,{cli:devInfo()},{merge:true})).catch(()=>{});
         F.onSnapshot(cref,c=>{if(!c.exists())return;const o=c.data();
-          if(o.reload&&o.reload>BOOT&&Date.now()-o.reload<5*60e3){location.reload();return}
-          if(o.k&&o.k!==LS.g(CK)){LS.s(CK,o.k);if(o.op==='hp'){if(Date.now()-(o.at||0)<10*60e3&&E.hpCmd)E.hpCmd(o.t,+o.n,o.why||'',{hd:o.hd})}else if(typeof o.stress==='number')E.setStress(o.stress);window.__ecoPush()}},()=>{});
+          if(o.reload&&reloadOnce(o.reload))return;
+          // tutti i comandi in attesa, dal più vecchio; quello fuori dalla fila arriva da una pagina del master non ancora aggiornata
+          const did=new Set(doneK()),L=Object.keys(o.q||{}).map(k=>Object.assign({},o.q[k],{k}));
+          if(o.k&&!(o.q&&o.q[o.k])&&!did.has(o.k))L.push({k:o.k,op:o.op||(typeof o.stress==='number'?'stress':''),t:o.t,n:o.n,why:o.why,hd:o.hd,stress:o.stress,at:o.at,old:1});
+          if(!L.length)return;const todo=L.filter(x=>!did.has(x.k)&&Date.now()-(x.at||0)<CMDTTL).sort((a,b)=>(a.at||0)-(b.at||0));
+          addK(L.map(x=>x.k));const said=[];
+          todo.forEach(x=>{const b=E.S().hp;if(x.op==='hp'&&E.hpCmd){E.hpCmd(x.t,+x.n,x.why||'',{hd:x.hd});said.push({big:(x.t==='dmg'?'−':'+')+x.n,sm:1,cls:x.t==='dmg'?'lo':'ok',l:x.t==='dmg'?'Danno':x.t==='thp'?'Temporanei':'Cura',s:'PF '+b+' → '+E.S().hp+(x.why&&x.why!=='master'?' · '+esc(x.why):'')})}
+            else if(x.op==='stress'&&typeof x.stress==='number')E.setStress(x.stress);else if(x.op==='fx'&&E.fxCmd)E.fxCmd(x)});
+          if(said.length>1)E.say({rows:said.slice(-5),ms:9000});
+          push();const del={};L.filter(x=>!x.old).forEach(x=>{del[x.k]=F.deleteField()});if(Object.keys(del).length)F.setDoc(cref,{q:del},{merge:true}).catch(()=>{})},()=>{});
         // la prova del tavolo: si conferma da soli di averla ricevuta, e il giocatore risponde «Ci sono»
         let appId=null;E.ACT.cisono=()=>{if(appId)NET.track(F.setDoc(ref,{app:{id:appId,r:Date.now(),t:Date.now()}},{merge:true})).catch(()=>{});E.say({rows:[{big:'',l:'Ci sei',s:'il master lo sa'}],ms:2500})};
         F.onSnapshot(F.doc(db,'tavoli',code,'stato','appello'),a=>{const o=a.exists()?a.data():null;if(!o||!o.id||Date.now()-(o.at||0)>3*60e3||o.id===appId)return;appId=o.id;

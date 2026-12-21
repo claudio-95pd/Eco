@@ -1,7 +1,7 @@
 // lo schermo del tavolo: il tablet al centro registra la serata e mostra a tutti la scena, il volto del PNG che parla,
 // l'ordine dei turni, i tiri appena fatti e lo stato del gruppo. Mostra solo quello che possono vedere tutti:
 // la parola del master qui serve soltanto per registrare, e la pagina del master su questo tablet la chiede comunque.
-import {ready,table,devInfo,BOOT} from './sync.js';
+import {ready,table,devInfo,reloadOnce} from './sync.js';
 import {plain,paras,rich,index} from './codex.js';
 import {left} from './scena.js';
 import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js';
@@ -164,7 +164,9 @@ function drawParty(){const cur=FT&&FT.on&&FT.order&&FT.order[FT.turn];
 
 /* ---------------- i tiri ---------------- */
 function roll(id,t){const p=pgOf(id);if(!p)return;const box=$('#rolls'),n20=t.n===20,n1=t.n===1;
-  const el=document.createElement('div');el.className='rl win'+(n20?' n20':n1?' n1':'');el.style.setProperty('--c',p.accent);
+  // un tiro corretto (il vantaggio ricordato dopo) prende il posto di quello di prima
+  if(t.re){const old=[...box.querySelectorAll('.rl[data-pg="'+id+'"]')].reverse().find(x=>x.dataset.l===String(t.l||''));if(old)old.remove()}
+  const el=document.createElement('div');el.className='rl win'+(n20?' n20':n1?' n1':'');el.dataset.pg=id;el.dataset.l=String(t.l||'');el.style.setProperty('--c',p.accent);
   el.innerHTML='<i style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></i><div><b>'+esc(p.short)+'</b><span>'+esc(t.l||'Tiro')+(n20||n1?' · '+t.n+' naturale':'')+'</span></div><em>'+esc(t.v)+'</em>';
   box.appendChild(el);while(box.children.length>4)box.firstChild.remove();
   setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},n20||n1?45000:30000);
@@ -316,12 +318,13 @@ const resume=LS.g(KON)===ymd(new Date());if(resume)$('#start').hidden=true;
 ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'tavoli',table,...p),C=(...p)=>F.collection(db,'tavoli',table,...p);
   // lo schermo si fa vedere dal master (chi è, che versione ha), si lascia ricaricare a distanza e risponde alla prova del tavolo
   const here=()=>F.setDoc(D('stato','schermo'),{seen:Date.now(),cli:devInfo()},{merge:true}).catch(()=>{});here();setInterval(here,60000);
-  F.onSnapshot(D('cmd','schermo'),d=>{const o=d.exists()?d.data():null;if(o&&o.reload&&o.reload>BOOT&&Date.now()-o.reload<5*60e3)location.reload()},()=>{});
+  F.onSnapshot(D('cmd','schermo'),d=>{const o=d.exists()?d.data():null;if(o&&o.reload)reloadOnce(o.reload)},()=>{});
   let appId=null;F.onSnapshot(D('stato','appello'),d=>{const o=d.exists()?d.data():null;if(!o||!o.id||o.id===appId||Date.now()-(o.at||0)>3*60e3)return;appId=o.id;F.setDoc(D('stato','schermo'),{app:{id:o.id,r:Date.now(),t:Date.now()}},{merge:true}).catch(()=>{})},()=>{});
   F.onSnapshot(C('sessioni'),q=>{for(const k in SES)delete SES[k];q.docs.forEach(d=>{SES[d.id]=Object.assign({id:d.id},d.data())});drawStart()},()=>{});
   // i colpi mandati dai telefoni entrano nella colonna dei tiri: chi, contro chi, quanto
-  const hitSeen=new Set();F.onSnapshot(C('colpi'),q=>{q.docs.forEach(d=>{const o=d.data();if(hitSeen.has(d.id)||!(o.at>T0))return;hitSeen.add(d.id);feedHit(o)})},()=>{});
-  F.onSnapshot(C('pg'),q=>{q.docs.forEach(d=>{const o=d.data();PGD[d.id]=o;const t=o.tiro;if(t&&t.at>T0&&rollsSeen[d.id]!==t.at){rollsSeen[d.id]=t.at;roll(d.id,t)}});drawParty();if(FT&&FT.on){drawTl();condFeed()}},()=>{});
+  // quello che c'era già all'accensione non si mostra; da lì in poi conta il cambiamento, non l'ora: gli orologi dei telefoni non vanno sempre d'accordo
+  const hitSeen=new Set();let hit0=true,pg0=true;F.onSnapshot(C('colpi'),q=>{q.docs.forEach(d=>{if(hitSeen.has(d.id))return;hitSeen.add(d.id);if(!hit0)feedHit(d.data())});hit0=false},()=>{});
+  F.onSnapshot(C('pg'),q=>{q.docs.forEach(d=>{const o=d.data();PGD[d.id]=o;const t=o.tiro;if(t&&rollsSeen[d.id]!==t.at){rollsSeen[d.id]=t.at;if(!pg0)roll(d.id,t)}});pg0=false;drawParty();if(FT&&FT.on){drawTl();condFeed()}},()=>{});
   F.onSnapshot(D('scontro','stato'),s=>onFight(s.exists()?s.data():null),()=>{});
   F.onSnapshot(D('stato','scena'),d=>{const o=d.exists()?d.data():null,old=SC;SC=o;drawScene();if(MM)drawMap();if(o&&o.nar&&o.narAt&&o.narAt!==narSeen&&Date.now()-o.narAt<120000){narSeen=o.narAt;nar(o.nar)}
     if(seen.sc&&o&&o.t&&(!old||old.at!==o.at)){fxScene(o.t,o.s);fxs('scena')}seen.sc=1},()=>{});

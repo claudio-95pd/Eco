@@ -1,5 +1,6 @@
 // sulla scheda di un giocatore: tiri chiesti dal master, turni di combattimento, messaggi dal master (si leggono nel diario)
 import {deviceKey,open,can} from './cripta.js';
+import {sendCmd} from './sync.js';
 export function start({F,db,code,dev,E,LS}){
   const esc=E.esc,me=E.id,AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
   const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -26,6 +27,7 @@ export function start({F,db,code,dev,E,LS}){
 #tv .hitc button{padding:9px 12px;font-size:14.5px;background:var(--s2);color:var(--ink);border-color:var(--line)}
 #tv .hitc button.sent{opacity:.45;text-decoration:line-through}
 #tv .hitc button small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:1px}
+#tv .hitc.pts{align-items:center}#tv .hitc.pts span{font-size:13px;color:var(--muted)}#tv .hitc.pts button{padding:7px 12px;background:transparent;color:var(--muted);border-style:dashed}#tv .hitc.pts button.on{color:var(--danger);border-color:var(--danger);border-style:solid;font-weight:700}
 #tv .hitc button.half{background:transparent;color:var(--muted)}#tv .hitc button.half.on{color:var(--accent);border-color:var(--accent)}
 #tv button{flex:none;font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:10px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
 #tv button.gh{background:none;color:var(--muted);border-color:var(--line);font-weight:400;padding:10px 12px}
@@ -87,6 +89,8 @@ export function start({F,db,code,dev,E,LS}){
     R.forEach(x=>{if(x&&!k.has(evKey(x))){EV.push(x);add=true}});if(add){trim();LS.s(EK,JSON.stringify(EV))}},()=>{});
   function note(ev,d){
     if(ev==='roll'){const d20=d.k!=='raw'&&d.k!=='dmg'&&d.k!=='heal'&&typeof d.nat==='number';
+      // un tiro corretto con vantaggio o svantaggio prende il posto di quello di prima
+      if(d.re&&d20){for(let i=EV.length-1;i>=0&&i>EV.length-8;i--)if(EV[i].e==='d'&&EV[i].l===String(d.label||'').slice(0,60)){EV.splice(i,1);break}}
       if(d20)logEv({e:'d',k:String(d.k||''),v:+d.total||0,n:d.nat,l:String(d.label||'').slice(0,60),dm:+d.dmg||0});
       else if(d.k==='dmg'||d.k==='heal')logEv({e:'x',k:d.k,v:+d.total||0})}
     else if(ev==='hp'&&d.n)logEv({e:'h',n:d.kind==='dmg'?-Math.abs(d.n):Math.abs(d.n)});
@@ -111,30 +115,36 @@ export function start({F,db,code,dev,E,LS}){
     if(ev==='cast')snd('incantesimo');else if(ev==='down')snd('crollo');else if(ev==='rest'&&!(Date.now()-(window.__ecoFalo||0)<8000))snd(d.long?'notte':'fuoco');
     if(ev==='level'||ev==='lvlater'){draw();if(ev==='level')F.setDoc(ref,{lv:{L:d.L,at:Date.now()}},{merge:true}).catch(()=>{})}
     // durante lo scontro un danno può andare dritto a un nemico: il giocatore sceglie chi, il master lo segna
+    // (più raggi o più colpi: un danno per ciascuno, da dare a bersagli diversi; le punizioni si sommano da sole)
     if(ev==='roll'&&stato&&stato.on&&((d.k==='atk'&&d.dmg>0)||d.k==='dmg'||(d.k==='raw'&&!/^Dadi liberi/.test(String(d.label||''))))&&foes().length){
-      hit={n:d.k==='atk'?d.dmg:d.total,l:String(d.label||''),k:d.k,at:Date.now(),sent:[],half:false};setTimeout(draw,800);clearTimeout(hitT);hitT=setTimeout(draw,45000)}
+      const ps=d.k==='atk'&&d.parts?d.parts:[d.k==='atk'?d.dmg:d.total];
+      hit={p:ps.map((n,i)=>({n:n||0,i,on:n!=null})).filter(x=>x.on),x:0,l:String(d.label||''),k:d.k,bm:d.beams,at:Date.now(),sent:[],half:false};setTimeout(draw,800);clearTimeout(hitT);hitT=setTimeout(draw,45000)}
+    if(ev==='atkup'&&hit&&hit.k==='atk'&&hit.l===d.label){hit.p.forEach(x=>{if(d.parts[x.i]!=null)x.n=d.parts[x.i]});if(!hit.xs)hit.x=d.extra||0;hit.at=Date.now();clearTimeout(hitT);hitT=setTimeout(draw,45000);setTimeout(draw,60)}
     if(ev==='roll'&&d.k==='heal'&&d.total>0&&mates().length)cureOn({n:d.total,l:String(d.label||'Cura'),multi:/di Massa/i.test(String(d.label||''))});
     if(ev==='res'&&d.id==='loh'&&d.act==='ally'&&d.n>0)cureOn({n:d.n,l:'Imposizione delle Mani'});
     if(ev==='res'&&d.id==='kit'&&d.act==='Cura'&&d.roll>0)cureOn({n:d.roll,l:'Kit del guaritore',hd:1});
     if(ev==='res'&&d.id==='kit'&&d.act==='Stabilizza')cureOn({t:'stab',l:'Kit del guaritore'});
     if(ev==='roll'){const d20=d.k!=='raw'&&d.k!=='dmg'&&typeof d.nat==='number';
-      F.setDoc(ref,{tiro:{l:String(d.label||''),v:d.total,n:d20?d.nat:null,k:String(d.k||''),at:Date.now()}},{merge:true}).catch(()=>{});
+      F.setDoc(ref,{tiro:{l:String(d.label||''),v:d.fail?'✕':d.total,n:d20?d.nat:null,k:String(d.k||''),at:Date.now(),re:d.re?1:0}},{merge:true}).catch(()=>{});
       if(d20&&(d.nat===20||d.nat===1)){if(!window.__ecoFX)setTimeout(()=>crit(d.nat),350);setTimeout(()=>snd(d.nat===20?'critico':'fallimento'),d.real?320:560)}
       snd('dado')}
     if(ev!=='roll'||!pend||Date.now()-pend.t>90000)return;
-    if(pend.l&&d.label!==pend.l)return;pend.l=d.label;
-    F.setDoc(F.doc(db,'tavoli',code,'risposte',pend.id),{[me]:Object.assign({v:d.total,n:d.nat,at:Date.now()},d.real?{d:1}:{})},{merge:true}).catch(()=>{});
+    // vale il primo tiro, o lo stesso tiro corretto con vantaggio e svantaggio; un altro tiro uguale più tardi non conta
+    if(pend.l&&(d.label!==pend.l||!d.re))return;pend.l=d.label;
+    F.setDoc(F.doc(db,'tavoli',code,'risposte',pend.id),{[me]:Object.assign({v:d.total,n:d.nat==null?null:d.nat,at:Date.now()},d.real?{d:1}:{},d.fail?{f:1}:{})},{merge:true}).catch(()=>{});
     // tiro salvezza con danni: il telefono applica da sé il danno giusto, dopo aver lasciato vedere il tiro
-    {const rq=reqs.find(x=>x.id===pend.id);if(rq&&rq.dmg&&rq.dc&&E.hpCmd){const ok=d.total>=rq.dc,n=ok?(rq.half?Math.floor(rq.dmg/2):0):rq.dmg;
-      if(n>0)setTimeout(()=>E.hpCmd('dmg',n,ok?'TS riuscito: metà danni':'TS fallito'),1900);
-      else setTimeout(()=>E.say({rows:[{big:'✓',cls:'ok',l:'Nessun danno',s:'tiro salvezza riuscito'}],ms:3500}),1900)}}
+    {const rq=reqs.find(x=>x.id===pend.id);if(rq&&rq.dmg&&rq.dc&&E.hpCmd){const ok=!d.fail&&d.total>=rq.dc,n=ok?(rq.half?Math.floor(rq.dmg/2):0):rq.dmg;
+      // se il tiro viene corretto prima che il danno arrivi si riparte da capo; se è già arrivato si aggiusta la differenza
+      const P=pend;clearTimeout(P.tm);P.tm=setTimeout(()=>{const was=P.dn;P.dn=n;P.tm=0;
+        if(was==null){if(n>0)E.hpCmd('dmg',n,ok?'TS riuscito: metà danni':'TS fallito');else E.say({rows:[{big:'✓',cls:'ok',l:'Nessun danno',s:'tiro salvezza riuscito'}],ms:3500})}
+        else if(n>was)E.hpCmd('dmg',n-was,'TS fallito');else if(n<was)E.hpCmd('heal',was-n,'TS riuscito')},d.fail?1600:4200)}}
     done.add(pend.id);keepDone();draw()};
   // chi tira con l'app e chi preferisce i dadi veri: la scheda ricorda l'ultima scelta
   const DK='eco-dadi-'+code+'-'+me,realPref=()=>LS.g(DK)==='1';
   E.ACT.tira=v=>{const r=reqs.find(x=>x.id===v);if(!r)return;LS.s(DK,'0');pend={id:r.id,t:Date.now(),l:null};E.ask(r)};
   const shutDv=()=>{const o=document.getElementById('dv');if(o)o.remove()};
   E.ACT.dadi=v=>{const r=reqs.find(x=>x.id===v);if(!r||!E.info)return;const i=E.info(r);if(!i)return;shutDv();
-    if(i.fail){E.say({rows:[{big:'✕',cls:'lo',l:i.l,s:i.fail}]});return}
+    if(i.fail){pend={id:r.id,t:Date.now(),l:null};E.ask(r);return}
     const two=i.md==='adv'?'tira due d20 e tocca il più alto':i.md==='dis'?'tira due d20 e tocca il più basso':'';
     const c=document.createElement('div');c.id='dv';c.setAttribute('role','dialog');c.setAttribute('aria-label','Il risultato dei dadi veri');
     c.innerHTML='<div class="dvp"><h3>'+esc(what(r))+'</h3><p class="dvs">Tira il d20 sul tavolo e tocca il numero uscito: la scheda aggiunge <b>'+esc(E.sg?E.sg(i.b):String(i.b))+'</b>'+(i.dice&&i.dice.length?' e tira per te '+esc(i.dice.join(', ')):'')+'.</p>'
@@ -153,14 +163,16 @@ export function start({F,db,code,dev,E,LS}){
   const mates=()=>(window.ECO_PG||[]).filter(p=>p.id!==me);
   const cureOn=c=>{cure=Object.assign({sent:[],at:Date.now()},c);setTimeout(draw,700);clearTimeout(cureT);cureT=setTimeout(draw,60000)};
   E.ACT.cura=v=>{if(!cure)return;const c=cure,nm=pgName(v),my=pgName(me);
-    const o={op:'hp',t:c.t||'heal',n:c.n||1,why:c.l+' da '+my,at:Date.now(),k:Math.random().toString(36).slice(2,10)};if(c.hd)o.hd=1;
-    F.setDoc(F.doc(db,'tavoli',code,'cmd',v),o).catch(()=>{});c.sent.push(v);if(!c.multi)cure=null;draw();vib(25);
+    sendCmd(F,db,v,{op:'hp',t:c.t||'heal',n:c.n||1,why:c.l+' da '+my,hd:c.hd?1:undefined})[1].catch(()=>{});c.sent.push(v);if(!c.multi)cure=null;draw();vib(25);
     E.say({rows:[{big:c.t==='stab'?'✚':'+'+c.n+(c.hd?'+':''),cls:'ok',l:nm,s:c.t==='stab'?'torna a 1 punto ferita, se è a terra':c.hd?'più i suoi Dadi Vita: lo calcola la sua scheda':'arriva sul suo telefono'}],ms:2800})};
   E.ACT.curax=()=>{cure=null;draw()};
   const foes=()=>stato&&stato.on?(stato.order||[]).filter(e=>e.id.startsWith('np:')&&e.st!=='ko'):[];
-  E.ACT.colpo=v=>{const e=(stato&&stato.order||[]).find(x=>x.id===v);if(!hit||!e)return;const n=hit.half?Math.floor(hit.n/2):hit.n;if(n<=0)return;
+  const hitN=h=>{const n=h.p.reduce((t,x)=>t+(x.on?x.n:0),0)+(h.xs?0:h.x);return h.half?Math.floor(n/2):n};
+  E.ACT.colpop=v=>{if(!hit)return;const x=hit.p[+v];if(!x)return;x.on=!x.on;if(!hit.p.some(y=>y.on))x.on=true;draw()};
+  E.ACT.colpo=v=>{const e=(stato&&stato.order||[]).find(x=>x.id===v);if(!hit||!e)return;const n=hitN(hit);if(n<=0)return;
     F.setDoc(F.doc(db,'tavoli',code,'colpi',Math.random().toString(36).slice(2,12)),{by:me,to:v,n:n,l:hit.l,at:Date.now()}).catch(()=>{});
-    hit.sent.push(v);if(hit.k!=='dmg')hit=null;draw();vib(25);snd('colpo');E.say({rows:[{big:'−'+n,cls:'acc',l:e.n,s:'il master lo segna'}],ms:2600})};
+    // restano da assegnare i colpi non scelti; le aggiunte (la punizione) sono andate col primo
+    hit.sent.push(v);if(hit.k!=='dmg'){const r=hit.p.filter(x=>!x.on);if(r.length){r.forEach(x=>{x.on=true});hit.p=r;hit.xs=1;hit.at=Date.now()}else hit=null}draw();vib(25);snd('colpo');E.say({rows:[{big:'−'+n,cls:'acc',l:e.n,s:'il master lo segna'}],ms:2600})};
   E.ACT.colpometa=()=>{if(hit){hit.half=!hit.half;draw()}};
   E.ACT.colpox=()=>{hit=null;draw()};
   function draw(){
@@ -175,8 +187,8 @@ export function start({F,db,code,dev,E,LS}){
     if(cure&&Date.now()-cure.at<60000){
       h+='<div class="tvi hit cure"><div class="tx"><b>'+(cure.t==='stab'?'Stabilizza':'Cura '+cure.n+(cure.hd?' + Dadi Vita':''))+' · '+esc(cure.l)+'</b><small>'+(cure.multi?'tocca chi la riceve, anche più di uno':'su un compagno? tocca chi la riceve')+'</small></div><button class="gh" data-a="curax" aria-label="Chiudi">✕</button><div class="hitc">'
        +mates().map(p=>'<button data-a="cura" data-v="'+esc(p.id)+'"'+(cure.sent.indexOf(p.id)>=0?' class="sent"':'')+'>'+esc(p.short||p.name||p.id)+'</button>').join('')+'</div></div>'}
-    {const fs=foes();if(hit&&Date.now()-hit.at<45000&&fs.length){const n=hit.half?Math.floor(hit.n/2):hit.n;
-      h+='<div class="tvi hit"><div class="tx"><b>'+n+' danni · '+esc(hit.l)+'</b><small>'+(hit.k==='dmg'?'tocca chi li prende, anche più di uno':'hai colpito? tocca il bersaglio')+'</small></div><button class="gh" data-a="colpox" aria-label="Chiudi">✕</button><div class="hitc">'
+    {const fs=foes();if(hit&&Date.now()-hit.at<45000&&fs.length){const n=hitN(hit);
+      h+='<div class="tvi hit"><div class="tx"><b>'+n+' danni · '+esc(hit.l)+'</b><small>'+(hit.k==='dmg'?'tocca chi li prende, anche più di uno':'hai colpito? tocca il bersaglio')+'</small></div><button class="gh" data-a="colpox" aria-label="Chiudi">✕</button>'+(hit.p.length>1?'<div class="hitc pts"><span>a segno:</span>'+hit.p.map((x,i)=>'<button class="'+(x.on?'on':'')+'" data-a="colpop" data-v="'+i+'" aria-pressed="'+x.on+'">'+x.n+'<small>'+(hit.bm?'raggio ':'colpo ')+(x.i+1)+'</small></button>').join('')+'</div>':'')+'<div class="hitc">'
        +fs.slice(0,10).map(e=>'<button data-a="colpo" data-v="'+esc(e.id)+'"'+(hit.sent.indexOf(e.id)>=0?' class="sent"':'')+'>'+esc(e.n)+({fer:'<small>ferito</small>',mal:'<small>malconcio</small>',str:'<small>allo stremo</small>'}[e.st]||'')+'</button>').join('')+(hit.k==='dmg'?'<button class="half'+(hit.half?' on':'')+'" data-a="colpometa">Metà</button>':'')+'</div></div>'}}
     const fresh=msgs.filter(m=>!seenM.has(m.id)&&!hideM.has(m.id)&&Date.now()-m.at<15*60e3);
     if(fresh.length&&!(window.__diaSec&&window.__diaSec()==='msg'))h+='<div class="tvi soft"><div class="tx"><b>Il master ti ha scritto</b><small>'+esc(fresh[0].titolo||'')+'</small></div><button data-a="leggi" data-v="'+esc(fresh[0].id)+'">Leggi</button><button class="gh" data-a="chiudimsg" data-v="'+esc(fresh[0].id)+'" aria-label="Chiudi">✕</button></div>';
@@ -209,7 +221,7 @@ export function start({F,db,code,dev,E,LS}){
     if(reqs.some(r=>!before.has(r.id)&&!done.has(r.id))){vib([70,50,70]);snd('avviso')}draw()},()=>{});
   // la scheda segue lo scontro del tavolo: entra in scontro, scala gli effetti a ogni tuo turno, ne esce quando il master lo chiude.
   // All'inizio dello scontro e del tuo turno si apre la scheda Scontro, se eri sulla Scheda o sulla Storia
-  let fightOn=null;const toFight=()=>{const t=E.S().tab;if((t==='scheda'||t==='storia')&&E.tab)E.tab('scontro')};
+  let fightOn=null;const toFight=()=>{if(E.typing&&E.typing())return;const t=E.S().tab;if((t==='scheda'||t==='storia')&&E.tab)E.tab('scontro')};
   F.onSnapshot(F.doc(db,'tavoli',code,'scontro','stato'),s=>{
     stato=s.exists()?s.data():null;
     const on=!!(stato&&stato.on),inIt=on&&(stato.order||[]).some(x=>x.id==='pg:'+me);

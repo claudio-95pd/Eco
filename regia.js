@@ -2,7 +2,7 @@
 import {seal,can} from './cripta.js';
 import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js';
 import {calc,empty,dayTxt} from './serata.js';
-import {latestV,devTxt,APPV} from './sync.js';
+import {latestV,devTxt,APPV,sendCmd} from './sync.js';
 import {master as docMaster,DOC_CSS,docHTML} from './documenti.js';
 import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js';
 export function start({F,db,table,PG,getKey,onKey}){
@@ -107,8 +107,10 @@ export function start({F,db,table,PG,getKey,onKey}){
   const R=document.createElement('section');R.id='regia';$('#grid').before(R);
 
   // ------- disegno
+  // si ridisegna solo se qualcosa è cambiato davvero: gli aggiornamenti dei telefoni non disturbano chi scrive o ha un menu aperto
+  let lastH=null;
   function draw(){
-    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">Scena</button><button class="bt'+(panel==='cles'||CLM.live()?' on':'')+'" data-p="cles" type="button">'+esc(CLM.label())+'</button><button class="bt'+(panel==='falo'?' on':'')+'" data-p="falo" type="button">Falò</button><button class="bt'+(panel==='fine'||(SER&&SER.on)?' on':'')+'" data-p="fine" type="button">Fine serata</button><button class="bt'+(panel==='lv'?' on':'')+'" data-p="lv" type="button">Livello</button><button class="bt'+(panel==='lnk'?' on':'')+(liveN()<PG.length?' lnkw':'')+'" data-p="lnk" type="button">Collegamenti · '+liveN()+'/'+PG.length+'</button></div>';
+    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">Inventario</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">Scena</button><button class="bt'+(panel==='cles'||CLM.live()?' on':'')+'" data-p="cles" type="button">Clessidra</button><button class="bt'+(panel==='falo'?' on':'')+'" data-p="falo" type="button">Falò</button><button class="bt'+(panel==='fine'||(SER&&SER.on)?' on':'')+'" data-p="fine" type="button">Fine serata</button><button class="bt'+(panel==='lv'?' on':'')+'" data-p="lv" type="button">Livello</button><button class="bt'+(panel==='lnk'?' on':'')+(liveN()<PG.length?' lnkw':'')+'" data-p="lnk" type="button">Collegamenti · '+liveN()+'/'+PG.length+'</button></div>';
     if(stato&&stato.on||panel==='scontro')h+=fight();
     if(panel==='tiro')h+=tiro();
     if(panel==='msg')h+=posta();
@@ -117,7 +119,9 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(panel==='lnk')h+=colleg();
     if(panel==='lv')h+=livello();
     if(panel==='fine'){wantSer();h+=fine()}
-    const keep=saveForm();R.innerHTML=h;restoreForm(keep);rearm();
+    if(h===lastH)return;lastH=h;
+    const keep=saveForm();R.innerHTML=h;restoreForm(keep);rearm();CLM.tick(R);
+    if(img){const p=$('#mprev');if(p&&!p.firstChild){p.innerHTML='<img alt="">';p.firstChild.src=img}}
     dispatchEvent(new CustomEvent('eco-regia',{detail:{panel}}));
   }
   // le conferme in due tocchi restano armate anche se nel frattempo lo schermo si aggiorna
@@ -127,9 +131,9 @@ export function start({F,db,table,PG,getKey,onKey}){
     setTimeout(()=>{if(ARM[k]&&ARM[k].u<=Date.now()+60){delete ARM[k];const b=R.querySelector(k);if(b){b.classList.remove('armed');b.textContent=back}}},3600);return false}
   function rearm(){for(const k in ARM){if(ARM[k].u<=Date.now()){delete ARM[k];continue}const b=R.querySelector(k);if(b){b.classList.add('armed');b.textContent=ARM[k].txt}}}
   // i campi aperti non si perdono quando arrivano aggiornamenti
-  function saveForm(){const o={},act=document.activeElement;R.querySelectorAll('[data-f]').forEach(e=>{if(e.dataset.f.startsWith('ini:')&&e!==act)return;o[e.dataset.f]=e.type==='checkbox'?e.checked:e.value});const a=document.activeElement;return {o,f:a&&a.dataset?a.dataset.f:null}}
+  function saveForm(){const o={},act=document.activeElement;R.querySelectorAll('[data-f]').forEach(e=>{if(e.dataset.f.startsWith('ini:')&&e!==act)return;o[e.dataset.f]=e.type==='checkbox'?e.checked:e.value});const a=document.activeElement;let c=null;try{if(a&&a.dataset&&a.dataset.f&&a.selectionStart!=null)c=[a.selectionStart,a.selectionEnd,a.scrollTop]}catch(x){}return {o,f:a&&a.dataset?a.dataset.f:null,c}}
   function restoreForm(k){R.querySelectorAll('[data-f]').forEach(e=>{if(k.o[e.dataset.f]!==undefined&&e.type!=='file'){if(e.type==='checkbox')e.checked=k.o[e.dataset.f];else e.value=k.o[e.dataset.f]}});
-    if(k.f){const e=R.querySelector('[data-f="'+k.f+'"]');if(e)e.focus()}syncDet()}
+    if(k.f){const e=R.querySelector('[data-f="'+k.f+'"]');if(e){e.focus({preventScroll:true});if(k.c)try{e.setSelectionRange(k.c[0],k.c[1]);e.scrollTop=k.c[2]}catch(x){}}}syncDet()}
   let tgt=new Set(PG.map(p=>p.id));
   let halfDmg=true;
   const dmgOf=(r,v)=>!r.dmg||!r.dc?0:v>=r.dc?(r.half?Math.floor(r.dmg/2):0):r.dmg;
@@ -143,14 +147,14 @@ export function start({F,db,table,PG,getKey,onKey}){
     const last=reqs.slice(0,4);
     if(last.length)h+='<div class="res">'+last.map(r=>{const a=ans[r.id]||{};
       return '<div class="rq"><div class="h"><b>'+esc(what(r))+'</b>'+(r.dc?' · CD '+r.dc:'')+(r.dmg?' · '+r.dmg+' danni'+(r.half?', metà se riesce':''):'')+' · '+ago(r.at)+'</div><div class="v">'+(r.a||[]).map(id=>{const x=a[id];
-        if(!x)return '<span class="pill w">'+esc(short(id))+' …<input type="number" inputmode="numeric" data-f="man:'+esc(r.id)+':'+esc(id)+'" placeholder="a voce" aria-label="Il risultato detto da '+esc(short(id))+'"><button type="button" data-man="'+esc(r.id)+'|'+esc(id)+'">Segna</button></span>';const ok=r.dc?x.v>=r.dc:null;
-        return '<span class="pill'+(ok===true?' ok':ok===false?' no':'')+'">'+esc(short(id))+'<b>'+x.v+'</b>'+(x.n===20?' · 20 naturale':x.n===1?' · 1 naturale':'')+(x.m?'<i>a voce</i>':x.d?'<i>dadi veri</i>':'')+(r.dmg?'<i class="dm">'+(dmgOf(r,x.v)?'−'+dmgOf(r,x.v)+' PF':'nessun danno')+'</i>':'')+'</span>'}).join('')+'</div></div>'}).join('')+'</div><p class="note">Chi tira con i dadi veri può segnare il numero dal telefono. Se non lo fa, scrivi tu il risultato che ti dice e premi «Segna».</p>';
+        if(!x)return '<span class="pill w">'+esc(short(id))+' …<input type="number" inputmode="numeric" data-f="man:'+esc(r.id)+':'+esc(id)+'" placeholder="a voce" aria-label="Il risultato detto da '+esc(short(id))+'"><button type="button" data-man="'+esc(r.id)+'|'+esc(id)+'">Segna</button></span>';const ok=x.f?false:r.dc?x.v>=r.dc:null;
+        return '<span class="pill'+(ok===true?' ok':ok===false?' no':'')+'">'+esc(short(id))+'<b>'+(x.f?'✕':x.v)+'</b>'+(x.f?'<i>fallito in automatico</i>':'')+(x.n===20?' · 20 naturale':x.n===1?' · 1 naturale':'')+(x.m?'<i>a voce</i>':x.d?'<i>dadi veri</i>':'')+(r.dmg?'<i class="dm">'+(dmgOf(r,x.v)?'−'+dmgOf(r,x.v)+' PF':'nessun danno')+'</i>':'')+'</span>'}).join('')+'</div></div>'}).join('')+'</div><p class="note">Chi tira con i dadi veri può segnare il numero dal telefono. Se non lo fa, scrivi tu il risultato che ti dice e premi «Segna».</p>';
     return h+'</div>'}
   // il risultato detto a voce da chi tira con i dadi veri: lo segna il master
   function manual(k){const [rq,id]=k.split('|'),i=R.querySelector('[data-f="man:'+rq+':'+id+'"]'),v=i?parseInt(i.value,10):NaN;if(isNaN(v)){if(i)i.focus();return}
     ans[rq]=Object.assign({},ans[rq]||{},{[id]:{v,at:Date.now(),m:1}});if(i)i.value='';draw();
     F.setDoc(D('risposte',rq),{[id]:{v,at:Date.now(),m:1}},{merge:true}).catch(()=>note('Il risultato non è stato salvato: riprova.',1));
-    const rr=reqs.find(x=>x.id===rq),dn=rr?dmgOf(rr,v):0;if(dn>0)F.setDoc(D('cmd',id),{op:'hp',t:'dmg',n:dn,why:'TS '+(v>=rr.dc?'riuscito: metà danni':'fallito'),at:Date.now(),k:Math.random().toString(36).slice(2,10)}).catch(()=>{})}
+    const rr=reqs.find(x=>x.id===rq),dn=rr?dmgOf(rr,v):0;if(dn>0)sendCmd(F,db,id,{op:'hp',t:'dmg',n:dn,why:'TS '+(v>=rr.dc?'riuscito: metà danni':'fallito')})[1].catch(()=>{})}
   R.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.pgv){e.preventDefault();const b=R.querySelector('[data-'+(e.shiftKey?'pgh':'pgd')+'="'+t.dataset.pgv+'"]');if(b)b.click();return}});
   R.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.f&&t.dataset.f.startsWith('man:')){e.preventDefault();const [,rq,id]=t.dataset.f.split(':');manual(rq+'|'+id)}});
   function syncDet(){const t=R.querySelector('[data-f="tt"]');if(!t)return;const ab=R.querySelector('[data-f="ab"]'),sk=R.querySelector('[data-f="sk"]');
@@ -303,7 +307,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     h+='<div class="frm" style="margin-top:10px">'+(low<LVMAX?[...Array(LVMAX-low).keys()].map(i=>low+1+i).map(l=>'<span class="ck'+(l===N?' on':'')+'" data-lvn="'+l+'">Livello '+l+'</span>').join(''):'')
       +'<button class="bt gold" id="lvgo" type="button"'+(can?'':' disabled')+'>'+(can?'Concedi il livello '+N+(sel.length<PG.length?' a '+sel.map(p=>esc(p.short)).join(', '):' a tutti'):sel.length?'Sono già al livello massimo delle schede':'Scegli chi sale')+'</button></div>';
     return h+'</div>'}
-  function lvWrite(m){LVG=Object.assign({},LVG||{},{pg:m,at:Date.now()});draw();F.setDoc(D('stato','livello'),{pg:m,at:Date.now()},{merge:true}).catch(()=>{})}
+  function lvWrite(m){LVG=Object.assign({},LVG||{},{pg:m,at:Date.now()});draw();F.setDoc(D('stato','livello'),{pg:m,at:Date.now()}).catch(()=>{})}
   F.onSnapshot(D('stato','livello'),d=>{LVG=d.exists()?d.data():null;if(panel==='lv')draw()},()=>{});
   // ---- i collegamenti: chi c'è, da cosa, con quale versione; ricaricare a distanza; la prova del tavolo
   const LIVE=150e3,live=d=>!!(d&&d.seen&&Date.now()-d.seen<LIVE),liveN=()=>PG.filter(p=>live(pg[p.id])).length;
@@ -386,12 +390,12 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(e.target.dataset.f==='cpre'){preset(e.target.value);return}
     if(e.target.dataset.f==='cby'&&getF('cts')&&!getF('ccd')){const s=sumOf(e.target.value);if(s&&s.dc)setF('ccd',s.dc)}
     if(e.target.id==='mimg'&&e.target.files[0]){try{img=await shrink(e.target.files[0]);$('#mprev').innerHTML='<img alt="">';$('#mprev img').src=img}catch(x){note('Questa immagine non si apre.',1)}}
-    if(e.target.dataset.ini!==undefined&&stato){const o=stato.order.map(x=>x.id===e.target.dataset.ini?Object.assign({},x,{ini:e.target.value===''?null:+e.target.value}):x);setOrder(o)}});
+    if(e.target.dataset.ini!==undefined&&stato){const o=stato.order.map(x=>x.id===e.target.dataset.ini?Object.assign({},x,{ini:e.target.value===''?null:+e.target.value},x.id.startsWith('pg:')&&iniAns(x.id.slice(3))?{ia:iniAns(x.id.slice(3)).at}:{}):x);setOrder(o)}});
   R.addEventListener('click',async e=>{const t=e.target.closest('button,.ck');if(!t)return;
     if(t.dataset.p){panel=panel===t.dataset.p?'':t.dataset.p;draw();return}
     if(CLM.click(t))return;
     if(t.id==='ping'){AP={id:rid(),at:Date.now()};F.setDoc(D('stato','appello'),AP).catch(()=>{});draw();return}
-    if(t.dataset.rl){const id=t.dataset.rl;F.setDoc(D('cmd',id),{reload:Date.now()},{merge:true}).catch(()=>{});t.textContent='Ricarico…';t.disabled=true;return}
+    if(t.dataset.rl){const id=t.dataset.rl;F.setDoc(D('cmd',id),{reload:Date.now()},{merge:true}).catch(()=>{});t.textContent='Ricarico…';t.disabled=true;lastH=null;return}
     if(t.id==='rlall'){if(!confirmed(t,'Conferma: ricarica tutti','Ricarica tutti'))return;const at=Date.now();PG.concat([{id:'schermo'}]).forEach(p=>F.setDoc(D('cmd',p.id),{reload:at},{merge:true}).catch(()=>{}));draw();return}
     if(t.dataset.sb!==undefined){if(window.__banco)window.__banco.open();return}
     if(t.dataset.fz){fzL=t.dataset.fz==='l';draw();return}
@@ -418,7 +422,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(panel==='msg'&&pmode==='doc'&&DOCM.click(t,confirmed,R))return;
     if(t.dataset.man){manual(t.dataset.man);return}
     if(t.dataset.pgd||t.dataset.pgh){const id=t.dataset.pgd||t.dataset.pgh,inp=R.querySelector('[data-pgv="'+id+'"]'),v=parseInt(inp&&inp.value,10);if(!(v>0)){if(inp)inp.focus();return}inp.value='';
-      F.setDoc(D('cmd',id),{op:'hp',t:t.dataset.pgd?'dmg':'heal',n:Math.min(999,v),at:Date.now(),k:Math.random().toString(36).slice(2,10)}).catch(()=>note('Non è arrivato: riprova.',1));
+      sendCmd(F,db,id,{op:'hp',t:t.dataset.pgd?'dmg':'heal',n:Math.min(999,v)})[1].catch(()=>note('Non è arrivato: riprova.',1));
       clog.unshift(short(id)+': '+(t.dataset.pgd?'−':'+')+v+' PF dal master');clog=clog.slice(0,8);draw();return}
     if(t.dataset.cundo){const u=CU[t.dataset.cundo];if(!u)return;delete CU[t.dataset.cundo];const n=hpOf({id:u.id});if(n){saveNem(u.id.slice(3),Object.assign({},n,{hp:Math.min(n.hpM||9999,(n.hp|0)+u.d)}))}
       clog=clog.map(l=>typeof l==='object'&&l.u===t.dataset.cundo?Object.assign({},l,{done:1}):l);draw();return}
@@ -436,19 +440,23 @@ export function start({F,db,table,PG,getKey,onKey}){
       const id=rid();reqs.unshift(Object.assign({id},r));draw();F.setDoc(D('richieste',id),r).catch(()=>{});return}
     if(t.id==='addn'){const v=f=>R.querySelector('[data-f="'+f+'"]').value.trim();const nm=v('nn');if(!nm)return;
       const q=Math.max(1,Math.min(12,+v('nq')||1)),hp=+v('np')||0,ca=+v('nc')||0,mod=+v('ni')||0,o=(stato&&stato.order||[]).slice();remember(nm,{hp,ca,mod});
-      for(let i=0;i<q;i++){const id=side+':'+rid(),n=q>1?nm+' '+(i+1):nm;o.push({id,n,ini:1+Math.floor(Math.random()*20)+mod,st:hp?'ok':''});if(hp)saveNem(id.slice(3),{hp,hpM:hp,ca})}
+      // se ce n'è già uno con lo stesso nome la numerazione continua: Lupo, Lupo 2, Lupo 3
+      const base=nm.replace(/\s+\d+$/,''),nums=o.map(x=>{const m=x.n.match(/^(.*?)(?:\s+(\d+))?$/);return m&&m[1]===base?+(m[2]||1):0}),st0=nm===base?Math.max(0,...nums):0;
+      for(let i=0;i<q;i++){const id=side+':'+rid(),n=q>1||st0?nm+' '+(st0+i+1):nm;o.push({id,n,ini:1+Math.floor(Math.random()*20)+mod,st:hp?'ok':''});if(hp)saveNem(id.slice(3),{hp,hpM:hp,ca})}
       ['nn','np','nc','ni','nq'].forEach(f=>{R.querySelector('[data-f="'+f+'"]').value=''});
       setOrder(o,stato&&stato.on?undefined:{on:false});return}
     if(t.id==='via'){const o=(stato&&stato.order||[]).filter(x=>!x.id.startsWith('pg:')),who=present();
-      who.forEach(p=>{const s=pg[p.id]&&pg[p.id].sum,ok=s&&s.ini&&Date.now()-s.ini.t<20*60e3;o.push({id:'pg:'+p.id,n:p.short,ini:ok?parseInt(s.ini.v,10):null})});
+      who.forEach(p=>{const s=pg[p.id]&&pg[p.id].sum,ok=iniFresh(p.id);o.push({id:'pg:'+p.id,n:p.short,ini:ok?parseInt(s.ini.v,10):null})});
       const ir=rid();F.setDoc(D('richieste',ir),{t:'init',a:who.map(p=>p.id),at:Date.now()}).catch(()=>{});
-      setOrder(o,{on:true,round:1,turn:0,ir});return}
-    if(t.dataset.addpg){const p=PG.find(x=>x.id===t.dataset.addpg);if(!p||!stato)return;const s=pg[p.id]&&pg[p.id].sum,ok=s&&s.ini&&Date.now()-s.ini.t<20*60e3;
-      setOrder((stato.order||[]).concat({id:'pg:'+p.id,n:p.short,ini:ok?parseInt(s.ini.v,10):null}));if(!ok)F.setDoc(D('richieste',rid()),{t:'init',a:[p.id],at:Date.now()}).catch(()=>{});return}
+      setOrder(o,{on:true,round:1,turn:0,ir,irs:[ir],moved:false,fh:0});return}
+    if(t.dataset.addpg){const p=PG.find(x=>x.id===t.dataset.addpg);if(!p||!stato)return;const s=pg[p.id]&&pg[p.id].sum,ok=iniFresh(p.id);
+      const ir=ok?'':rid();setOrder((stato.order||[]).concat({id:'pg:'+p.id,n:p.short,ini:ok?parseInt(s.ini.v,10):null}),ir?{irs:irs().concat(ir)}:undefined);if(ir)F.setDoc(D('richieste',ir),{t:'init',a:[p.id],at:Date.now()}).catch(()=>{});return}
     if(t.dataset.c==='next')return step(1);if(t.dataset.c==='prev')return step(-1);
     if(t.dataset.c==='end'){if(!confirmed(t,'Conferma','Fine dello scontro'))return;
       const push=[];stato.order.forEach(e=>{if(e.id.startsWith('pg:'))(e.cd||[]).forEach(x=>{if(x.p&&(x.n||x.ts||x.fi||x.co))push.push([e.id.slice(3),x.c,false])})});
-      logFight();comp=null;clog=[];write({on:false,order:[],round:0,turn:0,pend:[]});pushAll(push);return}
+      logFight();comp=null;clog=[];{const k=getKey();stato.order.forEach(e=>{if(e.id.startsWith('pg:'))return;const id=e.id.slice(3);delete nem[id];if(k)F.deleteDoc(D('quaderni',k,'nemici',id)).catch(()=>{})})}
+      const usi={};PG.forEach(p=>{const s=pg[p.id]&&pg[p.id].sum;if(s&&s.ini)usi[p.id]=s.ini.t});
+      write({on:false,order:[],round:0,turn:0,pend:[],irs:[],ir:'',moved:false,usi});pushAll(push);return}
     if(t.dataset.rm){const push=[];if(stato&&stato.on&&t.dataset.rm.startsWith('np:')){const x=(stato.order||[]).find(y=>y.id===t.dataset.rm);if(x)gone.push(x.n)}const o=dropLinked(cl(),t.dataset.rm,push).filter(x=>x.id!==t.dataset.rm);pushAll(push);if(comp&&comp.row===t.dataset.rm)comp=null;let turn=stato.turn;const i=stato.order.findIndex(x=>x.id===t.dataset.rm);if(i<turn)turn--;write({order:o,pend:cleanPend(o,stato.pend||[]),turn:Math.max(0,Math.min(turn,o.length-1))});return}
     if(t.dataset.dmg||t.dataset.heal){const id=t.dataset.dmg||t.dataset.heal,inp=R.querySelector('[data-hpv="'+id+'"]'),v=+inp.value;if(!v)return;inp.value='';const n=hpOf({id})||{hp:0,hpM:0};
       const hp=Math.max(0,Math.min(n.hpM||9999,n.hp+(t.dataset.heal?v:-v)));saveNem(id.slice(3),Object.assign({},n,{hp}));if(t.dataset.dmg)afterDamage(id,v,hp);return}
@@ -463,6 +471,11 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(t.dataset.del){if(!confirmed(t,'Conferma','Elimina'))return;
       F.deleteDoc(D('messaggi',t.dataset.del)).catch(()=>{});msgs=msgs.filter(m=>m.id!==t.dataset.del);draw()}
   });
+  // un'iniziativa tirata poco prima dell'inizio vale, ma non quella già usata nello scontro precedente
+  const iniFresh=id=>{const s=pg[id]&&pg[id].sum;return !!(s&&s.ini&&Date.now()-s.ini.t<20*60e3&&!(stato&&stato.usi&&stato.usi[id]===s.ini.t))};
+  // l'ultima iniziativa tirata da un personaggio per questo scontro; ia ricorda quale è già stata usata, così una correzione a mano resta
+  const irs=()=>stato&&(stato.irs||(stato.ir?[stato.ir]:[]))||[];
+  const iniAns=id=>irs().map(r=>ans[r]&&ans[r][id]).filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0))[0]||null;
   function sortO(o){return o.slice().sort((a,b)=>(b.ini==null?-99:b.ini)-(a.ini==null?-99:a.ini))}
   function write(p){stato=Object.assign({},stato||{},p,{at:Date.now()});draw();F.setDoc(D('scontro','stato'),stato).catch(()=>{})}
   function setOrder(o,extra){const cur=stato&&stato.order&&stato.order[stato.turn],s=sortO(o);let turn=0;
@@ -487,24 +500,31 @@ export function start({F,db,table,PG,getKey,onKey}){
       if(s.hp<ps.hp){const e=o.find(x=>x.id===id);if(e)(e.cd||[]).filter(x=>x.dm).forEach(x=>{o=dropIn(o,id,x.i,push)})}
       const e=o.find(x=>x.id===id),sc=s.cond||[],at=d.at||0;if(e&&e.cd)e.cd=e.cd.filter(x=>!(x.p&&SHEET.has(x.c)&&sc.indexOf(x.c)<0&&at>x.at+15000))});
     commit(o,stato.pend||[]);pushAll(push)}
+  // tiri chiesti, risposte e colpi delle serate passate si cancellano da soli: ogni telefono li rileggerebbe tutti a ogni apertura
+  setTimeout(async()=>{try{const old=t=>Date.now()-(t||0)>36*3600e3,rs=await F.getDocs(Cl('richieste')),keep=new Set();let n=0;const del=(c,id)=>{if(n++<150)F.deleteDoc(D(c,id)).catch(()=>{})};
+    rs.docs.forEach(d=>{if(old(d.data().at))del('richieste',d.id);else keep.add(d.id)});
+    (await F.getDocs(Cl('risposte'))).docs.forEach(d=>{const a=d.data(),t=Math.max(0,...Object.values(a).map(x=>x&&x.at||0));if(!keep.has(d.id)&&old(t))del('risposte',d.id)});
+    (await F.getDocs(Cl('colpi'))).docs.forEach(d=>{if(old(d.data().at))del('colpi',d.id)})}catch(e){}},9000);
   // le vecchie condizioni mandate ai telefoni si puliscono da sole
   {let un=null;un=F.onSnapshot(Cl('effetti'),q=>{if(un)un();q.docs.forEach(d=>{if(Date.now()-(d.data().at||0)>12*3600e3)F.deleteDoc(D('effetti',d.id)).catch(()=>{})})},()=>{})}
   // i colpi mandati dai telefoni: il danno scende dai PF del nemico e finisce nel registro dello scontro
-  const seenC=new Set(),CU={};
+  const seenC=new Set(),CU={},pendC={};let nemOK=false,statoOK=false;
+  const keyWait=()=>{try{return !getKey()&&!!localStorage.getItem('eco-parola')}catch(e){return false}};
+  const flushC=()=>{if(!statoOK||keyWait()||(getKey()&&!nemOK))return;Object.keys(pendC).sort((a,b)=>(pendC[a].at||0)-(pendC[b].at||0)).forEach(id=>{const o=pendC[id];delete pendC[id];colpoIn(id,o)})};
   function colpoIn(id,o){if(seenC.has(id))return;const e=(stato&&stato.order||[]).find(x=>x.id===o.to);if(!e)return;seenC.add(id);
-    const k=getKey(),n=k?hpOf(e):null;let line=short(o.by)+' → '+e.n+': ';
+    const k=getKey(),n=hpOf(e);let line=short(o.by)+' → '+e.n+': ';
     let un=null;
     if(n&&n.hpM){const hp=Math.max(0,(n.hp|0)-o.n);un={id:o.to,d:(n.hp|0)-hp};saveNem(o.to.slice(3),Object.assign({},n,{hp}));afterDamage(o.to,o.n,hp);line+='−'+o.n+' PF'+(hp<=0?', a terra':' ('+hp+' / '+n.hpM+')')}
     else line+=o.n+' danni'+(k?' (i suoi PF non sono segnati)':' (serve la parola del master per aggiornare i PF)');
     // un tocco sbagliato del giocatore si rimedia da qui: «Annulla» ridà al nemico i PF tolti
     if(un){CU[id]=un;clog.unshift({t:line+(o.l?' · '+o.l:''),u:id})}else clog.unshift(line+(o.l?' · '+o.l:''));clog=clog.slice(0,8);F.setDoc(D('colpi',id),{ok:Date.now()},{merge:true}).catch(()=>{});draw()}
-  F.onSnapshot(Cl('colpi'),q=>{q.docs.forEach(d=>{const o=d.data();if(o.ok||Date.now()-(o.at||0)>3600e3)return;colpoIn(d.id,o)})},()=>{});
+  F.onSnapshot(Cl('colpi'),q=>{q.docs.forEach(d=>{const o=d.data();if(o.ok||seenC.has(d.id)||Date.now()-(o.at||0)>3600e3)return;pendC[d.id]=o});flushC()},()=>{});
   F.onSnapshot(Cl('richieste'),q=>{reqs=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.at-a.at);draw()},()=>{});
   F.onSnapshot(Cl('risposte'),q=>{q.docs.forEach(d=>{ans[d.id]=d.data()});
     if(stato&&stato.on)(stato.pend||[]).forEach(p=>{if(!p.rq||!ans[p.rq])return;const a=ans[p.rq][p.who.slice(3)];if(a)resolve(p.id,a.v>=p.cd,'tiro '+a.v)});
-    if(stato&&stato.on&&stato.ir&&ans[stato.ir]){const a=ans[stato.ir];let ch=false;const o=stato.order.map(x=>{const p=x.id.startsWith('pg:')&&a[x.id.slice(3)];if(p&&x.ini!==p.v){ch=true;return Object.assign({},x,{ini:p.v})}return x});if(ch)setOrder(o)}
+    if(stato&&stato.on&&irs().length){let ch=false;const o=stato.order.map(x=>{const p=x.id.startsWith('pg:')&&iniAns(x.id.slice(3));if(p&&x.ia!==p.at){ch=true;return Object.assign({},x,{ini:p.v,ia:p.at})}return x});if(ch)setOrder(o)}
     draw()},()=>{});
-  F.onSnapshot(D('scontro','stato'),s=>{if(s.metadata&&s.metadata.hasPendingWrites)return;stato=s.exists()?s.data():null;draw()},()=>{});
+  F.onSnapshot(D('scontro','stato'),s=>{if(s.metadata&&s.metadata.hasPendingWrites)return;stato=s.exists()?s.data():null;statoOK=true;draw();flushC()},()=>{});
   F.onSnapshot(D('scontro','fine'),s=>{if(!s.exists()||!stato||!stato.on)return;const f=s.data(),c=stato.order[stato.turn];
     if(stato.fh===f.at)return;if(c&&c.id==='pg:'+f.pg&&f.r===stato.round&&f.t===stato.turn)step(1,f.at)},()=>{});
   F.onSnapshot(Cl('messaggi'),q=>{msgs=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.at-a.at);draw();resealMsgs()},()=>{});
@@ -515,8 +535,8 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(!Object.keys(pks).some(dv=>!(m.enc.c&&m.enc.c[dv])))continue;
     msgSealing.add(m.id);try{const enc=await seal({titolo:c.titolo||'',testo:c.testo||'',img:c.img||null},pks);await F.setDoc(D('messaggi',m.id),{enc},{merge:true})}catch(e){}finally{setTimeout(()=>msgSealing.delete(m.id),5000)}}}
   F.onSnapshot(Cl('letti'),q=>{q.docs.forEach(d=>{letti[d.id]=d.data()});draw()},()=>{});
-  function keyed(){const k=getKey();if(unNem)unNem();if(unCop)unCop();unNem=unCop=null;
-    if(k){unNem=F.onSnapshot(Cl('quaderni',k,'nemici'),q=>{q.docs.forEach(d=>{nem[d.id]=d.data()});draw()},()=>{});
+  function keyed(){const k=getKey();if(unNem)unNem();if(unCop)unCop();unNem=unCop=null;nemOK=false;
+    if(k){unNem=F.onSnapshot(Cl('quaderni',k,'nemici'),q=>{q.docs.forEach(d=>{nem[d.id]=d.data()});nemOK=true;draw();flushC()},()=>{});
       unCop=F.onSnapshot(Cl('quaderni',k,'inviati'),q=>{q.docs.forEach(d=>{copie[d.id]=d.data()});draw();resealMsgs()},()=>{})}draw()}
   onKey(keyed);keyed();onKey(()=>DOCM.keyChanged());setInterval(draw,30000);setInterval(()=>CLM.tick(R),250);
 }
