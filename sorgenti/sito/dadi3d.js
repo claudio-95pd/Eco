@@ -113,7 +113,7 @@ const hex=h=>[1,3,5].map(i=>(parseInt(String(h).slice(i,i+2),16)/255)**2.2);
 const STY={nerian:{k:0,A:'#2b3239',B:'#6d7882',C:'#cfd8df',D:'#ff6a45',m:0},johan:{k:1,A:'#0d1c3d',B:'#22488c',C:'#f0c66a',D:'#ffe3a0',m:.7},shamat:{k:2,A:'#3d1d0c',B:'#8f5423',C:'#d79a50',D:'#ffe3ab',m:0},coco:{k:3,A:'#0c1d3c',B:'#2fa893',C:'#c9fff2',D:'#f2fffb',m:0}};
 const styOf=(id,ac)=>STY[id]||{k:4,A:'#1c1a20',B:ac||'#8a6a3a',C:'#f0e2c0',D:'#fff4da',m:0};
 
-let gl=null,cv=null,P={},ATL=null,VB={},opt={},GR=[],raf=0,lost=false,PR=1.5,slow=0,fast=0,prevT=0,W=0,H=0,CAM=null,off=false;
+let perche='';let gl=null,cv=null,P={},ATL=null,VB={},opt={},GR=[],raf=0,lost=false,PR=1.5,slow=0,fast=0,prevT=0,W=0,H=0,CAM=null,off=false;
 function prog(v,f){const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error(gl.getShaderInfoLog(o));return o},p=gl.createProgram();
   gl.attachShader(p,mk(gl.VERTEX_SHADER,v));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)&&!gl.isContextLost())throw new Error(gl.getProgramInfoLog(p));
   const o={p,a:{},u:{}};for(let i=gl.getProgramParameter(p,gl.ACTIVE_ATTRIBUTES);i--;){const n=gl.getActiveAttrib(p,i).name;o.a[n]=gl.getAttribLocation(p,n)}for(let i=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i--;){const n=gl.getActiveUniform(p,i).name;o.u[n]=gl.getUniformLocation(p,n)}return o}
@@ -127,11 +127,13 @@ function atlas(){const C=128,w=C*8,h=C*4,mk=bl=>{const c=document.createElement(
 function setup(){P={b:prog(VS,FSB),d:prog(VSD,FSD),s:prog(VSS,FSS)};ATL=atlas();VB={};gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.CULL_FACE)}
 // da chiamare una volta, con calma (compila gli shader): poi il primo lancio parte subito
 export function init(o){opt=o||{};if(gl){off=false;slow=fast=0;return true}if(off)return false;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){off=true;return false}
+  if(!opt.forza&&matchMedia('(prefers-reduced-motion:reduce)').matches){perche='animazioni';return false}
   try{cv=document.createElement('canvas');cv.id='dadi3d';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:21;pointer-events:none;display:none';
-    gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,failIfMajorPerformanceCaveat:!opt.anche});if(!gl){off=true;return false}
+    gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,failIfMajorPerformanceCaveat:!opt.anche});if(!gl){off=true;perche='grafica';return false}
     document.body.appendChild(cv);setup();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;GR.forEach(g=>g.done());GR=[];cv.style.display='none'});cv.addEventListener('webglcontextrestored',()=>{try{setup();lost=false}catch(x){off=true}});
     PR=min(1.5,window.devicePixelRatio||1);return true}catch(e){console.warn('dadi',e);gl=null;off=true;if(cv)cv.remove();return false}}
+// perché non ci sono: «animazioni» ridotte sul dispositivo, «grafica» 3D mancante o troppo lenta
+export const why=()=>perche;
 export const ready=()=>!!gl&&!lost&&!off;
 export const busy=()=>GR.length;
 

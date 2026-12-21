@@ -1,6 +1,6 @@
 // il diario della campagna, sulla scheda di ogni giocatore: cronache, Codex e messaggi del master in uno spazio a sé
-import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS,entryHTML,hasBody,fieldText,summary,kindIcon} from './codex.js';
-import {docHTML,DOC_CSS,KN} from './documenti.js';
+import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS,entryHTML,hasBody,fieldText,summary,kindIcon} from './codex.js?v=fa20ecf909';
+import {docHTML,DOC_CSS,KN} from './documenti.js?v=fa20ecf909';
 const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi',inv:'Inventario',bib:'Manuale'};
 const secOf=v=>v==='bib'||/^b:/.test(v||'')?'bib':v==='inv'?'inv':v==='codex'||/^(e|cat|map):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^[md]:/.test(v||'')?'msg':null;
 const AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+(s<172800?' giorno fa':' giorni fa')};

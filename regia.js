@@ -1,10 +1,10 @@
 // la regia del master: tiri da chiedere, turni di combattimento, messaggi ai giocatori
-import {seal,can} from './cripta.js';
-import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js';
-import {calc,empty,dayTxt} from './serata.js';
-import {latestV,devTxt,APPV,sendCmd} from './sync.js';
-import {master as docMaster,DOC_CSS,docHTML} from './documenti.js';
-import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js';
+import {seal,can} from './cripta.js?v=fa20ecf909';
+import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=fa20ecf909';
+import {calc,empty,dayTxt} from './serata.js?v=fa20ecf909';
+import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=fa20ecf909';
+import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=fa20ecf909';
+import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=fa20ecf909';
 export function start({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -403,7 +403,7 @@ export function start({F,db,table,PG,getKey,onKey}){
     if(t.id==='fzgo'){if(!confirmed(t,fzL?'Conferma il riposo lungo':'Conferma il riposo breve','Accendi il falò'))return;
       lightFire();return}
     if(t.id==='srgo'){const r=serata(),w=window_();SER={on:true,da:w.da,fine:w.fine,r,at:Date.now()};draw();F.setDoc(D('stato','serata'),SER).catch(()=>note('Il riepilogo non è partito: riprova.',1));
-      setTimeout(()=>import('./archivio.js').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
+      setTimeout(()=>import('./archivio.js?v=fa20ecf909').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
     if(t.id==='srhide'){SER=Object.assign({},SER,{on:false});draw();F.setDoc(D('stato','serata'),{on:false},{merge:true}).catch(()=>{});return}
     if(t.dataset.t){tgt.has(t.dataset.t)?tgt.delete(t.dataset.t):tgt.add(t.dataset.t);t.classList.toggle('on');return}
     if(t.dataset.cnd){comp=comp&&comp.row===t.dataset.cnd?null:{row:t.dataset.cnd,t:new Set([t.dataset.cnd]),c:new Set(),du:'sem'};draw();return}

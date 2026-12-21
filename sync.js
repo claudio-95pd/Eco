@@ -1,5 +1,5 @@
 // tavolo condiviso: le schede scrivono il proprio stato, il master le legge tutte
-import cfg from './config.js';
+import cfg from './config.js?v=fa20ecf909';
 const V='10.12.2';
 const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const q=new URLSearchParams(location.search);
@@ -22,7 +22,7 @@ export const waiting=(c,op)=>Object.values(c&&c.q||{}).filter(x=>x&&x.op===op&&D
 // una ricarica chiesta dal master vale una volta sola, anche se l'orologio di questo dispositivo non va d'accordo col suo
 export function reloadOnce(at){if(!at)return false;const K='eco-rl';if(LS.g(K)===String(at))return false;const fresh=Math.abs(Date.now()-at)<10*60e3;LS.s(K,String(at));if(!fresh||LS.g(K)!==String(at))return false;location.reload();return true}
 // ---- la versione: le pagine sanno quale stanno usando e propongono l'aggiornamento quando ne esce una nuova
-export const APPV='81e8775824';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
+export const APPV='fa20ecf909';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
 const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 export function devInfo(){const u=navigator.userAgent,b=navigator.brave?'Brave':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox|FxiOS/.test(u)?'Firefox':/EdgA?\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Browser';
   const os=/iPad/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':/Linux/.test(u)?'Linux':'';
@@ -32,8 +32,14 @@ export function update(){const go=()=>location.reload();try{navigator.serviceWor
 let updEl=null;
 function updBar(){if(updEl)return;const st=document.createElement('style');st.textContent='#updbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:96;display:flex;align-items:center;gap:12px;max-width:calc(100% - 20px);padding:8px 8px 8px 16px;border-radius:14px;background:rgba(29,24,36,.96);border:1px solid rgba(227,199,122,.55);color:#efe5d1;font:600 14px/1.25 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.55)}#updbar button{flex:none;font:700 14px system-ui,sans-serif;color:#231806;background:linear-gradient(180deg,#f4dfa0,#e3c77a 45%,#c99d4f);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}';document.head.appendChild(st);
   updEl=document.createElement('div');updEl.id='updbar';updEl.setAttribute('role','status');updEl.innerHTML='<span>C’è una versione nuova dell’app</span><button type="button">Aggiorna</button>';updEl.querySelector('button').addEventListener('click',update);document.body.appendChild(updEl)}
-async function checkVer(){if(APPV.indexOf('APPV')>=0)return;try{const r=await fetch('versione.json?x='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v){LATEST=j.v;if(j.v!==APPV)updBar()}}catch(e){}}
-setTimeout(checkVer,4000);setInterval(checkVer,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
+// quando si può, l'app si aggiorna da sola: appena aperta, o quando si riprende in mano dopo averla lasciata. Mai mentre si scrive, si sale di livello
+// o si gioca sul tablet (lì decide la pagina, con __ecoAgg), e una volta sola per versione; negli altri casi compare «Aggiorna»
+let hidAt=0,back=0;
+function canAuto(){const a=document.activeElement;if(a&&a.matches&&a.matches('textarea,select,input:not([type=button])')&&a.value)return false;if(document.querySelector('#lvup,#dv,#dia:not([hidden]) textarea'))return false;
+  if(Date.now()-BOOT<15000)return true;return typeof window.__ecoAgg==='function'?!!window.__ecoAgg():!!back&&Date.now()-back<15000}
+function newVer(){const K='eco-auto';let was='';try{was=sessionStorage.getItem(K)}catch(e){}if(was!==LATEST&&canAuto()){try{sessionStorage.setItem(K,LATEST)}catch(e){updBar();return}update();return}updBar()}
+async function checkVer(){if(!/^[0-9a-f]{10}$/.test(APPV))return;try{const r=await fetch('versione.json?x='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v){LATEST=j.v;if(j.v!==APPV)newVer()}}catch(e){}}
+setTimeout(checkVer,1500);setInterval(checkVer,180000);document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}back=hidAt&&Date.now()-hidAt>60000?Date.now():0;checkVer()});
 // ---- il collegamento al tavolo: si sa sempre se c'è, e se manca si riprova da soli
 export const NET={st:code?'wait':'none',since:Date.now(),F:null,db:null,ls:new Set(),
   set(st){if(st===this.st)return;this.st=st;this.since=Date.now();this.ls.forEach(f=>{try{f(st)}catch(e){}})},
@@ -100,7 +106,7 @@ if(E&&E.id){
   const fxM=()=>{const v=LS.g('eco-fx');return v==='crit'||v==='off'?v:'all'};
   E.ACT.animazioni=()=>{const n={all:'crit',crit:'off',off:'all'}[fxM()];LS.s('eco-fx',n);place('posto',postoHTML(),sec('storia'),'end')};
   E.ACT.suoni=()=>{const on=!sOn();LS.s('eco-suoni',on?'1':'0');place('posto',postoHTML(),sec('storia'),'end');
-    if(on)import('./suoni.js').then(m=>{m.ac();setTimeout(()=>m.sfx('dado'),60)}).catch(()=>{})};
+    if(on)import('./suoni.js?v=fa20ecf909').then(m=>{m.ac();setTimeout(()=>m.sfx('dado'),60)}).catch(()=>{})};
   function place(id,html,sec,where){const el=document.getElementById(id);
     if(el){if(html)el.outerHTML=html;else el.remove();return}
     if(!html||!sec)return;
@@ -127,11 +133,11 @@ if(E&&E.id){
     if(t==='scontro')place('grp',grpHTML(),sec,'second');
     if(t==='storia')place('posto',postoHTML(),sec,'end')};
   // il diario (cronache, Codex, messaggi) è pronto subito, i contenuti arrivano quando il tavolo è collegato
-  if(code)import('./diario.js').then(m=>m.start({E,LS,code,ready})).catch(e=>console.warn('diario',e));
-  if(code)import('./inventario.js').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('inventario',e));
-  if(code)import('./scena.js').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('scena',e));
-  if(code)import('./biblioteca.js').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('biblioteca',e));
-  if(code)import('./mappa.js').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('mappa',e));
+  if(code)import('./diario.js?v=fa20ecf909').then(m=>m.start({E,LS,code,ready})).catch(e=>console.warn('diario',e));
+  if(code)import('./inventario.js?v=fa20ecf909').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('inventario',e));
+  if(code)import('./scena.js?v=fa20ecf909').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('scena',e));
+  if(code)import('./biblioteca.js?v=fa20ecf909').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('biblioteca',e));
+  if(code)import('./mappa.js?v=fa20ecf909').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('mappa',e));
   E.refresh();
   try{if(sessionStorage.getItem('eco-scelto')===E.id){sessionStorage.removeItem('eco-scelto');
     setTimeout(()=>E.say({rows:[{big:'',l:esc(metaOf(E.id).name||E.id),s:'il tuo posto al tavolo'}],btns:[{t:'Cambia posto',a:'posto'}],ms:7000}),500)}}catch(e){}
@@ -192,7 +198,7 @@ if(E&&E.id){
           E.say({rows:[{big:'',l:'Il master chiede: ci sei?',s:'tocca per rispondere'}],btns:[{t:'Ci sono',a:'cisono',cls:'acc'}],ms:60000})},()=>{});
       }
     },e=>console.warn('tavolo',e));
-    import('./tavolo.js').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
+    import('./tavolo.js?v=fa20ecf909').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
     F.onSnapshot(F.collection(db,'tavoli',code,'pg'),q=>{q.docs.forEach(d=>{if(d.id!==E.id)grp[d.id]=d.data()});place('grp',grpHTML(),sec('scontro'),'second')},()=>{});
     // quando il master registra la sessione, tutti lo vedono
     let rg=null;const pill=()=>{let p=document.getElementById('recpill');const on=!!(rg&&rg.on&&Date.now()-(rg.at||0)<10*60e3);

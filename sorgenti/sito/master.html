@@ -264,7 +264,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.st button');if(
 /* sessioni: titolo, preparazione (protetta dalla parola del master) e riassunto per i giocatori */
 let drag=null;
 const byDate=list=>list.map((x,i)=>({x,i})).sort((a,b)=>(b.x.dt||'9').localeCompare(a.x.dt||'9')||a.i-b.i).map(o=>o.x.id);
-const SES={},PREP={};window.__ecoPrep=PREP;window.__ecoPrepOk=false;const open_=new Set(),dirty={},timers={},keyCbs=[];let word=null,qkey=null,unPrep=null;
+const SES={},PREP={};window.__ecoPrep=PREP;window.__ecoPrepOk=false;window.__ecoAgg=()=>false;const open_=new Set(),dirty={},timers={},keyCbs=[];let word=null,qkey=null,unPrep=null;
 try{word=localStorage.getItem('eco-parola')}catch(e){}
 async function keyOf(w){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(table+':'+w));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
 function lockUI(){const l=$('#lock');

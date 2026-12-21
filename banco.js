@@ -3,8 +3,8 @@
 // effetti che tornano da soli ogni tanto, scene salvate, preferiti sui tasti 1–0 e suoni caricati dal master.
 // tavoli/{t}/stato/atmo: cosa suona di continuo (vedi suoni.js) · stato/sfx: gli effetti lanciati · stato/banco {fav,scene,user}
 // tavoli/{t}/suonifile/{id}-{i} {s,v}: i suoni caricati dal master, a pezzi
-import {CAT,LIB} from './suonilib.js';
-import * as SND from './suoni.js';
+import {CAT,LIB} from './suonilib.js?v=fa20ecf909';
+import * as SND from './suoni.js?v=fa20ecf909';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const ROOMS=[['aperto','All’aperto'],['stanza','Stanza'],['cripta','Cripta'],['caverna','Caverna'],['cattedrale','Cattedrale']];

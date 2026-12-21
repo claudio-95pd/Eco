@@ -32,8 +32,14 @@ export function update(){const go=()=>location.reload();try{navigator.serviceWor
 let updEl=null;
 function updBar(){if(updEl)return;const st=document.createElement('style');st.textContent='#updbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:96;display:flex;align-items:center;gap:12px;max-width:calc(100% - 20px);padding:8px 8px 8px 16px;border-radius:14px;background:rgba(29,24,36,.96);border:1px solid rgba(227,199,122,.55);color:#efe5d1;font:600 14px/1.25 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.55)}#updbar button{flex:none;font:700 14px system-ui,sans-serif;color:#231806;background:linear-gradient(180deg,#f4dfa0,#e3c77a 45%,#c99d4f);border:0;border-radius:10px;padding:9px 14px;cursor:pointer}';document.head.appendChild(st);
   updEl=document.createElement('div');updEl.id='updbar';updEl.setAttribute('role','status');updEl.innerHTML='<span>C’è una versione nuova dell’app</span><button type="button">Aggiorna</button>';updEl.querySelector('button').addEventListener('click',update);document.body.appendChild(updEl)}
-async function checkVer(){if(APPV.indexOf('APPV')>=0)return;try{const r=await fetch('versione.json?x='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v){LATEST=j.v;if(j.v!==APPV)updBar()}}catch(e){}}
-setTimeout(checkVer,4000);setInterval(checkVer,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
+// quando si può, l'app si aggiorna da sola: appena aperta, o quando si riprende in mano dopo averla lasciata. Mai mentre si scrive, si sale di livello
+// o si gioca sul tablet (lì decide la pagina, con __ecoAgg), e una volta sola per versione; negli altri casi compare «Aggiorna»
+let hidAt=0,back=0;
+function canAuto(){const a=document.activeElement;if(a&&a.matches&&a.matches('textarea,select,input:not([type=button])')&&a.value)return false;if(document.querySelector('#lvup,#dv,#dia:not([hidden]) textarea'))return false;
+  if(Date.now()-BOOT<15000)return true;return typeof window.__ecoAgg==='function'?!!window.__ecoAgg():!!back&&Date.now()-back<15000}
+function newVer(){const K='eco-auto';let was='';try{was=sessionStorage.getItem(K)}catch(e){}if(was!==LATEST&&canAuto()){try{sessionStorage.setItem(K,LATEST)}catch(e){updBar();return}update();return}updBar()}
+async function checkVer(){if(!/^[0-9a-f]{10}$/.test(APPV))return;try{const r=await fetch('versione.json?x='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v){LATEST=j.v;if(j.v!==APPV)newVer()}}catch(e){}}
+setTimeout(checkVer,1500);setInterval(checkVer,180000);document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}back=hidAt&&Date.now()-hidAt>60000?Date.now():0;checkVer()});
 // ---- il collegamento al tavolo: si sa sempre se c'è, e se manca si riprova da soli
 export const NET={st:code?'wait':'none',since:Date.now(),F:null,db:null,ls:new Set(),
   set(st){if(st===this.st)return;this.st=st;this.since=Date.now();this.ls.forEach(f=>{try{f(st)}catch(e){}})},

@@ -48,7 +48,15 @@ for _f in sorted(os.listdir(OUT)) if os.path.isdir(OUT) else []:
   _p=os.path.join(OUT,_f)
   if os.path.isfile(_p) and _f.endswith('.html'):_h.update(_f.encode());_h.update(open(_p,'rb').read())
 APPV=_h.hexdigest()[:10]
-_s=open(f'{DST}/sync.js').read().replace('__APPV__',APPV);open(f'{DST}/sync.js','w').write(_s)
+# ogni file di codice è chiamato con la sua versione (sync.js?v=…): così una pagina non mescola mai file vecchi e nuovi
+_js=sorted(f for f in os.listdir(SRC) if f.endswith('.js') and f!='sw.js');_names='|'.join(re.escape(f) for f in _js)
+def _ver(t):
+    t=re.sub(r'''(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])\./('''+_names+r''')\2''',lambda m:f'{m[1]}{m[2]}./{m[3]}?v={APPV}{m[2]}',t)
+    return re.sub(r'(<script type="module" src=")('+_names+r')"',lambda m:f'{m[1]}{m[2]}?v={APPV}"',t)
+for _f in _js+[p+'.html' for p in ORDER]+['index.html','master.html','schermo.html']:
+    _s=open(f'{DST}/{_f}').read();_t=_ver(_s).replace("'__APPV__'",f"'{APPV}'")
+    if _t!=_s:open(f'{DST}/{_f}','w').write(_t)
+_s=open(f'{DST}/sw.js').read().replace('__APPV__',APPV).replace('__MODS__',json.dumps(_js));open(f'{DST}/sw.js','w').write(_s)
 json.dump({'v':APPV},open(f'{DST}/versione.json','w'))
 for d in ['ritratti','scene','suoni']:shutil.copytree(f'{SRC}/{d}',f'{DST}/{d}',dirs_exist_ok=True)
 shutil.copytree(f'{OUT}/img',f'{DST}/img',dirs_exist_ok=True)

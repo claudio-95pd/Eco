@@ -58,7 +58,7 @@ const fxCrit=(n,l,p,dd)=>{const hi=n===20;let sp='';if(hi)for(let i=0;i<26;i++)s
     const c=el.querySelector('.cdw');if(c&&dd.hero(c,n,ms))c.classList.add('d3')}:null)};
 // i dadi sul tavolo: partono dal ritratto di chi tira e si fermano in mezzo allo schermo
 const D3K='eco-scr-dadi',d3on=()=>LS.g(D3K)!=='0';
-const d3init=()=>{if(d3on()&&!D3.ready())Promise.race([document.fonts&&document.fonts.load?document.fonts.load('700 98px "Alegreya SC"','20').catch(()=>{}):0,new Promise(r=>setTimeout(r,4000))]).then(()=>D3.init({knock:(v,k)=>{if(!AT||AT.fx!==false)SND.knock(v,k)},lento:()=>LS.s(D3K,'0'),anche:!!window.__dadiAnche}))};
+const d3init=()=>{if(d3on()&&!D3.ready())return Promise.race([document.fonts&&document.fonts.load?document.fonts.load('700 98px "Alegreya SC"','20').catch(()=>{}):0,new Promise(r=>setTimeout(r,4000))]).then(()=>D3.init({knock:(v,k)=>{if(!AT||AT.fx!==false)SND.knock(v,k)},lento:()=>LS.s(D3K,'0'),forza:LS.g(D3K)==='2',anche:!!window.__dadiAnche}))};
 function dadi(id,d){if(!d||!d3on()||!D3.ready()||document.hidden||document.body.matches('.enig,.narr')||$('#sdoc.on')||[...document.querySelectorAll('.ov,#fine,#falo')].some(x=>!x.hidden))return null;
   const p=pgOf(id),c=document.querySelector('#party .pc[data-pg="'+id+'"]'),r=c&&c.getBoundingClientRect(),i=Math.max(0,PG.findIndex(x=>x.id===id)),x=r&&r.width?r.left+r.width/2:innerWidth*(i+.5)/PG.length;
   // quando tirano in più d'uno ognuno ha il suo pezzo di tavolo
@@ -241,7 +241,7 @@ function voice(){if(!('speechSynthesis' in window)||!recapOf)return;if(speechSyn
   u.onend=()=>{$('#voice').textContent='Leggi ad alta voce'};speechSynthesis.speak(u);$('#voice').textContent='Basta così'}
 function drawMenu(){const m=$('#menu .mb'),s=window.__reg&&window.__reg.state(),p=sesPrev();
   m.innerHTML=(qk?(s&&s.on?'<button type="button" data-m="stop">Ferma la registrazione</button>':'<button type="button" data-m="rec">Registra la serata</button>'):'<p>Per registrare serve la parola del master.</p><input type="password" id="pw2" placeholder="Parola del master" autocomplete="off" style="font:inherit;font-size:17px;color:var(--ink);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);border-radius:9px;padding:9px 12px"><button type="button" data-m="pw">Ricorda</button>')+
-    (p?'<button type="button" data-m="recap">Il riassunto della volta prima</button>':'')+'<button type="button" data-m="qr">Il QR per entrare al tavolo</button><button type="button" data-m="fs">Schermo intero</button>'+(D3.ready()||!d3on()?'<button type="button" data-m="dadi">Dadi che rotolano: '+(d3on()?'sì':'no')+'</button>':'')+'<button type="button" data-m="end">Fine della serata</button>'+
+    (p?'<button type="button" data-m="recap">Il riassunto della volta prima</button>':'')+'<button type="button" data-m="qr">Il QR per entrare al tavolo</button><button type="button" data-m="fs">Schermo intero</button>'+'<button type="button" data-m="dadi">Dadi che rotolano: '+(D3.ready()&&d3on()?'sì':'no')+'</button>'+(D3.ready()&&d3on()?'<button type="button" data-m="provadadi">Prova i dadi</button>':'')+(d3on()&&!D3.ready()&&D3.why()?'<p>'+(D3.why()==='animazioni'?'Questo dispositivo ha le animazioni ridotte (spesso è il risparmio energetico): tocca «Dadi che rotolano» per vederli lo stesso.':'Questo dispositivo non riesce a disegnare in 3D: i tiri compaiono comunque a destra.')+'</p>':'')+'<button type="button" data-m="end">Fine della serata</button>'+
     (qk?'<button type="button" data-m="forget">Dimentica la parola su questo tablet</button>':'')+'<button type="button" data-m="seat">Cambia posto</button><button type="button" data-m="close">Chiudi</button>'}
 document.addEventListener('click',async e=>{const t=e.target;
   if(document.body.classList.contains('clean')&&!t.closest('#menu,#start,#recap')){document.body.classList.remove('clean');return}
@@ -269,7 +269,9 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(a==='pw'){await setWord($('#pw2').value);return}
   if(a==='recap'){$('#menu').hidden=true;showRecap(sesPrev());return}
   if(a==='fs'){try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){}$('#menu').hidden=true;return}
-  if(a==='dadi'){LS.s(D3K,d3on()?'0':'1');d3init();drawMenu();return}
+  if(a==='dadi'){LS.s(D3K,D3.ready()&&d3on()?'0':'2');await d3init();drawMenu();return}
+  // un lancio di prova, solo da vedere: non è il tiro di nessuno
+  if(a==='provadadi'){$('#menu').hidden=true;PG.forEach((p,i)=>setTimeout(()=>dadi(p.id,'20:'+(1+Math.floor(Math.random()*20))),i*220));return}
   if(a==='end'){if(window.__reg&&window.__reg.state().on)window.__reg.stop();LS.d(KON);$('#menu').hidden=true;$('#start').hidden=false;drawStart();try{document.exitFullscreen&&document.fullscreenElement&&document.exitFullscreen()}catch(x){}return}
   if(a==='forget'){qk=null;LS.d(KQ);kcbs.forEach(f=>f());drawMenu();drawStart();return}
   if(a==='seat'){location.href='index.html#scegli'}});
@@ -334,6 +336,8 @@ drawScene();drawStart();drawParty();
 // se la pagina si è chiusa a metà serata, si riparte da soli
 const resume=LS.g(KON)===ymd(new Date());if(resume)$('#start').hidden=true;
 setTimeout(d3init,1200);
+// durante la serata il tablet non si ricarica da solo: solo dalla schermata d'inizio
+window.__ecoAgg=()=>!$('#start').hidden&&!(window.__reg&&window.__reg.state().on);
 ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'tavoli',table,...p),C=(...p)=>F.collection(db,'tavoli',table,...p);
   // lo schermo si fa vedere dal master (chi è, che versione ha), si lascia ricaricare a distanza e risponde alla prova del tavolo
   const here=()=>F.setDoc(D('stato','schermo'),{seen:Date.now(),cli:devInfo()},{merge:true}).catch(()=>{});here();setInterval(here,60000);
