@@ -1511,13 +1511,16 @@ const baseLv=sp=>sp.lv?(C.pact&&!sp.g?D.slots[0].lv:sp.lv):0;
 const conB=()=>D.m.cos+(D.saves.indexOf('cos')>=0?D.pb:0);
 
 /* ================= dadi ================= */
-function rollE(expr,o){o=o||{};let tot=0;const out=[];
+function rollE(expr,o){o=o||{};let tot=0;const out=[],ds=[];
  const terms=String(expr).replace(/−/g,'-').replace(/\s/g,'').match(/[+-]?[^+-]+/g)||[];
  terms.forEach(p=>{const neg=p[0]==='-',q=p.replace(/^[+-]/,''),mm=q.match(/^(\d*)d(\d+)$/i);
-  if(mm){let n=+mm[1]||1;const f=+mm[2];if(o.crit)n*=2;const rs=[],tx=[];for(let i=0;i<n;i++){let r=rnd(f);if(o.gwf&&r<=2){const r2=rnd(f);tx.push(r+'↻'+r2);r=r2}else tx.push(String(r));rs.push(r)}const s=rs.reduce((x,y)=>x+y,0);tot+=neg?-s:s;out.push((out.length||neg?(neg?'−':'+'):'')+(rs.length>1||out.length?'('+tx.join('+')+')':tx[0]))}
+  if(mm){let n=+mm[1]||1;const f=+mm[2];if(o.crit)n*=2;const rs=[],tx=[];for(let i=0;i<n;i++){let r=rnd(f);if(o.gwf&&r<=2){const r2=rnd(f);tx.push(r+'↻'+r2);r=r2}else tx.push(String(r));rs.push(r);ds.push([f,r])}const s=rs.reduce((x,y)=>x+y,0);tot+=neg?-s:s;out.push((out.length||neg?(neg?'−':'+'):'')+(rs.length>1||out.length?'('+tx.join('+')+')':tx[0]))}
   else{const v=+q||0;if(v){tot+=neg?-v:v;out.push((neg?'−':'+')+v)}}});
- return {tot:tot,txt:out.join(' ')};
+ return {tot:tot,txt:out.join(' '),ds:ds};
 }
+// i dadi usciti, in breve, per lo schermo del tavolo: «20:15,20:7x,4:3»; x: scartato dal vantaggio, k: era già uscito (tiro corretto)
+const ddTxt=l=>l.map(x=>x[0]+':'+x[1]+(x[2]||'')).join(',');
+const d20ds=(r,kp)=>{const a=r.r[0],b=r.r[1],k=n=>kp&&kp[n]!=null?'k':'';return r.dd.length<2?[[20,a,k(0)]]:[[20,a,(r.k===a?'':'x')+k(0)],[20,b,(r.k===a?'x':'')+k(1)]]};
 // kp: i due d20 già usciti. Chi si ricorda del vantaggio dopo aver tirato tiene il primo dado e aggiunge il secondo, non ritira tutto
 function d20(md,kp){const a=kp&&kp[0]||rnd(20);if(!md)return {k:a,txt:String(a),dd:[a],r:[a,kp&&kp[1]]};const b=kp&&kp[1]||rnd(20),k=md==='adv'?Math.max(a,b):Math.min(a,b);return {k:k,txt:'['+a+' · '+b+']',dd:[a,b,k],r:[a,b]}}
 function ctx(k,ab,sk){
@@ -1579,7 +1582,7 @@ function test(spec){
  if(c.fail){say({rows:[{big:'✕',cls:'lo',l:spec.l,s:c.fail+rqT(0,1)}]});logRoll(spec.l,'✕',c.fail);emit('roll',{k:spec.k,label:spec.l,total:0,nat:null,crit:false,fail:1,dice:null});return}
  const kp=spec.kp,md=pickMode(spec.force,c),r=spec.nat?{k:spec.nat,txt:spec.nat+' col dado vero'}:d20(md,kp&&kp.r);
  let tot=r.k+spec.b;const bits=['d20'+sg(spec.b)+' → '+r.txt+' '+sg(spec.b)];let guide=false;
- const xd=kp?kp.x:c.dice.map(x=>({n:x[1],id:x[2],v:rollE(x[0]).tot}));
+ const xd=kp?kp.x:c.dice.map(x=>{const y=rollE(x[0]);return {n:x[1],id:x[2],v:y.tot,ds:y.ds}});
  xd.forEach(x=>{tot+=x.v;bits.push(x.n+' +'+x.v);if(x.id==='guide')guide=true});
  last.kp={r:r.r,x:xd};
  const w=whyTxt(spec.force,md,c);
@@ -1591,7 +1594,7 @@ function test(spec){
  else if(guide)soft();
  say(out);
  logRoll(spec.l,tot,bits.join(' · '),!!kp);
- emit('roll',{k:spec.k,label:spec.l,total:tot,nat:r.k,crit:false,re:kp?1:0,real:spec.nat?1:0,dice:r.dd?[r.dd]:(spec.nat===20||spec.nat===1)?[[spec.nat]]:null});
+ emit('roll',{k:spec.k,label:spec.l,total:tot,nat:r.k,crit:false,re:kp?1:0,real:spec.nat?1:0,dd:spec.nat?'':ddTxt(d20ds(r,kp&&kp.r).concat(...xd.map(x=>x.ds.map(y=>[y[0],y[1],kp?'k':''])))),dice:r.dd?[r.dd]:(spec.nat===20||spec.nat===1)?[[spec.nat]]:null});
 }
 function deathResolve(nat,tot,out){
  commit();let m;
@@ -1611,12 +1614,12 @@ function concResolve(tot,dc,out){
 }
 function rawRoll(e,l,o){o=o||{};const x=rollE(e,{crit:o.crit,gwf:o.gwf});last={kind:'raw',e:e,l:l,gwf:o.gwf};
  say({rows:[{big:x.tot,cls:o.cls||'',l:l+(o.crit?' · critico':''),s:ex(e)+(o.crit?' (dadi ×2)':'')+' → '+x.txt,anim:1}],btns:o.crit||o.nocrit?[]:[{t:'Critico',a:'rawcrit'}]});
- logRoll(l,x.tot,ex(e)+' → '+x.txt);emit('roll',{k:'raw',label:l,total:x.tot});
+ logRoll(l,x.tot,ex(e)+' → '+x.txt);emit('roll',{k:'raw',label:l,total:x.tot,dd:ddTxt(x.ds)});
 }
 function dmgSave(n,t,e,save,half){
  breakOn('harm');const x=rollE(e);last={kind:'raw',e:e,l:n};
  say({rows:[{big:x.tot,l:n+' · '+t,s:ex(e)+' → '+x.txt+'<br>TS '+save+' CD '+D.dc+(half?' · se lo supera: '+Math.floor(x.tot/2):' · nessun danno se lo supera'),anim:1}]});
- logRoll(n,x.tot,t);emit('roll',{k:'dmg',label:n,total:x.tot});
+ logRoll(n,x.tot,t);emit('roll',{k:'dmg',label:n,total:x.tot,dd:ddTxt(x.ds)});
 }
 
 /* attacchi con danni nello stesso tiro */
@@ -1630,12 +1633,12 @@ function attack(a,force,nn){
  const beams=[];let given=false;
  for(let i=0;i<n;i++){
   const kb=kp&&kp[i],r=d20(md,kb&&kb.r);let tot=r.k+a.hit;const bits=['d20'+sg(a.hit)+' → '+r.txt+' '+sg(a.hit)];
-  const xd=kb?kb.x:c.dice.map(x=>({n:x[1],v:rollE(x[0]).tot}));xd.forEach(x=>{tot+=x.v;bits.push(x.n+' +'+x.v)});
-  const b={tot:tot,nat:r.k,crit:r.k===20,dd:r.dd,r:r.r,x:xd};
+  const xd=kb?kb.x:c.dice.map(x=>{const y=rollE(x[0]);return {n:x[1],v:y.tot,ds:y.ds}});xd.forEach(x=>{tot+=x.v;bits.push(x.n+' +'+x.v)});
+  const b={tot:tot,nat:r.k,crit:r.k===20,dd:r.dd,r:r.r,x:xd,ds:d20ds(r,kb&&kb.r).concat(...xd.map(x=>x.ds.map(y=>[y[0],y[1],kb?'k':''])))};
   if(C.calc&&S.tacSet){b.hit=r.k===20||(r.k!==1&&tot>=S.tac);bits.push((b.hit?'colpisce':'manca')+' la CA '+S.tac)}
   b.bits=bits.join(' · ');
   // stessi danni di prima, se il critico non è cambiato
-  if(kb&&!!kb.crit===b.crit&&kb.pw===!!a.pw){b.dt=kb.dt;b.dtxt=kb.dtxt;b.parts=kb.parts;b.mark=kb.mark}else beamDmg(a,b,hexOn,markOk&&!given);
+  if(kb&&!!kb.crit===b.crit&&kb.pw===!!a.pw){b.dt=kb.dt;b.dtxt=kb.dtxt;b.parts=kb.parts;b.mark=kb.mark;b.dds=kb.dds}else beamDmg(a,b,hexOn,markOk&&!given);
   b.pw=!!a.pw;if(b.mark)given=true;beams.push(b);
  }
  if(given&&S.round)S.mark=S.round;
@@ -1644,14 +1647,15 @@ function attack(a,force,nn){
  last={kind:'atk',a:a,a0:a0,n:nn,force:force,md:md,w:[w].concat(gw).concat(br.map(x=>x+' termina')).filter(Boolean).join(' · '),beams:beams,extra:[],markWas:markWas,hexOn:hexOn};
  sayAtk(true);
  logRoll(a.n,beams.map(b=>b.tot).join(' · '),beams.map(b=>'danni '+b.dt).join(' · '),!!kp);
- emit('roll',{k:'atk',label:a.n,total:beams[0].tot,nat:beams[0].nat,crit:beams.some(b=>b.crit),hit:beams.some(b=>b.hit!==false),re:kp?1:0,parts:atkParts(),beams:a.beams?1:0,dmg:beams.reduce((t,b)=>t+(b.hit===false?0:(+b.dt||0)),0),dice:beams.map(b=>b.dd)});
+ emit('roll',{k:'atk',label:a.n,total:beams[0].tot,nat:beams[0].nat,crit:beams.some(b=>b.crit),hit:beams.some(b=>b.hit!==false),re:kp?1:0,dd:ddTxt([].concat(...beams.map(b=>b.ds))),parts:atkParts(),pd:atkDs(),beams:a.beams?1:0,dmg:beams.reduce((t,b)=>t+(b.hit===false?0:(+b.dt||0)),0),dice:beams.map(b=>b.dd)});
 }
 // i danni di ogni colpo (null se ha mancato), e quando cambiano: punizioni, critico segnato a mano
 const atkParts=()=>last.beams.map(b=>b.hit===false?null:Math.max(0,+b.dt||0));
-const atkUp=()=>emit('atkup',{label:last.a.n,parts:atkParts(),extra:last.extra.reduce((s,x)=>s+(+x.big||0),0)});
+const atkDs=()=>last.beams.map(b=>b.hit===false?'':ddTxt(b.dds||[]));
+const atkUp=()=>emit('atkup',{label:last.a.n,parts:atkParts(),pd:atkDs(),xd:ddTxt([].concat(...last.extra.map(x=>x.ds||[]))),extra:last.extra.reduce((s,x)=>s+(+x.big||0),0)});
 function beamDmg(a,b,hexOn,mark){
- const x=rollE(a.dmg,{crit:b.crit,gwf:a.gwf});b.dt=x.tot;b.dtxt=ex(a.dmg)+(b.crit?' critico':'')+' → '+x.txt;b.parts=[a.type+' '+x.tot];
- if(hexOn){const h=rollE('1d6',{crit:b.crit});b.dt+=h.tot;b.parts.push('necrotici '+h.tot)}
+ const x=rollE(a.dmg,{crit:b.crit,gwf:a.gwf});b.dt=x.tot;b.dtxt=ex(a.dmg)+(b.crit?' critico':'')+' → '+x.txt;b.parts=[a.type+' '+x.tot];b.dds=x.ds;
+ if(hexOn){const h=rollE('1d6',{crit:b.crit});b.dt+=h.tot;b.parts.push('necrotici '+h.tot);b.dds=b.dds.concat(h.ds)}
  if(mark){b.dt+=D.pb;b.parts.push('psichici '+D.pb);b.mark=true}
  b.dt=Math.max(0,b.dt);
 }
@@ -1747,7 +1751,7 @@ function spellRoll(sp,r){
  if(r.k==='atkref'){const a=D.atk.find(x=>x.n===r.ref);return a&&attack(a)}
  if(r.k==='heal'){breakOn('cast');const x=rollE(r.e);last={kind:'heal',v:x.tot,l:sp.n};
   say({rows:[{big:x.tot,cls:'ok',l:sp.n+' · cura',s:ex(r.e)+' → '+x.txt,anim:1}],btns:[{t:'Su di me',a:'selfheal',cls:'acc'}]});
-  logRoll(sp.n,x.tot,'cura');emit('roll',{k:'heal',label:sp.n,total:x.tot});return}
+  logRoll(sp.n,x.tot,'cura');emit('roll',{k:'heal',label:sp.n,total:x.tot,dd:ddTxt(x.ds)});return}
  if(r.save)return dmgSave(sp.n,r.t,r.e,r.save,r.half);
  breakOn('harm');rawRoll(r.e,sp.n+' · '+r.t);
 }
@@ -1781,13 +1785,13 @@ ACT.smite=v=>{
  const L=last;if(!L||L.kind!=='atk'||L.smited)return;const sl=D.slots.find(s=>s.lv===+v);if(!sl||usedSlot(sl)>=sl.max)return;
  commit();S.slots[sl.id]=usedSlot(sl)+1;L.smited=true;
  const e=smiteE(v),crit=L.beams.some(b=>b.crit),x=rollE(e,{crit:crit});
- L.extra.push({big:x.tot,cls:'acc',sm:1,anim:1,l:'Punizione Divina · '+v+'°',s:'radiosi '+ex(e)+(crit?' critico':'')+' → '+x.txt});
+ L.extra.push({big:x.tot,ds:x.ds,cls:'acc',sm:1,anim:1,l:'Punizione Divina · '+v+'°',s:'radiosi '+ex(e)+(crit?' critico':'')+' → '+x.txt});
   soft();sayAtk(false);logRoll('Punizione Divina '+v+'°',x.tot,'radiosi');emit('smite',{lv:+v});atkUp();
 };
 ACT.wrath=()=>{
  const L=last;if(!L||L.kind!=='atk'||L.wrathed||!on('wrath'))return;
  commit();S.fx.wrath.done=1;L.wrathed=true;const crit=L.beams.some(b=>b.crit),x=rollE('1d6',{crit:crit});
- L.extra.push({big:x.tot,cls:'acc',sm:1,anim:1,l:'Punizione Collerica',s:'psichici 1d6'+(crit?' critico':'')+' → '+x.txt+'<br>TS Saggezza CD '+D.dc+' o spaventato'});
+ L.extra.push({big:x.tot,ds:x.ds,cls:'acc',sm:1,anim:1,l:'Punizione Collerica',s:'psichici 1d6'+(crit?' critico':'')+' → '+x.txt+'<br>TS Saggezza CD '+D.dc+' o spaventato'});
  soft();sayAtk(false);emit('smite',{lv:0});atkUp();
 };
 ACT.smiterow=v=>{
@@ -1796,7 +1800,7 @@ ACT.smiterow=v=>{
  commit();S.slots[sl.id]=usedSlot(sl)+1;soft();
  const e=smiteE(v),x=rollE(e);last={kind:'raw',e:e,l:'Punizione Divina · '+v+'°'};
  say({rows:[{big:x.tot,cls:'acc',l:'Punizione Divina · '+v+'°',s:'radiosi '+ex(e)+' → '+x.txt,anim:1}],btns:[{t:'Critico',a:'rawcrit'},{t:'Annulla',a:'undo'}]});
- logRoll('Punizione Divina '+v+'°',x.tot,'radiosi');emit('smite',{lv:+v});emit('roll',{k:'raw',label:'Punizione Divina '+v+'°',total:x.tot});
+ logRoll('Punizione Divina '+v+'°',x.tot,'radiosi');emit('smite',{lv:+v});emit('roll',{k:'raw',label:'Punizione Divina '+v+'°',total:x.tot,dd:ddTxt(x.ds)});
 };
 ACT.cast=v=>castStart(v);
 ACT.castopt=v=>{if(last&&last.kind==='pick'){const sp=spell(last.sp),o=last.opts[+v];if(sp&&o)castDo(sp,o)}};

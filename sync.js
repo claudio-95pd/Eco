@@ -22,7 +22,7 @@ export const waiting=(c,op)=>Object.values(c&&c.q||{}).filter(x=>x&&x.op===op&&D
 // una ricarica chiesta dal master vale una volta sola, anche se l'orologio di questo dispositivo non va d'accordo col suo
 export function reloadOnce(at){if(!at)return false;const K='eco-rl';if(LS.g(K)===String(at))return false;const fresh=Math.abs(Date.now()-at)<10*60e3;LS.s(K,String(at));if(!fresh||LS.g(K)!==String(at))return false;location.reload();return true}
 // ---- la versione: le pagine sanno quale stanno usando e propongono l'aggiornamento quando ne esce una nuova
-export const APPV='37041ec313';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
+export const APPV='79a5930e1d';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
 const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 export function devInfo(){const u=navigator.userAgent,b=navigator.brave?'Brave':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox|FxiOS/.test(u)?'Firefox':/EdgA?\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Browser';
   const os=/iPad/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':/Linux/.test(u)?'Linux':'';

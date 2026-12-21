@@ -66,6 +66,9 @@ const FX={
   clessidra(o,t){drum(o,t,.3,170);burst(o,t,{f:1100,q:1.4,dur:.09,g:.4});drum(o,t+.11,.14,210);sweep(o,t+.25,{type:'highpass',q:.6,f:[[0,3200],[1,5600]],g:[[0,0],[.25,.05],[1,0]],dur:1.8})},
   scaduto(o,t){bell(o,t,N(57),.2,3.4);bell(o,t+1.2,N(52),.18,3.8)}
 };
+// un dado che tocca il tavolo: v la forza dell'urto, k di che è fatto (0 metallo, 1 smalto, 2 legno, 3 vetro)
+export function knock(v,k){if(!ac()||!running())return;try{const t=AC.currentTime+.004,f=[1900,2300,1150,2900,2000][k]||2000,g=.10+.34*v;burst(FXB,t,{f:f*R(.88,1.14),q:2.4,dur:.028+.02*v,g:g});tone(FXB,t,{f:([640,560,330,820,540][k]||540)*R(.93,1.08),type:'triangle',g:g*.34,dur:.05,a:.001});
+  if(k===0)tone(FXB,t,{f:R(3100,3700),g:g*.09,dur:.14,a:.001});if(k===3)tone(FXB,t,{f:R(4200,5100),g:g*.07,dur:.1,a:.001})}catch(e){}}
 export function sfx(k){if(!FX[k]||!ac()||!running())return;try{FX[k](FXB,AC.currentTime+.02)}catch(e){}}
 
 /* ---------------------------------------------------------------- gli effetti sintetizzati del banco */

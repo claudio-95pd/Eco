@@ -157,7 +157,7 @@ async def orologi(ok):
         m = await t.master(); s = await t.schermo(); n = await t.scheda('nerian', init=IND)
         await m.click('.rbar [data-p=lnk]'); await m.click('[data-rl=nerian]'); await n.wait_for_timeout(5500)
         r = await n.evaluate("+sessionStorage.getItem('__ric')"); ok(r == 2, '«Ricarica» ricarica una volta sola', r - 1, 'volte')
-        await n.evaluate("window.__eco.ACT.init()"); await s.wait_for_timeout(700)
+        await n.evaluate("window.__eco.ACT.init()"); await s.wait_for_timeout(3600)
         ok(await s.evaluate("document.querySelectorAll('#rolls .rl').length") >= 1, 'il tiro di un telefono con l’orologio indietro compare sullo schermo')
     ok(not t.errs, 'nessun errore', t.errs)
 

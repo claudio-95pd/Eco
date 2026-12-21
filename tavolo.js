@@ -119,8 +119,8 @@ export function start({F,db,code,dev,E,LS}){
     // (più raggi o più colpi: un danno per ciascuno, da dare a bersagli diversi; le punizioni si sommano da sole)
     if(ev==='roll'&&stato&&stato.on&&((d.k==='atk'&&d.dmg>0)||d.k==='dmg'||(d.k==='raw'&&!/^Dadi liberi/.test(String(d.label||''))))&&foes().length){
       const ps=d.k==='atk'&&d.parts?d.parts:[d.k==='atk'?d.dmg:d.total];
-      hit={p:ps.map((n,i)=>({n:n||0,i,on:n!=null})).filter(x=>x.on),x:0,l:String(d.label||''),k:d.k,bm:d.beams,at:Date.now(),sent:[],half:false};setTimeout(draw,800);clearTimeout(hitT);hitT=setTimeout(draw,45000)}
-    if(ev==='atkup'&&hit&&hit.k==='atk'&&hit.l===d.label){hit.p.forEach(x=>{if(d.parts[x.i]!=null)x.n=d.parts[x.i]});if(!hit.xs)hit.x=d.extra||0;hit.at=Date.now();clearTimeout(hitT);hitT=setTimeout(draw,45000);setTimeout(draw,60)}
+      hit={p:ps.map((n,i)=>({n:n||0,i,on:n!=null,d:d.pd?d.pd[i]||'':''})).filter(x=>x.on),x:0,l:String(d.label||''),k:d.k,bm:d.beams,at:Date.now(),sent:[],half:false};setTimeout(draw,800);clearTimeout(hitT);hitT=setTimeout(draw,45000)}
+    if(ev==='atkup'&&hit&&hit.k==='atk'&&hit.l===d.label){hit.p.forEach(x=>{if(d.parts[x.i]!=null)x.n=d.parts[x.i];if(d.pd)x.d=d.pd[x.i]||''});if(!hit.xs){hit.x=d.extra||0;hit.xd=d.xd||''}hit.at=Date.now();clearTimeout(hitT);hitT=setTimeout(draw,45000);setTimeout(draw,60)}
     if(ev==='roll'&&d.k==='heal'&&d.total>0&&mates().length)cureOn({n:d.total,l:String(d.label||'Cura'),multi:/di Massa/i.test(String(d.label||''))});
     if(ev==='cast'){if(d.fx&&BUFN[d.fx]&&mates().length)buffOn(d);else if(d.conc)buff=null}
     if(ev==='conc'&&d.name==='Guida'&&mates().length){buffOn({fx:'guide',name:'Guida',lv:0,base:0,r:10,conc:1});buff.to=[]}
@@ -129,7 +129,7 @@ export function start({F,db,code,dev,E,LS}){
     if(ev==='res'&&d.id==='kit'&&d.act==='Cura'&&d.roll>0)cureOn({n:d.roll,l:'Kit del guaritore',hd:1});
     if(ev==='res'&&d.id==='kit'&&d.act==='Stabilizza')cureOn({t:'stab',l:'Kit del guaritore'});
     if(ev==='roll'){const d20=d.k!=='raw'&&d.k!=='dmg'&&typeof d.nat==='number';
-      F.setDoc(ref,{tiro:{l:String(d.label||''),v:d.fail?'✕':d.total,n:d20?d.nat:null,k:String(d.k||''),at:Date.now(),re:d.re?1:0}},{merge:true}).catch(()=>{});
+      F.setDoc(ref,{tiro:{l:String(d.label||''),v:d.fail?'✕':d.total,n:d20?d.nat:null,k:String(d.k||''),at:Date.now(),re:d.re?1:0,d:String(d.dd||'').slice(0,200)}},{merge:true}).catch(()=>{});
       if(d20&&(d.nat===20||d.nat===1)){if(!window.__ecoFX)setTimeout(()=>crit(d.nat),350);setTimeout(()=>snd(d.nat===20?'critico':'fallimento'),d.real?320:560)}
       snd('dado')}
     if(ev!=='roll'||!pend||Date.now()-pend.t>90000)return;
@@ -183,7 +183,7 @@ export function start({F,db,code,dev,E,LS}){
   const hitN=h=>{const n=h.p.reduce((t,x)=>t+(x.on?x.n:0),0)+(h.xs?0:h.x);return h.half?Math.floor(n/2):n};
   E.ACT.colpop=v=>{if(!hit)return;const x=hit.p[+v];if(!x)return;x.on=!x.on;if(!hit.p.some(y=>y.on))x.on=true;draw()};
   E.ACT.colpo=v=>{const e=(stato&&stato.order||[]).find(x=>x.id===v);if(!hit||!e)return;const n=hitN(hit);if(n<=0)return;
-    F.setDoc(F.doc(db,'tavoli',code,'colpi',Math.random().toString(36).slice(2,12)),{by:me,to:v,n:n,l:hit.l,at:Date.now()}).catch(()=>{});
+    F.setDoc(F.doc(db,'tavoli',code,'colpi',Math.random().toString(36).slice(2,12)),{by:me,to:v,n:n,l:hit.l,at:Date.now(),d:hit.k==='atk'?hit.p.filter(x=>x.on).map(x=>x.d).concat(hit.xs?'':hit.xd||'').filter(Boolean).join(',').slice(0,200):''}).catch(()=>{});
     // restano da assegnare i colpi non scelti; le aggiunte (la punizione) sono andate col primo
     hit.sent.push(v);if(hit.k!=='dmg'){const r=hit.p.filter(x=>!x.on);if(r.length){r.forEach(x=>{x.on=true});hit.p=r;hit.xs=1;hit.at=Date.now()}else hit=null}draw();vib(25);snd('colpo');E.say({rows:[{big:'−'+n,cls:'acc',l:e.n,s:'il master lo segna'}],ms:2600})};
   E.ACT.colpometa=()=>{if(hit){hit.half=!hit.half;draw()}};

@@ -11,6 +11,7 @@ import * as SND from './suoni.js';
 import {qrSVG,joinURL,showInvite} from './invito.js';
 import {docHTML,DOC_CSS} from './documenti.js';
 import {screen as clScreen} from './clessidra.js';
+import * as D3 from './dadi3d.js';
 {const c=document.createElement('style');c.textContent=DOC_CSS+`
 #sdoc{position:fixed;inset:0;z-index:32;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:4vh 4vw;background:radial-gradient(ellipse at 50% 40%,rgba(30,22,12,.78),rgba(4,4,6,.94));cursor:pointer;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 #sdoc.on{opacity:1;visibility:visible;transition:opacity .6s}
@@ -44,16 +45,28 @@ const sesPrev=()=>{const cur=sesNow();return Object.values(SES).filter(s=>(!cur|
 
 /* ---------------- i momenti a schermo intero, uno alla volta ---------------- */
 const FX=$('#fx'),Q=[];let busy=false;
-function fx(html,cls,ms,style){if(Q.length>3)Q.splice(0,Q.length-3);Q.push({html,cls,ms,style});if(!busy)next()}
-function next(){const it=Q.shift();if(!it){busy=false;return}busy=true;const el=document.createElement('div');el.className='fxi '+it.cls;if(it.style)el.setAttribute('style',it.style);el.innerHTML=it.html;FX.appendChild(el);
+function fx(html,cls,ms,style,go){if(Q.length>3)Q.splice(0,Q.length-3);Q.push({html,cls,ms,style,go});if(!busy)next()}
+function next(){const it=Q.shift();if(!it){busy=false;return}busy=true;const el=document.createElement('div');el.className='fxi '+it.cls;if(it.style)el.setAttribute('style',it.style);el.innerHTML=it.html;FX.appendChild(el);if(it.go)it.go(el,it.ms);
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();next()},450)},it.ms)}
 const fxScene=(t,s)=>fx((s?'<small>'+esc(s)+'</small>':'')+'<b>'+esc(t)+'</b><i></i>','fx-scene',4200);
 const fxBig=(t,s,c)=>fx('<b>'+esc(t)+'</b>'+(s?'<small>'+esc(s)+'</small>':''),'fx-big '+(c||''),2900);
 // il d20 che rotola sullo schermo del tavolo, col colore e il ritratto di chi l'ha tirato
 const D20F=[['c','50,29 74,70 26,70'],['a','74,70 26,70 50,99'],['a','50,29 74,70 92,27'],['a','26,70 50,29 8,27'],['t','50,3 50,29 92,27'],['t','50,3 8,27 50,29'],['s','92,27 92,75 74,70'],['b','92,75 50,99 74,70'],['b','50,99 8,75 26,70'],['s','8,75 8,27 26,70']].map(f=>'<polygon class="'+f[0]+'" points="'+f[1]+'"/>').join('');
-const fxCrit=(n,l,p)=>{const hi=n===20;let sp='';if(hi)for(let i=0;i<26;i++)sp+='<i class="spk" style="--a:'+(i*360/26+Math.random()*8)+'deg;--d:'+(22+Math.random()*20)+'vh;--t:'+(700+Math.random()*600)+'ms"></i>';
+const fxCrit=(n,l,p,dd)=>{const hi=n===20;let sp='';if(hi)for(let i=0;i<26;i++)sp+='<i class="spk" style="--a:'+(i*360/26+Math.random()*8)+'deg;--d:'+(22+Math.random()*20)+'vh;--t:'+(700+Math.random()*600)+'ms"></i>';
   fx('<div class="cdw">'+sp+'<i class="ring"></i><i class="ring r2"></i><svg class="cd20" viewBox="0 0 100 102" aria-hidden="true">'+D20F+(hi?'':'<path class="crk" pathLength="1" d="M50 31 L46 44 L53 51 L45 63 L49 70 M53 51 L62 56 L68 66"/>')+'<text x="50" y="57">'+n+'</text></svg>'
-   +(p?'<i class="who" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></i>':'')+'</div><b>'+(hi?'Venti naturale':'Uno naturale')+'</b><small>'+esc(l)+'</small>','fx-crit '+(hi?'hi':'lo'),hi?3200:2600,p?'--dc:'+p.accent:'')};
+   +(p?'<i class="who" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></i>':'')+'</div><b>'+(hi?'Venti naturale':'Uno naturale')+'</b><small>'+esc(l)+'</small>','fx-crit '+(hi?'hi':'lo'),hi?3200:2600,p?'--dc:'+p.accent:'',dd?(el,ms)=>{// il dado che è appena rotolato sul tavolo si solleva e prende il posto del disegno
+    const c=el.querySelector('.cdw');if(c&&dd.hero(c,n,ms))c.classList.add('d3')}:null)};
+// i dadi sul tavolo: partono dal ritratto di chi tira e si fermano in mezzo allo schermo
+const D3K='eco-scr-dadi',d3on=()=>LS.g(D3K)!=='0';
+const d3init=()=>{if(d3on()&&!D3.ready())Promise.race([document.fonts&&document.fonts.load?document.fonts.load('700 98px "Alegreya SC"','20').catch(()=>{}):0,new Promise(r=>setTimeout(r,4000))]).then(()=>D3.init({knock:(v,k)=>{if(!AT||AT.fx!==false)SND.knock(v,k)},lento:()=>LS.s(D3K,'0'),anche:!!window.__dadiAnche}))};
+function dadi(id,d){if(!d||!d3on()||!D3.ready()||document.hidden||document.body.matches('.enig,.narr')||$('#sdoc.on')||[...document.querySelectorAll('.ov,#fine,#falo')].some(x=>!x.hidden))return null;
+  const p=pgOf(id),c=document.querySelector('#party .pc[data-pg="'+id+'"]'),r=c&&c.getBoundingClientRect(),i=Math.max(0,PG.findIndex(x=>x.id===id)),x=r&&r.width?r.left+r.width/2:innerWidth*(i+.5)/PG.length;
+  // quando tirano in più d'uno ognuno ha il suo pezzo di tavolo
+  // e non coprono i turni, il volto in scena né l'elenco dei tiri
+  const B=s=>{const e=$(s),q=e&&!e.hidden&&e.getBoundingClientRect();return q&&q.height>4?q:null},tl=B('#tl'),np=$('#npc').classList.contains('on')&&B('#npc'),ft=B('#party'),wide=innerWidth>innerHeight,ro=$('#rolls').getBoundingClientRect();
+  const ar={l:wide&&np&&np.right<innerWidth*.45?np.right+10:10,t:tl?tl.bottom+34:96,r:wide?ro.left-14:innerWidth-10,b:(ft?ft.top:innerHeight*.8)-6};
+  if(ar.r-ar.l<300||ar.b-ar.t<190)return null;
+  const z=D3.busy()?.2+.6*(PG.length>1?i/(PG.length-1):.5):.5;try{return D3.roll({d,who:id,accent:p&&p.accent,from:{x,y:innerHeight},area:ar,zone:{x:ar.l+(ar.r-ar.l)*z,y:ar.t+(ar.b-ar.t)*.5}})}catch(e){console.warn('dadi',e);return null}}
 // le condizioni di chi combatte: per i personaggi quelle della scheda, per gli altri quelle messe dal master
 function condList(e){const out=[],cd=e.cd||[];
   if(e.id.startsWith('pg:')){const d=PGD[e.id.slice(3)],s=d&&d.sum||{};(s.cond||[]).forEach(c=>out.push({c,x:cd.find(x=>x.c===c)}));if(s.exh)out.push({c:'Indebolimento '+s.exh});
@@ -163,19 +176,23 @@ function drawParty(){const cur=FT&&FT.on&&FT.order&&FT.order[FT.turn];
     const cd=st.querySelector('.cd'),h=ch.join('');if(cd.__h!==h){cd.__h=h;cd.innerHTML=h}})}
 
 /* ---------------- i tiri ---------------- */
+const rollW={};
 function roll(id,t){const p=pgOf(id);if(!p)return;const box=$('#rolls'),n20=t.n===20,n1=t.n===1;
   // un tiro corretto (il vantaggio ricordato dopo) prende il posto di quello di prima
   if(t.re){const old=[...box.querySelectorAll('.rl[data-pg="'+id+'"]')].reverse().find(x=>x.dataset.l===String(t.l||''));if(old)old.remove()}
   const el=document.createElement('div');el.className='rl win'+(n20?' n20':n1?' n1':'');el.dataset.pg=id;el.dataset.l=String(t.l||'');el.style.setProperty('--c',p.accent);
   el.innerHTML='<i style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></i><div><b>'+esc(p.short)+'</b><span>'+esc(t.l||'Tiro')+(n20||n1?' · '+t.n+' naturale':'')+'</span></div><em>'+esc(t.v)+'</em>';
-  box.appendChild(el);while(box.children.length>4)box.firstChild.remove();
-  setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},n20||n1?45000:30000);
-  if(n20||n1)fxCrit(t.n,p.short+' · '+(t.l||'tiro'),p);fxs(n20?'critico':n1?'fallimento':'dado')}
+  // prima rotolano i dadi, poi si legge il risultato; un tiro corretto mentre i dadi girano ancora sostituisce quello di prima
+  const g=dadi(id,t.d),w=rollW[id];if(w&&t.re&&w.l===String(t.l||'')){w.no=true;if(w.g)w.g.kill()}
+  const me={l:String(t.l||''),g},show=()=>{if(me.no)return;if(rollW[id]===me)delete rollW[id];box.appendChild(el);while(box.children.length>4)box.firstChild.remove();
+    setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},n20||n1?45000:30000);
+    if(n20||n1)fxCrit(t.n,p.short+' · '+(t.l||'tiro'),p,g);if(n20||n1||!g)fxs(n20?'critico':n1?'fallimento':'dado')};
+  if(g){rollW[id]=me;g.land.then(show)}else show()}
 
 function feedHit(o){const p=pgOf(o.by);if(!p)return;const e=FT&&(FT.order||[]).find(x=>x.id===o.to),box=$('#rolls'),el=document.createElement('div');
   el.className='rl win hitf';el.style.setProperty('--c',p.accent);
   el.innerHTML='<i style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></i><div><b>'+esc(p.short)+' → '+esc(e?e.n:'un nemico')+'</b><span>'+esc(o.l||'colpo')+'</span></div><em>−'+esc(o.n)+'</em>';
-  box.appendChild(el);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},30000);fxs('colpo')}
+  const show=()=>{box.appendChild(el);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},30000);fxs('colpo')},g=dadi(o.by,o.d);if(g)g.land.then(show);else show()}
 /* ---------------- gli scontri ---------------- */
 function drawTl(){const tl=$('#tl'),o=FT&&FT.on&&FT.order||[];if(!o.length){tl.hidden=true;return}tl.hidden=false;
   tl.querySelector('.rd').textContent='Round '+(FT.round||1);const t=Math.min(FT.turn||0,o.length-1),fit=Math.max(4,Math.min(9,Math.floor((innerWidth-240)/84))),rot=o.slice(t).concat(o.slice(0,t)).slice(0,fit);
@@ -224,7 +241,7 @@ function voice(){if(!('speechSynthesis' in window)||!recapOf)return;if(speechSyn
   u.onend=()=>{$('#voice').textContent='Leggi ad alta voce'};speechSynthesis.speak(u);$('#voice').textContent='Basta così'}
 function drawMenu(){const m=$('#menu .mb'),s=window.__reg&&window.__reg.state(),p=sesPrev();
   m.innerHTML=(qk?(s&&s.on?'<button type="button" data-m="stop">Ferma la registrazione</button>':'<button type="button" data-m="rec">Registra la serata</button>'):'<p>Per registrare serve la parola del master.</p><input type="password" id="pw2" placeholder="Parola del master" autocomplete="off" style="font:inherit;font-size:17px;color:var(--ink);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);border-radius:9px;padding:9px 12px"><button type="button" data-m="pw">Ricorda</button>')+
-    (p?'<button type="button" data-m="recap">Il riassunto della volta prima</button>':'')+'<button type="button" data-m="qr">Il QR per entrare al tavolo</button><button type="button" data-m="fs">Schermo intero</button><button type="button" data-m="end">Fine della serata</button>'+
+    (p?'<button type="button" data-m="recap">Il riassunto della volta prima</button>':'')+'<button type="button" data-m="qr">Il QR per entrare al tavolo</button><button type="button" data-m="fs">Schermo intero</button>'+(D3.ready()||!d3on()?'<button type="button" data-m="dadi">Dadi che rotolano: '+(d3on()?'sì':'no')+'</button>':'')+'<button type="button" data-m="end">Fine della serata</button>'+
     (qk?'<button type="button" data-m="forget">Dimentica la parola su questo tablet</button>':'')+'<button type="button" data-m="seat">Cambia posto</button><button type="button" data-m="close">Chiudi</button>'}
 document.addEventListener('click',async e=>{const t=e.target;
   if(document.body.classList.contains('clean')&&!t.closest('#menu,#start,#recap')){document.body.classList.remove('clean');return}
@@ -252,6 +269,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(a==='pw'){await setWord($('#pw2').value);return}
   if(a==='recap'){$('#menu').hidden=true;showRecap(sesPrev());return}
   if(a==='fs'){try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){}$('#menu').hidden=true;return}
+  if(a==='dadi'){LS.s(D3K,d3on()?'0':'1');d3init();drawMenu();return}
   if(a==='end'){if(window.__reg&&window.__reg.state().on)window.__reg.stop();LS.d(KON);$('#menu').hidden=true;$('#start').hidden=false;drawStart();try{document.exitFullscreen&&document.fullscreenElement&&document.exitFullscreen()}catch(x){}return}
   if(a==='forget'){qk=null;LS.d(KQ);kcbs.forEach(f=>f());drawMenu();drawStart();return}
   if(a==='seat'){location.href='index.html#scegli'}});
@@ -315,6 +333,7 @@ setInterval(()=>{audioState();preload()},5000);SND.unlockOnTouch(()=>{atmoApply(
 drawScene();drawStart();drawParty();
 // se la pagina si è chiusa a metà serata, si riparte da soli
 const resume=LS.g(KON)===ymd(new Date());if(resume)$('#start').hidden=true;
+setTimeout(d3init,1200);
 ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'tavoli',table,...p),C=(...p)=>F.collection(db,'tavoli',table,...p);
   // lo schermo si fa vedere dal master (chi è, che versione ha), si lascia ricaricare a distanza e risponde alla prova del tavolo
   const here=()=>F.setDoc(D('stato','schermo'),{seen:Date.now(),cli:devInfo()},{merge:true}).catch(()=>{});here();setInterval(here,60000);
