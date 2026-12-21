@@ -2314,7 +2314,7 @@ function rScontro(){
  const ids=C.fxShow(D.L,D).filter(id=>FX[id]);
  const chips=ids.map(id=>{const f=S.fx[id];const r=f&&S.round&&f.r!=null&&f.r<=100?'<i>'+f.r+'</i>':'';return '<button class="chip'+(f?' on':'')+(f&&f.own&&f.conc?' own':'')+'" data-a="fx" data-v="'+id+'">'+FX[id].n+r+'</button>'}).join('');
  const concL=S.conc?'<div class="conc"><span>Concentrazione<b>'+S.conc+(S.round&&S.concR!=null&&S.concR<=100?' · '+S.concR+' round':'')+'</b></span><button class="btn sm" data-a="conc" data-v="">Interrompi</button></div>':'';
- const ctl=S.round&&S.table?'<p class="note" style="margin-top:0">I round li segna il master: gli effetti scalano da soli all’inizio di ogni tuo turno.</p>':S.round?'<div class="duo"><button class="btn acc" data-a="round" data-v="next">Nuovo turno</button><button class="btn" data-a="round" data-v="end">Fine scontro</button></div>':'<button class="btn acc wide" data-a="round" data-v="start">Inizia lo scontro · iniziativa '+sg(D.m.des)+'</button>';
+ const ctl=S.round&&S.table?'<p class="note" style="margin-top:0">I round li segna il master: gli effetti scalano da soli all’inizio di ogni tuo turno.</p>':S.round?'<div class="duo"><button class="btn acc" data-a="round" data-v="next">Nuovo turno</button><button class="btn" data-a="round" data-v="end">Fine scontro</button></div>':'<button class="btn acc wide" data-a="round" data-v="start">Inizia lo scontro · iniziativa '+sg(D.ini)+'</button>';
  h+=card(S.round?'Round '+S.round:'Scontro',ctl+concL+'<div class="chips">'+chips+'</div>',{cls:'turn'});
  if(C.calc)h+=calcCard();
  h+=card('Attacchi',D.atk.map(atkRow).join(''));
