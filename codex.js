@@ -223,12 +223,13 @@ const FMT=[['h','Titolo','Titolo di sezione: ## all’inizio della riga'],['ul',
 export function master({F,db,table,getKey,onKey,root}){
   const $=s=>root.querySelector(s);
   const D=(...p)=>F.doc(db,'tavoli',table,...p),Cl=(...p)=>F.collection(db,'tavoli',table,...p);
-  let pub={},drafts={},seeds=[],via=new Set(),ses=[],sel=null,want=null,cat='',st='',q='',dirty=0,timer=0,timerId=null,unD=null,unM=null,mode='g',pendNote=null,ign=new Set(),fdOpen=false,pvOpen=new Set(),sec={},hid={},unS=null,secT=0,hidT=0;
+  const got={p:0,d:0,s:0};let secGo=null,pub={},drafts={},seeds=[],via=new Set(),ses=[],sel=null,want=null,cat='',st='',q='',dirty=0,timer=0,timerId=null,unD=null,unM=null,mode='g',pendNote=null,ign=new Set(),fdOpen=false,pvOpen=new Set(),sec={},hid={},unS=null,secT=0,hidT=0;
   try{mode=localStorage.getItem('eco-cxm-mode')==='s'?'s':'g'}catch(x){}
   // finché una scrittura locale non torna indietro dal server, vale la versione locale
   const hold={},held=id=>hold[id]&&Date.now()-hold[id]<4000,touch=id=>{hold[id]=Date.now()};
   const merge=(n,cur)=>{Object.keys(hold).forEach(id=>{if(held(id)){if(cur[id])n[id]=cur[id];else delete n[id]}});return n};
   const css=document.createElement('style');css.textContent=`
+#cxe.wait{opacity:.55;cursor:progress}
 #cxm{display:grid;grid-template-columns:250px minmax(270px,350px) minmax(0,1fr);gap:20px;align-items:start;padding:16px max(2.4vw,14px) 48px}
 .cxs{position:sticky;top:66px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 80px);overflow:auto;padding-bottom:6px}
 #cxq{width:100%;font:inherit;font-size:15.5px;background:var(--m-in,#0e1217);color:var(--ink);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;padding:9px 12px}
@@ -380,7 +381,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   function renderSec(){const ta=ED.querySelector('.sx');if(!ta)return;const lb=ta.closest('.cxsec'),k=getKey();lb.hidden=!k||!sel;
     if(!sel)return;const v=sec[sel]||'';if(ta.dataset.id!==sel||(document.activeElement!==ta&&!secT&&ta.value!==v)){ta.value=v;ta.dataset.id=sel}growF(ta)}
   function saveSec(){clearTimeout(secT);const id=sel,ta=ED.querySelector('.sx'),v=ta.value,k=getKey();
-    secT=setTimeout(()=>{secT=0;if(!k||!id)return;if(v.trim())sec[id]=v;else delete sec[id];writeSec(id).then(()=>mark('salvato')).catch(()=>mark('non salvato'))},700)}
+    secGo=()=>{secT=0;secGo=null;if(!k||!id)return;if(v.trim())sec[id]=v;else delete sec[id];writeSec(id).then(()=>mark('salvato')).catch(()=>mark('non salvato'))};secT=setTimeout(secGo,700)}
   window.__cxSec=id=>sec[id]||'';
   window.__cxSecSet=(id,x)=>{const k=getKey();if(!k||!id||!String(x||'').trim())return;sec[id]=String(x);writeSec(id).catch(()=>{})};
   function growF(t){t.style.height='auto';t.style.height=Math.max(74,t.scrollHeight+2)+'px'}
@@ -528,6 +529,8 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   function renderEd(){const it=sel&&items().get(sel);
     $('#cxe0').hidden=!!it;ED.hidden=!it;if(!it)return;scriba();
     const e=it.e,k=getKey(),ae=document.activeElement;
+    // finché segreti e riquadri nascosti non sono arrivati non si scrive: si rischierebbe di cancellarli o di svelarli
+    ED.inert=!!k&&!(got.p&&got.d&&got.s);ED.classList.toggle('wait',ED.inert);
     const set=(s,v)=>{const el=ED.querySelector(s);if(ae!==el&&!dirty&&el.value!==v)el.value=v};
     set('.tt',e.t||'');set('.ca',CN[e.c]?e.c:'altro');set('.gr',e.g||'');set('.al',(e.al||[]).join(', '));
     const tx=ED.querySelector('.tx');if(ae!==tx&&!dirty&&tx.value!==(e.x||'')){tx.value=e.x||''}growT(tx);renderTpl(e);renderSec();fillNotes(e);
@@ -558,10 +561,12 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     nt:[...ED.querySelectorAll('.nts .nt')].map(el=>{const k=el.dataset.k,old=(it.e.nt||[]).find(n=>n.k===k)||{},sid=el.querySelector('.ns').value,x=el.querySelector('.nx').value,sx=ses.find(z=>z.id===sid);
       const n={k,s:sid,x,at:old.x===x&&old.s===sid?(old.at||Date.now()):Date.now()};if(sx)n.sn=sx.n;else if(old.sn&&old.s===sid)n.sn=old.sn;if(old.c)n.c=old.c;else if(x.trim())n.c=Date.now();return n})}))}
   function doSave(id){timer=0;const it=items().get(id);if(!it||id!==sel)return;
-    const o=collect(it);write(it,o).then(()=>{if(sel===id){dirty=0;mark('salvato')}render()}).catch(()=>{if(sel===id)mark('non salvato: serve la parola del master')})}
+    const o=collect(it);write(it,o).then(()=>{if(sel===id&&!timer){dirty=0;mark('salvato')}render()}).catch(()=>{if(sel===id)mark('non salvato: serve la parola del master')})}
   function save(){clearTimeout(timer);timerId=sel;mark('…');timer=setTimeout(()=>doSave(timerId),650)}
   function flush(){if(timer){clearTimeout(timer);doSave(timerId)}}
-  function select(id){if(id===sel)return;flush();sel=id;dirty=0;mark('');ED.querySelector('.nts').innerHTML='';render();
+  const flushAll=()=>{flush();if(hidT){clearTimeout(hidT);hidT=0;writeSec(sel).catch(()=>{})}if(secT&&secGo){clearTimeout(secT);secGo()}};
+  addEventListener('pagehide',flushAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll()});
+  function select(id){if(id===sel)return;flushAll();sel=id;dirty=0;mark('');ED.querySelector('.nts').innerHTML='';render();
     try{history.replaceState(null,'','#codex/'+encodeURIComponent(id))}catch(x){}
     if(matchMedia('(max-width:1280px)').matches)ED.scrollIntoView({block:'start',behavior:'smooth'})}
   function addNote(sid){const it=items().get(sel);if(!it)return;flush();
@@ -628,9 +633,9 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     if(t.closest('.rmi')){flush();write(it,clean(Object.assign({},it.e,{img:''}))).then(render).catch(()=>{});render();return}
     if(t.closest('.cxsv')){flush();const cur=items().get(id);touch(id);
       if(cur.st==='pub'){if(!k)return;const o=clean(pub[id]);delete o.rv;delete o.ru;drafts[id]=o;delete pub[id];render();
-        await F.setDoc(D('quaderni',k,'codex',id),o).catch(()=>{});F.deleteDoc(D('codex',id)).catch(()=>{})}
+        const b=F.writeBatch(db);b.set(D('quaderni',k,'codex',id),o);b.delete(D('codex',id));b.commit().catch(()=>{pub[id]=cur.e;delete drafts[id];render();mark('non riuscito: riprova')})}
       else{const o=clean(Object.assign({},cur.e,{rv:Date.now()}));pub[id]=o;delete drafts[id];render();
-        await F.setDoc(D('codex',id),o).catch(()=>{});if(k)F.deleteDoc(D('quaderni',k,'codex',id)).catch(()=>{})}
+        const b=F.writeBatch(db);b.set(D('codex',id),o);if(k)b.delete(D('quaderni',k,'codex',id));b.commit().catch(()=>{delete pub[id];if(cur.st==='draft')drafts[id]=cur.e;render();mark('non riuscito: riprova')})}
       return}
     if(t.closest('.cxzoom')){flush();const cur=items().get(id);if(cur&&window.__scena){window.__scena.fromCodex(cur.id,{z:true});const b=t.closest('.cxzoom'),o=b.textContent;b.textContent='A schermo intero sul tablet';setTimeout(()=>{b.textContent=o},2000)}return}
     if(t.closest('.cxmap')){flush();location.hash='mappa/'+id;return}
@@ -686,12 +691,13 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   const tryWant=()=>{if(want&&items().has(want)){const w=want;want=null;select(w);if(pendNote!==null){addNote(pendNote);pendNote=null}}};
 
   fetch('codex-bozze.json').then(r=>r.ok?r.json():[]).then(j=>{seeds=(Array.isArray(j)?j:[]).filter(s=>s&&s.id&&s.t);tryWant();render()}).catch(()=>{});
-  F.onSnapshot(Cl('codex'),qs=>{const n={};qs.docs.forEach(d=>{n[d.id]=d.data()});pub=merge(n,pub);tryWant();render()},()=>{});
+  const MC={includeMetadataChanges:true},seen=(x,q)=>{if(!q.metadata.fromCache)got[x]=1};
+  F.onSnapshot(Cl('codex'),MC,qs=>{seen('p',qs);const n={};qs.docs.forEach(d=>{n[d.id]=d.data()});pub=merge(n,pub);tryWant();render()},()=>{});
   F.onSnapshot(Cl('sessioni'),qs=>{ses=qs.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{});
-  function keyed(){const k=getKey();if(unD)unD();if(unM)unM();if(unS)unS();unD=unM=unS=null;drafts={};via=new Set();sec={};hid={};
-    if(k){unD=F.onSnapshot(Cl('quaderni',k,'codex'),qs=>{const n={};qs.docs.forEach(d=>{n[d.id]=d.data()});drafts=merge(n,drafts);tryWant();render()},()=>{});
+  function keyed(){const k=getKey();if(unD)unD();if(unM)unM();if(unS)unS();unD=unM=unS=null;drafts={};via=new Set();sec={};hid={};got.d=got.s=0;
+    if(k){unD=F.onSnapshot(Cl('quaderni',k,'codex'),MC,qs=>{seen('d',qs);const n={};qs.docs.forEach(d=>{n[d.id]=d.data()});drafts=merge(n,drafts);tryWant();render()},()=>{});
       // i segreti delle voci: nel quaderno del master, mai nel documento pubblico della voce
-      unS=F.onSnapshot(Cl('quaderni',k,'segreti'),qs=>{const n={},h={};qs.docs.forEach(d=>{const o=d.data();if(o.x)n[d.id]=o.x;if(o.hf&&typeof o.hf==='object'&&Object.keys(o.hf).length)h[d.id]=o.hf});
+      unS=F.onSnapshot(Cl('quaderni',k,'segreti'),MC,qs=>{seen('s',qs);const n={},h={};qs.docs.forEach(d=>{const o=d.data();if(o.x)n[d.id]=o.x;if(o.hf&&typeof o.hf==='object'&&Object.keys(o.hf).length)h[d.id]=o.hf});
         // mentre scrivi in un riquadro nascosto vale quello che hai scritto
         if(hidT&&sel&&hid[sel])h[sel]=hid[sel];sec=n;hid=h;renderSec();if(sel)renderEd();dispatchEvent(new Event('eco-cx'))},()=>{});
       unM=F.onSnapshot(D('quaderni',k,'meta','codex'),s=>{via=new Set(s.exists()&&s.data().via||[]);ign=new Set(s.exists()&&s.data().ign||[]);render()},()=>{})}

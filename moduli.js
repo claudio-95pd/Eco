@@ -76,7 +76,7 @@ export function start({F,db,table,getKey,PREP}){
   // chiamata da master.html ogni volta che una sessione si ridisegna
   function fill(a,sid){const col=a.querySelector('.pcol');if(!col)return;let box=col.querySelector('.mods');
     if(!box){box=document.createElement('div');box.className='mods';col.appendChild(box)}
-    if(!getKey()){box.hidden=true;return}box.hidden=false;
+    if(!getKey()){box.hidden=true;return}box.hidden=false;box.inert=!window.__ecoPrepOk;
     if(!box.querySelector('.madd')){box.innerHTML='<div class="mdl"></div><div class="madd"><span>Aggiungi un modulo:</span>'+Object.keys(TIPI).map(t=>'<button type="button" data-mt="'+t+'">'+TIPI[t].n+'</button>').join('')+'<button type="button" class="mpk" data-mpk>Dal Codex…</button></div><div class="mpkw" hidden><input type="search" placeholder="Cerca una voce del Codex: nome, categoria…" aria-label="Cerca una voce del Codex"><div class="mpkr"></div></div>'}
     const l=box.querySelector('.mdl'),ms=mods(sid),ae=document.activeElement,keys=ms.map(m=>m.k);
     [...l.children].forEach(el=>{if(keys.indexOf(el.dataset.k)<0&&!el.contains(ae))el.remove()});
@@ -86,10 +86,11 @@ export function start({F,db,table,getKey,PREP}){
       if(m.t==='cx'){if(el.dataset.ref!==(m.ref||'')){el.dataset.ref=m.ref||''}paintCx(el)}
       const x=el.querySelector('.mdx');if(x){const id=window.__cxFind&&m.f&&m.f.nome?window.__cxFind(m.f.nome):null;x.textContent=id?'Collega alla voce del Codex':'Porta nel Codex';x.dataset.id=id||''}})}
   function collect(sid,box){return [...box.querySelectorAll('.md')].map(el=>{const f={};el.querySelectorAll('[data-f]').forEach(i=>{if(i.value.trim())f[i.dataset.f]=i.value});const m={k:el.dataset.k,t:el.dataset.t,f};if(el.dataset.ref)m.ref=el.dataset.ref;return m})}
-  function save(sid,box,now){clearTimeout(timers[sid]);const go=()=>{if(!getKey())return;const mod=collect(sid,box);PREP[sid]=Object.assign({},PREP[sid],{mod});
+  const boxes={};function save(sid,box,now){clearTimeout(timers[sid]);boxes[sid]=box;const go=()=>{timers[sid]=0;if(!getKey())return;const mod=collect(sid,box);PREP[sid]=Object.assign({},PREP[sid],{mod});
       box.querySelectorAll('.sv').forEach(s=>{s.textContent='…'});
-      F.setDoc(D(sid),{mod,at:Date.now()},{merge:true}).then(()=>{dirty[sid]=0;box.querySelectorAll('.sv').forEach(s=>{s.textContent='salvato'})}).catch(()=>box.querySelectorAll('.sv').forEach(s=>{s.textContent='non salvato'}))};
+      F.setDoc(D(sid),{mod,at:Date.now()},{merge:true}).then(()=>{if(!timers[sid])dirty[sid]=0;box.querySelectorAll('.sv').forEach(s=>{s.textContent='salvato'})}).catch(()=>box.querySelectorAll('.sv').forEach(s=>{s.textContent='non salvato'}))};
     if(now)go();else timers[sid]=setTimeout(go,600)}
+  const flush=()=>{for(const sid in timers)if(timers[sid])save(sid,boxes[sid],true)};addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
   const sidOf=el=>{const a=el.closest('.ss');return a&&a.dataset.id};
   function pick(box,sid){const w=box.querySelector('.mpkw'),q=norm(w.querySelector('input').value),have=new Set(mods(sid).filter(m=>m.ref).map(m=>m.ref));
     const all=(window.__cxAll?window.__cxAll():[]).filter(e=>!q||norm([e.t,(e.al||[]).join(' '),CN[e.c]||'',e.g||''].join(' ')).indexOf(q)>=0).sort((a,b)=>String(a.t).localeCompare(String(b.t),'it')).slice(0,14);

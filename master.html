@@ -286,7 +286,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.st button');if(
 /* sessioni: titolo, preparazione (protetta dalla parola del master) e riassunto per i giocatori */
 let drag=null;
 const byDate=list=>list.map((x,i)=>({x,i})).sort((a,b)=>(b.x.dt||'9').localeCompare(a.x.dt||'9')||a.i-b.i).map(o=>o.x.id);
-const SES={},PREP={};window.__ecoPrep=PREP;const open_=new Set(),dirty={},timers={},keyCbs=[];let word=null,qkey=null,unPrep=null;
+const SES={},PREP={};window.__ecoPrep=PREP;window.__ecoPrepOk=false;const open_=new Set(),dirty={},timers={},keyCbs=[];let word=null,qkey=null,unPrep=null;
 try{word=localStorage.getItem('eco-parola')}catch(e){}
 async function keyOf(w){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(table+':'+w));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
 function lockUI(){const l=$('#lock');
@@ -305,6 +305,7 @@ function fill(a,x){
   if(document.activeElement!==rs&&!dirty[x.id+':s']&&rs.value!==(x.riassunto||'')){rs.value=x.riassunto||'';grow(rs)}
   if(!qkey){pw.innerHTML='<div class="lockd">Inserisci la parola del master per vedere e scrivere la preparazione.</div>'}
   else{let pr=pw.querySelector('textarea');if(!pr){pw.innerHTML='<textarea class="pr" placeholder="Cosa può succedere, chi incontreranno, cosa tenere a mente"></textarea>';pr=pw.querySelector('textarea')}
+    pr.disabled=!window.__ecoPrepOk;
     const v=(PREP[x.id]&&PREP[x.id].testo)||'';if(document.activeElement!==pr&&!dirty[x.id+':p']&&pr.value!==v){pr.value=v;grow(pr)}}
   a.classList.toggle('closed',!open_.has(x.id));a.querySelector('.tg2').textContent=open_.has(x.id)?'▾':'▸';
   if(window.__mods)window.__mods.fill(a,x.id);
@@ -337,7 +338,7 @@ document.addEventListener('click',async e=>{
     delete SES[id];if(window.__reg)window.__reg.drop(id);renderS();if(F){F.deleteDoc(F.doc(db,'tavoli',table,'sessioni',id)).catch(()=>{});if(qkey)F.deleteDoc(F.doc(db,'tavoli',table,'quaderni',qkey,'prep',id)).catch(()=>{})}return}
   if(t.id==='nuova'){const id=newSes();if(!id)return;const a=$('#slist [data-id="'+id+'"]');const f=a&&(a.querySelector('.pr')||a.querySelector('.rs'));if(f)f.focus();return}
   if(t.id==='apri'){const v=$('#parola').value.trim();if(!v)return;word=v;try{localStorage.setItem('eco-parola',v)}catch(x){}await openPrep();return}
-  if(t.id==='blocca'){word=null;try{localStorage.removeItem('eco-parola')}catch(x){}if(unPrep)unPrep();unPrep=null;qkey=null;for(const k in PREP)delete PREP[k];lockUI();renderS();keyCbs.forEach(f=>f())}
+  if(t.id==='blocca'){word=null;try{localStorage.removeItem('eco-parola')}catch(x){}if(unPrep)unPrep();unPrep=null;qkey=null;window.__ecoPrepOk=false;for(const k in PREP)delete PREP[k];lockUI();renderS();keyCbs.forEach(f=>f())}
 });
 // una sessione nuova con la data di oggi (anche dal tasto «Registra» in alto)
 function newSes(){if(!F)return null;const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36);
@@ -385,7 +386,7 @@ document.addEventListener('click',e=>{if(e.target.id!=='sord')return;const list=
 window.__ecoOpenSes=id=>{if(!SES[id])return;open_.add(id);if(location.hash.slice(1).split('/')[0]!=='sessioni')location.hash='sessioni';renderS()};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='parola')$('#apri').click()});
 async function openPrep(){if(!F||!word||!crypto.subtle)return;qkey=await keyOf(word);lockUI();keyCbs.forEach(f=>f());
-  if(unPrep)unPrep();unPrep=F.onSnapshot(F.collection(db,'tavoli',table,'quaderni',qkey,'prep'),q=>{q.docs.forEach(d=>{PREP[d.id]=d.data()});renderS()},()=>{});renderS()}
+  if(unPrep)unPrep();unPrep=F.onSnapshot(F.collection(db,'tavoli',table,'quaderni',qkey,'prep'),{includeMetadataChanges:true},q=>{if(!q.metadata.fromCache)window.__ecoPrepOk=true;q.docs.forEach(d=>{PREP[d.id]=d.data()});renderS()},()=>{});renderS()}
 /* tre pagine: il tavolo, le sessioni, il Codex. L'indirizzo ricorda dove sei (#sessioni, #codex/dorea) */
 function route(){const h=location.hash.slice(1).split('/'),p=['tavolo','sessioni','codex','mappa','biblioteca'].includes(h[0])?h[0]:'tavolo';
   document.querySelectorAll('.pane').forEach(x=>{x.hidden=x.id!=='p-'+p});document.querySelectorAll('.mtabs a').forEach(a=>{a.classList.toggle('on',a.dataset.p===p);if(a.dataset.p===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});

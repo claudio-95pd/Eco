@@ -63,7 +63,7 @@ export function master({F,db,table}){
   const D=(...p)=>F.doc(db,'tavoli',table,...p);
   const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
   let AT={},BK={fav:[],scene:[],user:[]},SCR=null,Q=[],FT=null,cat=LS.g('eco-sb-cat')||'ambienti',q='',dist='vicino',pm='cammina',drag=false,upf=null,busy='',scn='';
-  const mine=new Set();let lastAt=Date.now(),here=LS.g('eco-sb-qui')==='1';
+  const mine=new Set();let bkOk=false,lastAt=Date.now(),here=LS.g('eco-sb-qui')==='1';
   const st=document.createElement('style');st.textContent=STY;document.head.appendChild(st);
   const top=document.querySelector('.top'),btn=document.createElement('button');btn.id='sbbtn';btn.type='button';btn.textContent='♪ Suoni';top.insertBefore(btn,document.getElementById('lock'));
   const B=document.createElement('aside');B.id='banco';B.hidden=LS.g('eco-sb-open')!=='1';B.setAttribute('aria-label','Banco dei suoni');document.body.appendChild(B);
@@ -82,7 +82,7 @@ export function master({F,db,table}){
     const p=B.querySelector('.pad[data-id="'+CSS.escape(id)+'"]');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}}
   function toggleLoop(id){const m=Object.assign({},AT.mix||{});if(m[id])delete m[id];else m[id]=.7;setAt({mix:m})}
   function toggleRep(id){const r=Object.assign({},AT.rnd||{});if(r[id])delete r[id];else r[id]={v:.8,d:dist,a:8,b:30};setAt({rnd:r})}
-  function setBk(p){BK=Object.assign({},BK,p);draw();F.setDoc(D('stato','banco'),BK).catch(()=>{})}
+  function setBk(p){if(!bkOk)return;BK=Object.assign({},BK,p);draw();F.setDoc(D('stato','banco'),BK).catch(()=>{})}
   // ------- suonare qui, se il computer del master è la cassa
   function applyLocal(){if(!amOutput()){SND.setMix({});SND.setRnd({});return}const a=AT,m=Object.assign({},a.mix||{});if(a.auto!==false&&FT&&FT.on)m.tamburi=Math.max(m.tamburi||0,.8);
     SND.setMix(m);SND.setRnd(a.rnd||{});SND.room(a.room||'aperto');SND.volumes(null,a.vol==null?.6:a.vol,a.sv==null?.9:a.sv)}
@@ -189,7 +189,7 @@ export function master({F,db,table}){
   // ------- ascoltare
   F.onSnapshot(D('stato','atmo'),d=>{const o=d.exists()?d.data():{};if(drag)return;AT=o;if(AT.k&&!AT.mix)AT.mix={[AT.k==='scontro'?'tamburi':AT.k]:1};draw();applyLocal();
     btn.textContent=Object.keys(AT.mix||{}).length?'♪ Suoni · '+Object.keys(AT.mix).length:'♪ Suoni'},()=>{});
-  F.onSnapshot(D('stato','banco'),d=>{BK=Object.assign({fav:[],scene:[],user:[]},d.exists()?d.data():{});SND.setUser(BK.user);draw()},()=>{});
+  F.onSnapshot(D('stato','banco'),{includeMetadataChanges:true},d=>{if(d.metadata.hasPendingWrites)return;if(!d.metadata.fromCache)bkOk=true;BK=Object.assign({fav:[],scene:[],user:[]},d.exists()?d.data():{});SND.setUser(BK.user);draw()},()=>{});
   F.onSnapshot(D('stato','schermo'),d=>{SCR=d.exists()?d.data():null;draw()},()=>{});
   F.onSnapshot(D('scontro','stato'),d=>{const was=!!(FT&&FT.on);FT=d.exists()?d.data():null;if(was!==!!(FT&&FT.on))applyLocal()},()=>{});
   F.onSnapshot(D('stato','sfx'),d=>{const q2=(d.exists()&&d.data().q)||[];Q=q2;if(!amOutput()){lastAt=Math.max(lastAt,...q2.map(x=>x.at||0));return}

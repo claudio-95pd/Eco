@@ -102,6 +102,8 @@ function derive(){
  D.saves=C.saves.slice();D.skills=C.skills.slice();D.exp=(C.exp||[]).slice();
  CH.forEach(([l,c])=>{const f=c.feat&&FEAT[c.feat],pk=c.pick||{};if(f&&f.fx&&f.fx.saveAb&&c.ab&&D.saves.indexOf(c.ab)<0)D.saves.push(c.ab);
   (pk.sk||[]).forEach(x=>{if(D.skills.indexOf(x)<0)D.skills.push(x)});(pk.exp||[]).forEach(x=>{if(D.exp.indexOf(x)<0)D.exp.push(x)})});
+ [...inv].forEach(id=>{const f=INV[id];((f&&f.fx&&f.fx.sk)||[]).forEach(x=>{if(D.skills.indexOf(x)<0)D.skills.push(x)})});
+ {const cf=FF.concat([...inv].map(id=>INV[id])).find(f=>f&&f.fx&&f.fx.conc);D.concAdv=cf?cf.n:''}
  D.ini=m.des+fxs('ini');D.spB=C.speed+fxs('spd');D.ppB=fxs('pp');
  D.dc=C.cast?8+pb+m[C.cast]:0;D.sa=C.cast?pb+m[C.cast]:0;
  D.pp=10+m.sag+(D.skills.indexOf('Percezione')>=0?pb*(D.exp.indexOf('Percezione')>=0?2:1):0)+D.ppB;
@@ -114,7 +116,7 @@ function derive(){
  [...inv].forEach(id=>{const f=INV[id];((f&&f.fx&&f.fx.res)||[]).forEach(r=>{if(!D.res.some(x=>x.id===r.id))D.res.push(Object.assign({},r))})});
  D.atk=C.attacks(D);
  const fxac=act().filter(f=>f.ac);
- D.acParts=C.ac(D).concat(fxac.map(f=>[f.n,f.ac]));
+ D.acParts=C.ac(D).concat(CH.some(([l,c])=>c.feat==='iniziatoCombattimento'&&c.pick&&c.pick.opt==='Difesa')?[['Stile Difesa',1]]:[]).concat(fxac.map(f=>[f.n,f.ac]));
  D.ac=D.acParts.reduce((s,p)=>s+p[1],0);D.acUp=fxac.length>0;
  const stop=STOP.filter(c=>S.cond[c]).map(c=>c.toLowerCase());
  if(S.exh>=5)stop.push('indebolimento');
@@ -136,7 +138,7 @@ const LIBSP={};(typeof SPX!=='undefined'?SPX:[]).forEach(x=>{const [n,lv,ls,fl,t
  if(ro2){const q=ro2.split(':');
   if(q[0]==='cant')o.rolls=D=>[{t:q[2],k:'dmg',e:(D.L>=5?2:1)+q[1].slice(1)}];
   else if(q[0]==='dmg')o.rolls=(D,l)=>{const up=q[3]&&l>lv?q[3].replace(/^(\d+)/,k=>String(+k*(l-lv))):'';return [{t:q[2],k:'dmg',e:q[1].replace('M',md(D))+(up?'+'+up:'')}]};
-  else if(q[0]==='heal')o.rolls=(D,l)=>{const up=q[2]&&l>lv?q[2].replace(/^(\d+)/,k=>String(+k*(l-lv))):'';return [{t:'cura',k:'heal',e:q[1].replace('M',md(D))+(up?'+'+up:'')}]}}
+  else if(q[0]==='heal')o.rolls=(D,l)=>{const up=q[2]&&l>lv?q[2].replace(/^(\d+)/,k=>String(+k*(l-lv))):'';return [{t:'cura',k:'heal',e:q[1].replace('M',md(D)+(C.healPlus?C.healPlus(D):0))+(up?'+'+up:'')}]}}
  LIBSP[n]=o});
 const lookSp=n=>C.spells.find(x=>x.n===n)||LIBSP[n];
 const maxSlot=L=>{const l=C.slots(L).map(x=>x.lv);return l.length?Math.max(...l):0};
@@ -188,6 +190,7 @@ function ctx(k,ab,sk){
   if(S.exh>=3)dis.push('indebolimento');
   if((ab==='for'||ab==='des')&&NOSTRDEX.some(c=>S.cond[c]))fail='fallito in automatico';
   if(ab==='des'&&cond('Trattenuto'))dis.push('trattenuto');
+  if(k==='conc'&&D.concAdv)adv.push(D.concAdv);
   act().forEach(f=>{if(f.save)dice.push([f.save,f.n,f.id])});
  }
  return {adv:adv,dis:dis,dice:dice,fail:fail};
@@ -365,6 +368,7 @@ function castStart(name){
 }
 function castDo(sp,o){
  commit();
+ if(sp.conc&&S.buf&&S.buf.conc){const b=S.buf;S.buf=null;emit('bufend',b)}
  const notes=[o.k==='free'?'senza slot':o.k==='rit'?'come rituale, 10 minuti in più':'slot di '+o.lv+'° livello'];
  breakOn(sp.harm?'harm':'cast').forEach(x=>notes.push(x+' termina'));
  if(o.k==='free')S.res[o.id]=(S.res[o.id]||0)+1;else if(o.k==='slot')S.slots[o.id]=(S.slots[o.id]||0)+1;
@@ -377,8 +381,20 @@ function castDo(sp,o){
  last={kind:'cast',sp:sp.n,lv:o.lv};
  say({rows:[{big:'✦',cls:'acc',l:sp.n,s:notes.join(' · ')}],btns:rolls.map((r,i)=>({t:rollLabel(r),a:'sproll',v:i,cls:'acc'})).concat([{t:'Annulla',a:'undo'}]),ms:10000});
  logRoll(sp.n,'✦',notes[0]);
- emit('cast',{name:sp.n,lv:o.lv,heal:!!sp.heal,free:o.k!=='slot'});
+ emit('cast',{name:sp.n,lv:o.lv,heal:!!sp.heal,free:o.k!=='slot',fx:sp.fx||'',r:sp.fx&&S.fx[sp.fx]?S.fx[sp.fx].r:null,conc:sp.conc?1:0,base:sp.lv});
 }
+/* un incantesimo di aiuto può andare su un compagno: la sua scheda accende l'effetto da sola, e lo spegne quando la concentrazione finisce.
+   S.buf ricorda su chi è attivo; il controllo sta in soft(), così vale comunque si perda la concentrazione */
+function fxCmd(x){const d=FX[x.id];if(!d)return;const who=x.why?' · '+esc(x.why):'';
+ if(x.on){const f=S.fx[x.id];if(f&&f.own&&f.conc)return;commit();if(d.hp&&!f){S.fx[x.id]={r:x.r==null?d.r||null:x.r,lv:x.lv||2,own:0,conc:0};derive();if(S.hp>0)S.hp=Math.min(D.hpMax,S.hp+d.hp(x.lv||2))}
+  else S.fx[x.id]={r:x.r==null?d.r||null:x.r,lv:x.lv||1,own:0,conc:0};if(x.thp)S.fx[x.id].thp=x.thp;
+  soft();say({rows:[{big:'✦',cls:'ok',l:d.n+who,s:fxTxt(x.id)}],btns:[{t:'Annulla',a:'undo'}],ms:5000});emit('fx',{id:x.id,on:true})}
+ else{const f=S.fx[x.id];if(!f||f.own)return;commit();delete S.fx[x.id];soft();say({rows:[{big:'○',l:d.n+' termina',s:x.why?esc(x.why):''}],ms:3500});emit('fx',{id:x.id,on:false})}}
+// chi lancia può non essere tra i bersagli: l'effetto si toglie da sé senza interrompere la concentrazione
+function selfFx(id,on,o){const d=FX[id];if(!d||!!S.fx[id]===!!on)return;if(on){S.fx[id]={r:o.r,lv:o.lv,own:1,conc:o.conc?1:0};derive();if(d.hp&&S.hp>0)S.hp=Math.min(D.hpMax,S.hp+d.hp(o.lv))}
+ else{const v=d.hp?d.hp((S.fx[id].lv)||2):0;delete S.fx[id];if(v&&S.hp>v)S.hp-=v}soft()}
+function setBuf(b){S.buf=b;save()}
+function bufCheck(){const b=S.buf;if(b&&b.conc&&S.conc!==b.name){S.buf=null;emit('bufend',b)}}
 const rollLabel=r=>r.k==='atk'?'Colpire '+sg(r.atk.hit)+' · '+ex(r.atk.dmg):r.k==='atkref'?'Colpire':(r.t.charAt(0).toUpperCase()+r.t.slice(1))+' '+ex(r.e);
 function spellRoll(sp,r){
  if(!r)return;
@@ -442,7 +458,7 @@ ACT.castopt=v=>{if(last&&last.kind==='pick'){const sp=spell(last.sp),o=last.opts
 ACT.sproll=v=>{if(last&&last.kind==='cast'){const sp=spell(last.sp);if(sp&&sp.rolls)spellRoll(sp,sp.rolls(D,last.lv)[+v])}};
 ACT.sproll2=(v,el)=>{const sp=spell(el.dataset.sp);if(sp&&sp.rolls)spellRoll(sp,sp.rolls(D,baseLv(sp))[+el.dataset.i])};
 ACT.selfheal=()=>{if(!last||last.kind!=='heal'||last.applied)return;commit();last.applied=1;healSelf(last.v);soft();say({rows:[{big:'+'+last.v,cls:'ok',l:last.l+' su di te',s:'PF '+S.hp+' / '+D.hpMax}],btns:[{t:'Annulla',a:'undo'}]});emit('hp',{kind:'heal',n:last.v,hp:S.hp,max:D.hpMax})};
-ACT.undo=()=>{if(!U.length)return;const keep={tab:S.tab,log:S.log,notes:S.notes,purse:S.purse};S=Object.assign(JSON.parse(U.pop()),keep);soft();say({rows:[{big:'↺',l:'Annullato',s:'PF '+S.hp+' / '+D.hpMax}],ms:1800});last=null};
+ACT.undo=()=>{if(!U.length)return;const keep={tab:S.tab,log:S.log,notes:S.notes,purse:S.purse},b=S.buf;S=Object.assign(JSON.parse(U.pop()),keep);if(b&&!S.buf)emit('bufend',b);soft();say({rows:[{big:'↺',l:'Annullato',s:'PF '+S.hp+' / '+D.hpMax}],ms:1800});last=null};
 ACT.conc=v=>{
  if(!v){if(!S.conc)return;commit();const n=endConc();soft();say({rows:[{big:'◇',l:'Concentrazione interrotta',s:n}],btns:[{t:'Annulla',a:'undo'}]});emit('conc',{name:''});return}
  commit();const prev=endConc();S.conc=v;const sp=spell(v);S.concR=sp&&sp.r||null;soft();say({rows:[{big:'◆',cls:'acc',l:'Concentrazione',s:v+(prev&&prev!==v?' · '+prev+' termina':'')}],btns:[{t:'Annulla',a:'undo'}]});emit('conc',{name:v});
@@ -565,10 +581,12 @@ ACT.loh=v=>{
  say({rows:[{big:v==='cure'?'5':'+'+n,cls:'ok',l:v==='self'?'Imposizione delle Mani su di te':v==='ally'?'Imposizione delle Mani':'Malattia o veleno curati',s:'restano '+(left-n)+' punti'+(v==='self'?' · PF '+S.hp+' / '+D.hpMax:'')}],btns:[{t:'Annulla',a:'undo'}]});
  emit('res',{id:'loh',act:v,n:n});
 };
+// quello che si aggiunge al primo Dado Vita del riposo breve: i privilegi propri e quelli di chi ha cucinato per il gruppo
+const restB=()=>(C.restBonus?C.restBonus(D):[]).concat(Array.isArray(S.restX)?S.restX:[]);
 ACT.hd=()=>{
  if(S.hd>=D.L){say({rows:[{big:'—',l:'Dadi Vita',s:'nessun dado rimasto'}]});return}
  commit();const r=rnd(C.hd);let v=Math.max(0,r+D.m.cos);const bits=['d'+C.hd+sg(D.m.cos)+' → '+r+' '+sg(D.m.cos)];
- if(C.restBonus&&S.restBonus&&Date.now()-S.restAt<30*60000){C.restBonus(D).forEach(x=>{const y=rollE(String(x[1]));v+=y.tot;bits.push(x[0]+' +'+y.tot)});S.restBonus=false}
+ if(S.restBonus&&Date.now()-S.restAt<30*60000){restB().forEach(x=>{const y=rollE(String(x[1]));v+=y.tot;bits.push(x[0]+' +'+y.tot)});S.restBonus=false}
  S.hd++;healSelf(v);soft();
  const left=D.L-S.hd;
  say({rows:[{big:'+'+v,cls:'ok',l:'Dado Vita',s:bits.join(' · ')+'<br>PF '+S.hp+' / '+D.hpMax,anim:0}],btns:(left?[{t:'Un altro · '+left,a:'hd',cls:'acc'}]:[]).concat([{t:'Annulla',a:'undo'}]),ms:9000});
@@ -578,16 +596,16 @@ let armed=null,armT=0;
 function arm(k){if(armed!==k){armed=k;clearTimeout(armT);armT=setTimeout(()=>{armed=null;soft()},3500);soft();return false}armed=null;clearTimeout(armT);return true}
 ACT.rest=v=>{if(arm(v))restNow(v)};
 // il riposo vero e proprio: dalla scheda con doppio tocco, oppure dal falò acceso dal master (tavolo.js)
-function restNow(v){
+function restNow(v,xb){
  commit();const notes=[];
  if(v==='short'){
   D.res.forEach(r=>{if(r.rest==='short'&&usedRes(r)){S.res[r.id]=0;notes.push(r.n)}else if(r.rest==='short1'&&usedRes(r)){S.res[r.id]=usedRes(r)-1;notes.push(r.n+' (un uso)')}});
   D.slots.forEach(s=>{if(s.rest==='short'&&usedSlot(s)){S.slots[s.id]=0;notes.push(s.n)}});
   const ended=[];for(const id in S.fx){const f=S.fx[id],d=FX[id];if(d.toggle||(f.r!=null&&f.r<=600)){ended.push(d.n);if(f.own&&f.conc){S.conc='';S.concR=null}delete S.fx[id]}}
   if(S.conc&&(S.concR==null||S.concR<=600)){ended.push(S.conc);S.conc='';S.concR=null}
-  S.round=0;S.mark=-1;S.table=0;S.restAt=Date.now();S.restBonus=!!C.restBonus;
+  S.round=0;S.mark=-1;S.table=0;S.restAt=Date.now();S.restX=xb&&xb.length?xb:null;S.restBonus=!!C.restBonus||!!S.restX;
   soft();const left=D.L-Math.min(S.hd,D.L);
-  const s=[notes.length?'recuperi: '+notes.join(', '):'',ended.length?'terminano: '+ended.join(', '):'',C.restBonus&&left?'il primo Dado Vita: '+C.restBonus(D).map(x=>x[0]+' +'+x[1]).join(', '):''].filter(Boolean).join('<br>');
+  const s=[notes.length?'recuperi: '+notes.join(', '):'',ended.length?'terminano: '+ended.join(', '):'',S.restBonus&&left?'il primo Dado Vita: '+restB().map(x=>x[0]+' +'+x[1]).join(', '):''].filter(Boolean).join('<br>');
   say({rows:[{big:'☾',cls:'acc',l:'Riposo breve',s:s||'un’ora di sosta'}],btns:(left?[{t:'Spendi un Dado Vita · '+left,a:'hd',cls:'acc'}]:[]).concat([{t:'Annulla',a:'undo'}]),ms:14000});
   emit('rest',{long:false});
  }else{
@@ -603,7 +621,7 @@ function restNow(v){
 function roundTick(k,notes){
  for(const id in S.fx){const f=S.fx[id];if(f.r!=null){f.r-=k;if(f.r<=0){notes.push(FX[id].n+' termina');if(f.own&&f.conc&&S.conc){S.conc='';S.concR=null}delete S.fx[id]}}}
  if(S.conc&&S.concR!=null){S.concR-=k;if(S.concR<=0){notes.push(S.conc+' termina');endConc()}}
- if(on('hero')){const val=S.fx.hero.own?Math.max(1,D.m[C.cast]):FX.hero.thp;if(val>S.thp){S.thp=val;notes.push('Eroismo: '+val+' PF temporanei')}}}
+ if(on('hero')){const val=S.fx.hero.own?Math.max(1,D.m[C.cast]):S.fx.hero.thp||FX.hero.thp;if(val>S.thp){S.thp=val;notes.push('Eroismo: '+val+' PF temporanei')}}}
 // fine dello scontro: si chiudono gli effetti che durano un minuto o meno
 function fightEnd(notes){S.round=0;S.mark=-1;S.table=0;
  for(const id in S.fx){const f=S.fx[id],d=FX[id];if(d.toggle||(f.r!=null&&f.r<=10)){notes.push(d.n);if(f.own&&f.conc&&S.conc){S.conc='';S.concR=null}delete S.fx[id]}}
@@ -1088,7 +1106,7 @@ function soft(){
  const sec=$('#s-'+S.tab);
  if(typing(sec))soft.late=1;
  else if(sec){const m=$('#main'),y=m.scrollTop;const open=Array.prototype.map.call(sec.querySelectorAll('details[open] .nm'),x=>x.textContent);R[S.tab]();if(open.length)sec.querySelectorAll('details').forEach(d=>{const n=d.querySelector('.nm');if(n&&open.indexOf(n.textContent)>=0)d.open=true});m.scrollTop=y}
- save();
+ bufCheck();save();
  try{sxSync()}catch(e){}
 }
 
@@ -1185,7 +1203,7 @@ function syncSum(){derive();const ini=S.log.find(e=>/^Iniziativa/.test(e.l));
  return {n:C.name,L:D.L,hp:S.hp,hpM:D.hpMax,thp:S.thp||0,ac:D.ac,pp:D.pp,dc:D.dc||0,spd:D.speed,cond:Object.keys(S.cond).filter(c=>S.cond[c]),exh:S.exh||0,conc:S.conc||'',st:S.stress||0,
   fear:!!(S.fear&&C.fear),fearN:C.fear?C.fear.n:'',insp:!!S.insp,ds:S.ds,stable:!!S.stable,round:S.round||0,fx:act().filter(f=>!(f.own&&f.conc)).map(f=>f.n),
   sl:D.slots.map(sl=>({n:sl.n,l:sl.max-usedSlot(sl),m:sl.max})),res:D.res.map(r=>({n:r.n,l:r.max-usedRes(r),m:r.max})),hd:D.L-Math.min(S.hd,D.L),
-  last:S.log[0]||null,ini:ini?{v:ini.v,t:ini.t}:null}}
+  last:S.log[0]||null,rb:C.restBonus?C.restBonus(D).map(x=>({n:x[0],e:String(x[1])})):[],ini:ini?{v:ini.v,t:ini.t}:null}}
 function specOf(o){let s=null;
  if(o.t==='save'&&ABN[o.ab]){const p=D.saves.indexOf(o.ab)>=0;s={k:'save',ab:o.ab,b:D.m[o.ab]+(p?D.pb:0),l:'Tiro salvezza su '+ABN[o.ab]}}
  else if(o.t==='skill'){const r=SK.find(x=>x[0]===o.sk);if(r){const p=D.skills.indexOf(o.sk)>=0,e=p&&D.exp.indexOf(o.sk)>=0;s={k:'check',ab:r[1],sk:o.sk,b:D.m[r[1]]+(p?D.pb*(e?2:1):0),l:o.sk}}}
@@ -1198,5 +1216,5 @@ function rollInfo(o){derive();const s=specOf(o);if(!s)return null;const c=ctx(s.
  return {l:s.l,b:s.b,md:md,why:whyTxt(s.force,md,c),dice:c.dice.map(x=>x[1])}}
 function askReal(o,nat){nat=Math.round(+nat);if(!(nat>=1&&nat<=20))return false;derive();const s=specOf(o);if(!s)return false;s.nat=nat;s.rq=o;test(s);return true}
 function syncStress(n){n=Math.max(0,Math.floor(+n||0));if(n===(S.stress||0))return;commit();S.stress=n;soft();say({rows:[{big:n,cls:n?'lo':'',l:'Punti Stress'}],ms:3200})}
-window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='heal';n=1}if(o.hd)n=(n|0)+D.L;if(!(n>0)||['dmg','heal','thp'].indexOf(t)<0)return;try{navigator.vibrate&&navigator.vibrate(t==='dmg'?[60,40,60]:30)}catch(x){}ACT.hp(t,null,Math.min(999,n|0),why||'master')},id:C.id,S:()=>S,D:()=>D,ACT:ACT,rest:v=>restNow(v==='long'?'long':'short'),combat:tableCombat,typing:()=>!!typing($('#s-'+S.tab)),tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,info:rollInfo,real:askReal,lvup:L=>levelUp(+L),lvdown:L=>{L=+L;if(LVS.indexOf(L)>=0&&L<S.L)setLevel(L)},AB:AB,SK:SK,sg:sg};
+window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='heal';n=1}if(o.hd)n=(n|0)+D.L;if(!(n>0)||['dmg','heal','thp'].indexOf(t)<0)return;try{navigator.vibrate&&navigator.vibrate(t==='dmg'?[60,40,60]:30)}catch(x){}ACT.hp(t,null,Math.min(999,n|0),why||'master')},id:C.id,cast:C.cast||'',S:()=>S,D:()=>D,ACT:ACT,rest:(v,xb)=>restNow(v==='long'?'long':'short',xb),fxCmd:fxCmd,selfFx:selfFx,buf:setBuf,combat:tableCombat,typing:()=>!!typing($('#s-'+S.tab)),tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,info:rollInfo,real:askReal,lvup:L=>levelUp(+L),lvdown:L=>{L=+L;if(LVS.indexOf(L)>=0&&L<S.L)setLevel(L)},AB:AB,SK:SK,sg:sg};
 })();

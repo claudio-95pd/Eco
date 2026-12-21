@@ -57,7 +57,7 @@ if(!M.bc){M.bc=new BroadcastChannel('mockfs');M.bc.onmessage=e=>{const m=e.data;
   if(m.all){let ch=false;for(const k in m.all)if(!(k in M.store)){M.store[k]=m.all[k];ch=true}if(ch)fire();return}
   if(m.op)server(m.op.path,m.op.op,false)};M.bc.postMessage({hello:1})}
 export function onSnapshot(ref,a,b,c){const meta=typeof a==='object'&&!!a.includeMetadataChanges,cb=typeof a==='function'?a:b;if(typeof cb!=='function')fail('onSnapshot senza funzione',ref&&ref.path);
-  const l={ref,cb,meta,ready:false};M.ls.push(l);const go=()=>{if(!M.ls.includes(l))return;if(M.offline){setTimeout(go,60);return}l.ready=true;call(l)};setTimeout(go,30);return ()=>{M.ls=M.ls.filter(x=>x!==l)}}
+  const l={ref,cb,meta,ready:false};M.ls.push(l);const go=()=>{if(!M.ls.includes(l))return;if(M.offline){setTimeout(go,60);return}l.ready=true;call(l)};setTimeout(go,window.__LENTO?window.__LENTO(ref.path):30);return ()=>{M.ls=M.ls.filter(x=>x!==l)}}
 function commit(ref,op){M.writes++;const p=ref.path;
   const size=op.data?JSON.stringify(strip(op.data)||{}).length:0;if(size>1048487){M.bad.push('documento oltre 1 MB: '+p);return Promise.reject(new Error('FirebaseError: documento troppo grande: '+p))}
   if(op.upd&&!(p in M.store)){M.bad.push('updateDoc su un documento che non c’è: '+p);return Promise.reject(new Error('FirebaseError: No document to update: '+p))}

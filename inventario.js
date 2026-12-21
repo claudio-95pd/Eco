@@ -182,7 +182,7 @@ export function giocatore({E,LS,code,ready}){
 export function master({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s),D=(...p)=>F.doc(db,'tavoli',table,...p),Cl=(...p)=>F.collection(db,'tavoli',table,...p);
   const nameOf=id=>id==='comune'?'In comune':((PG.find(p=>p.id===id)||{}).short||id);
-  let IT={},cassa=[0,0,0,0],purse={},SEC={},sel=null,q='',unS=null,dirty=0,tm=0,pend=false,gImg='';
+  let secOk=false,casOk=false,IT={},cassa=[0,0,0,0],purse={},SEC={},sel=null,q='',unS=null,dirty=0,tm=0,pend=false,gImg='';
   const css=document.createElement('style');css.textContent=`
 #inv{padding:6px max(2.4vw,14px) 18px}
 #inv[hidden]{display:none}
@@ -262,6 +262,7 @@ export function master({F,db,table,PG,getKey,onKey}){
       '<div class="row"><span class="note" data-ed="sv"></span>'+(i.ms&&k?'<button class="bt gold" data-ed="svela" type="button">Svela le proprietà</button>':'')+'<button class="bt" data-ed="via" type="button">'+(i.via?'Riprendi':'Non c’è più')+'</button><button class="bt" data-ed="del" type="button">Elimina</button></div>'}
   function fillEd(){const ed=$('#ive'),i=sel&&IT[sel];ed.hidden=!i||i.k==='monete';if(!i||i.k==='monete')return;
     if(ed.dataset.id!==sel){ed.innerHTML=edHTML(i);ed.dataset.id=sel}
+    {const sg=ed.querySelector('[data-e=seg]');if(sg&&getKey())sg.disabled=!secOk}
     const ae=document.activeElement,v={n:i.n||'',q:+i.q||1,o:i.o,d:i.d||'',vis:i.vis==='m'?'m':'g',seg:(SEC[sel]&&SEC[sel].seg)||''};
     ed.querySelectorAll('[data-e]').forEach(el=>{if(el===ae||dirty)return;const k=el.dataset.e;if(el.type==='checkbox')el.checked=!!i[k];else if(String(el.value)!==String(v[k]))el.value=v[k]})}
   function draw(){if(S.hidden)return;const ae=document.activeElement;
@@ -269,18 +270,21 @@ export function master({F,db,table,PG,getKey,onKey}){
     if(ae&&ae.closest&&ae.closest('#ivg')&&ae.matches('input,select,textarea')){pend=true;return}pend=false;
     $('#ivg').innerHTML=['comune'].concat(PG.map(p=>p.id)).map(colHTML).join('')}
   S.addEventListener('focusout',()=>setTimeout(()=>{if(pend)draw()},0));
+  // passando a un altro oggetto (o chiudendo) si salva subito quello che si stava scrivendo
+  let goEd=null;const flushEd=()=>{if(goEd){clearTimeout(tm);const f=goEd;goEd=null;f()}};
   function saveEd(){clearTimeout(tm);const id=sel;const sv=S.querySelector('[data-ed=sv]');if(sv)sv.textContent='…';
-    tm=setTimeout(()=>{const ed=$('#ive'),i=IT[id];if(!i||ed.dataset.id!==id)return;const o={at:Date.now()};
+    goEd=()=>{goEd=null;const ed=$('#ive'),i=IT[id];if(!i||ed.dataset.id!==id)return;const o={at:Date.now()};
       ed.querySelectorAll('[data-e]').forEach(el=>{const k=el.dataset.e;if(k==='seg')return;o[k]=el.type==='checkbox'?el.checked:k==='q'?Math.max(1,parseInt(el.value,10)||1):el.value.trim()});
-      if(!o.n)delete o.n;put(id,o).then(()=>{dirty=0;const s=S.querySelector('[data-ed=sv]');if(s)s.textContent='salvato'});
-      const k=getKey(),sg=ed.querySelector('[data-e=seg]');if(k&&sg&&!sg.disabled){SEC[id]={seg:sg.value};F.setDoc(D('quaderni',k,'oggetti',id),{seg:sg.value,at:Date.now()}).catch(()=>{})}
-      draw()},600)}
+      if(!o.n)delete o.n;put(id,o).then(()=>{if(!goEd)dirty=0;const s=S.querySelector('[data-ed=sv]');if(s)s.textContent='salvato'});
+      const k=getKey(),sg=ed.querySelector('[data-e=seg]');if(k&&secOk&&sg&&!sg.disabled){SEC[id]={seg:sg.value};F.setDoc(D('quaderni',k,'oggetti',id),{seg:sg.value,at:Date.now()}).catch(()=>{})}
+      draw()};tm=setTimeout(()=>{if(goEd)goEd()},600)}
+  addEventListener('pagehide',flushEd);
   S.addEventListener('input',e=>{const t=e.target;if(t.id==='ivq'){q=t.value.trim();draw();return}if(t.closest('#ive')&&t.dataset.e){dirty=1;saveEd()}});
   S.addEventListener('change',async e=>{const t=e.target;
     if(t.id==='gimg'&&t.files[0]){try{gImg=await shrink(t.files[0]);$('#gimp').innerHTML='<img alt="" data-zoom="1" src="'+gImg+'">';$('#gimx').hidden=false}catch(x){note('#gnote','Immagine non valida')}t.value='';return}
     if(t.dataset.edimg&&t.files[0]&&sel){const id=sel;try{const img=await shrink(t.files[0]);put(id,{img,at:Date.now()});$('#ive').dataset.id='';draw()}catch(x){}t.value='';return}
     if(t.closest('#ive')&&t.dataset.e&&(t.tagName==='SELECT'||t.type==='checkbox')){dirty=1;saveEd();return}
-    if(t.dataset.cassa!=null){cassa=cassa.slice();cassa[+t.dataset.cassa]=Math.max(0,parseInt(t.value,10)||0);F.setDoc(D('cassa','comune'),{p:cassa,at:Date.now()}).catch(()=>{})}});
+    if(t.dataset.cassa!=null){if(!casOk){draw();return}cassa=cassa.slice();cassa[+t.dataset.cassa]=Math.max(0,parseInt(t.value,10)||0);F.setDoc(D('cassa','comune'),{p:cassa,at:Date.now()}).catch(()=>{})}});
   const note=(id,t)=>{const n=$(id);if(n){n.textContent=t;setTimeout(()=>{if(n.textContent===t)n.textContent=''},4000)}};
   S.addEventListener('click',e=>{const t=e.target,k=getKey();
     if(t.id==='ivdai'){$('#ivf').hidden=!$('#ivf').hidden;$('#ivm').hidden=true;$('#gs').disabled=!k;$('#gs').placeholder=k?'Cosa fa davvero':'Serve la parola del master';if(!$('#ivf').hidden)$('#gn').focus();return}
@@ -293,12 +297,13 @@ export function master({F,db,table,PG,getKey,onKey}){
       const sg=$('#gs').value.trim();if(sg&&k){SEC[id]={seg:sg};F.setDoc(D('quaderni',k,'oggetti',id),{seg:sg,at}).catch(()=>{})}
       ['gn','gd','gs'].forEach(x=>{$('#'+x).value=''});$('#gq').value=1;['gev','gms','gqs'].forEach(x=>{$('#'+x).checked=false});
       note('#gnote','Consegnato: '+n+(to==='comune'?', in comune':' a '+nameOf(to)));draw();return}
-    if(t.id==='mok'){const p=COINS.map((c,i)=>Math.max(0,parseInt(S.querySelector('[data-gc="'+i+'"]').value,10)||0));if(!p.some(Boolean))return;const to=$('#mto').value;
+    if(t.id==='mok'){const p=COINS.map((c,i)=>Math.max(0,parseInt(S.querySelector('[data-gc="'+i+'"]').value,10)||0));if(!p.some(Boolean))return;const to=$('#mto').value;if(to==='comune'&&!casOk){note('#mnote','La cassa non è ancora arrivata: riprova tra un attimo');return}
       if(to==='comune'){cassa=cassa.map((x,i)=>(+x||0)+p[i]);F.setDoc(D('cassa','comune'),{p:cassa,at:Date.now()}).catch(()=>{})}
       else{const at=Date.now();put('m-'+at.toString(36),{o:to,k:'monete',p,n:'Monete',q:1,vis:'m',by:'m',at,c:at})}
       S.querySelectorAll('[data-gc]').forEach(x=>{x.value=0});note('#mnote',purseTxt(p)+(to==='comune'?' nella cassa comune':' a '+nameOf(to)));draw();return}
-    const r=t.closest('.ivr');if(r){sel=sel===r.dataset.id?null:r.dataset.id;dirty=0;$('#ive').dataset.id='';draw();if(sel)$('#ive').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+    const r=t.closest('.ivr');if(r){flushEd();sel=sel===r.dataset.id?null:r.dataset.id;dirty=0;$('#ive').dataset.id='';draw();if(sel)$('#ive').scrollIntoView({block:'nearest',behavior:'smooth'});return}
     const b=t.closest('[data-ed]');if(!b||!sel)return;const i=IT[sel],a=b.dataset.ed;
+    if(a!=='del')flushEd();
     if(a==='close'){sel=null;draw();return}
     if(a==='noimg'){put(sel,{img:'',at:Date.now()});$('#ive').dataset.id='';draw();return}
     if(a==='via'){put(sel,{via:!i.via,at:Date.now()});$('#ive').dataset.id='';draw();return}
@@ -308,8 +313,8 @@ export function master({F,db,table,PG,getKey,onKey}){
       const id=sel;sel=null;delete IT[id];F.deleteDoc(D('inventario',id)).catch(()=>{});if(k)F.deleteDoc(D('quaderni',k,'oggetti',id)).catch(()=>{});draw()}});
 
   F.onSnapshot(Cl('inventario'),qs=>{IT={};qs.docs.forEach(d=>{IT[d.id]=Object.assign({},d.data(),{id:d.id})});draw()},()=>{});
-  F.onSnapshot(D('cassa','comune'),s=>{cassa=(s.exists()&&s.data().p)||[0,0,0,0];draw()},()=>{});
+  F.onSnapshot(D('cassa','comune'),{includeMetadataChanges:true},s=>{if(!s.metadata.fromCache)casOk=true;cassa=(s.exists()&&s.data().p)||[0,0,0,0];draw()},()=>{});
   F.onSnapshot(Cl('pg'),qs=>{qs.docs.forEach(d=>{try{purse[d.id]=JSON.parse(d.data().state||'{}').purse||[]}catch(x){}});draw()},()=>{});
-  function keyed(){if(unS)unS();unS=null;SEC={};const k=getKey();if(k)unS=F.onSnapshot(Cl('quaderni',k,'oggetti'),qs=>{SEC={};qs.docs.forEach(d=>{SEC[d.id]=d.data()});draw()},()=>{});draw()}
+  function keyed(){if(unS)unS();unS=null;SEC={};secOk=false;const k=getKey();if(k)unS=F.onSnapshot(Cl('quaderni',k,'oggetti'),{includeMetadataChanges:true},qs=>{if(!qs.metadata.fromCache)secOk=true;SEC={};qs.docs.forEach(d=>{SEC[d.id]=d.data()});draw()},()=>{});draw()}
   onKey(keyed);keyed();
 }

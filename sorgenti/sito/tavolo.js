@@ -28,6 +28,7 @@ export function start({F,db,code,dev,E,LS}){
 #tv .hitc button.sent{opacity:.45;text-decoration:line-through}
 #tv .hitc button small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:1px}
 #tv .hitc.pts{align-items:center}#tv .hitc.pts span{font-size:13px;color:var(--muted)}#tv .hitc.pts button{padding:7px 12px;background:transparent;color:var(--muted);border-style:dashed}#tv .hitc.pts button.on{color:var(--danger);border-color:var(--danger);border-style:solid;font-weight:700}
+#tv .hitc.bf button{color:var(--ink);padding:9px 13px}#tv .hitc.bf button.on{color:var(--good);border-color:var(--good)}
 #tv .hitc button.half{background:transparent;color:var(--muted)}#tv .hitc button.half.on{color:var(--accent);border-color:var(--accent)}
 #tv button{flex:none;font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:10px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
 #tv button.gh{background:none;color:var(--muted);border-color:var(--line);font-weight:400;padding:10px 12px}
@@ -121,6 +122,9 @@ export function start({F,db,code,dev,E,LS}){
       hit={p:ps.map((n,i)=>({n:n||0,i,on:n!=null})).filter(x=>x.on),x:0,l:String(d.label||''),k:d.k,bm:d.beams,at:Date.now(),sent:[],half:false};setTimeout(draw,800);clearTimeout(hitT);hitT=setTimeout(draw,45000)}
     if(ev==='atkup'&&hit&&hit.k==='atk'&&hit.l===d.label){hit.p.forEach(x=>{if(d.parts[x.i]!=null)x.n=d.parts[x.i]});if(!hit.xs)hit.x=d.extra||0;hit.at=Date.now();clearTimeout(hitT);hitT=setTimeout(draw,45000);setTimeout(draw,60)}
     if(ev==='roll'&&d.k==='heal'&&d.total>0&&mates().length)cureOn({n:d.total,l:String(d.label||'Cura'),multi:/di Massa/i.test(String(d.label||''))});
+    if(ev==='cast'){if(d.fx&&BUFN[d.fx]&&mates().length)buffOn(d);else if(d.conc)buff=null}
+    if(ev==='conc'&&d.name==='Guida'&&mates().length){buffOn({fx:'guide',name:'Guida',lv:0,base:0,r:10,conc:1});buff.to=[]}
+    if(ev==='bufend'){d.to.forEach(v=>bufSend(d,v,false));if(buff&&buff.id===d.id)buff=null;setTimeout(draw,60)}
     if(ev==='res'&&d.id==='loh'&&d.act==='ally'&&d.n>0)cureOn({n:d.n,l:'Imposizione delle Mani'});
     if(ev==='res'&&d.id==='kit'&&d.act==='Cura'&&d.roll>0)cureOn({n:d.roll,l:'Kit del guaritore',hd:1});
     if(ev==='res'&&d.id==='kit'&&d.act==='Stabilizza')cureOn({t:'stab',l:'Kit del guaritore'});
@@ -166,6 +170,15 @@ export function start({F,db,code,dev,E,LS}){
     sendCmd(F,db,v,{op:'hp',t:c.t||'heal',n:c.n||1,why:c.l+' da '+my,hd:c.hd?1:undefined})[1].catch(()=>{});c.sent.push(v);if(!c.multi)cure=null;draw();vib(25);
     E.say({rows:[{big:c.t==='stab'?'✚':'+'+c.n+(c.hd?'+':''),cls:'ok',l:nm,s:c.t==='stab'?'torna a 1 punto ferita, se è a terra':c.hd?'più i suoi Dadi Vita: lo calcola la sua scheda':'arriva sul suo telefono'}],ms:2800})};
   E.ACT.curax=()=>{cure=null;draw()};
+  // gli incantesimi di aiuto su un compagno: si tocca chi li riceve, la sua scheda accende l'effetto e lo spegne quando la concentrazione finisce
+  const BUFN={bless:(l,b)=>3+l-b,aid:()=>3,sof:()=>1,hero:(l,b)=>1+l-b,invis:(l,b)=>1+l-b,guide:()=>1,sanct:()=>1};
+  let buff=null,buffT=0;const buffOn=d=>{buff={id:d.fx,name:d.name,lv:d.lv,r:d.r,conc:d.conc,n:Math.max(1,BUFN[d.fx](d.lv||1,d.base||1)),to:[me],at:Date.now()};setTimeout(draw,700);clearTimeout(buffT);buffT=setTimeout(draw,60000)};
+  const bufSend=(b,v,on)=>sendCmd(F,db,v,{op:'fx',id:b.id,on:on?1:0,lv:b.lv,r:b.r,why:on?'da '+pgName(me):pgName(me)+' non lo mantiene più',thp:on&&b.id==='hero'?Math.max(1,E.D().m[E.cast]||0):undefined})[1].catch(()=>{});
+  E.ACT.buff=v=>{const b=buff;if(!b)return;const set=(x,on)=>{if(x===me)E.selfFx(b.id,on,b);else bufSend(b,x,on)};
+    if(b.to.indexOf(v)>=0){b.to=b.to.filter(x=>x!==v);set(v,false)}
+    else{if(b.to.length>=b.n){if(b.n>1&&b.to.indexOf(me)<0){vib(80);return}const out=b.to.indexOf(me)>=0?me:b.to[0];b.to=b.to.filter(x=>x!==out);set(out,false)}b.to.push(v);set(v,true)}
+    const al=b.to.filter(x=>x!==me);E.buf(al.length?{id:b.id,name:b.name,conc:b.conc,to:al}:null);b.at=Date.now();vib(25);draw()};
+  E.ACT.buffx=()=>{buff=null;draw()};
   const foes=()=>stato&&stato.on?(stato.order||[]).filter(e=>e.id.startsWith('np:')&&e.st!=='ko'):[];
   const hitN=h=>{const n=h.p.reduce((t,x)=>t+(x.on?x.n:0),0)+(h.xs?0:h.x);return h.half?Math.floor(n/2):n};
   E.ACT.colpop=v=>{if(!hit)return;const x=hit.p[+v];if(!x)return;x.on=!x.on;if(!hit.p.some(y=>y.on))x.on=true;draw()};
@@ -187,6 +200,9 @@ export function start({F,db,code,dev,E,LS}){
     if(cure&&Date.now()-cure.at<60000){
       h+='<div class="tvi hit cure"><div class="tx"><b>'+(cure.t==='stab'?'Stabilizza':'Cura '+cure.n+(cure.hd?' + Dadi Vita':''))+' · '+esc(cure.l)+'</b><small>'+(cure.multi?'tocca chi la riceve, anche più di uno':'su un compagno? tocca chi la riceve')+'</small></div><button class="gh" data-a="curax" aria-label="Chiudi">✕</button><div class="hitc">'
        +mates().map(p=>'<button data-a="cura" data-v="'+esc(p.id)+'"'+(cure.sent.indexOf(p.id)>=0?' class="sent"':'')+'>'+esc(p.short||p.name||p.id)+'</button>').join('')+'</div></div>'}
+    if(buff&&Date.now()-buff.at<60000){const mx=buff.n;
+      h+='<div class="tvi hit cure"><div class="tx"><b>'+esc(buff.name)+' · su chi?</b><small>'+(mx>1?'fino a '+mx+' creature: tocca chi lo riceve':'tocca chi lo riceve')+'</small></div><button class="gh" data-a="buffx">Fatto</button><div class="hitc pts bf">'
+       +[{id:me,short:'Me'}].concat(mates()).map(p=>{const on=buff.to.indexOf(p.id)>=0;return '<button class="'+(on?'on':'')+'" data-a="buff" data-v="'+esc(p.id)+'" aria-pressed="'+on+'">'+esc(p.short||p.name||p.id)+'</button>'}).join('')+'</div></div>'}
     {const fs=foes();if(hit&&Date.now()-hit.at<45000&&fs.length){const n=hitN(hit);
       h+='<div class="tvi hit"><div class="tx"><b>'+n+' danni · '+esc(hit.l)+'</b><small>'+(hit.k==='dmg'?'tocca chi li prende, anche più di uno':'hai colpito? tocca il bersaglio')+'</small></div><button class="gh" data-a="colpox" aria-label="Chiudi">✕</button>'+(hit.p.length>1?'<div class="hitc pts"><span>a segno:</span>'+hit.p.map((x,i)=>'<button class="'+(x.on?'on':'')+'" data-a="colpop" data-v="'+i+'" aria-pressed="'+x.on+'">'+x.n+'<small>'+(hit.bm?'raggio ':'colpo ')+(x.i+1)+'</small></button>').join('')+'</div>':'')+'<div class="hitc">'
        +fs.slice(0,10).map(e=>'<button data-a="colpo" data-v="'+esc(e.id)+'"'+(hit.sent.indexOf(e.id)>=0?' class="sent"':'')+'>'+esc(e.n)+({fer:'<small>ferito</small>',mal:'<small>malconcio</small>',str:'<small>allo stremo</small>'}[e.st]||'')+'</button>').join('')+(hit.k==='dmg'?'<button class="half'+(hit.half?' on':'')+'" data-a="colpometa">Metà</button>':'')+'</div></div>'}}
@@ -254,7 +270,9 @@ export function start({F,db,code,dev,E,LS}){
     if(Date.now()-(o.at||0)>20*60e3||(o.a||[]).indexOf(me)<0)return;
     try{const d=await F.getDoc(ref);if(d.exists()&&d.data().falo===o.id){fire(o.long);return}}catch(e){}
     F.setDoc(ref,{falo:o.id},{merge:true}).catch(()=>{});
-    const v=o.long?'long':'short';if(E.rest)E.rest(v);else{E.ACT.rest(v);E.ACT.rest(v)}
+    // nel riposo breve valgono anche il pane e la cucina dei compagni che riposano insieme
+    let xb=null;if(!o.long){const G=window.__ecoGrp?window.__ecoGrp():{};xb=[];(o.a||[]).forEach(id=>{const s=id!==me&&G[id]&&G[id].sum;(s&&s.rb||[]).forEach(b=>xb.push([b.n+' di '+pgName(id),b.e]))})}
+    const v=o.long?'long':'short';if(E.rest)E.rest(v,xb);else{E.ACT.rest(v);E.ACT.rest(v)}
     vib([40,60,40,60,120]);fire(o.long)},()=>{});
 
   // --- la fine della serata: il riepilogo arriva dal master, si chiude con «Alla prossima»
