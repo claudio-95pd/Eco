@@ -115,13 +115,13 @@ button{font:inherit;color:inherit}
 
 /* ——— il tavolo del master, a lume di lanterna ——— */
 html{background:var(--m-bg)}
-body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .84 0 0 0 0 .67 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(1100px 560px at 8% -180px,rgba(232,170,88,.16),transparent 70%),radial-gradient(900px 640px at 105% -60px,rgba(120,96,180,.13),transparent 70%),var(--m-bg);background-attachment:fixed;min-height:100vh}
+body{background:radial-gradient(1100px 560px at 8% -180px,rgba(232,170,88,.17),transparent 70%),radial-gradient(900px 640px at 105% -60px,rgba(120,96,180,.13),transparent 70%),url(arte/dorea-fondo.webp) 0 0/256px,var(--m-bg);min-height:100vh}
 ::selection{background:rgba(227,199,122,.32);color:#fff8e6}
 *{scrollbar-color:rgba(227,199,122,.28) transparent;scrollbar-width:thin}
 /* l'intestazione: Dorea sul lago dietro al titolo */
 .top{position:relative;isolation:isolate;padding-top:26px;padding-bottom:22px;min-height:100px}
-.top::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--m-bg) 8%,rgba(21,18,27,.5) 30%,rgba(21,18,27,.16) 50%,rgba(21,18,27,.1) 64%,rgba(21,18,27,.82) 92%),linear-gradient(0deg,var(--m-bg) 0,rgba(21,18,27,0) 58%),url(dorea.jpg) center 33%/cover no-repeat}
-.top h1{font:700 34px/1 "Alegreya SC",Georgia,serif;letter-spacing:.035em;background:linear-gradient(180deg,var(--gold-hi) 8%,var(--gold) 52%,var(--gold-lo) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.65))}
+.top::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(18,16,23,.9) 4%,rgba(21,18,27,.6) 30%,rgba(21,18,27,.2) 50%,rgba(21,18,27,.14) 64%,rgba(21,18,27,.84) 92%),url(dorea.jpg) center 33%/cover no-repeat}
+.top h1{line-height:0;font-size:0}.top h1 img{width:clamp(270px,31vw,430px);height:auto;aspect-ratio:456/74}
 .top .net,.top a,#lock .ok{text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .top a{color:var(--ink);opacity:.8}.top a:hover{opacity:1}
 .top a{padding:8px 4px;border-bottom:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
@@ -143,20 +143,26 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 @media (hover:none){.rnd .kbh{display:none}}
 .top .rd{background:rgba(21,18,27,.7);backdrop-filter:blur(4px)}
 #lock input{background:rgba(17,14,22,.85)}
-/* le schede: un nastro con il rombo dorato sotto quella aperta */
-.mtabs{background:rgba(21,18,27,.9);border-bottom:1px solid rgba(var(--m-lr),.14);box-shadow:0 8px 22px -16px rgba(0,0,0,.9)}
-.mtabs a{position:relative;letter-spacing:.05em;transition:color .15s}
-.mtabs a.on{border-bottom-color:transparent;color:var(--gold-hi)}
-.mtabs a.on::after{content:'';position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 22%,var(--gold) 78%,transparent)}
-.mtabs a.on::before{content:'';position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 10px rgba(227,199,122,.7)}
-/* pulsanti: velluto scuro, l'oro come le lanterne */
-body .bt{background:linear-gradient(180deg,rgba(var(--m-lr),.07),rgba(var(--m-lr),.02)),var(--m-s2);border-color:rgba(var(--m-lr),.17);box-shadow:inset 0 1px 0 rgba(var(--m-lr),.06);transition:border-color .15s,box-shadow .15s}
-body .bt:hover,body .bt:focus-visible{border-color:var(--gold);box-shadow:inset 0 1px 0 rgba(var(--m-lr),.08),0 0 0 3px rgba(227,199,122,.12)}
-body .bt.gold{background:linear-gradient(180deg,var(--gold-hi),var(--gold) 45%,#c99d4f);color:#231806;border-color:#f1d996;box-shadow:inset 0 1px 0 rgba(255,250,230,.6),0 2px 10px -2px rgba(227,170,88,.45);text-shadow:0 1px 0 rgba(255,240,200,.4)}
-body .bt.ghost{background:none;box-shadow:none}
-body .rbar .bt.on,body .bt.on{border-color:var(--gold);color:var(--gold-hi);background:linear-gradient(180deg,rgba(227,199,122,.16),rgba(227,199,122,.05)),var(--m-s2)}
-/* i fogli: carta scura con un filo d'oro */
-body .pan,body .ss,body #regset,body .fi{background:linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) top 7px left 7px/11px 1px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) top 7px left 7px/1px 11px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) top 7px right 7px/11px 1px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) top 7px right 7px/1px 11px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) bottom 7px left 7px/11px 1px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) bottom 7px left 7px/1px 11px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) bottom 7px right 7px/11px 1px no-repeat,linear-gradient(rgba(227,199,122,.42),rgba(227,199,122,.42)) bottom 7px right 7px/1px 11px no-repeat,linear-gradient(180deg,rgba(var(--m-lr),.035),transparent 120px),var(--m-s1);border:1px solid rgba(var(--m-lr),.15);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 0 4px rgba(var(--m-lr),.03),0 14px 34px -22px rgba(0,0,0,.9);border-radius:14px}
+/* le linguette: una modanatura di pietra, con gli archetti accesi */
+.mtabs{background:linear-gradient(rgba(20,18,26,.5),rgba(20,18,26,.5)),url(arte/dorea-fondo.webp) 0 0/256px;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;box-shadow:0 10px 20px -4px rgba(0,0,0,.7);padding-bottom:7px;margin-bottom:12px}
+.mtabs::before,.mtabs::after{content:'';position:absolute;left:0;right:0;height:14px;background:url(arte/dorea-listello.webp) 50% 0/42px 14px repeat-x;pointer-events:none}
+.mtabs::before{top:-7px}.mtabs::after{bottom:-7px}
+.mtabs a{position:relative;display:flex;align-items:center;gap:9px;letter-spacing:.05em;padding:17px 16px 12px;margin:0;border:0;transition:color .15s}
+.mtabs a svg{width:23px;height:23px;flex:none}
+.mtabs a.on{color:var(--gold-hi)}.mtabs a.on svg{filter:drop-shadow(0 0 8px rgba(255,190,90,.7))}
+.mtabs a.on::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:22px;background:radial-gradient(50% 100% at 50% 100%,rgba(255,183,90,.34),transparent);pointer-events:none}
+@media(max-width:760px){.mtabs{overflow-x:auto;scrollbar-width:none}.mtabs a{padding:17px 11px 12px;font-size:16px}.mtabs a svg{display:none}}
+/* i tasti: pietra orlata d'oro; quelli accesi sono placche d'ottone */
+body .bt{background:none;border:1px solid transparent;border-radius:0;border-image:url(arte/dorea-tasto.webp) 42 fill/13px/1px round;transition:filter .15s}
+body .bt:hover{filter:brightness(1.35)}body .bt:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+body .bt.gold,body .bt.on,body .rbar .bt.on{border-image-source:url(arte/dorea-acceso.webp);background:none;color:#231806;font-weight:700;text-shadow:0 1px 0 rgba(255,240,200,.35)}
+body .bt.gold:hover,body .bt.on:hover{filter:brightness(1.12)}
+body .bt.ghost{border-image:none;background:none;border:1px solid rgba(var(--m-lr),.2);border-radius:4px}body .bt.ghost:hover{border-color:var(--gold);filter:none}
+.rbar .bt{display:inline-flex;align-items:center;gap:8px;min-height:44px}.rbar .bt svg{width:21px;height:21px;flex:none;color:var(--gold)}.rbar .bt.on svg{color:inherit}
+body .rbar .bt.lnkw{color:#f0a99f}
+/* i fogli: lastre di pietra con la cornice delle finestre della cattedrale */
+body .pan,body .ss,body #regset,body .fi,body .cxe,body #bib .br,body #bib .bsrc,body .ivp,body .ivc{border:1px solid transparent;border-radius:4px;border-image:url(arte/dorea-cornice.webp) 114/38px/4px round;background:linear-gradient(rgba(22,20,29,.6),rgba(22,20,29,.6)),url(arte/dorea-fondo.webp) 0 0/256px;box-shadow:0 14px 30px -14px rgba(0,0,0,.9)}
+body .pan{padding:20px 20px 18px;margin-top:18px}body #regset{padding:22px}body .cxe{padding:20px 22px 22px}body .ivp{padding:22px}body .ivc{padding:17px 17px 16px}body .ss{padding:7px;margin-bottom:20px}
 body .pan h3,body .sh h2{display:flex;align-items:center;gap:11px;color:var(--gold-hi);letter-spacing:.03em}
 body .pan h3::before,body .sh h2::before{content:'';width:7px;height:7px;flex:none;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 8px rgba(227,199,122,.55)}
 body .pan h3::after,body .sh h2::after{content:'';flex:1;height:1px;max-width:220px;background:linear-gradient(90deg,rgba(227,199,122,.4),transparent)}
@@ -172,20 +178,35 @@ body .tr.f-pg{border-left:3px solid var(--gold)}body .tr.f-en{border-left:3px so
 body .tr input{background:var(--m-s1);font-family:"Alegreya SC",Georgia,serif;font-weight:700}
 body .rnd b{color:var(--gold-hi);letter-spacing:.04em}
 body .ck.on{background:rgba(227,199,122,.1)}
-/* le schede dei personaggi posate sul tavolo */
-.pg{border-radius:16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 5px color-mix(in srgb,var(--a) 7%,transparent),0 18px 40px -26px rgba(0,0,0,.95);background:linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) top 7px left 7px/11px 1px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) top 7px left 7px/1px 11px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) top 7px right 7px/11px 1px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) top 7px right 7px/1px 11px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) bottom 7px left 7px/11px 1px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) bottom 7px left 7px/1px 11px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) bottom 7px right 7px/11px 1px no-repeat,linear-gradient(color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--a) 55%,transparent)) bottom 7px right 7px/1px 11px no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--a) 9%,transparent),transparent 140px),var(--sf)}
-.pg::after{content:'';position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--a) 70%,transparent),transparent)}
-.th{border-radius:10px;box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 18%,transparent),0 6px 14px -6px rgba(0,0,0,.8)}
+/* le schede dei personaggi posate sul tavolo: ognuna della materia della sua */
+/*__VESTE__*/
+.grid{gap:20px;padding-top:10px}
+@media (min-width:1100px) and (max-width:1720px){body.sbopen .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pg{border:1px solid transparent;border-radius:5px;overflow:visible;padding:19px 18px 16px;border-image:var(--a-cornice) 114/38px/5px round;background:linear-gradient(var(--a-velo),var(--a-velo)),var(--a-fondo) 0 0/256px;box-shadow:0 18px 34px -16px rgba(0,0,0,.95)}
+.pg.down{border-color:transparent;box-shadow:0 0 0 3px var(--danger),0 0 34px rgba(226,120,107,.4)}
 .pg.idle{opacity:.72}
-.vit div{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--s2);border:1px solid color-mix(in srgb,var(--ln) 80%,transparent)}
+.dot{top:17px;right:18px}
+.th{width:58px;height:72px;border:0;border-radius:0;background:none;position:relative;isolation:isolate}
+.th::before{content:'';position:absolute;inset:3px;z-index:-1;background:var(--th) 50% 0/cover;border-radius:4px;clip-path:var(--a-clip,none)}
+.th::after{content:'';position:absolute;inset:0;background:var(--a-ritratto) 50% 50%/100% 100% no-repeat}
+.bar{height:19px;border-radius:10px;background:none;overflow:visible}
+.bar::before{content:'';position:absolute;inset:4px;border-radius:7px;background:rgba(0,0,0,.7)}
+.bar i,.bar u{top:4.5px;bottom:5.5px;left:4.5px;max-width:calc(100% - 9px)}
+.bar i{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 42%,rgba(0,0,0,.34)),var(--hc)}
+.bar::after{content:'';position:absolute;inset:0;border:1px solid transparent;border-image:var(--a-tubo) 0 42 fill/0 14px stretch}
+.vit div,.pg .mhp button,.st button{border:1px solid transparent;border-radius:0;background:none;border-image:var(--a-tasto) 42 fill/11px round}
+.st button:hover,.pg .mhp button:hover{filter:brightness(1.35)}
+.vit div{padding:8px 1px 7px}
+.pg .st{margin-top:auto;background:rgba(120,10,20,.2);border-radius:4px}
+.pg .pp{gap:3px}.pg .pp i{width:17px;height:18px;border:0;border-radius:0;opacity:1;background:var(--a-gettone) 100% 0/200% 100%}.pg .pp i.f{background:var(--a-gettone) 0 0/200% 100%}
 /* il banco dei suoni */
 body aside#banco{border-left:1px solid rgba(227,199,122,.28);box-shadow:-24px 0 48px -24px rgba(0,0,0,.9)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="top"><h1>I segreti di Dorea</h1><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><span id="lock"></span><button type="button" class="bt" id="invita" title="Il QR e il link per far entrare i giocatori">Invita i giocatori</button><button type="button" class="bt ghost" id="copia" title="Copia di sicurezza: scarica o ripristina tutto il tavolo">Backup</button><a href="index.html#scegli">Cambia posto</a></div>
-<nav class="mtabs" aria-label="Sezioni"><a href="#tavolo" data-p="tavolo">Tavolo</a><a href="#sessioni" data-p="sessioni">Sessioni</a><a href="#codex" data-p="codex">Codex</a><a href="#mappa" data-p="mappa">Mappa</a><a href="#biblioteca" data-p="biblioteca">Biblioteca</a></nav>
+<div class="top"><h1><img src="arte/dorea-testata.webp" alt="I segreti di Dorea" width="456" height="74"></h1><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><span id="lock"></span><button type="button" class="bt" id="invita" title="Il QR e il link per far entrare i giocatori">Invita i giocatori</button><button type="button" class="bt ghost" id="copia" title="Copia di sicurezza: scarica o ripristina tutto il tavolo">Backup</button><a href="index.html#scegli">Cambia posto</a></div>
+<nav class="mtabs" aria-label="Sezioni"><a href="#tavolo" data-p="tavolo">__I_tavolo__Tavolo</a><a href="#sessioni" data-p="sessioni">__I_cronache__Sessioni</a><a href="#codex" data-p="codex">__I_codex__Codex</a><a href="#mappa" data-p="mappa">__I_mappa__Mappa</a><a href="#biblioteca" data-p="biblioteca">__I_manuale__Biblioteca</a></nav>
 <div class="pane" id="p-tavolo"><main class="grid" id="grid"></main></div>
 <div class="pane" id="p-sessioni" hidden><section class="ses" id="ses"><div class="sh"><h2>Sessioni</h2><button class="bt ghost" id="sord" type="button" hidden title="Riordina le sessioni dalla più recente alla più vecchia, secondo la data al tavolo">Metti in ordine di data</button><button class="bt gold" id="nuova" type="button">Nuova sessione</button></div><div id="slist"></div></section></div>
 <div class="pane" id="p-codex" hidden></div>
@@ -207,7 +228,7 @@ function card(p){
   const d=docs[p.id],s=d&&d.sum,st=stressOf(p);
   const vars='--a:'+p.accent+';--sf:'+p.surface+';--s2:'+p.s2+';--ln:'+p.line+';--mu:'+p.muted+';--f:'+p.font;
   const on=d&&d.seen&&Date.now()-d.seen<150000;
-  let h='<div class="hd"><div class="th" style="background-image:url('+p.thumb+')"></div><div><h2>'+esc(p.name)+'</h2><p>'+esc(p.role)+(s?' · '+s.L+'° livello':'')+'</p></div></div>';
+  let h='<div class="hd"><div class="th" style="--th:url('+p.thumb+')"></div><div><h2>'+esc(p.name)+'</h2><p>'+esc(p.role)+(s?' · '+s.L+'° livello':'')+'</p></div></div>';
   h+='<span class="dot'+(on?' on':'')+'"><i></i>'+(on?'al tavolo':d&&d.seen?ago(d.seen):'')+'</span>';
   if(!s){h+='<p class="none">Non ancora al tavolo.</p>'}
   else{

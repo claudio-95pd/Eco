@@ -165,6 +165,8 @@ function featList(){const SRCN=typeof SRC!=='undefined'?SRC:{};
 const baseLv=sp=>sp.lv?(C.pact&&!sp.g?D.slots[0].lv:sp.lv):0;
 const conB=()=>D.m.cos+(D.saves.indexOf('cos')>=0?D.pb:0);
 
+/* le figure delle caratteristiche, in filigrana dietro i numeri */
+const ABI={for:`__I_FOR__`,des:`__I_DES__`,cos:`__I_COS__`,int:`__I_INT__`,sag:`__I_SAG__`,car:`__I_CAR__`};
 /* ================= dadi ================= */
 function rollE(expr,o){o=o||{};let tot=0;const out=[],ds=[];
  const terms=String(expr).replace(/−/g,'-').replace(/\s/g,'').match(/[+-]?[^+-]+/g)||[];
@@ -925,7 +927,7 @@ function status(){
 }
 function rScheda(){
  let h='';
- h+=card('Caratteristiche','<div class="abil">'+AB.map(x=>'<button class="ab" data-a="test" data-k="check" data-ab="'+x[0]+'" data-b="'+D.m[x[0]]+'" data-l="Prova di '+x[1]+'"><span>'+x[0]+'</span><b>'+sg(D.m[x[0]])+'</b><i>'+D.a[x[0]]+'</i></button>').join('')+'</div>');
+ h+=card('Caratteristiche','<div class="abil">'+AB.map(x=>'<button class="ab" data-a="test" data-k="check" data-ab="'+x[0]+'" data-b="'+D.m[x[0]]+'" data-l="Prova di '+x[1]+'"><span>'+x[0]+'</span><u aria-hidden="true">'+ABI[x[0]]+'</u><b>'+sg(D.m[x[0]])+'</b><i>'+D.a[x[0]]+'</i></button>').join('')+'</div>');
  h+=card('Tiri salvezza','<div class="two">'+AB.map(x=>{const p=D.saves.indexOf(x[0])>=0,b=D.m[x[0]]+(p?D.pb:0);return '<button class="row" data-a="test" data-k="save" data-ab="'+x[0]+'" data-b="'+b+'" data-l="Tiro salvezza su '+x[1]+'"><i class="pip'+(p?' p':'')+'"></i><span class="nm">'+x[1]+'</span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>'+(C.saveNote?'<p class="note">'+C.saveNote+'</p>':''));
  h+=card('Abilità','<div class="rows">'+SK.map(x=>{const n=x[0],k=x[1],p=D.skills.indexOf(n)>=0,e=p&&D.exp.indexOf(n)>=0,b=D.m[k]+(p?D.pb*(e?2:1):0),dz=C.skillDis&&C.skillDis[n];return '<button class="row" data-a="test" data-k="check" data-ab="'+k+'" data-sk="'+n+'" data-b="'+b+'" data-l="'+n+'"><i class="pip'+(p?' p':'')+(e?' e':'')+'"></i><span class="nm">'+n+'<small>'+k.toUpperCase()+(dz?' · svantaggio':'')+(C.skillNote&&C.skillNote[n]?' · '+C.skillNote[n]:'')+'</small></span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>');
  const c=ctx('check');let pp=D.pp;const ppd=c.dis.length&&!c.adv.length;if(ppd)pp-=5;

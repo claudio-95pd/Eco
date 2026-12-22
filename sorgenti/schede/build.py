@@ -6,7 +6,7 @@ os.makedirs('out',exist_ok=True)
 P={
 'johan':dict(title='Johan Carrol',short='Johan',font='Cinzel:wght@400;600',bg='#0f1622',surface='#172131',s2='#1f2c40',line='#2a3950',ink='#e9edf3',muted='#93a0b4',accent='#e3c77a',danger='#e0766b',good='#8fcf9a',card=.88,src='/mnt/user-data/uploads/404ad532-image.png',box=(300,110,680,585)),
 'shamat':dict(title='Shamat Darsen Tetralana',short='Shamat',font='IM+Fell+English:ital@0;1',bg='#17120e',surface='#221a14',s2='#2e231a',line='#3d2f23',ink='#efe6d8',muted='#a89782',accent='#e0a458',danger='#d9705a',good='#a5c98a',card=.88,src='/mnt/user-data/uploads/55999329-image.png',box=(290,70,670,545)),
-'nerian':dict(title='Nerian Crogn',short='Nerian',font='Grenze:wght@400;600',bg='#0a0e12',surface='#141a20',s2='#1b232b',line='#2a343e',ink='#e9f0f4',muted='#8f9ca8',accent='#d4503f',danger='#ff8d72',good='#9fd4ab',card=.84,src='/mnt/user-data/uploads/e010953b-image.png',box=(340,70,660,470)),
+'nerian':dict(title='Nerian Crogn',short='Nerian',font='Grenze:wght@400;600',bg='#0a0e12',surface='#141a20',s2='#1b232b',line='#2a343e',ink='#e9f0f4',muted='#8f9ca8',accent='#e55c48',danger='#ff8d72',good='#9fd4ab',card=.84,src='/mnt/user-data/uploads/e010953b-image.png',box=(340,70,660,470)),
 'coco':dict(title='Costantin Louvren',short='Coco',font='Caveat:wght@500;700',bg='#0b0e1a',surface='#131829',s2='#1b2238',line='#28304c',ink='#e4e8f5',muted='#8c95b3',accent='#8fe0cf',danger='#e9839a',good='#9fd6a0',card=.8,src='/mnt/user-data/uploads/9fc8a606-image.png',box=(300,125,680,600)),
 }
 def rgba(h,a):
@@ -57,6 +57,8 @@ for k,p in P.items():
         .replace('__DATA__',open(k+'.data.js').read()).replace('__THEME__',open(k+'.theme2.js').read()+extra+noP).replace('__ENGINE__',ENG)
         .replace('__TITLE__',p['title']).replace('__SHORT__',p['short']).replace('__BG__',p['bg']).replace('__FONT__',p['font'])
         .replace('url(__THUMB__)',img[k]['t'] if img[k]['t']=='none' else 'url('+img[k]['t']+')').replace('url(__PORTRAIT__)',img[k]['p'] if img[k]['p']=='none' else 'url('+img[k]['p']+')').replace('__ICON__',icon))
+    G=json.load(open('../arte/icone.json'));gi=lambda n:f'<svg viewBox="0 0 512 512" style="fill:currentColor;stroke:none" aria-hidden="true">{G[n]}</svg>'
+    h=re.sub(r'__I_(\w+?)__',lambda m:gi('scheda_'+k if m[1]=='scheda' else m[1]),h)
     left=[x for x in ['__TOKENS__','__BASE__','__CSS__','__DATA__','__THEME__','__ENGINE__','__TITLE__','__SHORT__','__BG__','__FONT__','__THUMB__','__PORTRAIT__','__ICON__','__SCENE__'] if x in h]
     assert not left,left
     open(f'out/{k}.html','w').write(h);print(k,len(h)//1024,'KB')

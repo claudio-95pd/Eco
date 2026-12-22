@@ -54,24 +54,25 @@ const scTxt=sc=>!sc||!sc.n?'':(sc.n===1?'Uno scontro':nn(sc.n).replace(/^./,c=>c
 
 /* ---------------------------------------------------------------- sul telefono */
 export const PHONE_CSS=`
-#fsr{position:fixed;inset:0;z-index:98;overflow:auto;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--accent) 22%,var(--bg)) 0,var(--bg) 62%);color:var(--ink);animation:fsin .5s ease both;-webkit-overflow-scrolling:touch}
+#fsr{position:fixed;inset:0;z-index:98;overflow:auto;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--accent) 24%,transparent) 0,transparent 62%),linear-gradient(var(--a-velo),var(--a-velo)),var(--a-fondo) 0 0/256px,var(--bg);color:var(--ink);animation:fsin .5s ease both;-webkit-overflow-scrolling:touch}
 #fsr .in{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 26px) 20px calc(env(safe-area-inset-bottom) + 26px);display:flex;flex-direction:column;align-items:center;text-align:center}
 #fsr .fd{font-size:14px;color:var(--muted);letter-spacing:.04em}
 #fsr h2{margin:4px 0 18px;font:700 clamp(30px,9vw,40px)/1.05 "Alegreya SC",Georgia,serif;color:var(--accent)}
-#fsr .fp{width:116px;height:116px;border-radius:50%;background:var(--s2) center 18%/cover;border:2px solid var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 14%,transparent),0 14px 40px rgba(0,0,0,.5);animation:fspop .7s .15s cubic-bezier(.2,1.3,.4,1) both}
+#fsr .fp{position:relative;width:126px;height:155px;background:center 18%/calc(100% - 10px) auto no-repeat;clip-path:var(--a-clip,none);animation:fspop .7s .15s cubic-bezier(.2,1.3,.4,1) both}
+#fsr .fp::after{content:'';position:absolute;inset:0;background:var(--a-ritratto) 50% 50%/100% 100% no-repeat}
 #fsr .fn{margin-top:12px;font-size:20px;font-weight:700}
-#fsr .ft{margin:14px 0 0;padding:10px 18px;border:1px solid var(--accent);border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,transparent);animation:fsin .6s .5s ease both}
+#fsr .ft{margin:14px 0 0;padding:16px 26px;border:1px solid transparent;border-image:var(--a-cornice) 114/34px round;background:linear-gradient(var(--a-velo),var(--a-velo)),var(--a-fondo) 0 0/256px;animation:fsin .6s .5s ease both}
 #fsr .ft b{display:block;font:700 21px/1.15 "Alegreya SC",Georgia,serif;color:var(--accent)}#fsr .ft span{display:block;font-size:14px;color:var(--muted);margin-top:3px}
 #fsr .fg{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}
-#fsr .fg div{padding:12px 6px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);animation:fsin .45s ease both;animation-delay:calc(.7s + var(--i)*.07s)}
+#fsr .fg div{padding:14px 6px 12px;border:1px solid transparent;border-image:var(--a-tasto) 42 fill/14px round;animation:fsin .45s ease both;animation-delay:calc(.7s + var(--i)*.07s)}
 #fsr .fg b{display:block;font:700 28px/1 "Alegreya SC",Georgia,serif;font-variant-numeric:tabular-nums}#fsr .fg span{display:block;font-size:12.5px;color:var(--muted);margin-top:5px}
 #fsr .fb{margin:16px 0 0;font-size:14px;color:var(--muted)}#fsr .fb b{display:block;font-size:17px;color:var(--ink);margin-top:2px}
 #fsr .sx{width:100%;margin-top:20px;text-align:left}
 #fsr h3{margin:0 0 8px;font:700 17px "Alegreya SC",Georgia,serif;color:var(--accent)}
-#fsr ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}#fsr li{padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:15px}
-#fsr .ch{display:flex;flex-wrap:wrap;gap:6px}#fsr .ch span{padding:6px 11px;border-radius:16px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+#fsr ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}#fsr li{padding:10px 15px;border:1px solid transparent;border-image:var(--a-tasto) 42 fill/13px round;font-size:15px}
+#fsr .ch{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px}#fsr .ch span{padding:8px 13px;border:1px solid transparent;border-image:var(--a-tasto) 42 fill/12px round;font-size:14px}
 #fsr .fs{margin:18px 0 0;font-size:14.5px;color:var(--muted)}
-#fsr button{margin-top:26px;font:inherit;font-size:16px;font-weight:700;padding:13px 30px;border-radius:11px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
+#fsr button{margin-top:26px;font:inherit;font-size:16px;font-weight:700;padding:15px 34px;border:1px solid transparent;border-image:var(--a-acceso) 42 fill/16px round;background:none;color:var(--a-inchiostro);cursor:pointer}
 @keyframes fsin{from{opacity:0;transform:translateY(10px)}}@keyframes fspop{from{opacity:0;transform:scale(.6)}}
 @media (prefers-reduced-motion:reduce){#fsr,#fsr *{animation:none!important}}`;
 export function phoneHTML(r,me,name){const o=r.pg[me];if(!o)return '';
@@ -92,10 +93,11 @@ export const SCREEN_CSS=`
 #fine .hd{text-align:center}#fine .hd small{display:block;font-size:18px;color:var(--gold);letter-spacing:.06em}
 #fine .hd h1{margin:2px 0 0;font:700 clamp(40px,5vw,64px)/1 "Alegreya SC",Georgia,serif;color:var(--ink);text-shadow:0 4px 30px rgba(0,0,0,.8)}
 #fine .cs{width:min(1280px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-#fine .c{padding:0 0 16px;overflow:hidden;display:flex;flex-direction:column;animation:fnup .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.4s + var(--i)*.18s)}
+#fine .c{position:relative;border:0;border-image:none;background:linear-gradient(rgba(8,8,11,.42),rgba(8,8,11,.42)),var(--a-fondo) 0 0/256px;padding:0 0 22px;display:flex;flex-direction:column;animation:fnup .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.4s + var(--i)*.18s)}
+#fine .c::after{content:'';position:absolute;inset:-6px;border:1px solid transparent;border-image:var(--a-cornice) 114/38px round;pointer-events:none}
 #fine .c .pf{height:150px;background:#111 center 16%/cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 #fine .c .nm{margin:-34px 16px 0;position:relative;font:700 26px/1.05 "Alegreya SC",Georgia,serif;color:var(--a,var(--ink));text-shadow:0 2px 10px rgba(0,0,0,.9)}
-#fine .c .tt{margin:8px 16px 0;padding:7px 10px;border-radius:8px;border:1px solid var(--rim);background:rgba(227,199,122,.08)}
+#fine .c .tt{margin:8px 16px 0;padding:9px 13px;border:1px solid transparent;border-image:url(arte/dorea-tasto.webp?h=51b4959f) 42 fill/13px round}
 #fine .c .tt b{display:block;font:700 18px/1.15 "Alegreya SC",Georgia,serif;color:var(--gold2)}#fine .c .tt span{display:block;font-size:14px;color:var(--mut);margin-top:2px}
 #fine .c dl{margin:10px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;font-size:16.5px}
 #fine .c dt{color:var(--mut)}#fine .c dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
@@ -110,7 +112,7 @@ export const SCREEN_CSS=`
 export function screenHTML(r,PG,title){
   let h='<div class="hd"><small>'+esc(title?title+' · ':'')+esc(dayTxt(r.fine))+'</small><h1>Fine della serata</h1></div><div class="cs">';
   PG.forEach((p,i)=>{const o=r.pg[p.id];if(!o)return;const idle=!o.d&&!o.ogg.length&&!o.sub&&!o.ric;
-    h+='<article class="c win'+(idle?' away':'')+'" style="--i:'+i+';--a:'+esc(p.accent||'')+'"><div class="pf" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></div><div class="nm">'+esc(p.short)+'</div>';
+    h+='<article class="c win'+(idle?' away':'')+'" data-pg="'+esc(p.id)+'" style="--i:'+i+';--a:'+esc(p.accent||'')+'"><div class="pf" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></div><div class="nm">'+esc(p.short)+'</div>';
     if(idle){h+='</article>';return}
     if(o.tit)h+='<div class="tt"><b>'+esc(o.tit.n)+'</b><span>'+esc(o.tit.s)+'</span></div>';
     h+='<dl>'+stats(o).slice(0,6).map(x=>'<dt>'+esc(x.l.charAt(0).toUpperCase()+x.l.slice(1))+'</dt><dd data-n="'+x.v+'">'+x.v+'</dd>').join('')+'</dl>';

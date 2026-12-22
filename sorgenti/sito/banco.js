@@ -5,6 +5,7 @@
 // tavoli/{t}/suonifile/{id}-{i} {s,v}: i suoni caricati dal master, a pezzi
 import {CAT,LIB} from './suonilib.js';
 import * as SND from './suoni.js';
+import {gi} from './icone.js';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const ROOMS=[['aperto','All’aperto'],['stanza','Stanza'],['cripta','Cripta'],['caverna','Caverna'],['cattedrale','Cattedrale']];
@@ -13,19 +14,21 @@ const PASSI=[['cammina','Camminata'],['corsa','Di corsa'],['avvicina','Si avvici
 const KEYS='1234567890';
 const FREQ=[['spesso',4,12],['ogni tanto',8,30],['di rado',25,70]];
 const STY=`
-#sbbtn{margin-left:auto;font:inherit;font-size:14px;font-weight:600;padding:6px 12px;border-radius:9px;border:1px solid rgba(227,199,122,.45);background:rgba(227,199,122,.08);color:#e3c77a;cursor:pointer}
-#sbbtn.on{background:#e3c77a;color:#15120a}#sbbtn + #lock{margin-left:10px}
-#banco{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);z-index:60;display:flex;flex-direction:column;background:var(--m-in,#0f1318);border-left:1px solid rgba(var(--m-lr,255,255,255),.1);box-shadow:-20px 0 60px rgba(0,0,0,.55);color:#e9e4d8;font-size:14px}
+#sbbtn{margin-left:auto;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border:1px solid transparent;border-image:url(arte/dorea-tasto.webp) 42 fill/13px/1px round;background:none;color:#e3c77a;cursor:pointer}
+#sbbtn svg{width:20px;height:20px}#sbbtn:hover{filter:brightness(1.35)}
+#sbbtn.on{border-image-source:url(arte/dorea-acceso.webp);color:#231806}#sbbtn + #lock{margin-left:10px}
+#banco{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);z-index:60;display:flex;flex-direction:column;background:linear-gradient(rgba(13,12,17,.55),rgba(13,12,17,.55)),url(arte/dorea-fondo.webp) 0 0/256px;border-left:1px solid rgba(var(--m-lr,255,255,255),.1);box-shadow:-20px 0 60px rgba(0,0,0,.55);color:#e9e4d8;font-size:14px}
 #banco[hidden]{display:none}
-#banco header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(var(--m-lr,255,255,255),.08)}
+#banco header{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:12px 14px 17px}
+#banco header::after{content:'';position:absolute;left:0;right:0;bottom:-5px;height:14px;background:url(arte/dorea-listello.webp) 50% 0/42px 14px repeat-x}
 #banco header h2{margin:0;font:700 20px "Alegreya SC",Georgia,serif;color:#e3c77a;flex:1}
 #banco header button{font:inherit;font-size:20px;line-height:1;width:34px;height:34px;border-radius:8px;border:0;background:none;color:#aab0b8;cursor:pointer}
 #banco .bd{flex:1;overflow:auto;padding:10px 14px 30px}
 #banco h3{margin:14px 0 6px;font:700 13px system-ui,sans-serif;color:var(--m-mu,#9aa1ab);letter-spacing:.02em}
 #banco .sg{display:flex;flex-wrap:wrap;gap:4px}
-#banco .sg button,#banco .cats button{font:inherit;font-size:13px;padding:5px 9px;border-radius:7px;border:1px solid rgba(var(--m-lr,255,255,255),.12);background:var(--m-s1,#151a20);color:#cfd3d8;cursor:pointer}
+#banco .sg button,#banco .cats button{font:inherit;font-size:13px;padding:7px 11px;border:1px solid transparent;border-image:url(arte/dorea-tasto.webp) 42 fill/11px round;background:none;color:#ddd3c0;cursor:pointer}
 #banco .scb{display:inline-flex;align-items:center}#banco .scb .x{padding:0 6px;font-size:15px}
-#banco .sg button.on,#banco .cats button.on{border-color:#e3c77a;background:rgba(227,199,122,.14);color:#f3e3b4}
+#banco .sg button.on,#banco .cats button.on{border-image-source:url(arte/dorea-acceso.webp);color:#231806;font-weight:700}
 #banco .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #banco input[type=range]{accent-color:#e3c77a;flex:1;min-width:90px}
 #banco input[type=search],#banco input[type=text],#banco select{font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid rgba(var(--m-lr,255,255,255),.14);background:var(--m-bg,#0b0e12);color:#e9e4d8}
@@ -37,11 +40,11 @@ const STY=`
 #banco .stop{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid rgba(239,91,76,.5);background:rgba(239,91,76,.1);color:#f19a90;cursor:pointer}
 #banco .cats{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
 #banco .pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-#banco .pad{position:relative;display:flex;min-height:58px;border-radius:10px;border:1px solid rgba(var(--m-lr,255,255,255),.1);background:linear-gradient(#1a2028,var(--m-s1,#141920));overflow:hidden}
+#banco .pad{position:relative;display:flex;min-height:62px;border:1px solid transparent;border-image:url(arte/dorea-tasto.webp) 42 fill/13px round;background:none}
 #banco .pad .pm{flex:1;font:inherit;font-size:13.5px;font-weight:600;line-height:1.2;text-align:left;padding:9px 9px 18px;border:0;background:none;color:#e9e4d8;cursor:pointer}
 #banco .pad.lp .pm::after{content:'∞';position:absolute;left:9px;bottom:4px;font-size:12px;color:var(--m-mu,#7f8892);font-weight:400}
-#banco .pad.on{border-color:#e3c77a;background:linear-gradient(rgba(227,199,122,.22),rgba(227,199,122,.08))}
-#banco .pad.rp{border-color:#8fb8e0}
+#banco .pad.on::before,#banco .pad.rp::before{content:'';position:absolute;inset:3px;border-radius:3px;pointer-events:none;background:radial-gradient(90% 90% at 50% 100%,rgba(255,183,90,.42),rgba(227,199,122,.12));box-shadow:0 0 0 1px #e3c77a}
+#banco .pad.rp::before{background:none;box-shadow:0 0 0 1px #8fb8e0}#banco .pad .pm{position:relative}
 #banco .pad.hit{animation:sbhit .35s ease}
 @keyframes sbhit{from{background:rgba(227,199,122,.45)}}
 #banco .pad .tb{position:absolute;right:3px;bottom:2px;display:flex;gap:1px}
@@ -52,7 +55,7 @@ const STY=`
 #banco .up{display:grid;gap:6px;margin-top:8px;padding:10px;border-radius:9px;background:var(--m-s1,#151a20)}
 #banco .up label.f{position:relative;overflow:hidden;display:inline-block;padding:7px 12px;border-radius:8px;border:1px dashed rgba(227,199,122,.5);color:#e3c77a;cursor:pointer}
 #banco .up label.f input{position:absolute;inset:0;opacity:0;cursor:pointer}
-#banco .gold{font:inherit;font-weight:700;padding:7px 12px;border-radius:8px;border:1px solid #e3c77a;background:#e3c77a;color:#15120a;cursor:pointer}
+#banco .gold{font:inherit;font-weight:700;padding:9px 15px;border:1px solid transparent;border-image:url(arte/dorea-acceso.webp) 42 fill/12px round;background:none;color:#231806;cursor:pointer}
 #banco .ok{color:#9ad1a1}#banco .bad{color:#f19a90}
 #banco .tog{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 #banco .tog label{display:flex;gap:8px;align-items:center;cursor:pointer}
@@ -65,7 +68,7 @@ export function master({F,db,table}){
   let AT={},BK={fav:[],scene:[],user:[]},SCR=null,Q=[],FT=null,cat=LS.g('eco-sb-cat')||'ambienti',q='',dist='vicino',pm='cammina',drag=false,upf=null,busy='',scn='';
   const mine=new Set();let bkOk=false,lastAt=Date.now(),here=LS.g('eco-sb-qui')==='1';
   const st=document.createElement('style');st.textContent=STY;document.head.appendChild(st);
-  const top=document.querySelector('.top'),btn=document.createElement('button');btn.id='sbbtn';btn.type='button';btn.textContent='♪ Suoni';top.insertBefore(btn,document.getElementById('lock'));
+  const top=document.querySelector('.top'),btn=document.createElement('button');btn.id='sbbtn';btn.type='button';btn.innerHTML=gi('suoni')+'Suoni';top.insertBefore(btn,document.getElementById('lock'));
   const B=document.createElement('aside');B.id='banco';B.hidden=LS.g('eco-sb-open')!=='1';B.setAttribute('aria-label','Banco dei suoni');document.body.appendChild(B);
   const open=v=>{B.hidden=!v;LS.s('eco-sb-open',v?'1':'0');btn.classList.toggle('on',!!v);document.body.classList.toggle('sbopen',!!v);if(v){SND.ac();draw()}};
   window.__banco={open:()=>open(true),toggle:()=>open(B.hidden),active:()=>Object.keys(AT.mix||{}).length+Object.keys(AT.rnd||{}).length};
@@ -188,7 +191,7 @@ export function master({F,db,table}){
     const i=KEYS.indexOf(e.key);if(i<0)return;const id=(BK.fav||[])[i],x=id&&byId(id);if(!x)return;e.preventDefault();if(x.loop)toggleLoop(id);else fire(id)});
   // ------- ascoltare
   F.onSnapshot(D('stato','atmo'),d=>{const o=d.exists()?d.data():{};if(drag)return;AT=o;if(AT.k&&!AT.mix)AT.mix={[AT.k==='scontro'?'tamburi':AT.k]:1};draw();applyLocal();
-    btn.textContent=Object.keys(AT.mix||{}).length?'♪ Suoni · '+Object.keys(AT.mix).length:'♪ Suoni'},()=>{});
+    btn.innerHTML=gi('suoni')+'Suoni'+(Object.keys(AT.mix||{}).length?' · '+Object.keys(AT.mix).length:'')},()=>{});
   F.onSnapshot(D('stato','banco'),{includeMetadataChanges:true},d=>{if(d.metadata.hasPendingWrites)return;if(!d.metadata.fromCache)bkOk=true;BK=Object.assign({fav:[],scene:[],user:[]},d.exists()?d.data():{});SND.setUser(BK.user);draw()},()=>{});
   F.onSnapshot(D('stato','schermo'),d=>{SCR=d.exists()?d.data():null;draw()},()=>{});
   F.onSnapshot(D('scontro','stato'),d=>{const was=!!(FT&&FT.on);FT=d.exists()?d.data():null;if(was!==!!(FT&&FT.on))applyLocal()},()=>{});

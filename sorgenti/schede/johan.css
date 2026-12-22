@@ -1,25 +1,14 @@
-:root{--display:"Cinzel","Trajan Pro","Times New Roman",serif;--r:3px}
-body{background:linear-gradient(180deg,#131c2c,#0b111b)}
+:root{--display:"Cinzel","Trajan Pro","Times New Roman",serif;--r:3px;
+ --a-cornice:url(arte/johan-cornice.webp);--a-fondo:url(arte/johan-fondo.webp);--a-tasto:url(arte/johan-tasto.webp);--a-acceso:url(arte/johan-acceso.webp);--a-caratt:url(arte/johan-caratt.webp);--a-listello:url(arte/johan-listello.webp);--a-tubo:url(arte/johan-tubo.webp);--a-gettone:url(arte/johan-gettone.webp);--a-ritratto:url(arte/johan-ritratto.webp);--a-sfondo:url(arte/johan-sfondo.webp);
+ --a-clip:polygon(2.5% 4.9%,20.4% 6.8%,33.4% 6.8%,42.9% 5.2%,50.0% 1.9%,57.1% 5.2%,66.6% 6.8%,79.6% 6.8%,97.5% 4.9%,97.5% 50.0%,95.7% 61.9%,90.7% 71.9%,83.1% 80.3%,73.4% 87.4%,62.2% 93.2%,50.0% 98.1%,37.8% 93.2%,26.6% 87.4%,16.9% 80.3%,9.3% 71.9%,4.3% 61.9%,2.5% 50.0%);--a-penna:#19366a;--a-velo:rgba(10,17,30,.34);--a-velo2:rgba(12,20,36,.22);--a-sangue:linear-gradient(90deg,#7d5a1c,#d8b15f);--a-lettera:#a9b9d6;--a-inchiostro:#1a1204;--a-male:-38deg}
 .who h1{font-size:19px;letter-spacing:.07em;transition:color .3s,letter-spacing .3s}
 .who h1.true{color:#fff;letter-spacing:.03em;text-shadow:0 0 14px var(--accent)}
-header{border-bottom:1px solid var(--accentL);overflow:hidden}
-header::after{content:"";position:absolute;left:0;bottom:-1px;width:45%;height:3px;background:linear-gradient(90deg,transparent,#fff8e0,transparent);animation:blade 4.5s linear infinite;will-change:transform;pointer-events:none}
-@keyframes blade{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
-.card{border-top:2px solid var(--accentL);position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 6px 16px rgba(0,0,0,.25)}
-.card::before,.card::after{content:"";position:absolute;left:5px;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d5deea,#48566c);pointer-events:none}
-.card::before{top:5px}.card::after{bottom:5px}
-.chip,.mini,.st,.cnt,summary .tg,#toast .tb button{border-radius:3px}
-.pp{border-radius:3px;transform:rotate(45deg) scale(.78)}
-.pp.sq{transform:none}
+.card{position:relative}
+.ch h2{font-family:var(--display);font-size:15px;letter-spacing:.09em;color:var(--accent);font-weight:600}
 .feat h3{font-size:15px;letter-spacing:.05em}
 .ab b,.vital b,.hpbig b{letter-spacing:.02em}
 #motto{font-style:normal;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
-#thumb{width:54px;height:68px;border:0;border-radius:0;clip-path:polygon(0 0,100% 0,100% 66%,50% 100%,0 66%)}
-header.slim #thumb{width:34px;height:43px}
 header.slim .who h1{font-size:16px}
-#view .pic{border-radius:2px;box-shadow:0 0 0 4px #0b111b,0 0 0 5px var(--accentL),0 0 60px rgba(227,199,122,.25)}
-.hero{border-top:2px solid var(--accentL)}
-#toast{background:linear-gradient(180deg,#22314a,#172131);border-color:var(--accentL);border-top:2px solid var(--accent)}
 body.fear #vig{opacity:1;box-shadow:inset 0 0 90px 34px rgba(160,24,24,.6);animation:beat 1.05s infinite}
 @keyframes beat{0%{opacity:.3}10%{opacity:1}22%{opacity:.45}34%{opacity:.95}100%{opacity:.3}}
-body.fear header::after{animation-duration:1.05s;opacity:.4}
+

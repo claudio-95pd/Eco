@@ -156,7 +156,7 @@ addEventListener('resize',()=>{if(EN&&EN.on)fitEn()});
 
 /* ---------------- il gruppo ---------------- */
 const party=$('#party');
-party.innerHTML=PG.map(p=>'<div class="pc win" data-pg="'+esc(p.id)+'" style="--a:'+p.accent+';--f:'+p.font+'"><div class="pt" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></div><div class="pb"><div class="pn">'+esc(p.short)+'</div><div class="st"></div></div></div>').join('');
+party.innerHTML=PG.map(p=>'<div class="pc win" data-pg="'+esc(p.id)+'" style="--a:'+p.accent+';--f:'+p.font+'"><div class="pt" style="--ph:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></div><div class="pb"><div class="pn">'+esc(p.short)+'</div><div class="st"></div></div></div>').join('');
 function drawParty(){const cur=FT&&FT.on&&FT.order&&FT.order[FT.turn];
   PG.forEach(p=>{const el=party.querySelector('[data-pg="'+p.id+'"]'),d=PGD[p.id],s=d&&d.sum,away=!s||Date.now()-(d.seen||d.at||0)>20*60e3;
     el.classList.toggle('away',away);el.classList.toggle('now',!!(cur&&cur.id==='pg:'+p.id));const st=el.querySelector('.st');

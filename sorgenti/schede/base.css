@@ -124,7 +124,7 @@ main{position:relative;overflow-x:hidden}
 .ab b{display:block;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}
 .ab i{font-style:normal;font-size:13px;color:var(--muted)}
 .rows{display:flex;flex-direction:column}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
 .row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);width:100%}
 .rows .row:last-child{border-bottom:0}
 .row:active .v{color:var(--accent)}
@@ -677,3 +677,72 @@ body.ko #main{filter:saturate(.3) brightness(.93)}
 body.revive #main{animation:krev 1.4s ease-out}
 @keyframes krev{0%{filter:saturate(.3) brightness(1.8)}100%{filter:none}}
 @media (prefers-reduced-motion:reduce){.mo-dice,.mo-cast,.mo-lv,.mo-rest,.mo-round{display:none}body.ko #kov{animation:none}}
+
+/* ================= la veste: ogni scheda è fatta della materia del suo personaggio =================
+   I pezzi (cornici, placche, modanature, fondi) nascono in sorgenti/arte/pezzi.py; ogni tema dice quali usa con le variabili --a-* */
+.card,#toast{border:1px solid transparent;border-image:var(--a-cornice) 114/38px/6px round}
+.card{background:linear-gradient(var(--a-velo),var(--a-velo)),var(--a-fondo) 0 0/256px;border-radius:5px;padding:15px 15px 14px;box-shadow:0 10px 22px rgba(0,0,0,.42)}
+section{gap:19px}
+main{padding:20px 16px 34px}
+header,nav{background:linear-gradient(var(--a-velo2),var(--a-velo2)),var(--a-fondo) 0 0/256px}
+header{border-bottom:0;padding-bottom:12px;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:12px;width:auto;margin:0;background:var(--a-listello) 50% 0/42px 12px repeat-x;pointer-events:none;opacity:1;animation:none;z-index:2}
+nav{border-top:0;padding-top:4px;box-shadow:0 -8px 18px rgba(0,0,0,.45)}
+nav::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;background:var(--a-listello) 50% 0/42px 12px repeat-x;pointer-events:none;z-index:1}
+.vital,.btn,.die,.coin,.ev,.seg .btn,#trayc .tdie{background:none;border:1px solid transparent;border-radius:0;border-image:var(--a-tasto) 42 fill/14px/1px round}
+.btn:active,.die:active,.vital:active,.ab:active{filter:brightness(1.35)}
+.btn.arm,.btn.on,#trayc .tdie.on{border-image-source:var(--a-acceso);color:var(--a-inchiostro)}
+.vital{padding:7px 2px 6px}
+.vital.hp{padding-bottom:10px}
+.vital .hpb{left:7px;right:7px;bottom:5px;height:4px}
+.ab{background:var(--a-caratt) 50% 50%/100% 100% no-repeat;border:0;border-radius:0;aspect-ratio:110/104;padding:0 4px 4%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.abil{gap:6px 4px;margin:0 -4px}
+.ab span{color:var(--a-lettera)}
+.bar{height:20px;margin:12px 0 14px;border-radius:10px;background:none;overflow:visible}
+.bar::before{content:"";position:absolute;inset:4px 4px 5px;border-radius:7px;background:rgba(0,0,0,.72);box-shadow:inset 0 2px 5px #000}
+.bar i,.bar u{top:4.5px;bottom:5.5px;border-radius:6px}
+.bar i{left:4.5px;max-width:calc(100% - 9px);background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 42%,rgba(0,0,0,.34)),var(--a-sangue)}
+.bar u{right:4.5px}
+.bar::after{content:"";position:absolute;inset:0;border:1px solid transparent;border-image:var(--a-tubo) 0 42 fill/0 14px stretch}
+.pp,.pp.sq{border:0;border-radius:0;clip-path:none;transform:none;box-shadow:none;width:30px;height:32px;margin:-2px;background:var(--a-gettone) 100% 0/200% 100%}
+.pp.f,.pp.sq.f{background:var(--a-gettone) 0 0/200% 100%;box-shadow:none}
+.pips{gap:4px}
+@media (min-width:560px){.ab{aspect-ratio:auto;height:104px}}
+.chip,.mini,.st,.cnt{border:1px solid transparent;border-radius:0;background:none;border-image:var(--a-tasto) 42 fill/11px/2px round}
+.chip{padding:8px 13px}
+.chip.on,.mini:active,#toast .tb button.on{background:none;border-image-source:var(--a-acceso);color:var(--a-inchiostro)}
+.chip.bad.on{background:none;border-image-source:var(--a-acceso);filter:hue-rotate(var(--a-male,-30deg)) saturate(1.3)}
+#toast .tb button{border:1px solid transparent;border-radius:0;background:none;border-image:var(--a-tasto) 42 fill/12px/1px round}
+#toast{background:linear-gradient(var(--a-velo2),var(--a-velo2)),var(--a-fondo) 0 0/256px;padding:12px 18px 14px;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+#thumb{border:0;border-radius:0;box-shadow:none;clip-path:var(--a-clip,none);width:60px;height:74px;background:var(--a-ritratto) 50% 50%/100% 100% no-repeat,var(--thumb) 50% 0/cover}
+header.slim #thumb{width:36px;height:44px}
+.hero{border:1px solid transparent;border-radius:4px;border-image:var(--a-cornice) 114/38px/6px round;outline:0;box-shadow:0 10px 22px rgba(0,0,0,.42)}
+#view .pic{border:1px solid transparent;border-radius:3px;border-image:var(--a-cornice) 114/38px/6px round;outline:0}
+body{background:var(--bg) var(--a-sfondo) 50% 0/cover no-repeat}
+.ab{position:relative}
+.ab u{position:absolute;left:50%;top:47%;width:52%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);color:var(--accent);opacity:.13;pointer-events:none;line-height:0}
+.ab u svg{width:100%;height:100%}
+.ab span,.ab b,.ab i{position:relative}
+nav button svg{width:25px;height:25px}
+nav button{gap:3px;padding:7px 2px 8px;color:color-mix(in srgb,var(--muted) 86%,transparent)}
+nav button.on svg{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 55%,transparent))}
+.vital .hpb{--hpc:var(--a-sangue)}
+/* tastierino dei punti ferita: una lastra della stessa materia che sale dal basso */
+#hpk .ks{border:0;border-radius:0;padding-top:12px;background:linear-gradient(var(--a-velo),var(--a-velo)),var(--a-fondo) 0 0/256px;box-shadow:0 -16px 34px rgba(0,0,0,.6)}
+#hpk .ks::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;background:var(--a-listello) 50% 0/42px 12px repeat-x}
+#hpk .kbar{height:20px;border-radius:10px;background:none;overflow:visible;margin:10px 0 13px}
+#hpk .kbar::before{content:"";position:absolute;inset:4px 4px 5px;border-radius:7px;background:rgba(0,0,0,.72)}
+#hpk .kbar u,#hpk .kbar s,#hpk .kbar em{top:4.5px;bottom:5.5px;border-radius:6px}
+#hpk .kbar u{background:linear-gradient(180deg,rgba(255,255,255,.3),transparent 42%,rgba(0,0,0,.34)),var(--a-sangue)}
+#hpk .kbar::after{content:"";position:absolute;inset:0;border:1px solid transparent;border-image:var(--a-tubo) 0 42 fill/0 14px stretch}
+#hpk .kseg{background:none;padding:0;gap:6px}
+#hpk .kseg button,#hpk .kpad button,#hpk .kgo{border:1px solid transparent;border-radius:0;background:none;border-image:var(--a-tasto) 42 fill/14px/1px round}
+#hpk .kpad button:active{background:none;filter:brightness(1.4)}
+#hpk .kseg button.on.dmg,#hpk .kseg button.on.heal,#hpk .kseg button.on.thp,#hpk .kgo.dmg:not(:disabled),#hpk .kgo.heal:not(:disabled),#hpk .kgo.thp:not(:disabled){border:0;border-image:none;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),inset 0 14px 14px -10px rgba(255,255,255,.35),inset 0 -14px 14px -10px rgba(0,0,0,.4)}
+/* la salita di livello */
+#lvup{background:radial-gradient(ellipse 120% 60% at 50% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),linear-gradient(rgba(5,6,9,.72),rgba(5,6,9,.72)),var(--a-fondo) 0 0/256px}
+#lvup .lvk .btn.acc{background:none;border-image-source:var(--a-acceso);color:var(--a-inchiostro)}
+#lvup .lvp{border:0;border-radius:0;box-shadow:none;width:98px;height:121px;background:var(--a-ritratto) 50% 50%/100% 100% no-repeat,var(--thumb) 50% 0/calc(100% - 8px) calc(100% - 8px) no-repeat;clip-path:var(--a-clip,none)}
+/* telefoni stretti: meno margine alle cornici, scritte appena più piccole dentro scudi e corone */
+@media (max-width:379px){main{padding-left:12px;padding-right:12px}.card{padding-left:12px;padding-right:12px}.two{gap:0 12px}.ab span{font-size:10px;letter-spacing:.04em}.ab b{font-size:21px;line-height:1.05}.ab i{font-size:10.5px}.ab{padding-top:3px}}
+@media (max-width:349px){.two{gap:0 10px}.two .row{gap:7px;font-size:14px}}

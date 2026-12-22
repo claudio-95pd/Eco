@@ -62,11 +62,11 @@ export function giocatore({E,LS,code,ready}){
 .zaino .za .zpic{font-size:13.5px;padding:7px 10px;border-radius:var(--r);border:1px dashed var(--line);color:var(--muted);cursor:pointer}
 .ivzoom{position:fixed;left:0;top:0;right:0;bottom:0;z-index:96;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}
 .ivzoom img{max-width:100%;max-height:100%;border-radius:6px}
-#dia .ivk{padding:13px 14px 13px 18px;margin-top:12px}
+#dia .ivk{padding:15px 16px 15px 19px;margin-top:20px}
 #dia .ivk h3{color:var(--accent)}
 #dia .ivk h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-family:var(--display);font-weight:400;font-size:20px;margin-bottom:6px}
 #dia .ivk h3 small{font-family:var(--body);font-size:13px;color:var(--muted)}
-#dia .ivk.ivke{border-color:var(--accent)}
+#dia .ivk.ivke{border:1px solid transparent;border-image:var(--a-tasto) 42 fill/14px round;padding:14px 18px;margin-top:0}
 #dia .ivcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 6px}
 #dia .ivcs label{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 #dia .ivcs input{width:100%;text-align:center;font-size:17px;padding:8px 2px;border-radius:var(--r);border:1px solid var(--line);background:var(--s2)}

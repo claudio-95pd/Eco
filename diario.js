@@ -1,7 +1,9 @@
 // il diario della campagna, sulla scheda di ogni giocatore: cronache, Codex e messaggi del master in uno spazio a sé
-import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS,entryHTML,hasBody,fieldText,summary,kindIcon} from './codex.js?v=fa20ecf909';
-import {docHTML,DOC_CSS,KN} from './documenti.js?v=fa20ecf909';
+import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS,entryHTML,hasBody,fieldText,summary,kindIcon} from './codex.js?v=82f31f4cdf';
+import {docHTML,DOC_CSS,KN} from './documenti.js?v=82f31f4cdf';
+import {gi} from './icone.js?v=82f31f4cdf';
 const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi',inv:'Inventario',bib:'Manuale'};
+const SI={cron:'cronache',codex:'codex',msg:'posta',inv:'zaino',bib:'manuale'};
 const secOf=v=>v==='bib'||/^b:/.test(v||'')?'bib':v==='inv'?'inv':v==='codex'||/^(e|cat|map):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^[md]:/.test(v||'')?'msg':null;
 const AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+(s<172800?' giorno fa':' giorni fa')};
 const clip=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t};
@@ -29,28 +31,34 @@ export function start({E,LS,code,ready}){
 #hd .vitals{grid-template-columns:1.45fr repeat(4,1fr) 56px}
 #diar{position:relative;color:var(--accent);cursor:pointer}
 #diar b{display:flex;align-items:center;justify-content:center;height:24px}
-#diar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#diar svg{width:25px;height:25px}
 #diar .dd{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--accent);display:none}
 #diar.un .dd{display:block}
 #diar.un{border-color:var(--accentL)}
-header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
+header.slim #diar b{height:22px}header.slim #diar svg{width:21px;height:21px}
 .cxl{color:var(--accent);text-decoration:underline;text-decoration-color:var(--accentL);text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
 #dia{position:fixed;left:0;top:0;right:0;bottom:0;z-index:71;background:var(--bg);display:flex;flex-direction:column;animation:diain .26s cubic-bezier(.22,.8,.24,1)}
 #dia[hidden]{display:none}
 @keyframes diain{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#dia{animation:none}}
-#dia .dh{flex:none;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;padding:calc(6px + env(safe-area-inset-top,0px)) 6px 6px;background:var(--hdr);border-bottom:1px solid var(--line)}
-#dia .dh h2{text-align:center;font-size:20px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* la legatura: testata e linguette sono della materia del personaggio */
+#dia .dh,#dia .dn{position:relative;z-index:2;flex:none;display:grid;align-items:center;background:linear-gradient(var(--a-velo2),var(--a-velo2)),var(--a-fondo) 0 0/256px}
+#dia .dh{grid-template-columns:48px minmax(0,1fr) 48px;padding:calc(6px + env(safe-area-inset-top,0px)) 6px 11px;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+#dia .dh::after,#dia .dn::before{content:'';position:absolute;left:0;right:0;height:12px;background:var(--a-listello) 50% 0/42px 12px repeat-x;pointer-events:none}
+#dia .dh::after{bottom:-6px}#dia .dn::before{top:-6px}
+#dia .dh h2{text-align:center;font-family:var(--display);font-size:22px;letter-spacing:.03em;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dia .db{width:48px;height:42px;font-size:26px;line-height:1;color:var(--muted);border-radius:var(--r);text-align:center}
 #dia .dw{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #dia .dwi{max-width:660px;margin:0 auto;padding:16px 16px calc(44px + var(--tvh,0px))}
-#dia .dn{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--navbg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-#dia .dn button{position:relative;padding:12px 2px 11px;font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:700;border-top:2px solid transparent;margin-top:-1px;text-align:center}
-#dia .dn button.on{color:var(--accent);border-top-color:var(--accent)}
-@media (min-width:760px) and (min-height:640px){#dia .dwi{max-width:720px;font-size:17px}#dia .dn{padding-left:max(0px,calc((100% - 720px)/2));padding-right:max(0px,calc((100% - 720px)/2))}#dia .dn button{font-size:12px;padding:15px 2px 14px}#dia .dh h2{font-size:22px}}
-#dia .dn button i{position:absolute;top:7px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--accent);display:none}
+#dia .dn{grid-template-columns:repeat(5,1fr);padding:5px 0 env(safe-area-inset-bottom,0px);box-shadow:0 -8px 18px rgba(0,0,0,.45)}
+#dia .dn button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 9px;font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:color-mix(in srgb,var(--muted) 86%,transparent);font-weight:700;text-align:center;transition:color .15s}
+#dia .dn svg{width:25px;height:25px}
+#dia .dn button.on{color:var(--accent)}
+#dia .dn button.on svg{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 55%,transparent))}
+@media (min-width:760px) and (min-height:640px){#dia .dwi{max-width:720px;font-size:17px}#dia .dn{padding-left:max(0px,calc((100% - 720px)/2));padding-right:max(0px,calc((100% - 720px)/2))}#dia .dn button{font-size:12px;padding:10px 2px 11px}#dia .dh h2{font-size:25px}}
+#dia .dn button i{position:absolute;top:7px;left:50%;margin-left:12px;width:8px;height:8px;box-shadow:0 0 0 2px rgba(0,0,0,.5);border-radius:50%;background:var(--accent);display:none}
 #dia .dn button.un i{display:block}
-#dia .ci{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#dia .ci{width:22px;height:22px;flex:none}
 #dq{width:100%;font-size:17px;padding:11px 13px;border-radius:var(--r);border:1px solid var(--line);background:var(--s2);-webkit-appearance:none;appearance:none}
 #dq:focus{outline:none;border-color:var(--accent)}
 #dia .d0{color:var(--muted);padding:30px 8px;text-align:center;line-height:1.5}
@@ -135,25 +143,14 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 #dia .dcl{font-size:13px;color:var(--muted);margin:12px 0 7px}
 #diav{position:fixed;left:0;top:0;right:0;bottom:0;z-index:95;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:14px}
 #diav img{max-width:100%;max-height:100%;border-radius:6px}
-/* il diario veste i colori e gli ornamenti della scheda di chi lo apre */
-#dia .dh{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 10%,var(--hdr)),var(--hdr));border-bottom:0}
-#dia .dh::after{content:'';position:absolute;left:8%;right:8%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.75}
-#dia .dh h2{font-family:var(--display);display:flex;align-items:center;justify-content:center;gap:11px;letter-spacing:.03em}
-#dia .dh h2::before,#dia .dh h2::after{content:'';flex:none;width:6px;height:6px;transform:rotate(45deg);background:var(--accent);opacity:.7}
-#dia .dn button{transition:color .15s}
-#dia .dn button.on{border-top-color:transparent}
-#dia .dn button.on::before{content:'';position:absolute;left:16%;right:16%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--accent) 25%,var(--accent) 75%,transparent)}
-#dia .dn button.on::after{content:'';position:absolute;left:50%;top:-4px;width:7px;height:7px;margin-left:-3.5px;transform:rotate(45deg);background:var(--accent);box-shadow:0 0 8px color-mix(in srgb,var(--accent) 60%,transparent)}
 #dia .d0{position:relative;font-family:var(--display);font-size:18px;line-height:1.45;padding:62px 20px 30px;max-width:420px;margin:0 auto}
 #dia .d0::before{content:'';position:absolute;left:50%;top:32px;width:150px;height:1px;margin-left:-75px;background:linear-gradient(90deg,transparent,var(--accent) 38%,transparent 38% 62%,var(--accent) 62%,transparent);opacity:.65}
 #dia .d0::after{content:'';position:absolute;left:50%;top:28px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:var(--accent);opacity:.85}
 #dia .dg{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:17px;color:var(--accent);margin:26px 0 6px}
 #dia .dg::after{content:'';flex:1;min-width:24px;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 #dia .dg small{font-family:inherit;color:var(--muted);font-size:13px}
-#dia .dhd .ci{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--accent) 45%,transparent))}
 #dia .dhd h1,#dia .dread h1,#dia .dent h1{letter-spacing:.01em}
-#dia .dcat b{color:var(--ink)}
-#dia .dcat .ci{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 40%,transparent))}`;
+#dia .dcat b{color:var(--ink)}`;
   st.textContent+=FXCSS+DOC_CSS+`
 #dia .dsh{font:400 15px/1.2 var(--display);color:var(--muted);letter-spacing:.04em;margin:4px 0 10px}
 #dia .dshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
@@ -170,19 +167,46 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
 #dia .dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 #dia .dact .btn{flex:1;min-width:150px}#dia .dact .btn.arm{border-color:var(--accent);color:var(--accent)}
 #dia .dnote{margin:10px 2px 0;font-size:14px;line-height:1.45;color:var(--muted)}#dia .dcard b::after,#dia .dcard b::before{display:none!important}
-#dia .dlock{padding:14px;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted);line-height:1.5}`;document.head.appendChild(st);
+#dia .dlock{padding:14px;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted);line-height:1.5}
+/* le pagine: carta vecchia e inchiostro. Dentro .dw cambiano solo le variabili, e tutto quello che ci sta scritto le segue */
+#dia .dw{--ink:#28190c;--muted:#513a1b;--line:rgba(74,43,18,.34);--s2:rgba(255,247,222,.42);--card:rgba(255,247,222,.30);--accent:var(--a-penna);--accentL:color-mix(in srgb,var(--a-penna) 55%,transparent);--danger:#7f1c11;--good:#25491e;--crit:#7f1c11;--a-cornice:url(arte/carta-cornice.webp?h=7b99c3ee);--a-tasto:url(arte/carta-tasto.webp?h=9f567813);--a-acceso:url(arte/carta-acceso.webp?h=cbb7abed);--a-inchiostro:#f6e8c6;
+  color:var(--ink);color-scheme:light;background:radial-gradient(130% 75% at 50% 46%,transparent 58%,rgba(66,38,10,.42)),url(arte/carta-fondo.webp?h=409346f9) 0 0/256px,#d5bd8e;background-attachment:scroll,local;scrollbar-color:rgba(74,43,18,.5) transparent}
+#dia .dwi{padding-top:26px}
+#dia .dw .card{background:none;box-shadow:none}
+#dia .dw .fx-o,#dia .dw .fx-d{color:#613f00}#dia .dw .fx-r,#dia .dw .fx-m{color:#7f1c11}#dia .dw .fx-v{color:#24481d}#dia .dw .fx-a{color:#163f69}
+#dia .dw .cx-box{border-radius:3px;background:rgba(255,247,222,.34)}#dia .dw .cx-box.al{border-color:rgba(150,39,26,.5);border-left-color:#96271a;background:rgba(150,39,26,.08)}
+#dia .dw .cx-det,#dia .dw .cx-f,#dia .dw .cx-meta div{border-radius:3px;background:rgba(255,247,222,.26)}
+#dia .dw .cx-st-conclusa::before{background:#33602a}#dia .dw .cx-st-fallita::before{background:#96271a}#dia .dw .cx-st-aperta::before{background:#a26a00;box-shadow:none}
+#dia .dsc,#dia .dms,#dia .dch,#dia .bri{border:1px solid transparent;border-radius:0;background:none;border-image:var(--a-tasto) 42 fill/14px round;padding:15px 16px}
+#dia .dsc:active,#dia .dms:active,#dia .bri:active{filter:brightness(.93)}
+#dia .dseg{border:0;border-radius:0;overflow:visible;gap:4px}
+#dia .dseg button,#dia .dseg button+button{border:1px solid transparent;border-image:var(--a-tasto) 42 fill/12px round;background:none;padding:10px 6px}
+#dia .dseg button.on{border-image-source:var(--a-acceso);background:none;color:var(--a-inchiostro)}
+#dia .dj button{background:rgba(255,247,222,.4);border-color:rgba(74,43,18,.42)}
+#dia #dq,#dia .bq,#dia .dw input,#dia .dw select,#dia .dw textarea{background:rgba(255,247,222,.5);border-color:rgba(74,43,18,.42);border-radius:3px;color:var(--ink)}
+#dia .dw ::placeholder{color:#5c4525;opacity:1}
+#dia .dcats{gap:13px 11px;margin-top:22px}
+#dia .dcat{border-image-outset:3px;padding:17px 16px 15px 19px;min-height:112px}
+#dia .dcat .ci{width:38px;height:38px}#dia .dhd .ci{width:46px;height:46px}
+#dia .dcat i{top:15px;right:15px}
+#dia .tlb::before{background:#e2cd9e}
+#dia .cx-det>summary::after{display:none}
+/* il capolettera delle cronache */
+#dia .dread .dcap>p:first-child::first-letter{float:left;font:400 58px/.82 var(--display);color:var(--accent);padding:6px 9px 0 0}
+@media (min-width:820px){#dia .dw{background:radial-gradient(120% 80% at 50% 46%,transparent 40%,rgba(0,0,0,.5)),linear-gradient(var(--a-velo),var(--a-velo)),var(--a-fondo) 0 0/256px}
+#dia .dwi{max-width:760px;min-height:100%;padding:34px 44px 60px;background:linear-gradient(90deg,rgba(66,38,10,.34),transparent 7%,transparent 93%,rgba(66,38,10,.34)),url(arte/carta-fondo.webp?h=409346f9) 0 0/256px,#d5bd8e;box-shadow:0 0 34px rgba(0,0,0,.75),3px 0 0 #b59a68,-3px 0 0 #b59a68,4px 0 0 #6b5230,-4px 0 0 #6b5230,7px 0 0 #a98d5b,-7px 0 0 #a98d5b,8px 0 0 #5f4727,-8px 0 0 #5f4727}}`;document.head.appendChild(st);
   window.__cxRich=t=>paras(t,p=>rich(p,ix));
 
   // il pulsante nell'intestazione della scheda
   const hb=document.createElement('button');hb.id='diar';hb.type='button';hb.dataset.a='diario';hb.dataset.v='';hb.setAttribute('aria-label','Diario della campagna');
   hb.title='Diario: cronache, Codex e messaggi';
   hb.className='vital';
-  hb.innerHTML='<b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1.2 6-1.2 9 .5 3-1.7 6-1.7 9-.5V19c-3-1.2-6-1.2-9 .5-3-1.7-6-1.7-9-.5zM12 6v13.5"/></svg></b><span>Diario</span><i class="dd"></i>';
+  hb.innerHTML='<b>'+gi('diario')+'</b><span>Diario</span><i class="dd"></i>';
   const vit=document.querySelector('#hd .vitals');if(vit)vit.appendChild(hb);
 
   const ov=document.createElement('div');ov.id='dia';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Diario della campagna');
   ov.innerHTML='<div class="dh"><button class="db" data-a="dback" aria-label="Torna alla scheda">‹</button><h2></h2><button class="db" data-a="dclose" aria-label="Chiudi il diario">✕</button></div><div class="dw"><div class="dwi"></div></div>'+
-    '<div class="dn" role="navigation" aria-label="Sezioni del diario">'+['cron','codex','msg','inv','bib'].map(s=>'<button data-a="dsec" data-v="'+s+'">'+SN[s]+'<i></i></button>').join('')+'</div>';
+    '<div class="dn" role="navigation" aria-label="Sezioni del diario">'+['cron','codex','msg','inv','bib'].map(s=>'<button data-a="dsec" data-v="'+s+'">'+gi(SI[s])+'<span>'+SN[s]+'</span><i></i></button>').join('')+'</div>';
   document.body.appendChild(ov);
   const title=ov.querySelector('.dh h2'),dw=ov.querySelector('.dw'),dwi=ov.querySelector('.dwi'),backB=ov.querySelector('[data-a=dback]');
 
@@ -255,7 +279,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:20px;height:20px}
   function crRead(s){if(crNew(s)){seenCr[s.id]=s.at||Date.now();keepCr()}
     const l=pubSes(),i=l.findIndex(x=>x.id===s.id),newer=l[i-1],older=l[i+1],ids=cited(s.riassunto,ix).filter(id=>by[id]),w=sesWhen(s);
     L.forEach(e=>{if(ids.indexOf(e.id)<0&&liveNotes(e).some(n=>n.s===s.id))ids.push(e.id)});
-    let h='<article class="dread">'+(DEF.test(sesName(s))&&!w?'':'<p class="dk">'+(DEF.test(sesName(s))?'':'<span>Sessione '+esc(s.n||'')+'</span>')+(w?'<span>'+esc(w)+'</span>':'')+'</p>')+'<h1>'+esc(sesTitle(s))+'</h1><div class="dtx">'+paras(s.riassunto,p=>rich(p,ix))+'</div>';
+    let h='<article class="dread">'+(DEF.test(sesName(s))&&!w?'':'<p class="dk">'+(DEF.test(sesName(s))?'':'<span>Sessione '+esc(s.n||'')+'</span>')+(w?'<span>'+esc(w)+'</span>':'')+'</p>')+'<h1>'+esc(sesTitle(s))+'</h1><div class="dtx dcap">'+paras(s.riassunto,p=>rich(p,ix))+'</div>';
     if(ids.length)h+='<div class="dx"><h3>In questa sessione</h3><div class="dj">'+ids.map(id=>'<button data-a="dv" data-v="e:'+esc(id)+'">'+icon(catOf(by[id]))+esc(by[id].t)+'</button>').join('')+'</div></div>';
     if(older||newer)h+='<div class="dpn">'+(older?'<button data-a="dgo" data-v="s:'+esc(older.id)+'">‹ '+esc(sesName(older))+'</button>':'<span></span>')+(newer?'<button data-a="dgo" data-v="s:'+esc(newer.id)+'">'+esc(sesName(newer))+' ›</button>':'<span></span>')+'</div>';
     return h+'</article>'}

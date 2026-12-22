@@ -25,19 +25,30 @@ def small(uri):
     bb=io.BytesIO();im.save(bb,'JPEG',quality=80,optimize=True);return 'data:image/jpeg;base64,'+base64.b64encode(bb.getvalue()).decode()
 mini=json.dumps([dict(id=p['id'],short=p['short'],name=p['name'],thumb=small(p['thumb'])) for p in PG],ensure_ascii=False).replace('<','\\u003c')
 SPL=open(os.path.join(SRC,'splash.html')).read()
+_G=json.load(open(os.path.join(HERE,'..','arte','icone.json')))
+gi=lambda n,cls='':f'<svg class="gi{cls}" viewBox="0 0 512 512" style="fill:currentColor;stroke:none" aria-hidden="true">{_G[n]}</svg>'
 shutil.copy(os.path.join(SRC,'dorea.jpg'),os.path.join(DST,'dorea.jpg'))
 for k,h in SHEETS.items():
     h=re.sub(r'<link rel="icon" href="data:[^"]+">','<link rel="icon" href="icon-192.png">',h,1)
     h=re.sub(r'<link rel="apple-touch-icon" href="data:[^"]+">','<link rel="apple-touch-icon" href="apple-touch-icon.png">',h,1)
+    # i pezzi che si vedono per primi si chiedono subito, così la scheda nasce già vestita
+    h=h.replace('</head>',''.join(f'<link rel="preload" as="image" href="arte/{k}-{x}.webp">\n' for x in ('cornice','fondo','tasto','listello'))+'</head>',1)
     h=h.replace('</head>','<link rel="manifest" href="manifest.webmanifest">\n<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&display=swap" rel="stylesheet">\n<script>window.ECO_PG='+mini+';</script>\n</head>',1).replace('</body>','<script type="module" src="sync.js"></script>\n</body>',1)
     h=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,h,1)
     open(f'{DST}/{k}.html','w').write(h)
+# la materia di ogni personaggio (cornice, tasti, gettoni…), presa dal suo tema: la usano le carte del master e del tavolo
+def veste(k):
+    c=open(os.path.join(HERE,'..','schede',f'{k}.css')).read();d=dict(re.findall(r'(--a-[\w]+):([^;}]+)',c))
+    return f'[data-pg="{k}"]{{'+';'.join(f'{n}:{d[n]}' for n in ('--a-cornice','--a-fondo','--a-tasto','--a-acceso','--a-tubo','--a-gettone','--a-ritratto','--a-velo','--a-inchiostro','--a-clip') if n in d)+'}'
+VESTE='\n'.join(veste(k) for k in ORDER)
 for page in ['index.html','master.html','schermo.html']:
     t=open(f'{SRC}/{page}').read()
+    t=t.replace('/*__VESTE__*/',VESTE)
     if page!='schermo.html':t=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,t,1)
     t=t.replace('__FONTS__','&'.join(fonts)).replace('__PG__',json.dumps(pj,ensure_ascii=False).replace('<','\\u003c'))
+    t=re.sub(r'__I_(\w+?)__',lambda m:gi(m[1]),t)
     open(f'{DST}/{page}','w').write(t)
-for f in ['qrcode.js','invito.js','documenti.js','clessidra.js','dadi3d.js','archivio.js','sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','suoni.js','suonilib.js','banco.js','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
+for f in ['qrcode.js','invito.js','documenti.js','clessidra.js','dadi3d.js','icone.js','archivio.js','sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','suoni.js','suonilib.js','banco.js','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
 # la versione dell'app: un'impronta dei sorgenti. Le pagine la confrontano con versione.json e, se è cambiata, propongono «Aggiorna»
 import hashlib
 _h=hashlib.sha1()
@@ -47,18 +58,22 @@ for _f in sorted(os.listdir(SRC)):
 for _f in sorted(os.listdir(OUT)) if os.path.isdir(OUT) else []:
   _p=os.path.join(OUT,_f)
   if os.path.isfile(_p) and _f.endswith('.html'):_h.update(_f.encode());_h.update(open(_p,'rb').read())
+for _f in sorted(os.listdir(os.path.join(SRC,'arte'))):_h.update(open(os.path.join(SRC,'arte',_f),'rb').read())
 APPV=_h.hexdigest()[:10]
+# ogni pezzo della veste porta la sua impronta nell'indirizzo: quando cambia, si riscarica
+_art={f:hashlib.sha1(open(os.path.join(SRC,'arte',f),'rb').read()).hexdigest()[:8] for f in os.listdir(os.path.join(SRC,'arte')) if f.endswith('.webp')}
+_arte=lambda t:re.sub(r'arte/([\w-]+\.webp)(?!\?)',lambda m:f'arte/{m[1]}?h={_art[m[1]]}' if m[1] in _art else m[0],t)
 # ogni file di codice è chiamato con la sua versione (sync.js?v=…): così una pagina non mescola mai file vecchi e nuovi
 _js=sorted(f for f in os.listdir(SRC) if f.endswith('.js') and f!='sw.js');_names='|'.join(re.escape(f) for f in _js)
 def _ver(t):
     t=re.sub(r'''(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])\./('''+_names+r''')\2''',lambda m:f'{m[1]}{m[2]}./{m[3]}?v={APPV}{m[2]}',t)
     return re.sub(r'(<script type="module" src=")('+_names+r')"',lambda m:f'{m[1]}{m[2]}?v={APPV}"',t)
 for _f in _js+[p+'.html' for p in ORDER]+['index.html','master.html','schermo.html']:
-    _s=open(f'{DST}/{_f}').read();_t=_ver(_s).replace("'__APPV__'",f"'{APPV}'")
+    _s=open(f'{DST}/{_f}').read();_t=_arte(_ver(_s)).replace("'__APPV__'",f"'{APPV}'")
     if _t!=_s:open(f'{DST}/{_f}','w').write(_t)
-_s=open(f'{DST}/sw.js').read().replace('__APPV__',APPV).replace('__MODS__',json.dumps(_js));open(f'{DST}/sw.js','w').write(_s)
+_s=open(f'{DST}/sw.js').read().replace('__APPV__',APPV).replace('__MODS__',json.dumps(_js)).replace('__ARTE__',json.dumps([f'arte/{k}?h={v}' for k,v in sorted(_art.items())]));open(f'{DST}/sw.js','w').write(_s)
 json.dump({'v':APPV},open(f'{DST}/versione.json','w'))
-for d in ['ritratti','scene','suoni']:shutil.copytree(f'{SRC}/{d}',f'{DST}/{d}',dirs_exist_ok=True)
+for d in ['ritratti','scene','suoni','arte']:shutil.copytree(f'{SRC}/{d}',f'{DST}/{d}',dirs_exist_ok=True)
 shutil.copytree(f'{OUT}/img',f'{DST}/img',dirs_exist_ok=True)
 open(f'{DST}/.nojekyll','w').write('')
 json.dump({'name':'I segreti di Dorea','short_name':'Dorea','start_url':'./','scope':'./','display':'standalone','background_color':'#0b0d10','theme_color':'#0b0d10',

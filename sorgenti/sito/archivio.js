@@ -66,13 +66,13 @@ async function restore({F,db,table,getKey},o,groups,prog){const k=getKey&&getKey
 
 // ---------------- la finestra ----------------
 const CSS=`.arov{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:6vh 20px 20px;background:rgba(8,6,12,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.arbox{width:min(620px,100%);background:#16121b;border:1px solid rgba(227,199,122,.35);border-radius:14px;padding:22px 22px 18px;color:#efe6d4;box-shadow:0 30px 80px rgba(0,0,0,.6);font:15px/1.45 system-ui,sans-serif}
+.arbox{width:min(620px,100%);background:linear-gradient(rgba(22,20,29,.5),rgba(22,20,29,.5)),url(arte/dorea-fondo.webp) 0 0/256px;border:1px solid transparent;border-image:url(arte/dorea-cornice.webp) 114/38px/5px round;border-radius:4px;padding:30px 32px 26px;color:#efe6d4;box-shadow:0 30px 80px rgba(0,0,0,.6);font:15px/1.45 system-ui,sans-serif}
 .arbox h2{margin:0 0 6px;font:600 24px/1.2 "Alegreya SC",Georgia,serif;color:#e3c77a}
 .arbox h3{margin:20px 0 8px;font:600 15px/1.2 system-ui,sans-serif;color:#cdbf9f;letter-spacing:.02em}
 .arbox p{margin:0 0 10px;color:#bfb39b}
-.arbox button,.arbox label.arf{font:inherit;font-weight:600;border-radius:9px;padding:10px 14px;border:1px solid rgba(227,199,122,.4);background:rgba(227,199,122,.08);color:#efe6d4;cursor:pointer}
-.arbox button.gold{background:#e3c77a;color:#17131d;border-color:#e3c77a}.arbox button.gh{background:none;color:#a99d86;border-color:rgba(255,255,255,.14);font-weight:400}
-.arbox button.armed{background:#c4473a;border-color:#c4473a;color:#fff}
+.arbox button,.arbox label.arf{font:inherit;font-weight:600;padding:12px 17px;border:1px solid transparent;border-image:url(arte/dorea-tasto.webp) 42 fill/13px round;background:none;color:#efe6d4;cursor:pointer}
+.arbox button.gold{border-image-source:url(arte/dorea-acceso.webp);color:#231806}.arbox button.gh{border-image:none;border-radius:4px;background:none;color:#a99d86;border-color:rgba(255,255,255,.14);font-weight:400}
+.arbox button.armed{border-image:none;border-radius:4px;background:#c4473a;border-color:#c4473a;color:#fff}
 .arbox button:disabled{opacity:.5;cursor:default}
 .arbox .arr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .arbox .arl{display:flex;flex-direction:column;gap:6px}
