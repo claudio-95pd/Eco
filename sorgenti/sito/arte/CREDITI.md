@@ -15,3 +15,5 @@ Gli incantesimi (`incantesimi.json`) vengono dallo stesso documento e sono inter
 Gli oggetti magici (`oggetti.json`) e le dotazioni con i prezzi vengono dallo stesso documento e sono interi; rarità, sintonia, dadi e pesi sono stati controllati con 5e-database. La riga che dice in breve che cosa fanno e il modo in cui si presentano a chi non li conosce sono scritti per quest’app. Le misture dell’Elixirium, i piatti del Gastronomicon e le reliquie del Reliquarium vengono dal manuale di Eco, riassunti; i loro prezzi sono proposte dell’app. Ventidue piccoli oggetti comuni sono inventati, ed è segnalato. Si rigenera con `sorgenti/bestiario/oggetti.py`.
 
 Le regole in breve (`regole.js`) sono riassunte dallo stesso documento, edizione 2014; i numeri sono i suoi. Insegne, clienti e prezzi degli oggetti magici nei negozi (`negozi.js`) sono scritti per quest’app.
+
+Le trappole (`tranelli.js`) segnate con la «u» vengono dallo stesso documento, riassunte; le altre sono scritte per quest’app. CD, bonus e danni seguono le sue tabelle.

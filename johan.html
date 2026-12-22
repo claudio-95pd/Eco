@@ -836,16 +836,16 @@ body.fear #vig{opacity:1;box-shadow:inset 0 0 90px 34px rgba(160,24,24,.6);anima
 <link rel="preload" as="image" href="arte/johan-fondo.webp?h=1b7f7e81">
 <link rel="preload" as="image" href="arte/johan-tasto.webp?h=7dd96d25">
 <link rel="preload" as="image" href="arte/johan-listello.webp?h=77897af3">
-<link rel="modulepreload" href="sync.js?v=0832de7d89">
-<link rel="modulepreload" href="diario.js?v=0832de7d89">
-<link rel="modulepreload" href="inventario.js?v=0832de7d89">
-<link rel="modulepreload" href="scena.js?v=0832de7d89">
-<link rel="modulepreload" href="tavolo.js?v=0832de7d89">
-<link rel="modulepreload" href="config.js?v=0832de7d89">
-<link rel="modulepreload" href="codex.js?v=0832de7d89">
-<link rel="modulepreload" href="documenti.js?v=0832de7d89">
-<link rel="modulepreload" href="icone.js?v=0832de7d89">
-<link rel="modulepreload" href="cripta.js?v=0832de7d89">
+<link rel="modulepreload" href="sync.js?v=32128f1337">
+<link rel="modulepreload" href="diario.js?v=32128f1337">
+<link rel="modulepreload" href="inventario.js?v=32128f1337">
+<link rel="modulepreload" href="scena.js?v=32128f1337">
+<link rel="modulepreload" href="tavolo.js?v=32128f1337">
+<link rel="modulepreload" href="config.js?v=32128f1337">
+<link rel="modulepreload" href="codex.js?v=32128f1337">
+<link rel="modulepreload" href="documenti.js?v=32128f1337">
+<link rel="modulepreload" href="icone.js?v=32128f1337">
+<link rel="modulepreload" href="cripta.js?v=32128f1337">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
@@ -2544,7 +2544,7 @@ const TABN={scheda:'Scheda',scontro:'Scontro',magia:'Magia',doti:'Privilegi',sto
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 let FIX=null,RGM=null,RGL=null;
 // le regole in breve, le stesse dello schermo del master: arrivano la prima volta che si apre la ricerca
-const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=0832de7d89').then(m=>RGM=m).catch(()=>null);
+const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=32128f1337').then(m=>RGM=m).catch(()=>null);
 const REGSU=['Azioni in combattimento','Copertura','A 0 punti ferita','Lottare e afferrare','Riposo breve e riposo lungo','Quale abilità'];
 // il testo di un blocco con gli spazi tra un pezzo e l'altro
 const txtOf=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const a=[];let n;while((n=w.nextNode())){const s=n.textContent.trim();if(s)a.push(s)}return a.join(' ').replace(/\s+/g,' ').replace(/ ([·,.;:])/g,'$1')};
@@ -2842,6 +2842,6 @@ window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='hea
 })();
 
 </script>
-<script type="module" src="sync.js?v=0832de7d89"></script>
+<script type="module" src="sync.js?v=32128f1337"></script>
 </body>
 </html>

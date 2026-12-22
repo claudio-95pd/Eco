@@ -6,6 +6,7 @@ export const TIPI={
   png:{n:'PNG',c:'personaggi',f:[['nome','Nome','i'],['aspetto','Aspetto e voce','t','Come si presenta, come parla'],['vuole','Cosa vuole','t'],['sa','Cosa sa','t'],['note','Segreto','t','Solo per te']],pub:[['aspetto','']]},
   luogo:{n:'Luogo',c:'luoghi',f:[['nome','Nome','i'],['sensi','Cosa si vede, si sente, si annusa','t'],['dentro','Cosa c’è','t'],['pericoli','Pericoli','t'],['note','Indizi e segreti','t','Solo per te']],pub:[['sensi',''],['dentro','']]},
   incontro:{n:'Incontro',c:null,f:[['nome','Chi o cosa','i'],['nemici','Nemici','t','Uno per riga: nome, PF, CA, bonus di iniziativa'],['tattica','Tattica e terreno','t'],['bottino','Ricompense','t']],pub:[]},
+  trappola:{n:'Trappola',c:null,f:[['nome','Che trappola','i'],['vista','Che cosa si vede','t'],['cerca','Che cosa trova chi cerca','t'],['scatta','Quando scatta, e che cosa fa','t'],['ferma','Come fermarla','t'],['note','Chi l’ha messa, e il resto','t']],pub:[]},
   indizio:{n:'Indizio',c:null,f:[['nome','Cosa','i'],['dove','Dove si trova','t'],['rivela','Cosa rivela','t'],['se','Se non lo trovano','t','Un altro modo per arrivarci']],pub:[]}};
 const XMAP={png:{aspetto:'f.asp',vuole:'f.vuole',sa:'note',note:'sx'},negozio:{mercante:'f.gest',merce:'f.offre',speciali:'f.rari',attivita:'x',note:'sx'},luogo:{sensi:'f.atm',dentro:'f.punti',pericoli:'f.peric',note:'sx'}};
 // «Spada, 15 mo» · «Spada - 15 mo» · «Spada: 15 mo» diventano righe di listino «Spada | 15 mo»
@@ -18,7 +19,7 @@ export function start({F,db,table,getKey,PREP}){
 .mods{display:flex;flex-direction:column;gap:10px}
 .mods[hidden]{display:none}
 .md{background:var(--m-in,#0f1318);border:1px solid rgba(var(--m-lr,255,255,255),.1);border-left:3px solid #82c4f2;border-radius:9px}
-.md[data-t=negozio]{border-left-color:#e8c76a}.md[data-t=png]{border-left-color:#86d394}.md[data-t=luogo]{border-left-color:#82c4f2}.md[data-t=incontro]{border-left-color:#ef7d6c}.md[data-t=indizio]{border-left-color:#c9a4f0}
+.md[data-t=negozio]{border-left-color:#e8c76a}.md[data-t=png]{border-left-color:#86d394}.md[data-t=luogo]{border-left-color:#82c4f2}.md[data-t=incontro]{border-left-color:#ef7d6c}.md[data-t=indizio]{border-left-color:#c9a4f0}.md[data-t=trappola]{border-left-color:#e79a55}
 .mdh{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 10px}
 .mdt{font-size:12px;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
 .mdh .mdn{flex:1;min-width:0;font:700 17px "Alegreya SC",Georgia,serif;color:var(--ink);background:none;border:1px solid transparent;border-radius:7px;padding:4px 7px}
@@ -70,19 +71,22 @@ export function start({F,db,table,getKey,PREP}){
   function card(m){if(m.t==='cx')return cardCx(m);const T=TIPI[m.t]||TIPI.indizio,d=document.createElement('div');d.className='md';d.dataset.k=m.k;d.dataset.t=m.t;
     d.innerHTML='<div class="mdh"><span class="mdt">'+T.n+'</span><input class="mdn" data-f="nome" placeholder="'+esc(T.f[0][1])+'" autocomplete="off" aria-label="'+esc(T.f[0][1])+'"><button type="button" class="mdc" aria-label="Riduci o apri">▾</button><button type="button" class="mdd">Togli</button></div>'+
       '<div class="mdb">'+T.f.slice(1).map(f=>'<label class="'+(f[2]==='t'&&T.f.length<=5?'w':'')+'"><span>'+esc(f[1])+'</span>'+(f[2]==='i'?'<input data-f="'+f[0]+'" autocomplete="off"'+(f[3]?' placeholder="'+esc(f[3])+'"':'')+'>':'<textarea data-f="'+f[0]+'"'+(f[3]?' placeholder="'+esc(f[3])+'"':'')+'></textarea>')+'</label>').join('')+
-      '<div class="mda"><span class="sv"></span>'+(T.c?'<button type="button" class="bt mdx"></button>':'')+'</div></div>';
+      '<div class="mda"><span class="sv"></span>'+(m.t==='trappola'&&m.ref?'<button type="button" class="bt mtr">Falla scattare</button>':'')+(T.c?'<button type="button" class="bt mdx"></button>':'')+'</div></div>';
     return d}
+  // compilati mentre la sessione era chiusa: i campi prendono la loro altezza quando si vede
+  const larghe=new WeakMap(),cresci=window.ResizeObserver?new ResizeObserver(l=>l.forEach(e=>{const w=Math.round(e.contentRect.width);if(w&&larghe.get(e.target)!==w){larghe.set(e.target,w);requestAnimationFrame(()=>e.target.querySelectorAll('textarea').forEach(grow))}else if(!w)larghe.delete(e.target)})):null;
   function grow(t){if(!t.offsetParent)return;t.style.height='auto';t.style.height=Math.max(64,t.scrollHeight+2)+'px'}
   // chiamata da master.html ogni volta che una sessione si ridisegna
   function fill(a,sid){const col=a.querySelector('.pcol');if(!col)return;let box=col.querySelector('.mods');
     if(!box){box=document.createElement('div');box.className='mods';col.appendChild(box)}
     if(!getKey()){box.hidden=true;return}box.hidden=false;box.inert=!window.__ecoPrepOk;
-    if(!box.querySelector('.madd')){box.innerHTML='<div class="mdl"></div><div class="madd"><span>Aggiungi un modulo:</span>'+Object.keys(TIPI).map(t=>'<button type="button" data-mt="'+t+'">'+TIPI[t].n+'</button>').join('')+'<button type="button" class="mpk" data-mpk>Dal Codex…</button></div><div class="mpkw" hidden><input type="search" placeholder="Cerca una voce del Codex: nome, categoria…" aria-label="Cerca una voce del Codex"><div class="mpkr"></div></div>'}
+    if(!box.querySelector('.madd')){if(cresci)cresci.observe(box);box.innerHTML='<div class="mdl"></div><div class="madd"><span>Aggiungi un modulo:</span>'+Object.keys(TIPI).map(t=>'<button type="button" data-mt="'+t+'">'+TIPI[t].n+'</button>').join('')+'<button type="button" class="mpk" data-mpk>Dal Codex…</button></div><div class="mpkw" hidden><input type="search" placeholder="Cerca una voce del Codex: nome, categoria…" aria-label="Cerca una voce del Codex"><div class="mpkr"></div></div>'}
     const l=box.querySelector('.mdl'),ms=mods(sid),ae=document.activeElement,keys=ms.map(m=>m.k);
     [...l.children].forEach(el=>{if(keys.indexOf(el.dataset.k)<0&&!el.contains(ae))el.remove()});
     ms.forEach((m,i)=>{let el=l.querySelector('[data-k="'+CSS.escape(m.k)+'"]');if(!el)el=card(m);if(l.children[i]!==el&&!el.contains(ae))l.insertBefore(el,l.children[i]||null);
       el.classList.toggle('shut',shut.has(m.k));el.querySelector('.mdc').textContent=shut.has(m.k)?'▸':'▾';
       el.querySelectorAll('[data-f]').forEach(inp=>{const v=(m.f&&m.f[inp.dataset.f])||'';if(inp!==ae&&!dirty[sid]&&inp.value!==v)inp.value=v;if(inp.tagName==='TEXTAREA')grow(inp)});
+      if(m.t==='trappola'&&m.ref)el.dataset.ref=m.ref;
       if(m.t==='cx'){if(el.dataset.ref!==(m.ref||'')){el.dataset.ref=m.ref||''}paintCx(el)}
       const x=el.querySelector('.mdx');if(x){const id=window.__cxFind&&m.f&&m.f.nome?window.__cxFind(m.f.nome):null;x.textContent=id?'Collega alla voce del Codex':'Porta nel Codex';x.dataset.id=id||''}})}
   function collect(sid,box){return [...box.querySelectorAll('.md')].map(el=>{const f={};el.querySelectorAll('[data-f]').forEach(i=>{if(i.value.trim())f[i.dataset.f]=i.value});const m={k:el.dataset.k,t:el.dataset.t,f};if(el.dataset.ref)m.ref=el.dataset.ref;return m})}
@@ -119,11 +123,17 @@ export function start({F,db,table,getKey,PREP}){
     if(t.closest('.mdc')){shut.has(k)?shut.delete(k):shut.add(k);fill(box.closest('.ss'),sid);return}
     if(t.closest('.mdd')){const b=t.closest('.mdd');if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Togli'},3500);return}
       el.remove();save(sid,box,true);return}
+    if(t.closest('.mtr')){if(window.__trappole)window.__trappole.apri(el.dataset.ref);return}
     if(t.closest('.mdo')){if(el.dataset.ref)location.hash='codex/'+encodeURIComponent(el.dataset.ref);return}
     const nb=t.closest('.mdnt');if(nb){const ta=el.querySelector('[data-f=note]'),x=ta.value.trim(),sv=el.querySelector('.sv');if(!x){ta.focus();return}
       if(!window.__cxNote||!cxGet(el.dataset.ref)){sv.textContent='la voce non c’è più';return}
       window.__cxNote(el.dataset.ref,sid,x).then(()=>{sv.textContent='aggiunte alla voce, tra gli appunti di questa sessione'}).catch(()=>{sv.textContent='non aggiunte'});return}
     const x=t.closest('.mdx');if(x){link(box,sid,el,!x.dataset.id);return}
   });
-  window.__mods={fill};
+  // un modulo già compilato che arriva da un'altra parte dell'app (le trappole del generatore)
+  function aggiungi(sid,o){if(!getKey()||!window.__ecoPrepOk)return false;const m=Object.assign({k:rid()},o);
+    const a=document.querySelector('.ss[data-id="'+CSS.escape(sid)+'"]'),box=a&&a.querySelector('.mods');if(timers[sid]&&boxes[sid])save(sid,boxes[sid],true);
+    const mod=mods(sid).concat(m);PREP[sid]=Object.assign({},PREP[sid],{mod});if(box&&box.querySelector('.madd'))fill(a,sid);
+    F.setDoc(D(sid),{mod,at:Date.now()},{merge:true}).catch(()=>{});return true}
+  window.__mods={fill,aggiungi};
 }

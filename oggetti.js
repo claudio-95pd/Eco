@@ -1,8 +1,8 @@
 // gli oggetti: quelli ufficiali dell'SRD 5.1 in italiano, le dotazioni con i prezzi, le misture e le reliquie del manuale di Eco (oggetti.json, si carica solo quando serve).
 // Un oggetto: {n,e:nome inglese,a:[altri nomi],r:[rarità: -1 senza magia, 0 comune … 4 leggendario, 5 di Eco],c:tipo,z:di che tipo,s:sintonia (1 o «con un…»),b:che cosa fa,v:come si presenta,x:testo,tb:[{t,h,r}],
 //  rg:[Regni dove un piatto è di casa],va:[[rarità,nome,che cosa fa,sottotitolo,come si presenta]] se sotto un nome ce ne sono di più,pz:prezzo,kg:peso,o:'eli'|'rel' dal manuale di Eco,'inv' inventato}
-import {nome} from './generatore.js?v=0832de7d89';
-import * as MG from './incanti.js?v=0832de7d89';
+import {nome} from './generatore.js?v=32128f1337';
+import * as MG from './incanti.js?v=32128f1337';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+/]+/g,' ').trim();
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),alto=s=>s?s[0].toUpperCase()+s.slice(1):s;
 export const RARITA=[[0,'Comuni','Comune'],[1,'Non comuni','Non comune'],[2,'Rari','Raro'],[3,'Molto rari','Molto raro'],[4,'Leggendari','Leggendario'],[5,'Di Eco','Di Eco'],[-1,'Senza magia','Senza magia']];

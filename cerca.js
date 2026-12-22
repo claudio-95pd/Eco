@@ -1,13 +1,13 @@
 // una ricerca sola per il master: regole, incantesimi, oggetti, mostri, Codex, manuale, quaderno, cronache, inventario e comandi. Ctrl K o / da qualunque pagina.
 // La risposta si legge lì; Invio porta al suo posto. Ogni fonte cerca con la sua funzione, qui si decide solo l'ordine: prima chi si chiama così, poi chi ne parla.
-import {gi} from './icone.js?v=0832de7d89';
-import * as MG from './incanti.js?v=0832de7d89';
-import * as OG from './oggetti.js?v=0832de7d89';
-import * as RG from './regole.js?v=0832de7d89';
-import * as B from './bestie.js?v=0832de7d89';
-import {ABN} from './condizioni.js?v=0832de7d89';
-import {CATS,entryHTML,kindIcon} from './codex.js?v=0832de7d89';
-import {md,snippet} from './biblioteca.js?v=0832de7d89';
+import {gi} from './icone.js?v=32128f1337';
+import * as MG from './incanti.js?v=32128f1337';
+import * as OG from './oggetti.js?v=32128f1337';
+import * as RG from './regole.js?v=32128f1337';
+import * as B from './bestie.js?v=32128f1337';
+import {ABN} from './condizioni.js?v=32128f1337';
+import {CATS,entryHTML,kindIcon} from './codex.js?v=32128f1337';
+import {md,snippet} from './biblioteca.js?v=32128f1337';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ap=s=>esc(String(s||'').replace(/'/g,'’'));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+]+/g,' ').trim();
 // 0 si chiama così · 1 comincia così · 2 una parola del nome · 3 un altro nome · 6 ne parla il testo
@@ -38,7 +38,7 @@ export function start({PG}){
   const K=document.createElement('div');K.id='crc';K.hidden=true;K.setAttribute('role','dialog');K.setAttribute('aria-modal','true');K.setAttribute('aria-label','Cerca dappertutto');
   K.innerHTML='<div class="crp"><div class="crt">'+gi('cerca')+'<input type="search" autocomplete="off" spellcheck="false" placeholder="Copertura, palla di fuoco, orsogufo, un nome del Codex…" aria-label="Cerca" role="combobox" aria-expanded="true" aria-controls="crl"><button type="button" data-x>Chiudi</button></div><div class="crb"><div class="crl" id="crl" role="listbox" aria-label="Risultati"></div><div class="cra"></div></div></div>';document.body.appendChild(K);
   const I=K.querySelector('input'),L=K.querySelector('.crl'),A=K.querySelector('.cra'),Bx=K.querySelector('.crb'),short=id=>(PG.find(p=>p.id===id)||{}).short||(id==='comune'?'In comune':id);
-  let T=[],sel=0,q='',torna=null,RT=RG.REGOLE;
+  let T=[],sel=0,q='',torna=null,RT=RG.REGOLE,TP=null;
   const LS='eco-cercati';let ieri=[];try{ieri=JSON.parse(localStorage.getItem(LS)||'[]')||[]}catch(e){}
   const vai=(h)=>{location.hash=h},reg=()=>window.__regia;
   const SEZ=[['tavolo','tavolo','Tavolo'],['sessioni','cronache','Sessioni'],['codex','codex','Codex'],['mappa','mappa','Mappa'],['biblioteca','manuale','Biblioteca']];
@@ -47,6 +47,7 @@ export function start({PG}){
     add(0,RG.cerca(q,RT).slice(0,12).map(r=>({g:grado(t,r.n,[r.a]),ic:'regole',n:r.n,s:'Regola',d:r.b,a:()=>RG.carta(r),f:()=>window.__regole&&window.__regole.mostra(r.n)})));
     if(MG.ready())add(1,MG.cerca(q).slice(0,14).map(s=>({g:grado(t,s.n,(s.a||[]).concat(s.e)),ic:'magie',n:s.n,s:'Incantesimo · '+MG.livello(s.l).toLowerCase(),d:MG.breve(s),x:s._x,a:()=>MG.carta(s),f:()=>{if(window.__incanti){reg()&&reg().apri('mag');window.__incanti.mostra(s.n)}}})));
     if(OG.ready())add(2,OG.cerca(q).slice(0,14).map(o=>({g:grado(t,o.n,(o.i.a||[]).concat(o.i.e||[])),ic:'oggetti',n:o.n,s:'Oggetto · '+OG.RARITA.find(x=>x[0]===o.r)[2].toLowerCase().replace('eco','Eco'),d:o.b,x:norm(o.b)+' '+o._x,a:()=>OG.carta(o),f:()=>window.__oggetti&&window.__oggetti.mostra(o.n)})));
+    if(TP)add(4,TP.TRAPPOLE.filter(x=>grado(t,x.n)<6||/^trappol[ae]?$/.test(t)).slice(0,8).map(x=>({g:/^trappol[ae]?$/.test(t)?3.5:grado(t,x.n),ic:'trappola',n:x.n,s:'Trappola',d:trap(x,x.V),a:()=>'<div class="mgt"><b>'+esc(x.n)+'</b><small>'+esc(TP.MODI.find(y=>y[0]===x.m)[1])+' · '+esc(TP.GRAVI.filter(g=>x.e[g[0]]).map(g=>g[1].toLowerCase()).join(', '))+'</small></div><div class="crm">'+[['Si vede',x.V],['Chi cerca',x.C],['Scatta',x.I],['Per fermarla',x.F]].map(y=>'<p><b>'+y[0]+'.</b> '+esc(trap(x,y[1]))+'</p>').join('')+'</div>',f:()=>window.__trappole&&window.__trappole.mostra(x.k),t:'Apri nel Generatore'})));
     const miei=reg()&&reg().miei?reg().miei().filter(x=>grado(t,x.n)<6):[];
     if(B.ready())add(3,B.cerca(q,10).filter(b=>!miei.some(m=>norm(m.n)===b._)).map(b=>({g:grado(t,b.n),ic:'mostri',n:b.n,s:'Mostro · GS '+B.gsTxt(b.gs),d:B.riga(b).replace(/^GS [^·]+· /,''),a:()=>mostro(b),f:()=>reg()&&reg().mostro(b.n),t:'Scegli per lo scontro'})));
     add(3,miei.slice(0,6).map(x=>({g:grado(t,x.n),ic:'mostri',n:x.n,s:'Mostro tuo',d:[x.ca&&'CA '+x.ca,x.hp&&x.hp+' PF'].filter(Boolean).join(' · '),a:()=>{let b=null;try{b=x.b&&JSON.parse(x.b)}catch(e){}return b?mostro(Object.assign(b,{n:x.n,ca:x.ca||b.ca,pf:x.hp||b.pf})):'<div class="mgt"><b>'+esc(x.n)+'</b><small>'+esc([x.ca&&'CA '+x.ca,x.hp&&x.hp+' PF'].filter(Boolean).join(' · '))+'</small></div>'},f:()=>reg()&&reg().mostro(x.n),t:'Scegli per lo scontro'})));
@@ -59,6 +60,8 @@ export function start({PG}){
     // se qualcuno si chiama proprio così, chi ne parla e basta sta in fondo ed è poco
     const w=t.split(' '),nomi=out.filter(x=>x.g<4),altri=out.filter(x=>x.g>=4&&(!nomi.length||x.x==null||w.every(y=>(' '+x.x).includes(' '+y)))).sort((a,b)=>a.g-b.g),per={};
     return nomi.sort((a,b)=>Math.floor(a.g)-Math.floor(b.g)||a.o-b.o||a.g-b.g||a.n.length-b.n.length).slice(0,26).concat(altri.filter(x=>(per[x.s]=(per[x.s]||0)+1)<=(nomi.length?3:6)).slice(0,nomi.length?10:24))}
+  // fuori dal generatore il posto non è ancora scelto: i pezzi che cambiano prendono quelli del primo ambiente, le CD restano a parole
+  const trap=(x,s)=>TP.riempi(s.replace(/,? ?CD \{c[dfs]\}/g,''),{am:x.am[0],lu:x.lu[0],v:0},{alt:'alcuni'});
   function mostro(b){const AB=['for','des','cos','int','sag','car'],dadi=l=>(l||[]).map(x=>x[0].replace('-','−')+(x[1]?' '+x[1]:'')).join(' + ');
     return '<div class="mgt"><b>'+ap(b.n)+'</b><small>'+ap(b.i||'')+(b.gs!=null?' · GS '+B.gsTxt(b.gs):'')+'</small></div><div class="mgc"><dl><div><dt>CA</dt><dd>'+esc(b.ca)+'</dd></div><div><dt>PF</dt><dd>'+esc(b.pf)+(b.dv?' ('+esc(b.dv.replace('+',' + '))+')':'')+'</dd></div><div><dt>Velocità</dt><dd>'+ap(b.v||'')+'</dd></div></dl>'+
       (b.c?'<div class="crq">'+b.c.map((x,i)=>'<span><small>'+ABN[AB[i]].slice(0,3)+'</small>'+x+' ('+B.sg(Math.floor((x-10)/2))+')</span>').join('')+'</div>':'')+'<div class="mgx">'+
@@ -74,7 +77,7 @@ export function start({PG}){
     A.innerHTML=x?(x.a?x.a():'<div class="mgt"><b>'+ap(x.n)+'</b><small>'+esc(x.s)+'</small></div><div class="crm"><p>'+esc(x.d||'')+'</p></div>')+'<div class="cro"><button type="button" class="bt gold" data-vai>'+(x.t||'Apri')+'</button><button type="button" class="bt ghost" data-ind hidden>Torna ai risultati</button></div>':'';A.scrollTop=0;const b=A.querySelector('[data-ind]');if(b)b.hidden=innerWidth>820}
   function porta(x){if(!x)return;ieri=[x.n].concat(ieri.filter(y=>y!==x.n)).slice(0,7);try{localStorage.setItem(LS,JSON.stringify(ieri))}catch(e){}torna=null;chiudi();x.f()}
   function apri(){if(!K.hidden)return;torna=document.activeElement;K.hidden=false;Bx.classList.remove('letto');I.value=q='';lista();I.focus();
-    Promise.all([MG.load(),OG.load(),B.load(),window.__regole?window.__regole.tutte().then(t=>{RT=t}):0].map(p=>Promise.resolve(p).catch(()=>{}))).then(()=>{if(!K.hidden)lista()})}
+    Promise.all([MG.load(),OG.load(),B.load(),window.__regole?window.__regole.tutte().then(t=>{RT=t}):0,import('./tranelli.js?v=32128f1337').then(m=>{TP=m})].map(p=>Promise.resolve(p).catch(()=>{}))).then(()=>{if(!K.hidden)lista()})}
   function chiudi(){if(K.hidden)return;K.hidden=true;A.innerHTML='';if(torna&&torna.isConnected&&torna.focus)torna.focus({preventScroll:true})}
   btn.addEventListener('click',apri);let tm=0;
   I.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{q=I.value.trim();Bx.classList.remove('letto');lista()},60)});

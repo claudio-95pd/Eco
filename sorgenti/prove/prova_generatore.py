@@ -265,4 +265,62 @@ async def ordine(ok):
     ok(not t.errs, 'nessun errore', t.errs)
 
 
-PROVE = [incantesimi, oggetti, magia, persone, razze, svuota, roba, negozi, kaos, difficolta, preparato, profili, ordine]
+
+async def trappole(ok):
+    """Le trappole: ogni combinazione ha la sua, i numeri sono quelli delle tabelle, il tiro e i danni arrivano ai telefoni, si tengono per la sessione."""
+    async with Tavolo() as t:
+        n = await t.scheda('nerian'); m = await t.master(); await m.bring_to_front(); await comando(m, 'gen', '[data-gt=trap]'); await m.click('[data-gt=trap]'); await m.wait_for_selector('[data-rn]')
+        r = await m.evaluate("(async()=>{const im=" + MOD + """,m=await im('trappole'),g=await im('tranelli'),co=new Set((await im('condizioni')).CONDS.map(x=>x[0])),no=[],pochi=[];let c=0;
+          for(const [am] of g.AMBIENTI)for(const [lu] of g.LUOGHI)for(const [pu] of g.PUNTI)for(const [k] of g.GRAVI)for(const [chi] of g.CHI){c++;const a=m.adatte({am,lu,pu,g:k,chi,m:''}),q=[am,lu,pu,k,chi].join();if(!a.ok)no.push(q);if(a.l.length<4)pochi.push(q)}
+          const F=g.TRAPPOLE.find(x=>x.k==='statua-del-soffio-di-fuoco'),N=[1,4,5,10,11,16,17,20].map(L=>[1,2,3].map(k=>{const x=m.numeri(F,k,L);return x.cd+' '+x.dd}).join(' '));
+          return {c,no,pochi,N,n:g.TRAPPOLE.length,cond:g.TRAPPOLE.flatMap(x=>Object.values(x.e).map(e=>e.c)).filter(x=>x&&!co.has(x))}})()""")
+        ok(r['c'] == 1728 and not r['no'] and not r['pochi'], 'ambiente, luogo, punto, effetto e chi: ogni combinazione ne ha almeno quattro', r['c'], r['no'][:5], r['pochi'][:5]); ok(r['n'] >= 75 and not r['cond'], 'le condizioni sono quelle vere', r['n'], r['cond'])
+        ok(r['N'][0] == '10 1d10 12 1d10 16 4d10' and r['N'][2] == '10 2d10 13 2d10 17 10d10' and r['N'][0] == r['N'][1] and r['N'][7] == '11 10d10 15 10d10 19 24d10', 'CD e danni seguono le tabelle ufficiali', r['N'])
+        V = set(); male = []
+        for f, v in (('am', 'p'), ('lu', 'g'), ('pu', 'p'), ('g', '3'), ('chi', 'm')): await m.select_option('[data-rf=%s]' % f, v)
+        for _ in range(12):
+            await m.click('[data-rn]'); x = await m.inner_text('.gnp'); V.add(await m.inner_text('.gnp h3'))
+            if not re.search('Su un ponte di roccia, in grotta, in una palude', x) or not re.search('messa da mostri|roba di mostri', x) or not await m.evaluate("document.querySelector('[data-rg=\"3\"]').classList.contains('on')"): male.append(x[:200])
+        ok(not male and len(V) >= 4, 'chiesta una trappola precisa, esce quella, e non sempre la stessa', male[:2], V)
+        for f in ('am', 'lu', 'pu', 'g', 'chi'): await m.select_option('[data-rf=%s]' % f, '')
+        male = []; V = set()
+        for _ in range(90):
+            await m.click('[data-rn]'); x = await m.inner_text('#gen .gnx'); V.add(await m.inner_text('.gnp h3'))
+            if re.search(r'undefined|NaN|[{}]|null|\bc’è (macerie|ossa)', x): male.append(x[:300])
+        ok(not male and len(V) > 45, 'novanta pescate, senza buchi nel testo e quasi mai uguali', male[:1], len(V)); ok(len(await m.query_selector_all('[data-rr]')) == 6, 'le ultime sei restano sotto')
+        await m.select_option('[data-rf=m]', 'g'); await m.select_option('[data-rf=chi]', 'n'); await m.select_option('[data-rf=g]', '3'); await m.click('[data-rn]'); ok(await m.inner_text('.gnp h3') in ('Sacca di Kaos', 'Lumini nella nebbia'), 'magica e senza autore: esce una delle due')
+        await m.select_option('[data-rf=lu]', 'a'); await m.select_option('[data-rf=chi]', 'u'); await m.select_option('[data-rf=pu]', 'c'); await m.select_option('[data-rf=m]', 'n'); await m.select_option('[data-rf=am]', 'd'); await m.click('[data-rn]'); ok('non ce n’è una: questa è la più vicina. Cambia' in await m.inner_text('#gen .gnx'), 'se una condizione non si può accontentare, lo dice', (await m.inner_text('#gen .gnx'))[-900:])
+        # chi la nota: la passiva arriva dalla scheda
+        await m.evaluate("window.__trappole.mostra('fossa-coperta')"); await m.wait_for_timeout(200); x = await m.inner_text('.gnp'); pp = await n.evaluate('__ecoSheet.D().pp') if await n.evaluate("!!(window.__ecoSheet&&__ecoSheet.D)") else None
+        ok('Percezione, CD 10' in x and re.search(r'Senza cercare la nota: Nerian \(\d+\)', x), 'dice chi la nota senza cercarla', x[:500], pp); await m.click('[data-rb]'); y = await m.inner_text('.gnp'); a, b = [int(re.search(r'Nerian(?: \(|, con )(\d+)', z)[1]) for z in (x, y)]; ok(b == a - 5, 'con poca luce la passiva cala di cinque', a, b)
+        # tiro salvezza, danni, condizione
+        async def pf(): return await n.evaluate("+document.querySelector('#v-hp b').textContent.replace(/\\D.*/,'')") if await n.query_selector('#v-hp b') else None
+        await m.click('[data-rg="2"]'); await m.click('[data-rq]'); ok('Tocca prima' in await m.inner_text('.trz'), 'senza bersaglio non parte niente'); await m.click('[data-rw=nerian]'); await m.fill('[data-f=trd]', '4'); await m.click('[data-rq]'); await m.wait_for_timeout(500)
+        q = [(k, v) for k, v in (await negozio(m)).items() if k.startswith('richieste/')]; ok(len(q) == 1 and q[0][1]['ab'] == 'des' and q[0][1]['dmg'] == 4 and q[0][1]['a'] == ['nerian'] and q[0][1]['why'] == 'una trappola' and 'half' not in q[0][1], 'il tiro parte con i danni scritti dal master, senza svelare che trappola è', q)
+        ok('Nerian' in await m.inner_text('#gen .rq') and not await m.query_selector('[data-rc]'), 'il risultato si aspetta lì'); await m.fill('#gen .rq input', '3'); await m.click('#gen .rq [data-man]'); await m.wait_for_timeout(600)
+        st = await negozio(m); ok(any(k.startswith('risposte/') and v.get('nerian', {}).get('v') == 3 for k, v in st.items()) and '−4 PF' in await m.inner_text('#gen .rq'), 'il risultato detto a voce si segna anche da qui', await m.inner_text('#gen .rq'))
+        ok(any(k == 'cmd/nerian' and any(c.get('n') == 4 and c.get('t') == 'dmg' for c in (v.get('q') or {}).values()) for k, v in st.items()) or 'cmd/nerian' in st, 'i danni partono verso la scheda', st.get('cmd/nerian')); ok('Segna «Prono» a Nerian' in await m.inner_text('.trz'), 'e la condizione si può segnare a chi ha fallito', await m.inner_text('.trz')); await m.click('[data-rc]'); await m.wait_for_timeout(700)
+        ok(await n.evaluate("document.body.innerText.includes('Prono')"), 'sulla scheda di Nerian compare «Prono»'); await m.click('[data-rx]'); await m.wait_for_timeout(600); e = sorted([v for k, v in (await negozio(m)).items() if k.startswith('effetti/')], key=lambda v: v['at']); ok(len(e) == 2 and e[0]['on'] and not e[1]['on'], '«Togli» la toglie', e)
+        # il telefono risponde e il pannello si aggiorna da solo
+        await m.click('[data-rq]'); await m.wait_for_timeout(300); await n.bring_to_front(); await n.wait_for_timeout(500); await n.evaluate('window.__q=[20]'); await n.click('#tv [data-a=tira]'); await n.wait_for_timeout(5600); await m.bring_to_front(); await m.wait_for_timeout(300); x = await m.inner_text('#gen .rq'); ok(re.search(r'Nerian\s*\d+', x) and re.search(r'nessun danno|−\d+ PF', x), 'la risposta del telefono compare senza toccare niente', x)
+        # allarmi: niente da tirare, niente blocco rosso
+        await m.evaluate("window.__trappole.mostra('allarme-silenzioso')"); await m.wait_for_timeout(150); x = await m.inner_text('.gnp'); ok(not await m.query_selector('.trz') and 'Percezione, CD' not in x and 'Nessun tiro' in x, 'un allarme non chiede tiri', x[:300])
+        # tiro per colpire
+        await m.evaluate("window.__trappole.mostra('balestra-sotto-il-telo')"); await m.wait_for_timeout(150); await m.click('[data-rg="1"]'); await m.click('[data-rw="*"]'); await m.click('[data-rt]'); x = await m.inner_text('.trh'); ok(x.count('colpito') + x.count('mancato') == 4 and re.search(r'Nerian \d+ contro CA \d+', x), 'il tiro per colpire si confronta con la CA della scheda', x)
+        # tenuta per la sessione e riaperta
+        sid = await m.evaluate("window.__ecoNewSes()"); await m.wait_for_timeout(300); await m.evaluate("window.__trappole.mostra('tagliola')"); await m.wait_for_timeout(150); a = await m.inner_text('.trv'); h = await m.inner_text('.gnp p')
+        await m.select_option('[data-rs]', sid); await m.wait_for_timeout(500); g = [v for k, v in (await negozio(m)).items() if k.endswith('/prep/' + sid)]; mm = (g[0].get('mod') if g else None) or []
+        ok(len(mm) == 1 and mm[0]['t'] == 'trappola' and mm[0]['f']['nome'] == 'Tagliola' and mm[0]['f']['vista'] == a and 'Percezione, CD' in mm[0]['f']['cerca'], 'finisce nella preparazione, scritta per intero', mm); ok('denti si chiudono' not in pubblico(await negozio(m)), 'e fuori dal quaderno del master non si legge')
+        await m.evaluate("window.__trappole.mostra('totem-dei-ringhi')"); await m.wait_for_timeout(100); await m.evaluate("window.__trappole.apri(%s)" % json.dumps(mm[0]['ref'])); await m.wait_for_timeout(150); ok(await m.inner_text('.gnp h3') == 'Tagliola' and await m.inner_text('.gnp p') == h, 'e si riapre com’era', await m.inner_text('.gnp p'), h)
+        await m.keyboard.press('Escape'); await m.evaluate("window.__ecoOpenSes(%s)" % json.dumps(sid)); await m.wait_for_timeout(500); await m.click('.ss[data-id="%s"] .mtr' % sid); await m.wait_for_timeout(300); ok(await m.is_visible('#gen .gnp') and await m.inner_text('.gnp h3') == 'Tagliola', 'dalla sessione, «Falla scattare» la porta qui')
+        # dalla ricerca
+        await m.keyboard.press('Escape'); await m.evaluate('window.__cerca.apri()'); await m.wait_for_timeout(500); await m.fill('#crc input', 'gradino falso'); await m.wait_for_timeout(200); ok('Trappola' in await m.inner_text('.crr >> nth=0'), 'si trova anche con la ricerca'); await m.keyboard.press('Enter'); await m.wait_for_timeout(300); ok(await m.inner_text('.gnp h3') == 'Gradino falso', 'e si apre nel Generatore')
+    ok(not t.errs, 'nessun errore', t.errs)
+    # in uno scontro la condizione sta anche nella riga di chi l'ha presa
+    async with Tavolo() as t:
+        n = await t.scheda('nerian'); m = await t.master(); await m.bring_to_front(); await apri(m); await metti(m, 'lupo'); await m.click('#via'); await m.wait_for_timeout(500); await m.evaluate("window.__regia.segna(['nerian'],'Trattenuto',true,'una trappola')"); await m.wait_for_timeout(400)
+        o = (await negozio(m))['scontro/stato']['order']; e = [x for x in o if x['id'] == 'pg:nerian']; ok(e and [c['c'] for c in e[0].get('cd', [])] == ['Trattenuto'], 'la condizione entra nello scontro', o); await m.evaluate("window.__regia.segna(['nerian'],'Trattenuto',false)"); await m.wait_for_timeout(400); e = [x for x in (await negozio(m))['scontro/stato']['order'] if x['id'] == 'pg:nerian']; ok(e and not e[0].get('cd'), 'e ne esce')
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+PROVE = [incantesimi, oggetti, magia, persone, razze, svuota, roba, negozi, trappole, kaos, difficolta, preparato, profili, ordine]

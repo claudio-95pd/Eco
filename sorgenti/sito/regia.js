@@ -206,12 +206,15 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     if(last.length)h+='<div class="res">'+last.map(r=>reqHTML(r)).join('')+'</div><p class="note">Chi tira con i dadi veri può segnare il numero dal telefono. Se non lo fa, scrivi tu il risultato che ti dice e premi «Segna».</p>';
     return h+'</div>'}
   // il risultato detto a voce da chi tira con i dadi veri: lo segna il master
-  function manual(k){const [rq,id]=k.split('|'),i=R.querySelector('[data-f="man:'+rq+':'+id+'"]'),v=i?parseInt(i.value,10):NaN;if(isNaN(v)){if(i)i.focus();return}
-    ans[rq]=Object.assign({},ans[rq]||{},{[id]:{v,at:Date.now(),m:1}});if(i)i.value='';draw();
+  function manual(k,dove){const [rq,id]=k.split('|'),i=(dove||R).querySelector('[data-f="man:'+rq+':'+id+'"]'),v=i?parseInt(i.value,10):NaN;if(isNaN(v)){if(i)i.focus();return}
+    ans[rq]=Object.assign({},ans[rq]||{},{[id]:{v,at:Date.now(),m:1}});if(i)i.value='';draw();dispatchEvent(new Event('eco-risposte'));
     F.setDoc(D('risposte',rq),{[id]:{v,at:Date.now(),m:1}},{merge:true}).catch(()=>note('Il risultato non è stato salvato: riprova.',1));
     const rr=reqs.find(x=>x.id===rq),dn=rr?dmgOf(rr,v):0;if(dn>0)sendCmd(F,db,id,{op:'hp',t:'dmg',n:dn,why:'TS '+(v>=rr.dc?'riuscito: metà danni':'fallito')})[1].catch(()=>{})}
   R.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.pgv){e.preventDefault();const b=R.querySelector('[data-'+(e.shiftKey?'pgh':'pgd')+'="'+t.dataset.pgv+'"]');if(b)b.click();return}});
   R.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.f&&t.dataset.f.startsWith('man:')){e.preventDefault();const [,rq,id]=t.dataset.f.split(':');manual(rq+'|'+id)}});
+  // gli stessi campi, quando il risultato si legge in un altro pannello (generatore)
+  CASS.addEventListener('click',e=>{const b=e.target.closest('[data-man]');if(b&&!R.contains(b))manual(b.dataset.man,b.closest('.rq'))});
+  CASS.addEventListener('keydown',e=>{const t=e.target,f=t.dataset&&t.dataset.f;if(e.key==='Enter'&&f&&f.startsWith('man:')&&!R.contains(t)){e.preventDefault();const [,rq,id]=f.split(':');manual(rq+'|'+id,t.closest('.rq'))}});
   function syncDet(){const t=R.querySelector('[data-f="tt"]');if(!t)return;const ab=R.querySelector('[data-f="ab"]'),sk=R.querySelector('[data-f="sk"]');
     ab.style.display=t.value==='save'||t.value==='check'?'':'none';sk.style.display=t.value==='skill'?'':'none';const d=R.querySelector('.sdn');if(d)d.style.display=t.value==='save'?'':'none'}
   function hpOf(e){const n=nem[e.id.slice(3)];return n||null}
@@ -428,7 +431,11 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   // per gli altri pannelli (generatore, incantesimi): mettere qualcuno in campo, chiedere un tiro, scrivere a tutti, aprire un comando
   window.__regia={apri:p=>openP(p),L:()=>NEM.L(),campo:(n,sd,hp,ca,m,b)=>NEM.add(n,sd,1,hp,ca,m,b),on:()=>!!(stato&&stato.on),comandi:CMD.filter(Boolean).map(c=>({p:c[0],ic:c[1],n:c[2],d:c[3]})),miei:()=>NEM.miei(),
     mostro:n=>{if(stato&&stato.on)addO=true;openP('scontro');draw();NEM.prendi(n)},
-    chiedi:r=>{const id=rid(),o=Object.assign({at:Date.now()},r);reqs.unshift(Object.assign({id},o));draw();F.setDoc(D('richieste',id),o).catch(()=>{});return id},esito:id=>{const r=reqs.find(x=>x.id===id);return r?reqHTML(r,1):''},
+    chiedi:r=>{const id=rid(),o=Object.assign({at:Date.now()},r);reqs.unshift(Object.assign({id},o));draw();F.setDoc(D('richieste',id),o).catch(()=>{});return id},esito:id=>{const r=reqs.find(x=>x.id===id);return r?reqHTML(r,1):''},risposte:id=>ans[id]||{},
+    gruppo:()=>PG.map(p=>({id:p.id,short:p.short,s:pg[p.id]&&pg[p.id].sum||null})),
+    danno:(id,n,why)=>sendCmd(F,db,id,{op:'hp',t:'dmg',n:Math.max(1,Math.min(999,n)),why})[1].catch(()=>note('Non è arrivato: riprova.',1)),
+    // una condizione sulla scheda di qualcuno; se c'è uno scontro, anche nella sua riga
+    segna:(ids,c,on,src)=>{if(stato&&stato.on){const o=cl();ids.forEach(id=>{const e=o.find(x=>x.id==='pg:'+id);if(!e)return;e.cd=(e.cd||[]).filter(x=>x.c!==c);if(on)e.cd.push({i:rid(),c,at:Date.now(),src:src||'',p:1})});commit(o,stato.pend||[],{})}pushAll(ids.map(id=>[id,c,!!on,src||'']))},
     scrivi:(titolo,testo)=>F.setDoc(D('messaggi',rid()),{to:'tutti',titolo,testo,at:Date.now()})};
 
   let NT=null;const ntH=()=>NT&&Date.now()-NT.at<7000?'<p class="note'+(NT.bad?' bad':'')+'" id="mnote">'+esc(NT.t)+'</p>':'<p class="note" id="mnote"></p>';
@@ -549,7 +556,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
 
   // ------- ascolto
   try{nem=JSON.parse(localStorage.getItem('eco-nem-'+table)||'{}')||{}}catch(e){}
-  F.onSnapshot(Cl('pg'),q=>{const prev={};Object.keys(pg).forEach(k=>{prev[k]=pg[k]&&pg[k].sum});q.docs.forEach(d=>{pg[d.id]=d.data()});pgSync(prev);draw();DOCM.pgChanged();resealMsgs()},()=>{});
+  F.onSnapshot(Cl('pg'),q=>{const prev={};Object.keys(pg).forEach(k=>{prev[k]=pg[k]&&pg[k].sum});q.docs.forEach(d=>{pg[d.id]=d.data()});pgSync(prev);draw();dispatchEvent(new Event('eco-risposte'));DOCM.pgChanged();resealMsgs()},()=>{});
   // quello che succede sulle schede si riflette sullo scontro
   function pgSync(prev){if(!stato||!stato.on||!stato.order)return;let o=cl();const push=[];
     PG.forEach(p=>{const d=pg[p.id],s=d&&d.sum,ps=prev[p.id],id='pg:'+p.id;if(!s||!ps)return;
@@ -577,7 +584,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     if(un){CU[id]=un;clog.unshift({t:line+(o.l?' · '+o.l:''),u:id})}else clog.unshift(line+(o.l?' · '+o.l:''));clog=clog.slice(0,8);F.setDoc(D('colpi',id),{ok:Date.now()},{merge:true}).catch(()=>{});draw()}
   F.onSnapshot(Cl('colpi'),q=>{q.docs.forEach(d=>{const o=d.data();if(o.ok||seenC.has(d.id)||Date.now()-(o.at||0)>3600e3)return;pendC[d.id]=o});flushC()},()=>{});
   F.onSnapshot(Cl('richieste'),q=>{reqs=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.at-a.at);draw()},()=>{});
-  F.onSnapshot(Cl('risposte'),q=>{q.docs.forEach(d=>{ans[d.id]=d.data()});
+  F.onSnapshot(Cl('risposte'),q=>{q.docs.forEach(d=>{ans[d.id]=d.data()});setTimeout(()=>dispatchEvent(new Event('eco-risposte')),0);
     if(stato&&stato.on)(stato.pend||[]).forEach(p=>{if(!p.rq||!ans[p.rq])return;const a=ans[p.rq][p.who.slice(3)];if(a)resolve(p.id,a.v>=p.cd,'tiro '+a.v)});
     if(stato&&stato.on&&irs().length){let ch=false;const o=stato.order.map(x=>{const p=x.id.startsWith('pg:')&&iniAns(x.id.slice(3));if(p&&x.ia!==p.at){ch=true;return Object.assign({},x,{ini:p.v,ia:p.at})}return x});if(ch)setOrder(o)}
     draw()},()=>{});
