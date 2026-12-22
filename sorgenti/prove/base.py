@@ -54,6 +54,8 @@ class Tavolo:
         p.on('pageerror', lambda e: self.errs.append(nome + ' · ' + str(e)))
         p.on('console', lambda m: self.errs.append(nome + ' · ' + m.text) if m.type == 'error' and m.text.startswith('ECO:') else None)
         await p.set_viewport_size({'width': w, 'height': h})
+        # i dadi 3D sulle schede fanno aspettare il risultato: qui sono spenti, tranne nelle prove che li chiedono (__dadiAnche) o con DADI3D=1
+        if not os.environ.get('DADI3D'): await p.add_init_script("if(!window.__dadiAnche&&localStorage.getItem('eco-dadi3d')==null)localStorage.setItem('eco-dadi3d','0')")
         if init: await p.add_init_script(init)
         await p.goto(self.U + url + ('&' if '?' in url else '?') + 't=' + CODE); await p.wait_for_timeout(attesa)
         self.pages.append(p); return p

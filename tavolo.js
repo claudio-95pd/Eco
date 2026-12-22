@@ -1,12 +1,12 @@
 // sulla scheda di un giocatore: tiri chiesti dal master, turni di combattimento, messaggi dal master (si leggono nel diario)
-import {deviceKey,open,can} from './cripta.js?v=82f31f4cdf';
-import {sendCmd} from './sync.js?v=82f31f4cdf';
+import {deviceKey,open,can} from './cripta.js?v=901977c349';
+import {sendCmd} from './sync.js?v=901977c349';
 export function start({F,db,code,dev,E,LS}){
   const esc=E.esc,me=E.id,AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
   const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
   // i suoni, se il giocatore li ha accesi (sync.js): sintetizzati al momento, niente da scaricare
-  let SM=null;const snd=k=>{if(LS.g('eco-suoni')!=='1')return;(SM||(SM=import('./suoni.js?v=82f31f4cdf'))).then(m=>{m.ac();m.sfx(k)}).catch(()=>{})};
-  window.__sfx=snd;if(LS.g('eco-suoni')==='1')(SM=import('./suoni.js?v=82f31f4cdf')).then(m=>m.unlockOnTouch()).catch(()=>{});
+  let SM=null;const snd=k=>{if(LS.g('eco-suoni')!=='1')return;(SM||(SM=import('./suoni.js?v=901977c349'))).then(m=>{m.ac();m.sfx(k)}).catch(()=>{})};
+  window.__sfx=snd;if(LS.g('eco-suoni')==='1')(SM=import('./suoni.js?v=901977c349')).then(m=>m.unlockOnTouch()).catch(()=>{});
   const ref=F.doc(db,'tavoli',code,'pg',me);
   // la chiave di questo dispositivo, perché il master possa scrivergli in riservato
   if(can)deviceKey().then(kp=>{const K='eco-pk-'+code+'-'+me;if(LS.g(K))return;
@@ -112,26 +112,28 @@ export function start({F,db,code,dev,E,LS}){
   const crit=n=>{const o=document.getElementById('crit');if(o)o.remove();const c=document.createElement('div');c.id='crit';c.className=n===20?'hi':'lo';c.setAttribute('aria-hidden','true');
     c.innerHTML='<b>'+n+'</b><small>'+(n===20?'20 naturale':'1 naturale')+'</small>';document.body.appendChild(c);setTimeout(()=>c.remove(),1700);vib(n===20?[30,30,30,30,140]:[180])};
   window.__ecoOn=(ev,d)=>{
+    // coi dadi che rotolano (d.wait) quello che svela il risultato aspetta che si fermino
+    const poi=f=>d.wait?d.wait.then(f):f();
     try{note(ev,d)}catch(e){}
     if(ev==='cast')snd('incantesimo');else if(ev==='down')snd('crollo');else if(ev==='rest'&&!(Date.now()-(window.__ecoFalo||0)<8000))snd(d.long?'notte':'fuoco');
     if(ev==='level'||ev==='lvlater'){draw();if(ev==='level')F.setDoc(ref,{lv:{L:d.L,at:Date.now()}},{merge:true}).catch(()=>{})}
     // durante lo scontro un danno può andare dritto a un nemico: il giocatore sceglie chi, il master lo segna
     // (più raggi o più colpi: un danno per ciascuno, da dare a bersagli diversi; le punizioni si sommano da sole)
-    if(ev==='roll'&&stato&&stato.on&&((d.k==='atk'&&d.dmg>0)||d.k==='dmg'||(d.k==='raw'&&!/^Dadi liberi/.test(String(d.label||''))))&&foes().length){
+    if(ev==='roll'&&stato&&stato.on&&((d.k==='atk'&&d.dmg>0)||d.k==='dmg'||(d.k==='raw'&&!/^Dadi liberi/.test(String(d.label||''))))&&foes().length)poi(()=>{
       const ps=d.k==='atk'&&d.parts?d.parts:[d.k==='atk'?d.dmg:d.total];
-      hit={p:ps.map((n,i)=>({n:n||0,i,on:n!=null,d:d.pd?d.pd[i]||'':''})).filter(x=>x.on),x:0,l:String(d.label||''),k:d.k,bm:d.beams,at:Date.now(),sent:[],half:false};setTimeout(draw,800);clearTimeout(hitT);hitT=setTimeout(draw,45000)}
-    if(ev==='atkup'&&hit&&hit.k==='atk'&&hit.l===d.label){hit.p.forEach(x=>{if(d.parts[x.i]!=null)x.n=d.parts[x.i];if(d.pd)x.d=d.pd[x.i]||''});if(!hit.xs){hit.x=d.extra||0;hit.xd=d.xd||''}hit.at=Date.now();clearTimeout(hitT);hitT=setTimeout(draw,45000);setTimeout(draw,60)}
-    if(ev==='roll'&&d.k==='heal'&&d.total>0&&mates().length)cureOn({n:d.total,l:String(d.label||'Cura'),multi:/di Massa/i.test(String(d.label||''))});
+      hit={p:ps.map((n,i)=>({n:n||0,i,on:n!=null,d:d.pd?d.pd[i]||'':''})).filter(x=>x.on),x:0,l:String(d.label||''),k:d.k,bm:d.beams,at:Date.now(),sent:[],half:false};setTimeout(draw,d.wait?350:800);clearTimeout(hitT);hitT=setTimeout(draw,45000)});
+    if(ev==='atkup')poi(()=>{if(!hit||hit.k!=='atk'||hit.l!==d.label)return;hit.p.forEach(x=>{if(d.parts[x.i]!=null)x.n=d.parts[x.i];if(d.pd)x.d=d.pd[x.i]||''});if(!hit.xs){hit.x=d.extra||0;hit.xd=d.xd||''}hit.at=Date.now();clearTimeout(hitT);hitT=setTimeout(draw,45000);setTimeout(draw,60)});
+    if(ev==='roll'&&d.k==='heal'&&d.total>0&&mates().length)poi(()=>cureOn({n:d.total,l:String(d.label||'Cura'),multi:/di Massa/i.test(String(d.label||''))}));
     if(ev==='cast'){if(d.fx&&BUFN[d.fx]&&mates().length)buffOn(d);else if(d.conc)buff=null}
     if(ev==='conc'&&d.name==='Guida'&&mates().length){buffOn({fx:'guide',name:'Guida',lv:0,base:0,r:10,conc:1});buff.to=[]}
     if(ev==='bufend'){d.to.forEach(v=>bufSend(d,v,false));if(buff&&buff.id===d.id)buff=null;setTimeout(draw,60)}
     if(ev==='res'&&d.id==='loh'&&d.act==='ally'&&d.n>0)cureOn({n:d.n,l:'Imposizione delle Mani'});
-    if(ev==='res'&&d.id==='kit'&&d.act==='Cura'&&d.roll>0)cureOn({n:d.roll,l:'Kit del guaritore',hd:1});
+    if(ev==='res'&&d.id==='kit'&&d.act==='Cura'&&d.roll>0)poi(()=>cureOn({n:d.roll,l:'Kit del guaritore',hd:1}));
     if(ev==='res'&&d.id==='kit'&&d.act==='Stabilizza')cureOn({t:'stab',l:'Kit del guaritore'});
     if(ev==='roll'){const d20=d.k!=='raw'&&d.k!=='dmg'&&typeof d.nat==='number';
       F.setDoc(ref,{tiro:{l:String(d.label||''),v:d.fail?'✕':d.total,n:d20?d.nat:null,k:String(d.k||''),at:Date.now(),re:d.re?1:0,d:String(d.dd||'').slice(0,200)}},{merge:true}).catch(()=>{});
-      if(d20&&(d.nat===20||d.nat===1)){if(!window.__ecoFX)setTimeout(()=>crit(d.nat),350);setTimeout(()=>snd(d.nat===20?'critico':'fallimento'),d.real?320:560)}
-      snd('dado')}
+      if(d20&&(d.nat===20||d.nat===1))poi(()=>{if(!window.__ecoFX)setTimeout(()=>crit(d.nat),350);setTimeout(()=>snd(d.nat===20?'critico':'fallimento'),d.real||d.wait?320:560)});
+      if(!d.wait)snd('dado')}
     if(ev!=='roll'||!pend||Date.now()-pend.t>90000)return;
     // vale il primo tiro, o lo stesso tiro corretto con vantaggio e svantaggio; un altro tiro uguale più tardi non conta
     if(pend.l&&(d.label!==pend.l||!d.re))return;pend.l=d.label;
@@ -141,7 +143,7 @@ export function start({F,db,code,dev,E,LS}){
       // se il tiro viene corretto prima che il danno arrivi si riparte da capo; se è già arrivato si aggiusta la differenza
       const P=pend;clearTimeout(P.tm);P.tm=setTimeout(()=>{const was=P.dn;P.dn=n;P.tm=0;
         if(was==null){if(n>0)E.hpCmd('dmg',n,ok?'TS riuscito: metà danni':'TS fallito');else E.say({rows:[{big:'✓',cls:'ok',l:'Nessun danno',s:'tiro salvezza riuscito'}],ms:3500})}
-        else if(n>was)E.hpCmd('dmg',n-was,'TS fallito');else if(n<was)E.hpCmd('heal',was-n,'TS riuscito')},d.fail?1600:4200)}}
+        else if(n>was)E.hpCmd('dmg',n-was,'TS fallito');else if(n<was)E.hpCmd('heal',was-n,'TS riuscito')},d.fail?1600:d.wait?5600:4200)}}
     done.add(pend.id);keepDone();draw()};
   // chi tira con l'app e chi preferisce i dadi veri: la scheda ricorda l'ultima scelta
   const DK='eco-dadi-'+code+'-'+me,realPref=()=>LS.g(DK)==='1';
@@ -259,7 +261,7 @@ export function start({F,db,code,dev,E,LS}){
 
   // --- il falò: il master lo accende, la scheda riposa da sola. Un solo riposo per falò, anche con due dispositivi
   const FK='eco-falo-'+code+'-'+me;let S_=null;
-  const lazy=()=>S_||(S_=import('./serata.js?v=82f31f4cdf').then(m=>{if(!document.getElementById('fscss')){const c=document.createElement('style');c.id='fscss';c.textContent=m.PHONE_CSS+m.FIRE_CSS+FALO_CSS;document.head.appendChild(c)}return m}));
+  const lazy=()=>S_||(S_=import('./serata.js?v=901977c349').then(m=>{if(!document.getElementById('fscss')){const c=document.createElement('style');c.id='fscss';c.textContent=m.PHONE_CSS+m.FIRE_CSS+FALO_CSS;document.head.appendChild(c)}return m}));
   const FALO_CSS=`#falo{position:fixed;inset:0;z-index:97;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 62%,rgba(70,30,8,.88),rgba(5,4,3,.96) 70%);color:#f6e7c6;text-align:center;cursor:pointer;animation:fsin .5s ease both}
 #falo b{margin-top:22px;font:700 clamp(34px,10vw,46px)/1 "Alegreya SC",Georgia,serif;color:#ffd58a;text-shadow:0 0 22px rgba(255,150,50,.55)}#falo small{font-size:16px;color:#d9c29a}
 #falo.out{animation:fsout .5s ease both}@keyframes fsout{to{opacity:0}}`;

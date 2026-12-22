@@ -24,15 +24,20 @@ function dice(d){
  if(mode()==='crit'){const ks=d.dice.map(r=>r.length>1?r[2]:r[0]);if(!ks.some(v=>v===20||v===1))return}
  dT.forEach(clearTimeout);dT=[];const old=document.getElementById('dice');if(old)old.remove();
  const box=mk('mo-dice');box.id='dice';box.setAttribute('aria-hidden','true');
- const rolls=d.dice.slice(0,3),pair=rolls.length===1&&rolls[0].length>1,list=[];
+ let rolls=d.dice.slice(0,3),h3=0;
+ // coi dadi 3D il tiro si è già visto: resta il momento del venti e dell'uno, e lo fa il dado appena caduto
+ if(d.d3){const ks=rolls.map(r=>r.length>1?r[2]:r[0]),v=ks.includes(20)?20:ks.length===1&&ks[0]===1?1:0;if(!v){if(A)A.buzz(14);box.remove();return}rolls=[[v]];h3=v;box.classList.add('real')}
+ const pair=rolls.length===1&&rolls[0].length>1,list=[];
  rolls.forEach((r,ri)=>{(pair?r.slice(0,2):[r[0]]).forEach((v,vi)=>{const w=mk('dslot',dieHTML());w.style.setProperty('--dl',(ri*90+vi*60)+'ms');box.appendChild(w);
   list.push({w:w,v:v,keep:!pair})})});
  // con vantaggio o svantaggio si tiene uno dei due: l'altro si spegne
  if(pair){const k=rolls[0][2];let done=false;list.forEach(o=>{o.keep=!done&&o.v===k;if(o.keep)done=true})}
- box.classList.add(list.length>1?'n'+list.length:'n1');if(d.real)box.classList.add('real');document.body.appendChild(box);const T0=d.real?240:560;
+ box.classList.add(list.length>1?'n'+list.length:'n1');if(d.real)box.classList.add('real');document.body.appendChild(box);
+ if(h3&&window.__ecoDadi&&window.__ecoDadi.hero(list[0].w,h3,1900))box.classList.add('d3');
+ const T0=box.classList.contains('d3')?520:d.real||h3?240:560;
  const txt=list.map(o=>o.w.querySelector('text'));
  // durante il volo la faccia mostra numeri a caso, poi si ferma sul risultato vero
- const t0=performance.now();const flick=()=>{const t=performance.now()-t0;txt.forEach((x,i)=>{if(!d.real&&t<520+i*60){x.textContent=rnd(20)}else x.textContent=list[i].v});if(!d.real&&t<720)requestAnimationFrame(()=>setTimeout(flick,48))};flick();
+ const t0=performance.now();const flick=()=>{const t=performance.now()-t0;txt.forEach((x,i)=>{if(!d.real&&!h3&&t<520+i*60){x.textContent=rnd(20)}else x.textContent=list[i].v});if(!d.real&&!h3&&t<720)requestAnimationFrame(()=>setTimeout(flick,48))};flick();
  requestAnimationFrame(()=>box.classList.add('go'));
  const k=d.k;
  dT.push(later(()=>{

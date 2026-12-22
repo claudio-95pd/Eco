@@ -3,7 +3,7 @@
 // La posizione di un luogo sta nella sua voce del Codex (mp:[x,y], da 0 a 1): finché la voce è una bozza la conosce solo il master.
 // Il gruppo sta dove l'ha messo il master, oppure nell'ultimo luogo mostrato al tavolo, se è sulla mappa.
 // tavoli/{t}/stato/mappa {on,at}: la mappa sullo schermo del tavolo.
-import {CN,icon,summary,kindIcon,MAPC} from './codex.js?v=82f31f4cdf';
+import {CN,icon,summary,kindIcon,MAPC} from './codex.js?v=901977c349';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // da posizionare: luoghi, attività e missioni; sulla mappa può stare qualunque voce che il master vi abbia messo
 export const PLACE=c=>c==='luoghi'||c==='attivita'||c==='missioni';

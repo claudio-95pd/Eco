@@ -205,9 +205,16 @@ function whyTxt(force,md,c){if(force==='none')return '';if(force)return md==='ad
 const modeBtns=md=>[{t:'Normale',a:'mode',v:'none',on:!md},{t:'Vantaggio',a:'mode',v:'adv',on:md==='adv'},{t:'Svantaggio',a:'mode',v:'dis',on:md==='dis'}];
 function logRoll(l,v,d,re){if(re&&S.log[0]&&S.log[0].l===String(l))S.log.shift();S.log.unshift({t:Date.now(),l:String(l),v:String(v),d:String(d||'').replace(/<br>/g,' · ').replace(/<[^>]+>/g,'')});if(S.log.length>25)S.log.length=25;save();const lc=$('#logc');if(lc)lc.outerHTML=logCard()}
 
+/* ================= i dadi che rotolano =================
+   Se il dispositivo li ha (dadipg.js), risultato, effetti e scheda aspettano che si fermino. I conti sono già fatti e salvati: si ritarda solo quello che si vede */
+let rot=null;const CODA=[];
+function fermi(){rot=null;CODA.splice(0).forEach(f=>{try{f()}catch(x){oops(x,'dadi')}})}
+function rolla(dd){if(rot)fermi();let p=null;try{p=dd&&window.__ecoDadi?window.__ecoDadi(dd,C.id):null}catch(x){}if(!p)return;rot=p;hideToast();p.then(()=>{if(rot===p)fermi()})}
+
 /* ================= toast ================= */
 let tT=0,last=null;
 function say(o){
+ if(rot){CODA.push(()=>say(Object.assign({},o,{fermo:1})));return}
  const el=$('#toast');
  const rows=(o.rows||[]).map(r=>{
   const big=r.anim?'<b data-n="'+esc(r.big)+'">'+r.big+'</b>':'<b>'+r.big+'</b>';
@@ -218,7 +225,7 @@ function say(o){
  el.innerHTML=rows+foot+btns;
  el.classList.remove('pop');void el.offsetWidth;el.classList.add('on','pop');
  el.scrollTop=0;
- animNums(el);
+ if(o.fermo)el.querySelectorAll('[data-n]').forEach(e=>e.removeAttribute('data-n'));else animNums(el);
  try{sxSay(el)}catch(e){}
  clearTimeout(tT);tT=setTimeout(hideToast,o.ms||((o.btns&&o.btns.length)?8000:3800));
 }
@@ -244,14 +251,15 @@ function test(spec){
  last.kp={r:r.r,x:xd};
  const w=whyTxt(spec.force,md,c);
  const row={big:tot,cls:r.k===20?'hi':r.k===1?'lo':'',l:spec.l,s:bits.join(' · ')+(w?'<br>'+w:'')+(guide?'<br>Guida usata':'')+rqT(tot),anim:1};
- const out={rows:[row],btns:spec.nat?[]:modeBtns(md)};
+ const out={rows:[row],btns:spec.nat?[]:modeBtns(md)},dd=spec.nat?'':ddTxt(d20ds(r,kp&&kp.r).concat(...xd.map(x=>x.ds.map(y=>[y[0],y[1],kp?'k':'']))));
+ rolla(dd);
  if(guide)delete S.fx.guide;
  if(spec.k==='death')deathResolve(r.k,tot,out);
  else if(spec.k==='conc')concResolve(tot,spec.dc,out);
  else if(guide)soft();
  say(out);
  logRoll(spec.l,tot,bits.join(' · '),!!kp);
- emit('roll',{k:spec.k,label:spec.l,total:tot,nat:r.k,crit:false,re:kp?1:0,real:spec.nat?1:0,dd:spec.nat?'':ddTxt(d20ds(r,kp&&kp.r).concat(...xd.map(x=>x.ds.map(y=>[y[0],y[1],kp?'k':''])))),dice:r.dd?[r.dd]:(spec.nat===20||spec.nat===1)?[[spec.nat]]:null});
+ emit('roll',{k:spec.k,label:spec.l,total:tot,nat:r.k,crit:false,re:kp?1:0,real:spec.nat?1:0,dd:dd,dice:r.dd?[r.dd]:(spec.nat===20||spec.nat===1)?[[spec.nat]]:null});
 }
 function deathResolve(nat,tot,out){
  commit();let m;
@@ -269,12 +277,12 @@ function concResolve(tot,dc,out){
  if(tot>=dc){out.rows[0].s+='<br><b>CD '+dc+': mantenuta</b>';return}
  commit();const n=endConc();out.rows[0].cls='lo';out.rows[0].s+='<br><b>CD '+dc+': '+n+' si interrompe</b>';out.btns=[{t:'Annulla',a:'undo'}];soft();
 }
-function rawRoll(e,l,o){o=o||{};const x=rollE(e,{crit:o.crit,gwf:o.gwf});last={kind:'raw',e:e,l:l,gwf:o.gwf};
+function rawRoll(e,l,o){o=o||{};const x=rollE(e,{crit:o.crit,gwf:o.gwf});last={kind:'raw',e:e,l:l,gwf:o.gwf};rolla(ddTxt(x.ds));
  say({rows:[{big:x.tot,cls:o.cls||'',l:l+(o.crit?' · critico':''),s:ex(e)+(o.crit?' (dadi ×2)':'')+' → '+x.txt,anim:1}],btns:o.crit||o.nocrit?[]:[{t:'Critico',a:'rawcrit'}]});
  logRoll(l,x.tot,ex(e)+' → '+x.txt);emit('roll',{k:'raw',label:l,total:x.tot,dd:ddTxt(x.ds)});
 }
 function dmgSave(n,t,e,save,half){
- breakOn('harm');const x=rollE(e);last={kind:'raw',e:e,l:n};
+ breakOn('harm');const x=rollE(e);last={kind:'raw',e:e,l:n};rolla(ddTxt(x.ds));
  say({rows:[{big:x.tot,l:n+' · '+t,s:ex(e)+' → '+x.txt+'<br>TS '+save+' CD '+D.dc+(half?' · se lo supera: '+Math.floor(x.tot/2):' · nessun danno se lo supera'),anim:1}]});
  logRoll(n,x.tot,t);emit('roll',{k:'dmg',label:n,total:x.tot,dd:ddTxt(x.ds)});
 }
@@ -299,6 +307,7 @@ function attack(a,force,nn){
   b.pw=!!a.pw;if(b.mark)given=true;beams.push(b);
  }
  if(given&&S.round)S.mark=S.round;
+ rolla(ddTxt([].concat(...beams.map((b,i)=>b.ds.concat(b.hit===false?[]:(b.dds||[]).map(y=>kp&&kp[i]&&kp[i].dds===b.dds?[y[0],y[1],'k']:y))))));
  const br=breakOn('atk');
  const gw=[];if(a.pw)gw.push('colpo potente −5/+10');if(a.heavy&&beams.some(b=>b.crit))gw.push('attacco bonus: Maestro delle Armi Possenti');
  last={kind:'atk',a:a,a0:a0,n:nn,force:force,md:md,w:[w].concat(gw).concat(br.map(x=>x+' termina')).filter(Boolean).join(' · '),beams:beams,extra:[],markWas:markWas,hexOn:hexOn};
@@ -406,7 +415,7 @@ function spellRoll(sp,r){
  if(!r)return;
  if(r.k==='atk')return attack(r.atk);
  if(r.k==='atkref'){const a=D.atk.find(x=>x.n===r.ref);return a&&attack(a)}
- if(r.k==='heal'){breakOn('cast');const x=rollE(r.e);last={kind:'heal',v:x.tot,l:sp.n};
+ if(r.k==='heal'){breakOn('cast');const x=rollE(r.e);last={kind:'heal',v:x.tot,l:sp.n};rolla(ddTxt(x.ds));
   say({rows:[{big:x.tot,cls:'ok',l:sp.n+' · cura',s:ex(r.e)+' → '+x.txt,anim:1}],btns:[{t:'Su di me',a:'selfheal',cls:'acc'}]});
   logRoll(sp.n,x.tot,'cura');emit('roll',{k:'heal',label:sp.n,total:x.tot,dd:ddTxt(x.ds)});return}
  if(r.save)return dmgSave(sp.n,r.t,r.e,r.save,r.half);
@@ -429,7 +438,7 @@ ACT.vital=v=>{
  if(v==='dc')return say({rows:[{big:D.dc,l:'CD degli incantesimi',s:'attacco con incantesimo '+sg(D.sa)+' · '+ABN[C.cast]}],btns:[{t:'Attacco '+sg(D.sa),a:'spatk',cls:'acc'}]});
 };
 ACT.mode=v=>{if(!last)return;if(last.kind==='test')test(Object.assign({},last.spec,{force:v,kp:last.kp}));else if(last.kind==='atk'&&!last.extra.length)attack(last.a0,v,last.n)};
-ACT.crit=()=>{const L=last;if(!L||L.kind!=='atk')return;L.beams.forEach(b=>{b.crit=true;const mk=b.mark;b.mark=false;beamDmg(L.a,b,L.hexOn,mk)});L.w=[L.w,'danni da critico'].filter(Boolean).join(' · ');sayAtk(true);atkUp()};
+ACT.crit=()=>{const L=last;if(!L||L.kind!=='atk')return;L.beams.forEach(b=>{b.crit=true;const mk=b.mark;b.mark=false;beamDmg(L.a,b,L.hexOn,mk)});L.w=[L.w,'danni da critico'].filter(Boolean).join(' · ');rolla(atkDs().filter(Boolean).join(','));sayAtk(true);atkUp()};
 ACT.rawcrit=()=>{if(last&&last.kind==='raw')rawRoll(last.e,last.l,{crit:true,gwf:last.gwf})};
 ACT.atk=v=>{const a=D.atk[+v];if(a)attack(a)};
 ACT.atk2=v=>{const a=D.atk[+v];if(a)attack(a,undefined,a.multi)};
@@ -443,19 +452,19 @@ ACT.smite=v=>{
  commit();S.slots[sl.id]=usedSlot(sl)+1;L.smited=true;
  const e=smiteE(v),crit=L.beams.some(b=>b.crit),x=rollE(e,{crit:crit});
  L.extra.push({big:x.tot,ds:x.ds,cls:'acc',sm:1,anim:1,l:'Punizione Divina · '+v+'°',s:'radiosi '+ex(e)+(crit?' critico':'')+' → '+x.txt});
-  soft();sayAtk(false);logRoll('Punizione Divina '+v+'°',x.tot,'radiosi');emit('smite',{lv:+v});atkUp();
+ rolla(ddTxt(x.ds));soft();sayAtk(false);logRoll('Punizione Divina '+v+'°',x.tot,'radiosi');emit('smite',{lv:+v});atkUp();
 };
 ACT.wrath=()=>{
  const L=last;if(!L||L.kind!=='atk'||L.wrathed||!on('wrath'))return;
  commit();S.fx.wrath.done=1;L.wrathed=true;const crit=L.beams.some(b=>b.crit),x=rollE('1d6',{crit:crit});
  L.extra.push({big:x.tot,ds:x.ds,cls:'acc',sm:1,anim:1,l:'Punizione Collerica',s:'psichici 1d6'+(crit?' critico':'')+' → '+x.txt+'<br>TS Saggezza CD '+D.dc+' o spaventato'});
- soft();sayAtk(false);emit('smite',{lv:0});atkUp();
+ rolla(ddTxt(x.ds));soft();sayAtk(false);emit('smite',{lv:0});atkUp();
 };
 ACT.smiterow=v=>{
  const sl=D.slots.find(s=>s.lv===+v);if(!sl)return;
  if(usedSlot(sl)>=sl.max){say({rows:[{big:'—',l:'Punizione Divina',s:'nessuno slot di '+v+'° livello'}]});return}
- commit();S.slots[sl.id]=usedSlot(sl)+1;soft();
- const e=smiteE(v),x=rollE(e);last={kind:'raw',e:e,l:'Punizione Divina · '+v+'°'};
+ commit();S.slots[sl.id]=usedSlot(sl)+1;
+ const e=smiteE(v),x=rollE(e);rolla(ddTxt(x.ds));soft();last={kind:'raw',e:e,l:'Punizione Divina · '+v+'°'};
  say({rows:[{big:x.tot,cls:'acc',l:'Punizione Divina · '+v+'°',s:'radiosi '+ex(e)+' → '+x.txt,anim:1}],btns:[{t:'Critico',a:'rawcrit'},{t:'Annulla',a:'undo'}]});
  logRoll('Punizione Divina '+v+'°',x.tot,'radiosi');emit('smite',{lv:+v});emit('roll',{k:'raw',label:'Punizione Divina '+v+'°',total:x.tot,dd:ddTxt(x.ds)});
 };
@@ -573,8 +582,8 @@ ACT.resact=(v,el)=>{
  if(a.clear)a.clear.forEach(c=>{if(S.cond[c]){delete S.cond[c];notes.push(c+' termina')}});
  if(a.calm&&S.fear){S.fear=false;notes.push('la paura si scioglie')}
  let rows=[{big:'✦',cls:'acc',l:a.n,s:[a.say].concat(notes).filter(Boolean).join('<br>')}];
- let rv=null;if(a.roll){const x=rollE(a.roll);rv=x.tot;rows=[{big:x.tot,cls:'ok',l:a.n,s:ex(a.roll)+' → '+x.txt+(a.say?'<br>'+a.say:''),anim:1}];logRoll(a.n,x.tot,ex(a.roll))}
- if(a.heal){const x=rollE(a.heal);healSelf(x.tot);rows=[{big:'+'+x.tot,cls:'ok',l:r.n,s:ex(a.heal)+' → '+x.txt+'<br>PF '+S.hp+' / '+D.hpMax,anim:1}];logRoll(r.n,'+'+x.tot,ex(a.heal))}
+ let rv=null;if(a.roll){const x=rollE(a.roll);rolla(ddTxt(x.ds));rv=x.tot;rows=[{big:x.tot,cls:'ok',l:a.n,s:ex(a.roll)+' → '+x.txt+(a.say?'<br>'+a.say:''),anim:1}];logRoll(a.n,x.tot,ex(a.roll))}
+ if(a.heal){const x=rollE(a.heal);rolla(ddTxt(x.ds));healSelf(x.tot);rows=[{big:'+'+x.tot,cls:'ok',l:r.n,s:ex(a.heal)+' → '+x.txt+'<br>PF '+S.hp+' / '+D.hpMax,anim:1}];logRoll(r.n,'+'+x.tot,ex(a.heal))}
  soft();say({rows:rows,btns:[{t:'Annulla',a:'undo'}],ms:7000});emit('res',{id:r.id,act:a.n,roll:rv});
 };
 ACT.loh=v=>{
@@ -591,9 +600,9 @@ ACT.loh=v=>{
 const restB=()=>(C.restBonus?C.restBonus(D):[]).concat(Array.isArray(S.restX)?S.restX:[]);
 ACT.hd=()=>{
  if(S.hd>=D.L){say({rows:[{big:'—',l:'Dadi Vita',s:'nessun dado rimasto'}]});return}
- commit();const r=rnd(C.hd);let v=Math.max(0,r+D.m.cos);const bits=['d'+C.hd+sg(D.m.cos)+' → '+r+' '+sg(D.m.cos)];
- if(S.restBonus&&Date.now()-S.restAt<30*60000){restB().forEach(x=>{const y=rollE(String(x[1]));v+=y.tot;bits.push(x[0]+' +'+y.tot)});S.restBonus=false}
- S.hd++;healSelf(v);soft();
+ commit();const r=rnd(C.hd),ds=[[C.hd,r]];let v=Math.max(0,r+D.m.cos);const bits=['d'+C.hd+sg(D.m.cos)+' → '+r+' '+sg(D.m.cos)];
+ if(S.restBonus&&Date.now()-S.restAt<30*60000){restB().forEach(x=>{const y=rollE(String(x[1]));v+=y.tot;ds.push(...y.ds);bits.push(x[0]+' +'+y.tot)});S.restBonus=false}
+ rolla(ddTxt(ds));S.hd++;healSelf(v);soft();
  const left=D.L-S.hd;
  say({rows:[{big:'+'+v,cls:'ok',l:'Dado Vita',s:bits.join(' · ')+'<br>PF '+S.hp+' / '+D.hpMax,anim:0}],btns:(left?[{t:'Un altro · '+left,a:'hd',cls:'acc'}]:[]).concat([{t:'Annulla',a:'undo'}]),ms:9000});
  logRoll('Dado Vita','+'+v,bits.join(' · '));emit('hp',{kind:'heal',n:v,hp:S.hp,max:D.hpMax});
@@ -1108,7 +1117,9 @@ function tab(t,dir){if(!R[t])return;S.tab=t;R[t]();show(dir);$('#main').scrollTo
 const typing=sec=>{const a=document.activeElement;return a&&sec&&sec.contains(a)&&(a.id==='notes'||(a.dataset&&a.dataset.coin!=null))?a:null};
 document.addEventListener('focusout',e=>{if(soft.late&&e.target&&e.target.matches&&e.target.matches('#notes,[data-coin]')){soft.late=0;setTimeout(()=>{if(!typing($('#s-'+S.tab)))soft()},0)}});
 function soft(){
- derive();head();
+ derive();
+ if(rot){save();if(!soft.att){soft.att=1;CODA.unshift(()=>{soft.att=0;soft()})}return}
+ head();
  const sec=$('#s-'+S.tab);
  if(typing(sec))soft.late=1;
  else if(sec){const m=$('#main'),y=m.scrollTop;const open=Array.prototype.map.call(sec.querySelectorAll('details[open] .nm'),x=>x.textContent);R[S.tab]();if(open.length)sec.querySelectorAll('details').forEach(d=>{const n=d.querySelector('.nm');if(n&&open.indexOf(n.textContent)>=0)d.open=true});m.scrollTop=y}
@@ -1117,7 +1128,11 @@ function soft(){
 }
 
 /* ================= eventi ================= */
-function emit(e,d){try{if(T.on)T.on(e,d||{},API)}catch(x){}try{if(window.__ecoFX)window.__ecoFX.on(e,d||{},API)}catch(x){}try{if(window.__ecoOn)window.__ecoOn(e,d||{})}catch(x){}}
+// mentre i dadi rotolano gli effetti che svelano il risultato aspettano; il tavolo invece riceve subito il tiro, così i dadi partono insieme anche sul tablet
+const SVELA=/^(roll|atkup|smite|hp|down|res)$/;
+function emit(e,d){d=d||{};const fx=()=>{try{if(T.on)T.on(e,d,API)}catch(x){}try{if(window.__ecoFX)window.__ecoFX.on(e,d,API)}catch(x){}};
+ if(rot&&SVELA.test(e)){d.wait=rot;d.d3=1;CODA.push(fx)}else fx();
+ try{if(window.__ecoOn)window.__ecoOn(e,d)}catch(x){}}
 const API={$:$,S:()=>S,D:()=>D,head:()=>head(),say:say,
  flash(bg){const f=$('#fxl');f.style.background=bg;f.classList.remove('go');void f.offsetWidth;f.classList.add('go')},
  buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}},
@@ -1199,7 +1214,7 @@ if(T.draw){
  document.addEventListener('visibilitychange',()=>{run=!document.hidden});
  // quando il telefono resta fermo sul tavolo l'animazione di sfondo rallenta: meno batteria nelle serate lunghe
  let act0=performance.now();['pointerdown','touchstart','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{act0=performance.now()},{passive:true,capture:true}));
- const loop=t=>{if(run&&t-lt>=(t-act0>25000?62:31)){const dt=Math.min(80,lt?t-lt:33);lt=t;try{T.draw(ctx2,w,h,t,API,dt)}catch(x){}}if(!still)requestAnimationFrame(loop)};
+ const loop=t=>{if(run&&!rot&&t-lt>=(t-act0>25000?62:31)){const dt=Math.min(80,lt?t-lt:33);lt=t;try{T.draw(ctx2,w,h,t,API,dt)}catch(x){}}if(!still)requestAnimationFrame(loop)};
  requestAnimationFrame(loop);
 }
 /* ================= tavolo condiviso ================= */

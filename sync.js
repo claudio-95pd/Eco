@@ -1,5 +1,5 @@
 // tavolo condiviso: le schede scrivono il proprio stato, il master le legge tutte
-import cfg from './config.js?v=82f31f4cdf';
+import cfg from './config.js?v=901977c349';
 const V='10.12.2';
 const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const q=new URLSearchParams(location.search);
@@ -22,7 +22,7 @@ export const waiting=(c,op)=>Object.values(c&&c.q||{}).filter(x=>x&&x.op===op&&D
 // una ricarica chiesta dal master vale una volta sola, anche se l'orologio di questo dispositivo non va d'accordo col suo
 export function reloadOnce(at){if(!at)return false;const K='eco-rl';if(LS.g(K)===String(at))return false;const fresh=Math.abs(Date.now()-at)<10*60e3;LS.s(K,String(at));if(!fresh||LS.g(K)!==String(at))return false;location.reload();return true}
 // ---- la versione: le pagine sanno quale stanno usando e propongono l'aggiornamento quando ne esce una nuova
-export const APPV='82f31f4cdf';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
+export const APPV='901977c349';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
 const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 export function devInfo(){const u=navigator.userAgent,b=navigator.brave?'Brave':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox|FxiOS/.test(u)?'Firefox':/EdgA?\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Browser';
   const os=/iPad/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':/Linux/.test(u)?'Linux':'';
@@ -100,13 +100,20 @@ if(E&&E.id){
   const netTxt=()=>({ok:'<span style="color:var(--good)">●</span> Collegato al tavolo',wait:'<span style="color:var(--muted)">●</span> Mi collego al tavolo…',off:'<span style="color:var(--danger)">●</span> Non collegato al tavolo',none:'<span style="color:var(--danger)">●</span> Nessun tavolo: apri il link del master'})[NET.st]||'';
   const instHTML=()=>INST.standalone()?'':INST.can()?'<button class="btn" data-a="installa" style="grid-column:1/-1">Installa l’app</button>':IOSDEV?'<button class="btn" data-a="installa" style="grid-column:1/-1">Come installare l’app</button>':'';
   const netHTML=()=>'<p class="note" style="margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+netTxt()+(NET.st==='off'?' <button class="btn" data-a="ricollega" style="margin-left:auto">Ricollega</button>':NET.st==='none'?' <button class="btn" data-a="entra" style="margin-left:auto">Entra al tavolo</button>':'')+'</p>';
-  const postoHTML=()=>E.card('Il tavolo',netHTML()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="diario" data-v="">Diario</button><button class="btn" data-a="posto">Cambia posto</button><button class="btn" data-a="suoni">'+(sOn()?'Suoni accesi':'Suoni spenti')+'</button><button class="btn" data-a="animazioni">'+({all:'Animazioni: tutte',crit:'Animazioni: 20 e 1',off:'Animazioni spente'}[fxM()])+'</button>'+instHTML()+'</div>',{id:'posto'});
+  const postoHTML=()=>E.card('Il tavolo',netHTML()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="diario" data-v="">Diario</button><button class="btn" data-a="posto">Cambia posto</button><button class="btn" data-a="suoni">'+(sOn()?'Suoni accesi':'Suoni spenti')+'</button><button class="btn" data-a="animazioni">'+({all:'Animazioni: tutte',crit:'Animazioni: 20 e 1',off:'Animazioni spente'}[fxM()])+'</button>'+(fxM()==='all'?'<button class="btn" data-a="dadi3d" style="grid-column:1/-1">Dadi che rotolano: '+d3Txt()+'</button>':'')+instHTML()+'</div>',{id:'posto'});
   // i suoni del telefono: spenti finché non li accendi tu, e valgono solo su questo dispositivo
   // le animazioni dei momenti: tutte, solo i 20 e gli 1 naturali, nessuna; anche questo vale solo su questo dispositivo
   const fxM=()=>{const v=LS.g('eco-fx');return v==='crit'||v==='off'?v:'all'};
-  E.ACT.animazioni=()=>{const n={all:'crit',crit:'off',off:'all'}[fxM()];LS.s('eco-fx',n);place('posto',postoHTML(),sec('storia'),'end')};
+  E.ACT.animazioni=()=>{const n={all:'crit',crit:'off',off:'all'}[fxM()];LS.s('eco-fx',n);if(n==='all')d3Su();place('posto',postoHTML(),sec('storia'),'end')};
+  // i dadi 3D sulla scheda: accesi, spenti a mano ('0') o spenti da soli perché il dispositivo non ce la fa ('l'); '2' li accende comunque
+  const D3K='eco-dadi3d',d3P=()=>LS.g(D3K),d3Deb=()=>(navigator.deviceMemory||8)<=2||matchMedia('(prefers-reduced-motion:reduce)').matches,d3Si=()=>d3P()==='2'||(!d3P()&&!d3Deb());
+  const d3Txt=()=>d3Si()?(window.__ecoD3no?'no, manca la grafica 3D':'sì'):d3P()==='l'?'no, qui vanno a scatti':'no';
+  const d3Su=()=>d3Si()&&fxM()==='all'?import('./dadipg.js?v=901977c349').then(m=>m.start({E,LS,K:D3K,cambia:()=>place('posto',postoHTML(),sec('storia'),'end')})).catch(e=>console.warn('dadi',e)):Promise.resolve();
+  E.ACT.dadi3d=()=>{const on=!d3Si();LS.s(D3K,on?'2':'0');if(!on)window.__ecoDadi=null;d3Su().then(()=>{place('posto',postoHTML(),sec('storia'),'end');if(on&&window.__ecoDadi)window.__ecoDadi('20:20',E.id)})};
+  // si preparano quando la scheda è già ferma e usabile: non rallentano l'apertura
+  setTimeout(()=>(window.requestIdleCallback||(f=>setTimeout(f,300)))(d3Su,{timeout:4000}),window.__dadiAnche?300:2600);
   E.ACT.suoni=()=>{const on=!sOn();LS.s('eco-suoni',on?'1':'0');place('posto',postoHTML(),sec('storia'),'end');
-    if(on)import('./suoni.js?v=82f31f4cdf').then(m=>{m.ac();setTimeout(()=>m.sfx('dado'),60)}).catch(()=>{})};
+    if(on)import('./suoni.js?v=901977c349').then(m=>{m.ac();setTimeout(()=>m.sfx('dado'),60)}).catch(()=>{})};
   function place(id,html,sec,where){const el=document.getElementById(id);
     if(el){if(html)el.outerHTML=html;else el.remove();return}
     if(!html||!sec)return;
@@ -133,11 +140,11 @@ if(E&&E.id){
     if(t==='scontro')place('grp',grpHTML(),sec,'second');
     if(t==='storia')place('posto',postoHTML(),sec,'end')};
   // il diario (cronache, Codex, messaggi) è pronto subito, i contenuti arrivano quando il tavolo è collegato
-  if(code)import('./diario.js?v=82f31f4cdf').then(m=>m.start({E,LS,code,ready})).catch(e=>console.warn('diario',e));
-  if(code)import('./inventario.js?v=82f31f4cdf').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('inventario',e));
-  if(code)import('./scena.js?v=82f31f4cdf').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('scena',e));
-  if(code)import('./biblioteca.js?v=82f31f4cdf').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('biblioteca',e));
-  if(code)import('./mappa.js?v=82f31f4cdf').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('mappa',e));
+  if(code)import('./diario.js?v=901977c349').then(m=>m.start({E,LS,code,ready})).catch(e=>console.warn('diario',e));
+  if(code)import('./inventario.js?v=901977c349').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('inventario',e));
+  if(code)import('./scena.js?v=901977c349').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('scena',e));
+  if(code)import('./biblioteca.js?v=901977c349').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('biblioteca',e));
+  if(code)import('./mappa.js?v=901977c349').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('mappa',e));
   E.refresh();
   try{if(sessionStorage.getItem('eco-scelto')===E.id){sessionStorage.removeItem('eco-scelto');
     setTimeout(()=>E.say({rows:[{big:'',l:esc(metaOf(E.id).name||E.id),s:'il tuo posto al tavolo'}],btns:[{t:'Cambia posto',a:'posto'}],ms:7000}),500)}}catch(e){}
@@ -198,7 +205,7 @@ if(E&&E.id){
           E.say({rows:[{big:'',l:'Il master chiede: ci sei?',s:'tocca per rispondere'}],btns:[{t:'Ci sono',a:'cisono',cls:'acc'}],ms:60000})},()=>{});
       }
     },e=>console.warn('tavolo',e));
-    import('./tavolo.js?v=82f31f4cdf').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
+    import('./tavolo.js?v=901977c349').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
     F.onSnapshot(F.collection(db,'tavoli',code,'pg'),q=>{q.docs.forEach(d=>{if(d.id!==E.id)grp[d.id]=d.data()});place('grp',grpHTML(),sec('scontro'),'second')},()=>{});
     // quando il master registra la sessione, tutti lo vedono
     let rg=null;const pill=()=>{let p=document.getElementById('recpill');const on=!!(rg&&rg.on&&Date.now()-(rg.at||0)<10*60e3);

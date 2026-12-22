@@ -1,4 +1,4 @@
-// i dadi che rotolano sullo schermo del tavolo. Il risultato lo decide il telefono di chi tira (o il suo dado vero): qui si vede soltanto.
+// i dadi che rotolano, sullo schermo del tavolo (schermo.js) e sulla scheda di chi tira (dadipg.js). Il risultato è già deciso: qui si vede soltanto.
 // Il lancio è una piccola simulazione vera (gravità, urti, attrito, dadi che si toccano) calcolata tutta prima di mostrarla:
 // quando si sa su quale faccia il dado si ferma, i numeri si dispongono sulle facce in modo che in alto ci sia quello uscito.
 // Ogni personaggio ha i suoi dadi: acciaio, smalto, legno, vetro. Niente librerie: WebGL e basta. Se manca, chi chiama riceve null.
@@ -92,7 +92,7 @@ void main(){vP=aP;vN=rot(aN);vW=uX.xyz+uX.w*rot(aP);gl_Position=uVP*vec4(vW,1.);
 const FSB=`precision highp float;varying vec3 vW,vN,vP;uniform vec3 uA,uB,uC;uniform float uKind,uEk;${NOISE}${LIGHT}
 void main(){vec3 N=normalize(vN),p=vP;float e=clamp((1.-length(vN))*uEk,0.,1.),metal=0.,gloss=1.;vec3 base=uA,em=vec3(0.);
 if(uKind<.5){float s=n3(vec3(p.x*4.+p.y,p.y*34.,p.z*34.)),g=fbm(p*2.7);base=mix(uA,uB,s*.55+.2)*mix(.5,1.08,smoothstep(.28,.62,g));base=mix(base,uC,smoothstep(.2,.9,e));metal=mix(.72,.95,e);gloss=mix(.75,1.15,g);N=normalize(N+(s-.5)*.09*vec3(1,1,0));}
-else if(uKind<1.5){float t=fbm(p*1.7+fbm(p*1.3)*1.6),v=(1.-smoothstep(0.,.013,abs(fbm(p*1.9+5.)-.47)))*.6,k=smoothstep(.84,.92,n3(p*31.))*.7;base=mix(uA,uB,smoothstep(.32,.72,t));float m=max(max(v,k),smoothstep(.12,.5,e));base=mix(base,uC,m);metal=m*.9;gloss=1.25;}
+else if(uKind<1.5){float t=fbm(p*1.7+fbm(p*1.3)*1.6),v=(1.-smoothstep(0.,.013,abs(fbm(p*1.9+5.)-.47)))*.6,k=smoothstep(.88,.95,n3(p*31.))*.55;base=mix(uA,uB,smoothstep(.32,.72,t));float m=max(max(v,k),smoothstep(.12,.5,e));base=mix(base,uC,m);metal=m*.9;gloss=1.25;}
 else if(uKind<2.5){vec2 q=p.xy*vec2(1.,1.3)+vec2(.55,.2)+.22*vec2(n3(p*1.4),n3(p*1.4+9.));float g=fract(length(q)*6.2+fbm(p*vec3(1.6,1.6,4.))*.55),rg=smoothstep(0.,.5,g)*smoothstep(1.,.72,g),f=n3(p*vec3(46.,46.,5.));base=mix(uA,uB,rg*.8+f*.2)*mix(.82,1.08,f);base=mix(base,uC,smoothstep(.15,.95,e)*.55);gloss=.62;}
 else if(uKind<3.5){vec3 V=normalize(uEye-vW);float nv=max(dot(N,V),0.),c=fbm(p*2.3+fbm(p*1.6)*1.8);vec3 r=refract(-V,N,.68);base=mix(uA,uB,smoothstep(.35,.7,c))*.55;em=env(r)*uB*.5*(1.-nv*.35)+uB*pow(1.-nv,2.2)*.55+uC*smoothstep(.86,.94,n3(p*21.))*.7*nv+uC*smoothstep(.5,.75,c)*.10;em+=uC*smoothstep(.2,.9,e)*.22;gloss=1.5;}
 else{float t=fbm(p*1.9+fbm(p*1.5)*1.5);base=mix(uA,uB,smoothstep(.35,.68,t));base=mix(base,uC,smoothstep(.2,.9,e)*.4);gloss=1.2;}
@@ -128,10 +128,10 @@ function setup(){P={b:prog(VS,FSB),d:prog(VSD,FSD),s:prog(VSS,FSS)};ATL=atlas();
 // da chiamare una volta, con calma (compila gli shader): poi il primo lancio parte subito
 export function init(o){opt=o||{};if(gl){off=false;slow=fast=0;return true}if(off)return false;
   if(!opt.forza&&matchMedia('(prefers-reduced-motion:reduce)').matches){perche='animazioni';return false}
-  try{cv=document.createElement('canvas');cv.id='dadi3d';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:21;pointer-events:none;display:none';
+  try{cv=document.createElement('canvas');cv.id='dadi3d';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:'+(opt.z||21)+';pointer-events:none;display:none';
     gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,failIfMajorPerformanceCaveat:!opt.anche});if(!gl){off=true;perche='grafica';return false}
     document.body.appendChild(cv);setup();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;GR.forEach(g=>g.done());GR=[];cv.style.display='none'});cv.addEventListener('webglcontextrestored',()=>{try{setup();lost=false}catch(x){off=true}});
-    PR=min(1.5,window.devicePixelRatio||1);return true}catch(e){console.warn('dadi',e);gl=null;off=true;if(cv)cv.remove();return false}}
+    PR=min(opt.pr||1.5,window.devicePixelRatio||1);if(opt.vuota)cv.width=cv.height=1;return true}catch(e){console.warn('dadi',e);gl=null;off=true;if(cv)cv.remove();return false}}
 // perché non ci sono: «animazioni» ridotte sul dispositivo, «grafica» 3D mancante o troppo lenta
 export const why=()=>perche;
 export const ready=()=>!!gl&&!lost&&!off;
@@ -149,14 +149,14 @@ function size(){const w=Math.round(innerWidth*PR),h=Math.round(innerHeight*PR);i
 export const parse=t=>String(t||'').split(',').map(x=>{const m=x.match(/^(\d+):(\d+)([xk]*)$/);return m&&SOLID[m[1]]&&+m[2]>=1&&+m[2]<=+m[1]?{s:+m[1],v:+m[2],x:m[3].includes('x'),k:m[3].includes('k')}:null}).filter(Boolean);
 // o: {d:'20:15,20:7x', who, accent, from:{x,y} in punti dello schermo, zone:{x,y} dove farli fermare} → {land, hero(el,nat), kill()} o null
 export function roll(o){if(!ready())return null;const L=parse(o.d);if(!L.length||L.length>16)return null;
-  const n=L.length,vh=(n<3?10.8:n<6?13:n<10?16:19)*max(1,innerHeight/innerWidth);if(!GR.length||!CAM){CAM=cam(vh);CAM.w=innerWidth;CAM.h=innerHeight}
+  const n=L.length,vh=(n<3?10.8:n<6?13:n<10?16:19)*max(1,innerHeight/innerWidth)/(opt.zoom||1);if(!GR.length||!CAM){CAM=cam(vh);CAM.w=innerWidth;CAM.h=innerHeight}
   const C=CAM,fr=o.from||{x:W/2,y:H},zn=o.zone||{x:W/2,y:H*.46},ar=o.area||{l:0,t:H*.17,r:W,b:H*.8},from=C.floor(clamp(fr.x,40,W-40),H+20),aim=C.floor(clamp(zn.x,ar.l+70,ar.r-70),clamp(zn.y,ar.t+60,ar.b-60)),box=[[C.floor(ar.l,ar.b)[0],C.floor(ar.r,ar.b)[0]],[C.floor(0,ar.b)[1],C.floor(0,ar.t)[1]]];
   // chi ritira riprende i suoi dadi: quelli di prima spariscono, tranne quello che il vantaggio fa restare dov'è
   const mine=GR.filter(g=>g.who&&g.who===o.who),res0=mine.flatMap(g=>g.dice).filter(d=>!d.hero);mine.forEach(g=>{if(!g.dice.some(d=>d.hero))g.end=min(g.end||1e12,L.some(d=>d.k)?now()-1e4:now())});
   L.forEach(d=>{if(!d.k)return;const i=res0.findIndex(x=>x.sh.s===d.s&&x.v===d.v);if(i>=0)d.at=res0.splice(i,1)[0].fr.slice(-1)[0]});
   const old=GR.filter(g=>!mine.includes(g)).flatMap(g=>g.dice.map(d=>({sh:d.sh,s:d.s,x:d.fr[d.fr.length-1].slice(0,3),v:[0,0,0],w:[0,0,0],q:d.fr[d.fr.length-1].slice(3),fix:true,rest:true})));
   const keep=L.filter(d=>d.k).length,sty=styOf(o.who,o.accent),T0=performance.now();let best=null;
-  for(let t=0;t<70&&(t<4||performance.now()-T0<(opt.ms||45));t++){
+  for(let t=0;t<70&&(t<(opt.prove||4)||performance.now()-T0<(opt.ms||45));t++){
     const dir=nor(add([aim[0]+R(-1.6,1.6),aim[1]+R(-1,1),0],[from[0],from[1],0],-1)),dist=len(add([aim[0],aim[1],0],[from[0],from[1],0],-1)),sp=dist*R(1.5,3)+3,sd=[-dir[1],dir[0],0];
     let kp=0;const B=L.map((d,i)=>{const sh=shape(d.s),s=1;if(d.k){const X=d.at?d.at.slice(0,3):[aim[0]-1.7*(keep>1?kp+1:1),aim[1],0];kp++;const q0=d.at?d.at.slice(3):qnor([R(-1,1),R(-1,1),R(-1,1),R(-1,1)]),b={i,sh,s,x:X,v:[0,0,0],w:[0,0,0],q:q0,fix:true,rest:true,k:true};b.q=qmul(top(b).dq,q0);b.x[2]=sh.hin;return b}
       const side=(i-(n-1)/2)*min(2.1,7/n)+R(-.3,.3),p=add(add(from,sd,side),dir,-(i%3)*1.3-R(0,.8));p[2]=R(2,3.4);const v=add(mul(dir,sp*R(.9,1.1)),sd,R(-1.6,1.6)-side*.25);v[2]=R(0,5);
@@ -174,7 +174,7 @@ export function roll(o){if(!ready())return null;const L=parse(o.d);if(!L.length|
     else{const m=F.length,N=min(10,m);for(let i=0;i<N;i++){const k=smooth((i+1)/N),f=F[m-N+i],q=qmul(slerp([0,0,0,1],b.tp.dq,k),f.slice(3));F[m-N+i]=[f[0],f[1],f[2]+(b.sh.hin*b.s-f[2])*k,...q]}}
     const d={sh:b.sh,s:b.s,fr:b.fr,v:l.v,x:l.x,k:l.k&&!l.at,f:b.tp.f};d.buf=decals(b.sh,b.tp.f,l.v,b.up,d);g.dice.push(d)});
   let res;const p=new Promise(r=>{res=r});g.done=()=>{res();g.dice.forEach(d=>{if(d.buf){gl.deleteBuffer(d.buf);d.buf=null}})};g.res=res;GR.push(g);cv.style.display='';size();if(!raf&&!opt.manual){prevT=0;raf=requestAnimationFrame(tick)}
-  return {land:p,ms:g.land,hero:(el,nat,ms)=>hero(g,el,nat,ms),kill:()=>{g.end=min(g.end||1e12,now())}}}
+  return {land:p,ms:g.land/(opt.vel||1),hero:(el,nat,ms)=>hero(g,el,nat,ms),kill:()=>{g.end=min(g.end||1e12,now())}}}
 // le direzioni in cui si può leggere il numero di una faccia: verso una punta (o verso un lato, nel d6)
 function ups(sh,f){const F=sh.F[f];if(F.ups)return F.ups;const V=sh.V,m=F.ix.length;let l;if(sh.s===6)l=F.ix.map((a,i)=>nor(add(mul(add(V[a],V[F.ix[(i+1)%m]]),.5),F.c,-1)));
   else if(sh.s===10){const pole=F.ix.find(a=>a<2);l=[nor(add(V[pole],F.c,-1))]}else l=F.ix.map(a=>nor(add(V[a],F.c,-1)));return F.ups=l.map(u=>nor(add(u,F.n,-dot(u,F.n))))}
@@ -183,7 +183,7 @@ function decals(sh,f,v,up,d){const out=[],q=(c,n,u,h,num,g)=>{const t=cross(u,n)
   if(sh.s===4){const tv=[0,1,2,3].find(x=>!sh.F[f].ix.includes(x)),lab=[1,2,3,4],k=lab.indexOf(v);[lab[tv],lab[k]]=[lab[k],lab[tv]];
     sh.F.forEach(F=>F.ix.forEach(a=>{const u=nor(add(sh.V[a],F.c,-1));q(add(F.c,u,F.ri*.86),F.n,u,F.ri*.66,lab[a],a===tv?1:0)}));d.tv=tv;d.lab={top:lab[tv],num:lab}}
   else{const num=sh.num.slice(),g=num.indexOf(v),A=sh.anti;if(g!==f){[num[f],num[g]]=[num[g],num[f]];const a=A[f],b=A[g];if(a!==g)[num[a],num[b]]=[num[b],num[a]]}
-    sh.F.forEach((F,i)=>{const U=ups(sh,i),u=U[i===f?up:(i*5+1)%U.length],off=sh.s===10?.10:sh.s===20||sh.s===8?-.04:0;q(add(F.c,u,off*F.ri),F.n,u,F.ri*sh.d,num[i],i===f?1:0);if(i===f)d.u=u});d.lab={top:num[f],num}}
+    sh.F.forEach((F,i)=>{const U=ups(sh,i),u=U[i===f?up:(i*5+1)%U.length],off=sh.s===10?.10:sh.s===20||sh.s===8?-.04:0;q(add(F.c,u,off*F.ri),F.n,u,F.ri*sh.d*(i===f&&sh.s>6?opt.num||1:1),num[i],i===f?1:0);if(i===f)d.u=u});d.lab={top:num[f],num}}
   d.nv=out.length/12;const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.STATIC_DRAW);return b}
 // il venti (o l'uno) naturale: il dado si solleva dal tavolo e viene a mostrarsi in mezzo alla scena, dentro l'elemento el
 function hero(g,el,nat,ms){const d=g.dice.find(x=>x.sh.s===20&&x.v===nat&&!x.x)||g.dice[0];if(!d||!d.buf||!GR.includes(g))return false;const r=el.getBoundingClientRect();
@@ -204,7 +204,7 @@ function vb(sh){if(!VB[sh.s]){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_B
 function attr(p,l,st){let o=0;for(const [n,c] of l){const a=p.a[n];if(a!=null&&a>=0){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,c,gl.FLOAT,false,st*4,o*4)}o+=c}}
 const clearAttr=()=>{for(let i=0;i<6;i++)gl.disableVertexAttribArray(i)};
 export function draw(T){if(T!=null)clock=T;const t=now();size();gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  for(const g of GR){if(!g.go){g.go=1;g.t0=t}g.t=t-g.t0;while(g.hi<g.hits.length&&g.hits[g.hi][0]*DT*1000<=g.t){const h=g.hits[g.hi++];if(opt.knock&&t-(g.kn||0)>26){g.kn=t;opt.knock(clamp(h[1]/11,.08,1),g.sty.k)}}
+  for(const g of GR){if(!g.go){g.go=1;g.t0=t}g.t=(t-g.t0)*(opt.vel||1);while(g.hi<g.hits.length&&g.hits[g.hi][0]*DT*1000<=g.t){const h=g.hits[g.hi++];if(opt.knock&&t-(g.kn||0)>26){g.kn=t;opt.knock(clamp(h[1]/11,.08,1),g.sty.k)}}
     if(!g.landed&&g.t>=g.land){g.landed=true;g.end=g.end||t+g.life;g.res()}
     g.fade=g.end?1-clamp((t-g.end)/500,0,1):1;g.L=g.dice.map(d=>{const p=pose(g,d,g.t);p.f=d.hero?d.ho:d.k?g.fade*clamp(g.t/200,0,1):g.fade;if(!d.hero&&g.dice.some(y=>y.hero)){const h=g.dice.find(y=>y.hero).hero;p.f*=1-clamp((t-h.t0)/300,0,1)}return p})}
   GR=GR.filter(g=>{const hv=g.dice.some(d=>d.hero),dead=hv?g.dice.every(d=>!d.hero||d.ho<=0):g.fade<=0;if(dead)g.done();return !dead});
@@ -222,6 +222,6 @@ export function draw(T){if(T!=null)clock=T;const t=now();size();gl.viewport(0,0,
 function tick(t){raf=0;if(lost||!GR.length){cv.style.display='none';return}
   try{draw()}catch(e){console.warn('dadi',e);off=true;GR.forEach(g=>g.done());GR=[];cv.style.display='none';return}
   // un tablet lento: prima si abbassa la risoluzione, e se non basta i dadi restano fermi al loro posto
-  if(prevT){const dt=t-prevT;if(dt<400){if(dt>30)slow++;else fast++}if(slow+fast>=45){if(slow>fast){if(PR>.75){PR=PR>1?1:.75}else if(!opt.anche&&slow>fast*4){off=true;if(opt.lento)opt.lento()}}slow=fast=0}}prevT=t;
-  if(GR.length)raf=requestAnimationFrame(tick);else{gl.clear(gl.COLOR_BUFFER_BIT);cv.style.display='none'}}
+  if(prevT){const dt=t-prevT;/* 40: col risparmio energetico molti dispositivi scendono da soli a 30 fotogrammi, e vanno bene così */if(dt<400){if(dt>40)slow++;else fast++}if(slow+fast>=45){if(slow>fast){if(PR>.75){PR=PR>1?1:.75}else if(!opt.anche&&slow>fast*4){off=true;if(opt.lento)opt.lento()}}slow=fast=0}}prevT=t;
+  if(GR.length)raf=requestAnimationFrame(tick);else{gl.clear(gl.COLOR_BUFFER_BIT);cv.style.display='none';if(opt.vuota)cv.width=cv.height=1}}
 export const _t={get opt(){return opt},shape,sim,top,groups:()=>GR,setClock:t=>{clock=t},px:p=>{const m=CAM.m,w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return [((m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w+1)/2*W,(1-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w)/2*H]}};

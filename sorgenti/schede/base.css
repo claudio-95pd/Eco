@@ -522,6 +522,10 @@ header.slim #findb{width:30px;height:30px}
 .mo-dice{position:fixed;left:0;right:0;top:21%;z-index:79;display:flex;justify-content:center;align-items:center;gap:24px;pointer-events:none;--sz:118px;--dc:var(--accent);transition:opacity .35s,transform .35s}
 .mo-dice.n2{--sz:100px}.mo-dice.n3{--sz:84px;gap:16px}
 .mo-dice.out{opacity:0;transform:translateY(-16px) scale(.96)}
+.mo-dice.d3{z-index:78}.mo-dice.d3 .dt,.mo-dice.d3 .dsh{visibility:hidden}
+/* il velo sotto i dadi 3D: la scheda si abbassa un momento, i dadi si leggono */
+#dvelo{position:fixed;inset:0;z-index:77;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(120% 62% at 50% 44%,rgba(4,4,7,.8),rgba(4,4,7,.58) 60%,rgba(4,4,7,.3))}
+#dvelo.on{opacity:1;transition-duration:.18s}
 .mo-dice .dslot{position:relative;width:var(--sz);height:var(--sz);isolation:isolate}
 .mo-dice .dw{position:absolute;left:0;top:0;right:0;bottom:0;transition:opacity .35s,transform .4s cubic-bezier(.2,.8,.2,1),filter .35s}
 .mo-dice .dt{position:absolute;left:0;top:0;right:0;bottom:0;opacity:0}

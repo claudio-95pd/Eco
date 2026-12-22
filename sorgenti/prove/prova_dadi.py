@@ -80,4 +80,85 @@ async def animazioni_ridotte(ok):
     ok(not t.errs, 'nessun errore', t.errs)
 
 
-PROVE = [numeri, dal_telefono, colpo, senza_webgl, animazioni_ridotte]
+T_ON = "document.querySelector('#toast').classList.contains('on')"
+T_TX = "document.querySelector('#toast').innerText.replace(/\\s+/g,' ')"
+GRP = "import(window.__D3).then(D=>D._t.groups().map(g=>g.dice.map(d=>d.sh.s+':'+d.lab.top+(d.x?'x':'')).join()))"
+PRONTI = "!!window.__ecoDadi"
+
+
+async def sulla_scheda(ok):
+    """I dadi sulla scheda di chi tira: il risultato aspetta che si fermino, ma i conti sono già salvati e il tavolo riceve subito il tiro."""
+    async with Tavolo(args=GL, init=ANCHE) as t:
+        n = await t.scheda('nerian', init=DADI); await n.bring_to_front(); await n.wait_for_function(PRONTI, timeout=15000)
+        await n.evaluate('window.__q=[7]'); await n.evaluate("window.__eco.ACT.test('',{dataset:{k:'check',ab:'for',sk:'Atletica',b:'5',l:'Atletica'}})"); await n.wait_for_timeout(300)
+        g = await n.evaluate(GRP); ok(g == ['20:7'], 'rotola il dado giusto', g); ok(not await n.evaluate(T_ON), 'il risultato non si vede ancora')
+        x = await n.evaluate("Object.entries(__MOCK.store).filter(([k])=>/pg.nerian$/.test(k)).map(([k,v])=>v.tiro&&v.tiro.v)[0]"); ok(x == 12, 'il tavolo ha già il tiro', x)
+        ok(await n.evaluate("window.__eco.S().log[0].v") == '12', 'e la scheda l’ha già segnato')
+        await n.wait_for_function(T_ON, timeout=9000); ok('12' in await n.evaluate(T_TX) and await n.evaluate("!document.querySelector('#toast [data-n]')"), 'poi compare, senza numeri che girano', await n.evaluate(T_TX))
+        # vantaggio ricordato dopo: il primo dado resta
+        await n.evaluate('window.__q=[15]'); await n.click('#toast [data-a=mode][data-v=adv]'); await n.wait_for_timeout(300); g = await n.evaluate(GRP); ok(g == ['20:7x,20:15'], 'col vantaggio il primo dado resta', g)
+        await n.wait_for_function(T_ON, timeout=9000); ok('20' in await n.evaluate(T_TX), 'vale il più alto', await n.evaluate(T_TX))
+        await n.wait_for_timeout(3200); ok(await n.evaluate("(()=>{const c=document.querySelector('#dadi3d');return c.style.display+c.width+document.querySelector('#dvelo').className})()") == 'none1', 'finito: niente disegno, niente memoria, niente velo')
+        # un tocco li salta
+        await n.evaluate('window.__q=[9]'); await n.evaluate("window.__eco.ACT.init()"); await n.wait_for_timeout(150); ok(not await n.evaluate(T_ON), 'rotola'); await n.mouse.click(190, 60); await n.wait_for_timeout(60); ok(await n.evaluate(T_ON), 'un tocco salta il lancio'); await n.wait_for_timeout(900)
+        # attacco: d20 e danni insieme, gli stessi numeri del riquadro
+        await n.evaluate('window.__q=[14,5,6]'); await n.evaluate("window.__eco.ACT.atk('0')"); await n.wait_for_timeout(300); g = await n.evaluate(GRP); ok(g[-1] == '20:14,6:5,6:6', 'colpire e danni in un lancio solo', g); await n.wait_for_function(T_ON, timeout=9000); await n.wait_for_timeout(400)
+        # due tiri uno dietro l'altro: il primo non resta appeso
+        await n.evaluate('window.__q=[3,4]'); await n.evaluate("window.__eco.ACT.init();window.__eco.ACT.init()"); await n.wait_for_function(T_ON, timeout=9000); await n.wait_for_timeout(200); ok('d20+2 → 4' in await n.evaluate(T_TX), 'vale l’ultimo', await n.evaluate(T_TX))
+        # venti naturale: il dado viene in primo piano
+        await n.wait_for_timeout(2600); await n.evaluate('window.__q=[20]'); await n.evaluate("window.__eco.ACT.init()"); await n.wait_for_function("!!document.querySelector('.mo-dice.d3.crit')", timeout=9000); ok(await n.evaluate("import(window.__D3).then(D=>!!D._t.groups()[0].dice[0].hero)"), 'venti naturale'); await n.wait_for_timeout(3000); ok(not await n.evaluate("!!document.querySelector('.mo-dice')"), 'e poi si ritira')
+        # dado vero: niente dadi finti
+        await n.evaluate("window.__eco.real({id:'r',t:'save',ab:'des'},4)"); ok(await n.evaluate(T_ON), 'col dado vero il risultato è subito lì'); ok(await n.evaluate(GRP) == [], 'e non rotola niente')
+        # la pagina va in secondo piano mentre rotolano: il risultato arriva lo stesso
+        await n.evaluate("document.querySelector('#toast').classList.remove('on')"); await n.evaluate("window.requestAnimationFrame=()=>0"); await n.evaluate("window.__eco.ACT.init()"); await n.wait_for_function(T_ON, timeout=6000); ok(True, 'anche se il disegno si ferma')
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+async def scheda_aspetta(ok):
+    """Morte, cure e tiri salvezza con danni: quello che cambia si vede solo quando i dadi sono fermi, e cambia una volta sola."""
+    HP = "document.querySelector('#hd [data-v=hp], #hd .hpb').closest('button').innerText.replace(/\\s+/g,'')"
+    async with Tavolo(args=GL, init=ANCHE) as t:
+        n = await t.scheda('nerian', init=DADI); m = await t.master(); await n.bring_to_front(); await n.wait_for_function(PRONTI, timeout=15000)
+        await n.evaluate("window.__eco.hpCmd('dmg',12,'prova')"); await n.wait_for_timeout(500); p0 = await pf(n); v0 = await n.evaluate(HP)
+        await n.evaluate('window.__q=[8]'); await n.evaluate("window.__eco.ACT.hd()"); await n.wait_for_timeout(250); a = await n.evaluate(HP); ok(await pf(n) > p0 and a == v0, 'dado vita: già salvato, non ancora mostrato', await pf(n), a, v0)
+        await n.wait_for_function(T_ON, timeout=9000); await n.wait_for_timeout(120); ok(str(await pf(n)) in await n.evaluate(HP), 'poi i PF salgono', await n.evaluate(HP), await pf(n)); await n.wait_for_timeout(1800)
+        p0 = await pf(n); await scrivi(m, 'richieste/q1', {'t': 'save', 'ab': 'des', 'dc': 15, 'dmg': 10, 'half': 1, 'a': ['nerian'], 'at': await m.evaluate('Date.now()')}); await n.wait_for_timeout(500)
+        await n.evaluate('window.__q=[2]'); await n.click('#tv [data-a=tira]'); await n.wait_for_function(T_ON, timeout=9000); ok('−10 PF' in await n.evaluate(T_TX), 'il danno è annunciato'); ok(await pf(n) == p0, 'ma non ancora tolto')
+        await n.evaluate('window.__q=[19]'); await n.click('#toast [data-a=mode][data-v=adv]'); await n.wait_for_timeout(7200); ok(await pf(n) == p0 - 5, 'corretto col vantaggio: solo metà danni, una volta', await pf(n), p0 - 5)
+        await n.evaluate("window.__eco.hpCmd('dmg',99,'prova')"); await n.wait_for_timeout(1500); await n.evaluate('window.__q=[20]'); await n.evaluate("window.__eco.ACT.test('',{dataset:{k:'death',ab:'cos',b:'0',l:'Tiro contro la morte'}})"); await n.wait_for_timeout(250)
+        ok(await n.evaluate("document.body.classList.contains('ko')"), 'a terra finché il dado rotola'); await n.wait_for_function(T_ON, timeout=9000); await n.wait_for_timeout(200); ok(not await n.evaluate("document.body.classList.contains('ko')") and await pf(n) == 1, 'col venti si rialza', await pf(n))
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+async def si_spengono(ok):
+    """L'interruttore nella carta «Il tavolo»; senza grafica 3D o con le animazioni ridotte la scheda fa come prima."""
+    B = "document.querySelector('#posto [data-a=dadi3d]')"
+    async with Tavolo(args=GL, init=ANCHE) as t:
+        n = await t.scheda('johan', init=DADI); await n.bring_to_front(); await n.wait_for_function(PRONTI, timeout=15000); await n.evaluate("window.__eco.ACT.tab('storia')"); await n.wait_for_timeout(700)
+        ok('sì' in await n.evaluate(B + '.innerText'), 'accesi', await n.evaluate(B + '.innerText')); await n.evaluate(B + '.click()'); await n.wait_for_timeout(300); ok('no' in await n.evaluate(B + '.innerText'), 'spenti', await n.evaluate(B + '.innerText'))
+        await n.evaluate("window.__eco.ACT.init()"); await n.wait_for_timeout(60); ok(await n.evaluate(T_ON) and await n.evaluate("!!document.querySelector('.mo-dice:not(.d3)')"), 'torna il dado di prima, subito')
+        await n.reload(); await n.wait_for_timeout(3500); ok(not await n.evaluate(PRONTI) and await n.evaluate("!performance.getEntriesByType('resource').some(x=>/dadi3d/.test(x.name))"), 'restano spenti, e il loro codice non si carica nemmeno')
+        await n.evaluate("window.__eco.ACT.tab('storia')"); await n.wait_for_timeout(700); await n.evaluate(B + '.click()'); await n.wait_for_function(PRONTI, timeout=9000); await n.wait_for_timeout(400); ok(len(await n.evaluate(GRP)) == 1, 'riaccesi, un dado di prova'); ok('sì' in await n.evaluate(B + '.innerText'), 'accesi')
+        await n.evaluate("window.__eco.ACT.animazioni()"); await n.evaluate("window.__eco.ACT.init()"); await n.wait_for_timeout(2600); await n.evaluate("window.__eco.ACT.init()"); await n.wait_for_timeout(60); ok(await n.evaluate(T_ON), 'con le animazioni ridotte il risultato è subito lì')
+    ok(not t.errs, 'nessun errore', t.errs)
+    async with Tavolo(init="HTMLCanvasElement.prototype.getContext=(o=>function(k,...a){return /webgl/.test(k)?null:o.call(this,k,...a)})(HTMLCanvasElement.prototype.getContext);window.__dadiAnche=true;") as t:
+        n = await t.scheda('coco'); await n.bring_to_front(); await n.wait_for_timeout(3500); await n.evaluate("window.__eco.ACT.init()"); await n.wait_for_timeout(60); ok(await n.evaluate(T_ON), 'senza WebGL tutto come prima')
+        await n.evaluate("window.__eco.ACT.tab('storia')"); await n.wait_for_timeout(700); ok('manca' in await n.evaluate(B + '.innerText'), 'e la carta dice perché', await n.evaluate(B + '.innerText'))
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+async def tocchi_a_caso(ok, n=130):
+    """Tocchi a caso con i dadi accesi: la scheda non resta mai in attesa di un dado."""
+    import prova_scimmia as Z
+    async with Tavolo(args=GL, init=ANCHE + Z.QUIETO.replace("localStorage.setItem('eco-fx','off');", '')) as t:
+        for pg in ('johan', 'coco'):
+            p = await t.scheda(pg); await p.bring_to_front(); await p.wait_for_function(PRONTI, timeout=15000); seq = []
+            for i in range(n):
+                await p.evaluate("window.__eco.ACT.tab(%r)" % ['scontro', 'magia', 'scheda'][i // 20 % 3]) if i % 20 == 0 else None
+                seq.append(await p.evaluate(Z.TEL + '(%d)' % (70 + i * 11))); await p.wait_for_timeout(45)
+                if t.errs: ok(False, pg + ': errore', seq[-6:], t.errs[:2]); t.errs.clear(); break
+            await p.wait_for_timeout(4200); await p.evaluate("(document.querySelector('.ov.on [data-a],#lvup [data-a]')||{click(){}}).click()"); await p.evaluate("window.__eco.ACT.init()"); await p.wait_for_function(T_ON, timeout=9000); ok('Iniziativa' in await p.evaluate(T_TX), pg + ': alla fine si tira ancora', await p.evaluate(T_TX), seq[-5:]); await p.close(); t.pages.remove(p)
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+PROVE = [numeri, dal_telefono, colpo, senza_webgl, animazioni_ridotte, sulla_scheda, scheda_aspetta, si_spengono, tocchi_a_caso]
