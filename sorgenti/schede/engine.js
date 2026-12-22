@@ -1153,7 +1153,8 @@ function soft(){
 /* ================= eventi ================= */
 // mentre i dadi rotolano gli effetti che svelano il risultato aspettano; il tavolo invece riceve subito il tiro, così i dadi partono insieme anche sul tablet
 const SVELA=/^(roll|atkup|smite|hp|down|res)$/;
-function emit(e,d){d=d||{};const fx=()=>{try{if(T.on)T.on(e,d,API)}catch(x){}try{if(window.__ecoFX)window.__ecoFX.on(e,d,API)}catch(x){}};
+let sveglia=()=>{};// quello che succede alla scheda, anche da lontano, riaccende lo sfondo animato
+function emit(e,d){d=d||{};sveglia();const fx=()=>{try{if(T.on)T.on(e,d,API)}catch(x){}try{if(window.__ecoFX)window.__ecoFX.on(e,d,API)}catch(x){}};
  if(rot&&SVELA.test(e)){d.wait=rot;d.d3=1;CODA.push(fx)}else fx();
  try{if(window.__ecoOn)window.__ecoOn(e,d)}catch(x){}}
 const API={$:$,S:()=>S,D:()=>D,head:()=>head(),say:say,
@@ -1244,7 +1245,8 @@ if(T.draw){
   giro=1;setTimeout(()=>{giro=requestAnimationFrame(loop)},giu?180:q>25000?58:26)};
  const via=()=>{if(!giro&&run)giro=requestAnimationFrame(loop)};
  document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run){act0=performance.now();cv.style.opacity='';via()}});
- ['pointerdown','touchstart','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{act0=performance.now();if(cv.style.opacity)cv.style.opacity='';via()},{passive:true,capture:true}));
+ sveglia=()=>{act0=performance.now();if(cv.style.opacity)cv.style.opacity='';via()};
+ ['pointerdown','touchstart','keydown','wheel'].forEach(ev=>addEventListener(ev,sveglia,{passive:true,capture:true}));
  via();
 }
 /* ================= tavolo condiviso ================= */

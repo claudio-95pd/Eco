@@ -3,7 +3,7 @@
 // I suoni registrati stanno in suoni/ (crediti in suoni/CREDITI.md); gli altri li sintetizza l'app al momento.
 // tavoli/{t}/stato/atmo {mix:{id:vol},rnd:{id:{v,d,a,b}},room,vol,sv,fx,auto,out,at}: cosa suona di continuo
 // tavoli/{t}/stato/sfx {q:[{i,s,v,d,m,at}]}: gli effetti lanciati dal master, gli ultimi dodici
-import {LIB} from './suonilib.js?v=767214ceec';
+import {LIB} from './suonilib.js?v=db14bb9187';
 export const BY={};LIB.forEach(e=>{BY[e.id]=e});
 let AC=null,OUT=null,FXB=null,LB=null,SB=null,REV=null,RW=null,NB=null,OFF=false;
 function buses(){OUT=AC.createDynamicsCompressor();OUT.threshold.value=-14;OUT.ratio.value=4;OUT.connect(AC.destination);

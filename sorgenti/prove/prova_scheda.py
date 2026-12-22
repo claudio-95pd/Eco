@@ -83,6 +83,10 @@ async def leggerezza(ok):
         a = await n.evaluate(F); ok(20 <= a <= 60, 'lo sfondo si muove a circa trenta fotogrammi al secondo', a)
         await n.evaluate("window.__eco.ACT.diario()"); await n.wait_for_timeout(800); b = await n.evaluate(F); ok(b == 0, 'sotto il diario sta fermo', b)
         await n.evaluate("window.__eco.ACT.dclose()"); await n.wait_for_timeout(600); ok(await n.evaluate(F) > 10, 'e poi riprende')
+        # un telefono dimenticato sul tavolo: come se l'ultimo tocco fosse di quasi due minuti fa
+        q = await t.scheda('shamat', attesa=2500, init="(()=>{const o=performance.now.bind(performance);window.__sp=-95000;performance.now=()=>o()+window.__sp})()")
+        ok(await q.evaluate(F) == 0 and await q.evaluate("document.querySelector('#amb').style.opacity") == '0', 'senza tocchi da un minuto e mezzo lo sfondo si spegne')
+        await q.evaluate("window.__sp=0;window.__eco.ACT.hp('dmg',null,3)"); await q.wait_for_timeout(200); ok(await q.evaluate(F) > 10, 'e si riaccende appena succede qualcosa')
         ok(not t.errs, 'nessun errore', t.errs[:4])
 
 
