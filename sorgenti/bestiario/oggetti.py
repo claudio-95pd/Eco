@@ -160,6 +160,7 @@ print('voci del documento non usate:',list(par))
 # quello che è di Eco, e quello che è stato inventato per la campagna
 for n,b,p0,l in gen['e']:D.append(dict(n=n,e='',r=[5],c='pozioni',s=0,b=b,pz='circa '+str(p0)+' oro',o='eli'))
 for r in M.RELIQUIE.strip().split('\n'):n,x=r.split('|');D.append(dict(n=n,e='',r=[5],c='reliquie',s=0,b=re.split(r'(?<=[.;]) ',x)[0],x=x,o='rel'))
+for r in M.PIATTI.strip().split('\n'):n,z,rg,pz,b,x=r.split('|');D.append(dict(n=n,e='',r=[5],c='piatti',s=0,b=b,x=x,z=z,pz=pz,rg=rg.split(),o='gas'))
 for r in M.COMUNI.strip().split('\n'):n,b,v=r.split('|');D.append(dict(n=n,e='',r=[0],c='meraviglie',s=0,b=b,v=v,o='inv'))
 # il generatore di bottini deve dire la stessa rarità e la stessa sintonia
 PER={low(m):o for o in D for m in [o['n']]+o.get('a',[])+[w[1] for w in o.get('va',[])]}

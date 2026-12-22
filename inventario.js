@@ -2,7 +2,7 @@
 // tavoli/{t}/inventario/{id}: {o:'comune'|pg, n, q, d, vis:'g'|'m', ev, ms, qs, by:'m'|pg, via, k:'monete', p:[r,a,o,i], at, c}
 // tavoli/{t}/cassa/comune: {p:[r,a,o,i]} · tavoli/{t}/semi/{pg}: lo zaino iniziale è già stato creato
 // tavoli/{t}/quaderni/{chiave}/oggetti/{id}: {seg} le proprietà nascoste, solo per il master
-import {esc} from './codex.js?v=008cbc3803';
+import {esc} from './codex.js?v=0832de7d89';
 export const COINS=[['Rame','M.R.'],['Argento','M.A.'],['Oro','M.O.'],['Imperio','M.I.']];
 export const purseTxt=p=>{p=p||[];const t=COINS.map((c,i)=>(+p[i]||0)?(+p[i])+' '+c[1]:'').filter(Boolean);return t.join(' · ')};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -322,6 +322,8 @@ body #inv .ivc.com{grid-column:1/-1;border-color:rgba(227,199,122,.38);backgroun
   // dal generatore: un oggetto a qualcuno (con le proprietà ancora da scoprire, se ne ha) e le monete nella cassa comune
   window.__dai=x=>{const at=Date.now(),id='m-'+at.toString(36)+Math.random().toString(36).slice(2,5),k=getKey();put(id,{o:x.o,n:String(x.n||'Oggetto').slice(0,80),q:x.q||1,d:x.d||'',vis:'g',ev:false,ms:!!x.ms,qs:false,by:'m',at,c:at});
     if(x.seg&&k){SEC[id]={seg:x.seg};F.setDoc(D('quaderni',k,'oggetti',id),{seg:x.seg,at}).catch(()=>{})}draw();return id};
+  // dalla ricerca: che cosa c'è e chi ce l'ha
+  window.__inv={tutti:()=>Object.values(IT),cassa:()=>casOk?cassa.slice():null,apri:id=>{if(window.__regia)window.__regia.apri('inv');sel=id;dirty=0;$('#ive').dataset.id='';draw();const e=$('#ive');if(e)e.scrollIntoView({block:'nearest'})}};
   window.__cassa=p=>{if(!casOk)return false;cassa=cassa.map((x,i)=>(+x||0)+(p[i]||0));F.setDoc(D('cassa','comune'),{p:cassa,at:Date.now()}).catch(()=>{});draw();return true};
   F.onSnapshot(Cl('inventario'),qs=>{IT={};qs.docs.forEach(d=>{IT[d.id]=Object.assign({},d.data(),{id:d.id})});draw()},()=>{});
   F.onSnapshot(D('cassa','comune'),{includeMetadataChanges:true},s=>{if(!s.metadata.fromCache)casOk=true;cassa=(s.exists()&&s.data().p)||[0,0,0,0];draw()},()=>{});

@@ -107,6 +107,8 @@ export function master(X){
     const o=E.querySelector('.bls'),y=o?o.scrollTop:0;if(E._h!==h){E._h=h;const same=E.dataset.k===q+'|'+tipo;E.dataset.k=q+'|'+tipo;E.innerHTML=h;const n=E.querySelector('.bls');if(n&&same)n.scrollTop=y}}
   const trova=s=>{const i=s.indexOf('|'),src=s.slice(0,i),k=s.slice(i+1);if(src==='mio'){const x=miei()[k];return x?{b:mioB(x),src:'mio',mod:x.mod}:null}const b=B.ready()&&B.ready().m.find(y=>y._===k);return b?{b,src:'srd'}:null};
   function scegli(o,volo){pick={b:o.b,src:o.src,s:0,volo:volo||'',mod:o.mod};rit=false;const nome=gF('nn'),cur=o.b;if(!nome||B.norm(cur.n).includes(B.norm(nome))||o.src==='mio')sF('nn',cur.n);numeri();draw();lista();const q=R.querySelector('[data-f="nq"]');if(q&&!volo)q.focus({preventScroll:true})}
+  // dalla ricerca: il mostro già scelto, con i suoi numeri nel modulo
+  function prendi(n){const k=nkey(n),x=miei()[k];const vai=()=>{const b=B.ready()&&B.esatto(n);sF('nn','');if(b)scegli({b,src:'srd'});else if(x)scegli({b:mioB(x),src:'mio',mod:x.mod});else{sF('nn',n);lista()}};if(B.ready())vai();else B.load().then(vai).catch(()=>{sF('nn',n)})}
   const forte=()=>pick&&(pick.b.az?B.scala(pick.b,pick.s):B.copia(pick.b));
   const numeri=()=>{const b=forte();if(!b)return;sF('np',b.pf||'');sF('nc',b.ca||'');sF('ni',pick.mod!=null&&pick.mod!==''?pick.mod:b.c?B.mod(b,'des'):'')};
   const uno=a=>'<b>'+esc(a.n)+'</b><span>'+(a.k==='s'?a.dc?'TS '+ABN[a.dc[0]]+' CD '+a.dc[1]+(a.d?' · '+dadi(a.d)+(a.dc[2]?', metà se riesce':''):''):'':sg(a.b)+' a colpire · '+dadi(a.d))+(a.u?' · '+esc(a.u):'')+'</span>';
@@ -327,4 +329,4 @@ export function master(X){
     if(d.ned!==undefined){ned=d.ned;draw();return true}
     if(d.nok){const k=d.nok.slice(3),n=nemOf(k),b=blk(k);if(b){const c=daEditor(B.copia(b),'ne');c.rit=c.rit||1;X.saveNem(k,Object.assign({},n,{b:JSON.stringify(c)}))}ned='';draw();return true}
     return false}
-  return {L:liv,add:(...a)=>{const t=X.stato();campoAdd(...a);return !!(t&&t.on)},form,campo,pronti,sheet,esito,after,turno,click,blk,isOpen:id=>open===id,has:()=>gruppi().length>0,sv:(id,ab)=>{const b=blk(id);return b?B.svB(b,ab):null}}}
+  return {prendi,miei:()=>Object.values(miei()),L:liv,add:(...a)=>{const t=X.stato();campoAdd(...a);return !!(t&&t.on)},form,campo,pronti,sheet,esito,after,turno,click,blk,isOpen:id=>open===id,has:()=>gruppi().length>0,sv:(id,ab)=>{const b=blk(id);return b?B.svB(b,ab):null}}}

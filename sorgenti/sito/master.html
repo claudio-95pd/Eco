@@ -123,7 +123,7 @@ body{background:radial-gradient(1100px 560px at 8% -180px,rgba(232,170,88,.17),t
 .top::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(18,16,23,.86),rgba(21,18,27,.7) 32%,rgba(21,18,27,.66) 62%,rgba(21,18,27,.84)),url(dorea.webp) center 33%/cover no-repeat}
 .top::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:14px;background:url(arte/dorea-listello.webp) 50% 0/42px 14px repeat-x;pointer-events:none}
 .top h1{line-height:0;font-size:0;margin-right:auto}.top h1 img{width:clamp(210px,19.5vw,300px);height:auto;aspect-ratio:456/74}
-.top .net{margin:0}#regtop{order:1}#sbbtn{order:2}#lock{order:3}.men{order:4}.top .net,.mtabs a{text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.top .net{margin:0}#crcb{margin:0 -6px 0 -4px}#regtop{order:1}#sbbtn{order:2}#lock{order:3}.men{order:4}.top .net,.mtabs a{text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .top .bt,.top #sbbtn{margin:0;background:none}
 .men{position:relative}
 #menu{display:flex;align-items:center;justify-content:center;gap:4px;width:44px;height:44px;margin-right:-10px;border:0;border-radius:6px;background:none;cursor:pointer}#menu i{width:5px;height:5px;transform:rotate(45deg);background:var(--gold)}#menu:hover i,#menu[aria-expanded=true] i{background:var(--gold-hi);box-shadow:0 0 8px var(--gold)}
@@ -356,7 +356,7 @@ document.addEventListener('click',async e=>{
 function newSes(){if(!F)return null;const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36);
   const td=new Date(),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0'),at:Date.now()};SES[id]=Object.assign({id},o);open_.clear();open_.add(id);renderS();
   dirty[id+':s']=1;F.setDoc(F.doc(db,'tavoli',table,'sessioni',id),o).then(()=>{dirty[id+':s']=0}).catch(()=>{});return id}
-window.__ecoNewSes=newSes;
+window.__ecoNewSes=newSes;window.__ecoSes=()=>Object.values(SES);
 /* l'ordine delle sessioni: si trascinano dalla maniglia (o con le frecce) e il numero segue il posto, dalla più vecchia (1) alla più recente */
 function sordUI(list){const b=$('#sord');if(!b)return;const ids=list.map(x=>x.id);b.hidden=list.filter(x=>x.dt).length<2||byDate(list).join()===ids.join()}
 function renumber(ids,who){const N=ids.length,ch=[];
@@ -415,6 +415,8 @@ ready.then(x=>{if(!x)return;F=x.F;db=x.db;
   import('./inventario.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('inventario',e));
   import('./incanti.js').then(m=>m.master({db,table})).catch(e=>console.warn('incanti',e));
   import('./oggetti.js').then(m=>m.master({PG,getKey:()=>qkey})).catch(e=>console.warn('oggetti',e));
+  import('./regole.js').then(m=>m.master()).catch(e=>console.warn('regole',e));
+  import('./cerca.js').then(m=>m.start({PG})).catch(e=>console.warn('cerca',e));
   import('./generatore.js').then(m=>m.master({PG,getKey:()=>qkey})).catch(e=>console.warn('generatore',e));
   import('./scena.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('scena',e));
   import('./registro.js').then(m=>{m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES});renderS()}).catch(e=>console.warn('registro',e));

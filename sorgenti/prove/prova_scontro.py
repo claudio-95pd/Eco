@@ -37,11 +37,11 @@ async def comandi(ok):
         await t.scheda('nerian'); m = await t.master(); await m.bring_to_front()
         LIB = "(()=>{const c=document.querySelector('#cass').getBoundingClientRect(),g=[...document.querySelectorAll('#grid .pg')].map(x=>x.getBoundingClientRect());return [Math.min(...g.map(r=>r.left))-c.right,Math.round(g[0].top),innerWidth-Math.max(...g.map(r=>r.right))]})()"
         y0 = await m.evaluate("Math.round(document.querySelector('#grid .pg').getBoundingClientRect().top)")
-        for p in ('tiro', 'scontro', 'msg', 'scena', 'cles', 'inv', 'mag', 'ogg', 'gen', 'falo', 'fine', 'lv', 'lnk'):
+        for p in ('tiro', 'scontro', 'msg', 'scena', 'cles', 'inv', 'mag', 'ogg', 'reg', 'gen', 'falo', 'fine', 'lv', 'lnk'):
             await m.click('#rail [data-p=%s]' % p); await m.wait_for_timeout(260); r = await m.evaluate(LIB)
             ok(r[0] >= 0 and r[1] == y0 and r[2] >= 0, p + ': le quattro carte restano libere e alla stessa altezza', r, y0)
             sc = await m.evaluate("(()=>{const c=document.querySelector('#cass');return [c.scrollWidth-c.clientWidth,[...c.children].filter(x=>x.offsetHeight>0&&x.id!=='cassx').map(x=>x.id)]})()")
-            ok(sc[0] <= 1 and sc[1][-1] == {'scena': 'scn', 'inv': 'inv', 'mag': 'mag', 'ogg': 'ogg', 'gen': 'gen'}.get(p, 'regia'), p + ': nel cassetto c’è solo lui, senza uscire di lato', sc)
+            ok(sc[0] <= 1 and sc[1][-1] == {'scena': 'scn', 'inv': 'inv', 'mag': 'mag', 'ogg': 'ogg', 'reg': 'reg', 'gen': 'gen'}.get(p, 'regia'), p + ': nel cassetto c’è solo lui, senza uscire di lato', sc)
         await m.click('#rail [data-p=lnk]'); ok(not await m.is_visible('#cass'), 'lo stesso tasto chiude')
         await m.evaluate("location.hash='sessioni'"); await m.wait_for_timeout(300); await m.keyboard.press('t'); await m.wait_for_timeout(200); ok(await m.is_visible('#cass [data-f=tt]'), 'i comandi si aprono da qualunque sezione, anche da tastiera')
         await m.keyboard.press('Escape'); ok(not await m.is_visible('#cass'), 'Esc chiude')

@@ -483,6 +483,9 @@ header.slim .hb{height:32px}
 #find .fi span{display:block;font-size:13.5px;line-height:1.4;color:var(--muted)}
 #find mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 #find .fi:active{background:var(--s2)}
+.fq{display:flex;flex-wrap:wrap;gap:8px;padding:2px}
+.rgo{font-size:16px;line-height:1.5}.rgo p{margin:0 0 10px}.rgo .rgb{font-size:17.5px;color:var(--accent)}.rgo ul{margin:0 0 10px;padding-left:19px}.rgo li{margin:4px 0}.rgo .rgf{font-size:12.5px;color:var(--muted);margin-top:14px}
+.ogt{overflow-x:auto;margin:4px 0 12px}.ogt table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.35}.ogt th{text-align:left;font-weight:500;color:var(--muted);padding:5px 10px 5px 0}.ogt td{vertical-align:top;padding:7px 10px 7px 0;border-top:1px solid var(--line)}
 @media (min-width:760px){#find .fb,#find .fr{width:100%;max-width:720px;margin:0 auto}#find .fi b{font-size:20px}#find .fi span{font-size:15px}}
 .found{animation:found 2s ease-out}
 @keyframes found{0%,30%{box-shadow:0 0 0 2px var(--accent),0 0 22px color-mix(in srgb,var(--accent) 45%,transparent)}100%{box-shadow:0 0 0 2px transparent}}
@@ -858,16 +861,16 @@ header,nav{z-index:58}
 <link rel="preload" as="image" href="arte/nerian-fondo.webp?h=adb5af3f">
 <link rel="preload" as="image" href="arte/nerian-tasto.webp?h=2e8e5931">
 <link rel="preload" as="image" href="arte/nerian-listello.webp?h=a0e57387">
-<link rel="modulepreload" href="sync.js?v=008cbc3803">
-<link rel="modulepreload" href="diario.js?v=008cbc3803">
-<link rel="modulepreload" href="inventario.js?v=008cbc3803">
-<link rel="modulepreload" href="scena.js?v=008cbc3803">
-<link rel="modulepreload" href="tavolo.js?v=008cbc3803">
-<link rel="modulepreload" href="config.js?v=008cbc3803">
-<link rel="modulepreload" href="codex.js?v=008cbc3803">
-<link rel="modulepreload" href="documenti.js?v=008cbc3803">
-<link rel="modulepreload" href="icone.js?v=008cbc3803">
-<link rel="modulepreload" href="cripta.js?v=008cbc3803">
+<link rel="modulepreload" href="sync.js?v=0832de7d89">
+<link rel="modulepreload" href="diario.js?v=0832de7d89">
+<link rel="modulepreload" href="inventario.js?v=0832de7d89">
+<link rel="modulepreload" href="scena.js?v=0832de7d89">
+<link rel="modulepreload" href="tavolo.js?v=0832de7d89">
+<link rel="modulepreload" href="config.js?v=0832de7d89">
+<link rel="modulepreload" href="codex.js?v=0832de7d89">
+<link rel="modulepreload" href="documenti.js?v=0832de7d89">
+<link rel="modulepreload" href="icone.js?v=0832de7d89">
+<link rel="modulepreload" href="cripta.js?v=0832de7d89">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
@@ -2516,6 +2519,7 @@ const fearRow=()=>C.fear?'<div class="trk"><div class="nm">'+C.fear.n+'<small>'+
 const condTxt=()=>CONDS.filter(c=>S.cond[c[0]]).map(c=>'<p><b>'+c[0]+'.</b> '+c[1]+(c[0]==='Spaventato'&&on('hero')?' Eroismo ti rende immune.':'')+'</p>').join('')+(S.exh?'<p><b>Indebolimento '+S.exh+'.</b> '+EXH.slice(1,S.exh+1).join(' ')+'</p>':'');
 /* i fogli che salgono dal basso, da qualunque sezione: dadi liberi con gli ultimi tiri, effetti e condizioni */
 const FOGLI={
+ regola:{get t(){return RGL?RGL.n:'Regola'},h:()=>RGL?'<div class="rgo"><p class="rgb">'+esc(RGL.b)+'</p>'+RGM.testo(RGL)+'<p class="rgf">Regole 2014, riassunte dal System Reference Document 5.1 di Wizards of the Coast (CC BY 4.0).</p></div>':''},
  dadi:{t:'Dadi',h:()=>trayCard()+'<h3>Ultimi tiri</h3><div id="logc">'+logHtml()+'</div>'},
  stato:{t:'Effetti e condizioni',h:()=>{const l=condTxt();return '<h3>Effetti su di te</h3><div class="chips">'+C.fxShow(D.L,D).filter(id=>FX[id]).map(fxChip).join('')+'</div><h3>Condizioni</h3><div class="chips">'+CONDS.map(c=>condChip(c[0])).join('')+'</div>'+(l?'<div class="cfx">'+l+'</div>':'')+'<div class="fgr">'+exhRow()+stressRow()+fearRow()+'</div>'}}};
 let FG=null;
@@ -2609,7 +2613,10 @@ addEventListener('resize',()=>navOn(S.tab));
 /* cerca nella scheda: incantesimi, privilegi, attacchi, oggetti, risorse e le regole delle condizioni */
 const TABN={scheda:'Scheda',scontro:'Scontro',magia:'Magia',doti:'Privilegi',storia:'Storia'};
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-let FIX=null;
+let FIX=null,RGM=null,RGL=null;
+// le regole in breve, le stesse dello schermo del master: arrivano la prima volta che si apre la ricerca
+const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=0832de7d89').then(m=>RGM=m).catch(()=>null);
+const REGSU=['Azioni in combattimento','Copertura','A 0 punti ferita','Lottare e afferrare','Riposo breve e riposo lungo','Quale abilità'];
 // il testo di un blocco con gli spazi tra un pezzo e l'altro
 const txtOf=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const a=[];let n;while((n=w.nextNode())){const s=n.textContent.trim();if(s)a.push(s)}return a.join(' ').replace(/\s+/g,' ').replace(/ ([·,.;:])/g,'$1')};
 const titleOf=el=>{for(const s of ['h3','summary .nm','.nm>b','.nm','b']){const h=el.querySelector(s);if(h){const c=h.cloneNode(true);c.querySelectorAll('small,u,i,.tag,button').forEach(x=>x.remove());const t=c.textContent.replace(/\s+/g,' ').trim();if(t)return t}}return ''};
@@ -2623,27 +2630,29 @@ function findIndex(){const out=[],cur=S.tab;
  out.push({go:'dadi',ti:'Dadi liberi',ctx:'Dadi',tx:'Tira d4, d6, d8, d10, d12, d20 e d100 e rivedi gli ultimi tiri'},{go:'stato',ti:'Effetti e condizioni',ctx:'Scontro',tx:'Effetti su di te, condizioni, indebolimento, punti stress, paura: '+C.fxShow(D.L,D).filter(id=>FX[id]).map(id=>FX[id].n).join(', ')});
  AB.forEach((x,i)=>out.push({t:'scheda',q:'.sv',i:i,ti:'Tiro salvezza su '+x[1],ctx:'Caratteristiche',tx:x[1]+' '+sg(D.m[x[0]]+(D.saves.indexOf(x[0])>=0?D.pb:0))}));
  CONDS.forEach(c=>out.push({cond:1,ti:c[0],ctx:'Condizione',tx:c[1]}));
+ if(RGM)RGM.REGOLE.forEach(r=>out.push({reg:r,ti:r.n,ctx:'Regola',tx:r.b,al:r.a}));
  R[cur]();return out}
 function findDraw(){const box=$('#find');if(!box)return;const q=fold(box.querySelector('input').value.trim()),L=box.querySelector('.fr');
- if(q.length<2){L.innerHTML='<p class="fh">Un incantesimo, un privilegio, un oggetto, una condizione: scrivi due lettere.</p>';return}
+ if(q.length<2){L.innerHTML='<p class="fh">Un incantesimo, un privilegio, un oggetto, una condizione, una regola: scrivi due lettere.</p>'+(RGM?'<div class="fq">'+REGSU.map(n=>'<button class="btn sm" data-a="rego" data-v="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'');return}
  // prima i titoli che iniziano così, poi le parole dei titoli, poi il resto; i blocchi generici contano meno
  const wd=(f,q)=>f.startsWith(q)||f.indexOf(' '+q)>=0||f.indexOf('\'' +q)>=0||f.indexOf('’'+q)>=0;
- const sc=[];FIX.forEach(x=>{const ft=fold(x.ti),fx=fold(x.tx);let s=0;if(ft.startsWith(q))s=4;else if(wd(ft,q))s=3;else if(ft.indexOf(q)>=0)s=1.6;else if(wd(fx,q))s=1.2;else if(fx.indexOf(q)>=0)s=.5;if(x.card)s*=.6;if(s)sc.push([s,x])});
+ const sc=[];FIX.forEach(x=>{const ft=fold(x.ti),fx=fold(x.tx);let s=0;if(ft.startsWith(q))s=4;else if(wd(ft,q))s=3;else if(ft.indexOf(q)>=0)s=1.6;else if(wd(fx,q))s=1.2;else if(fx.indexOf(q)>=0)s=.5;if(x.card)s*=.6;if(x.reg){if(s<1.5&&wd(fold(x.al),q))s=1.5;s*=.95}if(s)sc.push([s,x])});
  sc.sort((a,b)=>b[0]-a[0]);
  // un risultato per elemento: se un privilegio corrisponde, la scheda che lo contiene non si ripete
  const keep=[],titles=new Set();sc.forEach(([s,x])=>{const k=(x.t||'c')+'|'+x.ti;if(titles.has(k))return;if(x.card&&s<2&&keep.some(([,y])=>y.ctx===x.ti&&y.t===x.t))return;titles.add(k);keep.push([s,x])});
  if(!keep.length){L.innerHTML='<p class="fh">Niente con «'+esc(box.querySelector('input').value.trim())+'».</p>';return}
  const hl=(s,raw)=>{const f=fold(s),i=f.indexOf(q);if(i<0)return esc(s);return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))};
- const snip=x=>{const f=fold(x.tx),i=f.indexOf(q);let s=x.tx;if(x.cond)return esc(s);if(i<0||fold(x.ti).indexOf(q)>=0){s=x.tx.indexOf(x.ti)===0?x.tx.slice(x.ti.length).replace(/^[\s·,.:]+/,''):x.tx;return esc(s.length>110?s.slice(0,110)+'…':s)}
+ const snip=x=>{const f=fold(x.tx),i=f.indexOf(q);let s=x.tx;if(x.cond||x.reg)return esc(s);if(i<0||fold(x.ti).indexOf(q)>=0){s=x.tx.indexOf(x.ti)===0?x.tx.slice(x.ti.length).replace(/^[\s·,.:]+/,''):x.tx;return esc(s.length>110?s.slice(0,110)+'…':s)}
   const a=Math.max(0,i-45);const part=(a?'…':'')+x.tx.slice(a,i+q.length+65)+(i+q.length+65<x.tx.length?'…':'');return hl(part)};
- L.innerHTML=keep.slice(0,40).map(([s,x],n)=>'<button class="fi'+(x.cond?' fc':'')+'" data-a="findgo" data-v="'+FIX.indexOf(x)+'"><b>'+hl(x.ti)+'</b><small>'+(x.cond?'Condizione':x.go?esc(x.ctx):esc(TABN[x.t]+(x.ctx&&x.ctx!==x.ti?' · '+x.ctx:'')))+'</small><span>'+snip(x)+'</span></button>').join('')}
-ACT.find=()=>{hideToast();FIX=findIndex();let box=$('#find');if(!box){box=document.createElement('div');box.id='find';box.setAttribute('role','dialog');box.setAttribute('aria-label','Cerca nella scheda');
-  box.innerHTML='<div class="fb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca nella scheda" aria-label="Cerca"><button class="btn sm" data-a="findx">Chiudi</button></div><div class="fr"></div>';
+ L.innerHTML=keep.slice(0,40).map(([s,x],n)=>'<button class="fi'+(x.cond?' fc':'')+'" data-a="findgo" data-v="'+FIX.indexOf(x)+'"><b>'+hl(x.ti)+'</b><small>'+(x.cond?'Condizione':x.go||x.reg?esc(x.ctx):esc(TABN[x.t]+(x.ctx&&x.ctx!==x.ti?' · '+x.ctx:'')))+'</small><span>'+snip(x)+'</span></button>').join('')}
+ACT.find=()=>{hideToast();if(!RGM)regole().then(()=>{const b=$('#find');if(RGM&&b&&!b.hidden){FIX=findIndex();findDraw()}});FIX=findIndex();let box=$('#find');if(!box){box=document.createElement('div');box.id='find';box.setAttribute('role','dialog');box.setAttribute('aria-label','Cerca nella scheda');
+  box.innerHTML='<div class="fb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca nella scheda e nelle regole" aria-label="Cerca"><button class="btn sm" data-a="findx">Chiudi</button></div><div class="fr"></div>';
   document.body.appendChild(box);box.querySelector('input').addEventListener('input',findDraw);box.addEventListener('keydown',e=>{if(e.key==='Escape')ACT.findx();if(e.key==='Enter'){const f=box.querySelector('.fi');if(f)f.click()}})}
  if(box.hidden!==false||!box.classList.contains('on'))ovPush(p=>findClose(p));box.hidden=false;const inp=box.querySelector('input');inp.value='';findDraw();requestAnimationFrame(()=>{box.classList.add('on');inp.focus()})};
 function findClose(pop){const box=$('#find');if(!box||box.hidden)return;if(pop!==true)ovDone();box.classList.remove('on');box.hidden=true;FIX=null}
 ACT.findx=()=>findClose();
-ACT.findgo=v=>{const x=FIX&&FIX[+v];if(!x)return;if(x.go){findClose(true);OV.pop();ACT.foglio(x.go,null,true);return}// il foglio prende il posto della ricerca, anche per il tasto Indietroif(x.cond){findClose();say({rows:[{big:'◆',cls:'acc',l:x.ti,s:x.tx}],ms:9000});return}
+ACT.rego=n=>{const r=RGM&&RGM.REGOLE.find(y=>y.n===n);if(!r)return;RGL=r;findClose(true);OV.pop();ACT.foglio('regola',null,true)};
+ACT.findgo=v=>{const x=FIX&&FIX[+v];if(!x)return;if(x.reg){ACT.rego(x.ti);return}if(x.go){findClose(true);OV.pop();ACT.foglio(x.go,null,true);return}/* il foglio prende il posto della ricerca, anche per il tasto Indietro */if(x.cond){findClose();say({rows:[{big:'◆',cls:'acc',l:x.ti,s:x.tx}],ms:9000});return}
  findClose();if(S.tab!==x.t)tab(x.t);
  requestAnimationFrame(()=>{const sec=$('#s-'+x.t),el=sec&&sec.querySelectorAll(x.q)[x.i];if(!el)return;
   if(el.tagName==='DETAILS')el.open=true;const det=el.closest('details');if(det)det.open=true;
@@ -2904,6 +2913,6 @@ window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='hea
 })();
 
 </script>
-<script type="module" src="sync.js?v=008cbc3803"></script>
+<script type="module" src="sync.js?v=0832de7d89"></script>
 </body>
 </html>

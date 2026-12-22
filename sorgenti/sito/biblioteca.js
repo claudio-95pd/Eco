@@ -283,8 +283,8 @@ export function master({F,db,table,getKey,onKey,root,SES}){
     if(t.dataset.bcx){const s=byId(t.dataset.bcx);if(!s||!window.__cxDraft)return;const id=window.__cxDraft({t:s.t,c:guessCat(s),g:s.h[0]&&s.h[0]!==s.t?s.h[0]:'',x:s.x});if(id)location.hash='codex/'+id;return}});
   addEventListener('eco-pane',e=>{const d=e.detail||{};vis=d.p==='biblioteca';if(!vis)return;if(d.arg){const id=decodeURIComponent(d.arg);if(byId(id)||!ALL.length)cur=id}dirty=true;draw();
     if(!d.arg){const i=$b('#bq');if(i&&innerWidth>860)setTimeout(()=>i.focus(),30)}});
-  // Ctrl+K (o ⌘K) da qualunque pagina del master porta alla ricerca
-  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(location.hash.slice(1).split('/')[0]!=='biblioteca')location.hash='biblioteca';setTimeout(()=>{const i=$b('#bq');if(i){i.focus();i.select()}},40)}});
+  // Ctrl+K (o ⌘K) in Biblioteca porta al suo campo; dalle altre pagine apre la ricerca dappertutto (cerca.js)
+  document.addEventListener('keydown',e=>{if(vis&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){const i=$b('#bq');if(i&&document.activeElement!==i){e.preventDefault();i.focus();i.select()}}});
   watchBook(F,MR,'man:'+table,(S,m)=>{MAN=S;MM=m;dirty=true;draw()});
   F.onSnapshot(F.doc(db,'tavoli',table,'stato','ponte'),d=>{PONTE=d.exists()&&d.data().url||'';if(vis)drawSrc()},()=>{});
   F.onSnapshot(SV,d=>{try{SVL=d.exists()?JSON.parse(d.data().s||'[]'):[]}catch(e){SVL=[]}draw()},()=>{});

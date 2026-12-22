@@ -457,6 +457,9 @@ header.slim .hb{height:32px}
 #find .fi span{display:block;font-size:13.5px;line-height:1.4;color:var(--muted)}
 #find mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 #find .fi:active{background:var(--s2)}
+.fq{display:flex;flex-wrap:wrap;gap:8px;padding:2px}
+.rgo{font-size:16px;line-height:1.5}.rgo p{margin:0 0 10px}.rgo .rgb{font-size:17.5px;color:var(--accent)}.rgo ul{margin:0 0 10px;padding-left:19px}.rgo li{margin:4px 0}.rgo .rgf{font-size:12.5px;color:var(--muted);margin-top:14px}
+.ogt{overflow-x:auto;margin:4px 0 12px}.ogt table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.35}.ogt th{text-align:left;font-weight:500;color:var(--muted);padding:5px 10px 5px 0}.ogt td{vertical-align:top;padding:7px 10px 7px 0;border-top:1px solid var(--line)}
 @media (min-width:760px){#find .fb,#find .fr{width:100%;max-width:720px;margin:0 auto}#find .fi b{font-size:20px}#find .fi span{font-size:15px}}
 .found{animation:found 2s ease-out}
 @keyframes found{0%,30%{box-shadow:0 0 0 2px var(--accent),0 0 22px color-mix(in srgb,var(--accent) 45%,transparent)}100%{box-shadow:0 0 0 2px transparent}}

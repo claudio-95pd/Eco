@@ -542,3 +542,42 @@ Nave a vela|sailing-ship|3 km all’ora.
 Nave da guerra|warship|3,75 km all’ora.
 Nave lunga|longship|4,5 km all’ora.
 """
+# il Gastronomicon del manuale di Eco: nome | che cos'è | dove è di casa (Regni) | prezzo proposto dall'app | effetto, in breve | di che cosa è fatto
+PIATTI = """
+Zuppa di Veskrenburg|primo|dracania|4 rame|1d4 + 1 PF temporanei; finché ci sono, vantaggio ai TS contro l’indebolimento da freddo.|Zuppa di gran ghianda, nata per sfamare chi fuggiva dalla rotta di Veskrenburg.
+Zuppa Vertea|primo|solandria|2 oro|Per 1 ora vantaggio a Percezione in luce fioca.|Pomodoro, ribes e il frutto di Vertea, una mezzaluna nera che cresce solo a Campo firmamento. Piatto da gran ristorante.
+Zuppa Cuor di Dragonello|primo|veltania luminaris dracania|5 rame|Al prossimo riposo breve un Dado Vita speso dà il massimo, senza tirarlo.|Spinaci, finocchi, spezie e il fungo Dragonello, che nasce a Gola Brulla, alle pendici del Monte scosceso.
+Consommé Cortea|primo|solandria|3 oro|Vantaggio al prossimo TS contro veleno o malattie, entro 8 ore.|Brodo raffinatissimo con un grano di Cortea al centro. La versione originale si mangia solo al Chiaracampana di Forgiacampana.
+Risotto di Rigoli|primo|aurithia|3 argento|Per 24 ore vantaggio ai TS contro il caldo estremo.|Riso Ardente del deserto e Rigolo, una pianta dei greti.
+Passata di Veltan|primo|veltania|3 rame|Per 4 ore vantaggio ad Atletica per scalare o correre a lungo.|Noci, castagne e fagioli. Resta buona per giorni.
+Spaghetti ai semi di Viridia|primo|solandria|4 argento|+2 all’iniziativa nel primo scontro entro 1 ora.|Semi che scoppiettano in bocca: cucina solandrina e mano elfica.
+Minestra di funghi delle Silfidi|primo|veltania|5 rame|Vantaggio al prossimo TS contro la paura, entro 4 ore.|Menta azzurra, fave, piselli e il fungo del bosco delle Silfidi.
+Minestra di agrumi alla Rashaka|primo|solandria|5 rame|Per 8 ore vantaggio contro il mal di mare e alle prove per trattenere il fiato.|Agrumi, cipolla e aglio, tenuta in barili per le traversate.
+Bistecca di Masuf|secondo|luminaris solandria|5 argento|Per 2 ore vantaggio ad Atletica.|Il bovino di Luminaria, alla brace, con ortaggi.
+Involtini di Altavite|secondo|solandria|1 argento|1d6 PF temporanei.|Foglie di Altavite stufate e ripiene. In primavera e in estate li fanno tutti.
+Confettura incendiaria del deserto|secondo|aurithia|2 argento|Per 10 minuti la luce fioca non dà fastidio, e +2 alla prossima iniziativa.|Peperoni, peperoncino e fiori di Kalmen. «Sputerai fuoco e fiamme», dice l’etichetta.
+Panzerotti alla Rosabella|secondo|solandria|2 argento|Vantaggio alla prossima Persuasione entro 1 ora.|Foglie lacrima e piselli, secondo gli elfi di Solirem.
+Uovo alla lava|secondo|aurithia|15 oro|Per 4 ore, la prima volta che scendi a 0 PF resti a 1.|L’uovo del Vatib, che nidifica vicino ai vulcani. Solo nei bazar più ricchi.
+Carpaccio in salsa di more|secondo|veltania|1 argento|Per 2 ore vantaggio a Sopravvivenza per seguire tracce nel sottobosco e a Percezione con l’olfatto.|Cacciagione cruda tagliata sottile, su un letto di verdure.
+Involtini Fogliacurva|secondo|veltania|6 rame|Sazi per 24 ore: niente razioni.|Il pane del bosco, macerato finché diventa croccante.
+Stufato di Cort Comer|secondo|dracania|8 rame|Per 4 ore il terreno difficile di roccia o di montagna non rallenta.|Capra delle montagne di Dracania, con tuberi.
+Carpaccio di Marlin del Golfo|secondo|aurithia|5 argento|Per 2 ore vantaggio ai TS per non farsi affascinare.|Striscioline di Marlin al limone, e la leggenda di un vecchio pescatore.
+Voulevant Cuore del Padre|secondo|luminaris|3 argento|Per 1 ora +2 a Intuizione.|Sfoglia a strati, uno per ogni piano dello spirito, con un ripieno speziato. Si serve nei giorni di festa.
+Tartare di Polpo del Deserto|secondo|aurithia|6 argento|Per 12 ore basta metà dell’acqua.|Polpo delle dune, erbe e spezie, servita fredda.
+Fagottini alla Genusine|secondo|dracania|2 argento|Mangiati prima di un riposo lungo, lo accorciano di 1 ora.|Mezzelune bianche ripiene di fichi secchi e frutti di bosco, per i riti d’inverno.
+Ciambella Nerofumo|dolce|veltania dracania|2 rame|Per 4 ore +1 ai TS contro l’avvelenamento.|Pane cotto male e salvato con miele e semi di papavero.
+Gelatina di Ape taurina|dolce|solandria|3 argento|Entro 4 ore, +1 al primo tiro su Forza.|Il miele dei soldati veltaniani, rifatto dai pasticceri di Solandria.
+Gelato di Bianchi gigli|dolce|solandria|5 argento|Per 2 ore +2 ai TS per non farsi affascinare o frastornare.|Gigli dell’altopiano Rosaspina, uova e latte.
+Tortina Von Alucard|dolce|solandria|2 argento|Entro 4 ore, +1 al primo tiro su Carisma.|Glassa di more. Porta il nome di un vampiro gentiluomo sconfitto duecento anni fa.
+Crostata di Rossagrana|dolce|solandria|8 argento|PF temporanei pari al modificatore di Carisma (almeno 1); finché ci sono, +1 a Intimidire.|Una mela rossa anche dentro, intagliata come una pietra preziosa.
+Spuma dell’oceano|dolce|aurithia|3 argento|Entro 4 ore, +1 al primo tiro su Saggezza.|Acqua marina, limone e zucchero, montati con un sifone tekno-magico.
+Acqua Laguna|bevanda|aurithia|3 rame|Per 8 ore niente sete. A un riposo breve, un Dado Vita speso dà il massimo.|La bevanda dei porti di Aurithia.
+Sidro di Tortaradice|bevanda|veltania dracania luminaris|4 rame|+1 alla prossima Furtività per nascondersi in un ambiente naturale.|Denso e zuccherino. Non manca in nessuna taverna.
+Fiordiligi|bevanda|solandria|2 argento|Per 1 ora +1 a Intuizione per capire le intenzioni di chi parla.|Fiore, pistilli e gambo, lavorati tre volte. Freddo o caldo.
+Whisky di Kalirat|bevanda|dracania|2 argento|2 PF temporanei; finché ci sono, vantaggio ai TS per non cadere a terra.|Radici distillate, invecchiate in legno di Coltino. Ricetta dei bugbear.
+Cantus elforum|bevanda|solandria|1 oro|+1 alla prossima prova di Carisma entro 1 ora.|Vino da uve Corina, tekno-magia del vento e maestria elfica.
+Rosso di Viteargento|bevanda|solandria luminaris|8 argento|Per 1 ora +1 ai TS su Intelligenza e Saggezza contro le illusioni.|Il classico: quello vero si beve alla vineria dei fratelli Rossaù.
+Kalistia|bevanda|aurithia|4 rame|Vantaggio al prossimo TS contro veleno o indebolimento, fino al riposo lungo.|Agrumi e spezie, dalle bancarelle dei bazar.
+Birra Alzagur|bevanda|dracania luminaris|3 rame|Per 4 ore vantaggio alle prove di Costituzione contro freddo e fatica.|Sassomalto fermentato, per tavoli affollati.
+Essenza di Veltan|bevanda|veltania|3 rame|Per 1 ora niente svantaggio a Percezione con la vista.|Frutti di bosco ed Erbaradice, acidula e poco alcolica.
+"""

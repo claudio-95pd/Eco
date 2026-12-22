@@ -169,6 +169,29 @@ async def roba(ok):
     ok(not t.errs, 'nessun errore', t.errs)
 
 
+async def negozi(ok):
+    """Un negozio: merce coi prezzi, niente di rotto; si vende, paga la cassa col resto, il cliente se lo trova nello zaino; la merce ai giocatori e nel Codex."""
+    async with Tavolo(store={'cassa/comune': {'p': [0, 5, 60, 0], 'at': 1}}) as t:
+        n = await t.scheda('nerian'); m = await t.master(); await m.bring_to_front(); await comando(m, 'gen', '[data-gt=nego]'); await m.click('[data-gt=nego]'); await m.wait_for_selector('[data-nn]'); male = []
+        K = await m.evaluate("[...document.querySelectorAll('[data-nf=t] option')].map(o=>o.value).filter(Boolean)"); ok(len(K) == 10, 'dieci tipi di negozio', K)
+        for l in ('villaggio', 'citta', 'capitale'):
+            await m.select_option('[data-nf=l]', l)
+            for k in K:
+                await m.select_option('[data-nf=t]', k); await m.click('[data-nn]'); r = await m.evaluate("({t:document.querySelector('.gnx').innerText,n:[...document.querySelectorAll('.gni.nz b')].map(b=>b.firstChild.textContent),p:[...document.querySelectorAll('.nzp')].map(b=>b.textContent),w:(c=>c.scrollWidth-c.clientWidth)(document.querySelector('#cass'))})")
+                if re.search(r'undefined|NaN|null|niente$', r['t']) or len(r['n']) < 5 or len(set(r['n'])) != len(r['n']) or not all(re.fullmatch(r'[\d.]+ (oro|argento|rame)( e \d argento| e \d rame)?', p) for p in r['p']) or r['w'] > 1: male.append((k, l, r['n'], r['p'], r['w']))
+        ok(not male, 'trenta negozi, tutti in ordine', male[:2])
+        await m.select_option('[data-nf=t]', 'erbe'); await m.select_option('[data-nf=l]', 'citta'); await m.click('[data-nn]'); px = await m.evaluate("[...document.querySelectorAll('.gni.nz')].map(r=>[r.querySelector('b').firstChild.textContent,r.querySelector('.nzp').textContent])"); i = [x[0] for x in px].index('Pozione di guarigione'); pr = px[i][1]; ok(45 <= int(pr.split(' ')[0]) <= 75 and 'oro' in pr, 'la pozione di guarigione sta sui 50 oro', pr)
+        costo = int(pr.split(' ')[0]) * 100; await m.select_option('.gni.nz >> nth=%d >> select' % i, 'nerian'); await m.wait_for_timeout(500); st = await negozio(m); c = st['cassa/comune']['p']; I = [v for k, v in st.items() if k.startswith('inventario/') and v.get('by') == 'm']
+        if costo <= 6050: ok(c[0] + 10 * c[1] + 100 * c[2] == 6050 - costo and len(I) == 1 and I[0]['o'] == 'nerian' and I[0]['n'] == 'Pozione di guarigione', 'paga la cassa, e la pozione è di Nerian', c, I)
+        else: ok(c == [0, 5, 60, 0] and not I and 'non bastano' in await m.inner_text('.gnx'), 'se la cassa non basta lo dice, e non dà niente', c, I)
+        await m.select_option('[data-nf=t]', 'fabbro'); await m.select_option('[data-nf=l]', 'capitale'); await m.click('[data-nn]'); caro = await m.evaluate("(()=>{let b=0,v=0;document.querySelectorAll('.nzp').forEach((x,i)=>{const n=+x.textContent.split(' ')[0].replace('.','');if(/oro/.test(x.textContent)&&n>v){v=n;b=i}});return [b,v]})()"); p0 = (await negozio(m))['cassa/comune']['p']; await m.select_option('.gni.nz >> nth=%d >> select' % caro[0], 'comune'); await m.wait_for_timeout(400)
+        ok((await negozio(m))['cassa/comune']['p'] == p0 and 'non bastano' in await m.inner_text('.gnx'), 'senza soldi non si compra', caro); await m.click('[data-np]'); await m.select_option('.gni.nz >> nth=%d >> select' % caro[0], 'comune'); await m.wait_for_timeout(400); st = await negozio(m); ok(st['cassa/comune']['p'] == p0 and any(v.get('o') == 'comune' and v.get('by') == 'm' for k, v in st.items() if k.startswith('inventario/')), 'se paga qualcuno di tasca sua, la cassa non si tocca')
+        a = await m.inner_text('.nzp >> nth=2'); await m.click('[data-ns]'); b = await m.inner_text('.nzp >> nth=2'); ok(a != b, 'lo sconto abbassa i prezzi', a, b)
+        await m.click('[data-nm]'); await m.wait_for_timeout(500); g = [v for k, v in (await negozio(m)).items() if k.startswith('messaggi/')]; ok(len(g) == 1 and 'Merce | Prezzo' in g[0]['testo'] and 'Pugnale | ' in g[0]['testo'] and 'Nasconde' not in g[0]['testo'], 'la merce arriva a tutti', g)
+        await m.click('[data-nc]'); await m.wait_for_timeout(500); d = [v for k, v in (await negozio(m)).items() if re.match(r'quaderni/\w+/codex/', k)]; ok(len(d) == 1 and d[0]['c'] == 'attivita' and d[0]['tp'] == 'Bottega' and 'Pugnale | ' in d[0]['f']['offre'], 'nel Codex è una bozza, col listino', d); await m.click('.gnx [data-gcx]'); await m.wait_for_timeout(500); ok(await m.is_visible('#p-codex') and d[0]['t'] in await m.evaluate("[...document.querySelectorAll('#cxe input')].map(i=>i.value).join('|')"), '«Apri nel Codex» ci porta davvero')
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
 async def kaos(ok):
     """Gli effetti del Kaos: dadi già tirati, tiro salvezza ai telefoni, testo a tutti."""
     async with Tavolo() as t:
@@ -242,4 +265,4 @@ async def ordine(ok):
     ok(not t.errs, 'nessun errore', t.errs)
 
 
-PROVE = [incantesimi, oggetti, magia, persone, razze, svuota, roba, kaos, difficolta, preparato, profili, ordine]
+PROVE = [incantesimi, oggetti, magia, persone, razze, svuota, roba, negozi, kaos, difficolta, preparato, profili, ordine]
