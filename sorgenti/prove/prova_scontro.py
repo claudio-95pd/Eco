@@ -37,11 +37,11 @@ async def comandi(ok):
         await t.scheda('nerian'); m = await t.master(); await m.bring_to_front()
         LIB = "(()=>{const c=document.querySelector('#cass').getBoundingClientRect(),g=[...document.querySelectorAll('#grid .pg')].map(x=>x.getBoundingClientRect());return [Math.min(...g.map(r=>r.left))-c.right,Math.round(g[0].top),innerWidth-Math.max(...g.map(r=>r.right))]})()"
         y0 = await m.evaluate("Math.round(document.querySelector('#grid .pg').getBoundingClientRect().top)")
-        for p in ('tiro', 'scontro', 'msg', 'scena', 'cles', 'inv', 'falo', 'fine', 'lv', 'lnk'):
+        for p in ('tiro', 'scontro', 'msg', 'scena', 'cles', 'inv', 'mag', 'gen', 'falo', 'fine', 'lv', 'lnk'):
             await m.click('#rail [data-p=%s]' % p); await m.wait_for_timeout(260); r = await m.evaluate(LIB)
             ok(r[0] >= 0 and r[1] == y0 and r[2] >= 0, p + ': le quattro carte restano libere e alla stessa altezza', r, y0)
             sc = await m.evaluate("(()=>{const c=document.querySelector('#cass');return [c.scrollWidth-c.clientWidth,[...c.children].filter(x=>x.offsetHeight>0&&x.id!=='cassx').map(x=>x.id)]})()")
-            ok(sc[0] <= 1 and sc[1][-1] == {'scena': 'scn', 'inv': 'inv'}.get(p, 'regia'), p + ': nel cassetto c’è solo lui, senza uscire di lato', sc)
+            ok(sc[0] <= 1 and sc[1][-1] == {'scena': 'scn', 'inv': 'inv', 'mag': 'mag', 'gen': 'gen'}.get(p, 'regia'), p + ': nel cassetto c’è solo lui, senza uscire di lato', sc)
         await m.click('#rail [data-p=lnk]'); ok(not await m.is_visible('#cass'), 'lo stesso tasto chiude')
         await m.evaluate("location.hash='sessioni'"); await m.wait_for_timeout(300); await m.keyboard.press('t'); await m.wait_for_timeout(200); ok(await m.is_visible('#cass [data-f=tt]'), 'i comandi si aprono da qualunque sezione, anche da tastiera')
         await m.keyboard.press('Escape'); ok(not await m.is_visible('#cass'), 'Esc chiude')
@@ -142,8 +142,8 @@ async def stima(ok):
         async def prova_():
             await m.click('[data-prv]'); await m.wait_for_selector('.prs', timeout=8000); await m.wait_for_timeout(150); tx = await m.inner_text('.prs')
             return tx, int(await m.evaluate("parseInt(document.querySelector('.prb i').style.width)"))
-        await metti(m, 'band', None, 3); t1, w1 = await prova_(); ok('passeggiata' in t1.lower() and w1 >= 98 and 'medio' not in t1, 'tre banditi sono una passeggiata', t1)
-        await metti(m, 'drago rosso giov'); t2, w2 = await prova_(); ok(w2 < 30 and ('condanna' in t2.lower() or 'rischioso' in t2.lower()), 'un drago rosso giovane al terzo livello no', t2)
+        await metti(m, 'band', None, 3); t1, w1 = await prova_(); ok('facilissimo' in t1.lower().split('\n')[0] and w1 >= 98 and 'personaggio medio' not in t1, 'tre banditi sono uno scontro facilissimo', t1)
+        await metti(m, 'drago rosso giov'); t2, w2 = await prova_(); ok(w2 < 30 and ('condanna' in t2.lower().split('\n')[0] or 'mortale' in t2.lower().split('\n')[0]), 'un drago rosso giovane al terzo livello no', t2)
         R = await m.evaluate("""async()=>{const [B,P]=await Promise.all([...document.querySelectorAll('link[rel=modulepreload]')].length?[import(new URL('bestie.js?v='+(document.querySelector('link[rel=modulepreload]').href.split('v=')[1]),location.href)),import(new URL('prova.js?v='+(document.querySelector('link[rel=modulepreload]').href.split('v=')[1]),location.href))]:[]);await B.load();
           const G=Object.entries(__MOCK.store).filter(x=>/\\/pg\\/\\w+$/.test(x[0])).map(([k,v])=>({id:k.split('/').pop(),n:k,hp:v.sum.hpM,hpM:v.sum.hpM,ca:v.sum.ac,pv:JSON.parse(v.sum.pv)})),e=(n,q)=>Array.from({length:q},()=>{const b=B.esatto(n);return {n,side:1,hp:b.pf,ca:b.ca,b}}),o={g:G.length};
           for(const [k,l] of [['due',e('Orco',2)],['sei',e('Orco',6)],['dieci',e('Orco',10)],['mago',e('Mago',1)],['mezzi',null]]){const g=k==='mezzi'?G.map(x=>({...x,hp:Math.ceil(x.hp/2)})):G,T=performance.now(),r=P.prova(g,l||e('Orco',6),400);o[k]=[r.win,r.pf,r.giu,Math.round(performance.now()-T),r.n]}return o}""")
@@ -155,9 +155,9 @@ async def stima(ok):
     async with Tavolo() as t:
         m = await t.master(); n = await t.scheda('nerian'); await n.evaluate("window.__eco.hpCmd('dmg',3)"); await n.wait_for_timeout(1200); d = await leggi(m, 'pg/nerian'); d['sum'].pop('pv'); a = d['at']; await scrivi(m, 'pg/nerian', d); await n.wait_for_timeout(300)
         await n.reload(); await n.wait_for_timeout(2200); d = await leggi(m, 'pg/nerian'); ok(d['sum'].get('pv') and d['at'] == a, 'una scheda ferma da tempo manda i suoi attacchi appena si riapre', d['sum'].get('pv'), a, d['at'])
-    # chi non ha ancora la versione nuova: si stima lo stesso, e lo si dice
+    # con i telefoni chiusi valgono i numeri delle schede a quel livello, non quelli di un personaggio qualunque
     async with Tavolo() as t:
-        m = await t.master(); await apri(m); await metti(m, 'goblin', None, 4); await m.click('[data-prv]'); await m.wait_for_selector('.prs', timeout=8000); ok('personaggio medio' in await m.inner_text('.prs'), 'senza schede aperte lo dice', await m.inner_text('.prs'))
+        m = await t.master(); await apri(m); await metti(m, 'goblin', None, 4); await m.click('[data-prv]'); await m.wait_for_selector('.prs', timeout=8000); ok('personaggio medio' not in await m.inner_text('.prs') and 'facilissimo' in (await m.inner_text('.prs')).lower().split('\n')[0], 'anche senza telefoni la stima usa le loro schede', await m.inner_text('.prs'))
     ok(not t.errs, 'nessun errore', t.errs)
 
 

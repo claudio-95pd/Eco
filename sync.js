@@ -1,5 +1,5 @@
 // tavolo condiviso: le schede scrivono il proprio stato, il master le legge tutte
-import cfg from './config.js?v=d7597d0cc9';
+import cfg from './config.js?v=1b4eaa4241';
 const V='10.12.2';
 const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const q=new URLSearchParams(location.search);
@@ -22,7 +22,7 @@ export const waiting=(c,op)=>Object.values(c&&c.q||{}).filter(x=>x&&x.op===op&&D
 // una ricarica chiesta dal master vale una volta sola, anche se l'orologio di questo dispositivo non va d'accordo col suo
 export function reloadOnce(at){if(!at)return false;const K='eco-rl';if(LS.g(K)===String(at))return false;const fresh=Math.abs(Date.now()-at)<10*60e3;LS.s(K,String(at));if(!fresh||LS.g(K)!==String(at))return false;location.reload();return true}
 // ---- la versione: le pagine sanno quale stanno usando e propongono l'aggiornamento quando ne esce una nuova
-export const APPV='d7597d0cc9';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
+export const APPV='1b4eaa4241';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
 const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 export function devInfo(){const u=navigator.userAgent,b=navigator.brave?'Brave':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox|FxiOS/.test(u)?'Firefox':/EdgA?\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Browser';
   const os=/iPad/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':/Linux/.test(u)?'Linux':'';
@@ -109,12 +109,12 @@ if(E&&E.id){
   // i dadi 3D sulla scheda: accesi, spenti a mano ('0') o spenti da soli perché il dispositivo non ce la fa ('l'); '2' li accende comunque
   const D3K='eco-dadi3d',d3P=()=>LS.g(D3K),d3Deb=()=>(navigator.deviceMemory||8)<=2||matchMedia('(prefers-reduced-motion:reduce)').matches,d3Si=()=>d3P()==='2'||(!d3P()&&!d3Deb());
   const d3Txt=()=>d3Si()?(window.__ecoD3no?'no, manca la grafica 3D':'sì'):d3P()==='l'?'no, qui vanno a scatti':'no';
-  const d3Su=()=>d3Si()&&fxM()==='all'?import('./dadipg.js?v=d7597d0cc9').then(m=>m.start({E,LS,K:D3K,cambia:()=>place('posto',postoHTML(),sec('storia'),'end')})).catch(e=>console.warn('dadi',e)):Promise.resolve();
+  const d3Su=()=>d3Si()&&fxM()==='all'?import('./dadipg.js?v=1b4eaa4241').then(m=>m.start({E,LS,K:D3K,cambia:()=>place('posto',postoHTML(),sec('storia'),'end')})).catch(e=>console.warn('dadi',e)):Promise.resolve();
   E.ACT.dadi3d=()=>{const on=!d3Si();LS.s(D3K,on?'2':'0');if(!on)window.__ecoDadi=null;d3Su().then(()=>{place('posto',postoHTML(),sec('storia'),'end');if(on&&window.__ecoDadi)window.__ecoDadi('20:20',E.id)})};
   // si preparano quando la scheda è già ferma e usabile: non rallentano l'apertura
   setTimeout(()=>(window.requestIdleCallback||(f=>setTimeout(f,300)))(d3Su,{timeout:4000}),window.__dadiAnche?300:2600);
   E.ACT.suoni=()=>{const on=!sOn();LS.s('eco-suoni',on?'1':'0');place('posto',postoHTML(),sec('storia'),'end');
-    if(on)import('./suoni.js?v=d7597d0cc9').then(m=>{m.ac();setTimeout(()=>m.sfx('dado'),60)}).catch(()=>{})};
+    if(on)import('./suoni.js?v=1b4eaa4241').then(m=>{m.ac();setTimeout(()=>m.sfx('dado'),60)}).catch(()=>{})};
   function place(id,html,sec,where){const el=document.getElementById(id);
     if(el){if(html)el.outerHTML=html;else el.remove();return}
     if(!html||!sec)return;
@@ -141,11 +141,11 @@ if(E&&E.id){
     if(t==='scontro')place('grp',grpHTML(),sec,'.atks');
     if(t==='storia')place('posto',postoHTML(),sec,'end')};
   // il diario (cronache, Codex, messaggi) è pronto subito, i contenuti arrivano quando il tavolo è collegato
-  if(code)import('./diario.js?v=d7597d0cc9').then(m=>m.start({E,LS,code,ready})).catch(e=>console.warn('diario',e));
-  if(code)import('./inventario.js?v=d7597d0cc9').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('inventario',e));
-  if(code)import('./scena.js?v=d7597d0cc9').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('scena',e));
-  if(code)import('./biblioteca.js?v=d7597d0cc9').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('biblioteca',e));
-  if(code)import('./mappa.js?v=d7597d0cc9').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('mappa',e));
+  if(code)import('./diario.js?v=1b4eaa4241').then(m=>m.start({E,LS,code,ready})).catch(e=>console.warn('diario',e));
+  if(code)import('./inventario.js?v=1b4eaa4241').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('inventario',e));
+  if(code)import('./scena.js?v=1b4eaa4241').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('scena',e));
+  if(code)import('./biblioteca.js?v=1b4eaa4241').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('biblioteca',e));
+  if(code)import('./mappa.js?v=1b4eaa4241').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('mappa',e));
   E.refresh();
   try{if(sessionStorage.getItem('eco-scelto')===E.id){sessionStorage.removeItem('eco-scelto');
     setTimeout(()=>E.say({rows:[{big:'',l:esc(metaOf(E.id).name||E.id),s:'il tuo posto al tavolo'}],btns:[{t:'Cambia posto',a:'posto'}],ms:7000}),500)}}catch(e){}
@@ -208,7 +208,7 @@ if(E&&E.id){
           E.say({rows:[{big:'',l:'Il master chiede: ci sei?',s:'tocca per rispondere'}],btns:[{t:'Ci sono',a:'cisono',cls:'acc'}],ms:60000})},()=>{});
       }
     },e=>console.warn('tavolo',e));
-    import('./tavolo.js?v=d7597d0cc9').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
+    import('./tavolo.js?v=1b4eaa4241').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
     F.onSnapshot(F.collection(db,'tavoli',code,'pg'),q=>{q.docs.forEach(d=>{if(d.id!==E.id)grp[d.id]=d.data()});place('grp',grpHTML(),sec('scontro'),'.atks')},()=>{});
     // quando il master registra la sessione, tutti lo vedono
     let rg=null;const pill=()=>{let p=document.getElementById('recpill');const on=!!(rg&&rg.on&&Date.now()-(rg.at||0)<10*60e3);

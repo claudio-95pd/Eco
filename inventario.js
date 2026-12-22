@@ -2,7 +2,7 @@
 // tavoli/{t}/inventario/{id}: {o:'comune'|pg, n, q, d, vis:'g'|'m', ev, ms, qs, by:'m'|pg, via, k:'monete', p:[r,a,o,i], at, c}
 // tavoli/{t}/cassa/comune: {p:[r,a,o,i]} · tavoli/{t}/semi/{pg}: lo zaino iniziale è già stato creato
 // tavoli/{t}/quaderni/{chiave}/oggetti/{id}: {seg} le proprietà nascoste, solo per il master
-import {esc} from './codex.js?v=d7597d0cc9';
+import {esc} from './codex.js?v=1b4eaa4241';
 export const COINS=[['Rame','M.R.'],['Argento','M.A.'],['Oro','M.O.'],['Imperio','M.I.']];
 export const purseTxt=p=>{p=p||[];const t=COINS.map((c,i)=>(+p[i]||0)?(+p[i])+' '+c[1]:'').filter(Boolean);return t.join(' · ')};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -202,36 +202,41 @@ export function master({F,db,table,PG,getKey,onKey}){
 .ivp .row .note{flex:1;font-size:13.5px;color:var(--muted)}
 .ivp .coins{display:flex;gap:8px}.ivp .coins label{flex:1}
 .ivpic{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ivpic .ivpv img{display:block;max-height:120px;max-width:220px;border-radius:8px;border:1px solid rgba(var(--m-lr,255,255,255),.12);cursor:zoom-in}.ivpic .ivpv:empty{display:none}
-.ivr .th{width:30px;height:30px;object-fit:cover;border-radius:5px;float:left;margin:0 8px 0 0;border:1px solid rgba(var(--m-lr,255,255,255),.12)}
 .ivzoom{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}.ivzoom img{max-width:100%;max-height:100%;border-radius:6px}
-.ivg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
-.ivc{background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.09);border-radius:12px;padding:10px 12px 12px}
-.ivch b{display:block;font:700 18px "Alegreya SC",Georgia,serif}
-.ivch small{display:block;color:var(--muted);font-size:13px;margin-top:2px;min-height:17px}
-.ivcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 4px}
-.ivcs label{display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;gap:2px}
-.ivcs input{width:100%;text-align:center;padding:6px 2px!important}
-.ivr{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(var(--m-lr,255,255,255),.07);padding:8px 2px;color:var(--ink);font:inherit;cursor:pointer}
-.ivr:first-of-type{border-top:0}
-.ivr:hover{background:#151a21}.ivr.on{background:var(--m-s2,#1a2029);outline:1px solid rgba(227,199,122,.45);border-radius:6px}
-.ivr b{font-weight:500;font-size:15px}.ivr.iev b{color:#e3c77a;font-weight:700}
-.ivr .qq{color:var(--muted);font-size:13.5px;margin-left:6px}
-.ivr .bb{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.ivr i{font-style:normal;font-size:11px;padding:0 7px;border-radius:20px;border:1px solid rgba(var(--m-lr,255,255,255),.16);color:var(--muted)}
-.ivr i.y{border-color:rgba(227,199,122,.5);color:#e3c77a}
-.iv0{color:var(--muted);font-size:14px;padding:8px 2px}
-.ivc details summary{color:var(--muted);font-size:13px;padding:10px 2px 2px;cursor:pointer}
-.ivc details .ivr{opacity:.7}
+.ivh{padding-right:44px}#inv #ivq{width:100%;margin:0 0 14px}
+/* le cose in comune in una fascia sola in cima; sotto, i quattro inventari a due a due, con righe basse e allineate */
+.ivg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+body #inv .ivc{border:1px solid rgba(var(--m-lr,255,255,255),.13);border-image:none;border-radius:8px;background:rgba(17,14,22,.55);box-shadow:none;padding:12px 12px 10px;display:flex;flex-direction:column}
+body #inv .ivc.com{grid-column:1/-1;border-color:rgba(227,199,122,.38);background:linear-gradient(100deg,rgba(227,199,122,.1),rgba(227,199,122,.02) 60%),rgba(17,14,22,.55)}
+.ivct{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}.ivct .ivch{flex:0 0 auto}
+.ivch{display:flex;align-items:center;gap:9px}.ivch b{font:700 18px/1.1 "Alegreya SC",Georgia,serif;color:var(--gold-hi)}.ivch i{width:30px;height:30px;flex:none;border-radius:50%;background:var(--th) 50% 18%/cover;border:1px solid var(--a,rgba(227,199,122,.4))}
+.ivch small{margin-left:auto;color:var(--muted);font-size:13px;text-align:right}
+.ivc:not(.com) .ivch{padding-bottom:8px;margin-bottom:5px;border-bottom:1px solid rgba(var(--m-lr,255,255,255),.1)}
+.ivcs{display:flex;gap:6px 14px;flex-wrap:wrap;margin-left:auto}
+.ivcs label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+#inv .ivcs input{width:62px;text-align:center;padding:5px 2px}
+.ivl{display:flex;flex-direction:column}.com .ivl{flex-direction:row;flex-wrap:wrap;gap:4px 6px;margin-top:9px}
+.ivr{display:flex;align-items:center;gap:7px;width:100%;min-height:27px;text-align:left;background:none;border:0;border-radius:5px;padding:3px 6px;margin:0;color:var(--ink);font:inherit;font-size:14.5px;line-height:1.25;cursor:pointer}
+.ivr:hover,.ivr:focus-visible{background:rgba(227,199,122,.1);outline:none}.ivr.on{background:rgba(227,199,122,.16);box-shadow:inset 0 0 0 1px rgba(227,199,122,.5)}
+.ivr b{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ivr.spc b{font-weight:700}.ivr.iev b{color:var(--gold-hi)}
+.ivr .ist{color:var(--gold);flex:none;font-size:12px}.ivr .qq{color:var(--muted);font-size:13.5px;flex:none}
+.ivr .bb{display:flex;gap:4px;margin-left:auto;flex:none}
+.ivr i{font-style:normal;font-size:11.5px;padding:0 7px;border-radius:20px;border:1px solid rgba(var(--m-lr,255,255,255),.18);color:var(--muted);white-space:nowrap}.ivr i.y{border-color:rgba(227,199,122,.5);color:#e3c77a}
+.com .ivr{width:auto;max-width:100%;padding:4px 11px;border:1px solid rgba(var(--m-lr,255,255,255),.15);background:rgba(17,14,22,.5)}.com .ivr .bb{margin-left:3px}
+.ivs{margin:6px 0 2px;border:0;border-top:1px dashed rgba(var(--m-lr,255,255,255),.16)}
+.ivr .th{width:22px;height:22px;object-fit:cover;border-radius:4px;flex:none;border:1px solid rgba(var(--m-lr,255,255,255),.12)}
+.iv0{color:var(--muted);font-size:14px;margin:0;padding:4px 6px}
+.ivc details{margin-top:auto;padding-top:6px}.ivc details summary{color:var(--muted);font-size:13px;padding:4px 6px 0;cursor:pointer}.ivc details .ivr{opacity:.65}
 .ive h3{grid-column:1/-1;margin:0;font:700 20px "Alegreya SC",Georgia,serif;display:flex;align-items:center;gap:10px}
 .ive h3 span{font:400 13px "Alegreya Sans",sans-serif;color:var(--muted)}
 .ive .x{margin-left:auto}
 .bt.armed{border-color:var(--danger);color:var(--danger)}
-@media(max-width:1200px){.ivg{grid-template-columns:repeat(3,minmax(0,1fr))}}@container cassa (max-width:900px){.ivg{grid-template-columns:repeat(2,minmax(0,1fr))}}@container cassa (max-width:480px){.ivg{grid-template-columns:minmax(0,1fr)}.ivp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1200px){.ivg{grid-template-columns:repeat(2,minmax(0,1fr))}}@container cassa (max-width:1000px){.ivg{grid-template-columns:repeat(2,minmax(0,1fr))}}@container cassa (max-width:480px){.ivg{grid-template-columns:minmax(0,1fr)}.ivp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.ivg{grid-template-columns:minmax(0,1fr)}.ivp{grid-template-columns:minmax(0,1fr)}.ivp .w2{grid-column:auto}}`;
   document.head.appendChild(css);
   const S=document.createElement('section');S.id='inv';S.hidden=true;
   const who='<option value="comune">In comune</option>'+PG.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.short||p.name)+'</option>').join('');
-  S.innerHTML='<div class="ivh"><h2>Inventario del gruppo</h2><input id="ivq" type="search" placeholder="Cerca un oggetto" aria-label="Cerca un oggetto"><button class="bt gold" id="ivdai" type="button">Dai un oggetto</button><button class="bt" id="ivsol" type="button">Dai monete</button></div>'+
+  S.innerHTML='<div class="ivh"><h2>Inventario</h2><button class="bt gold" id="ivdai" type="button">Dai un oggetto</button><button class="bt" id="ivsol" type="button">Dai monete</button></div><input id="ivq" type="search" placeholder="Cerca un oggetto fra tutti gli inventari" aria-label="Cerca un oggetto">'+
     '<div class="ivp" id="ivf" hidden><label class="w2">Oggetto<input id="gn" autocomplete="off" placeholder="es. Anello d’ossidiana"></label><label>Quantità<input id="gq" type="number" min="1" value="1"></label><label>A chi<select id="gto">'+who+'</select></label>'+
     '<label class="w2">Descrizione<small>la leggono i giocatori</small><textarea id="gd" placeholder="Com’è fatto, cosa si sa"></textarea></label><label class="w2">Proprietà nascoste<small>solo per te, le sveli quando vuoi</small><textarea id="gs" placeholder="Cosa fa davvero"></textarea></label>'+
     '<label class="ivck"><input type="checkbox" id="gev">Da non dimenticare</label><label class="ivck"><input type="checkbox" id="gms">Proprietà da scoprire</label><label class="ivck"><input type="checkbox" id="gqs">Oggetto di missione</label><label>Chi lo vede<select id="gvis"><option value="g">Tutto il gruppo</option><option value="m">Solo chi lo riceve</option></select></label>'+
@@ -244,15 +249,17 @@ export function master({F,db,table,PG,getKey,onKey}){
 
   const put=(id,o)=>{IT[id]=Object.assign({},IT[id]||{},o);return F.setDoc(D('inventario',id),o,{merge:true}).catch(()=>{})};
   const ordAll=(a,b)=>(a.via?1:0)-(b.via?1:0)||(b.ev?1:0)-(a.ev?1:0)||(b.qs?1:0)-(a.qs?1:0)||String(a.n||'').localeCompare(String(b.n||''),'it');
+  // speciale: quello che il master ha dato, da ricordare, da scoprire o con un segreto; il resto è equipaggiamento
+  const spec=i=>!!(i.ev||i.ms||i.qs||i.k==='monete'||i.by==='m'||(SEC[i.id]&&SEC[i.id].seg));
   function rowHTML(i){const b=[];if(i.k==='monete')b.push('<i class="y">da ritirare</i>');if(i.ms)b.push('<i class="y">da scoprire</i>');if(i.qs)b.push('<i class="y">missione</i>');
-    if(i.by==='m')b.push('<i>dal master</i>');if(i.o!=='comune'&&i.k!=='monete'){if(i.by!=='m'&&i.vis==='g')b.push('<i>in vista al gruppo</i>');if(i.by==='m'&&i.vis==='m')b.push('<i>solo per '+esc(nameOf(i.o))+'</i>')}if(SEC[i.id]&&SEC[i.id].seg)b.push('<i class="y">segreto</i>');
-    return '<button type="button" class="ivr'+(i.ev?' iev':'')+(sel===i.id?' on':'')+'" data-id="'+esc(i.id)+'">'+(okImg(i.img)?'<img class="th" alt="" src="'+i.img+'">':'')+'<b>'+(i.ev?'★ ':'')+esc(i.k==='monete'?purseTxt(i.p):i.n||'Oggetto')+'</b>'+((+i.q||1)>1?'<span class="qq">×'+(+i.q)+'</span>':'')+(b.length?'<span class="bb">'+b.join('')+'</span>':'')+'</button>'}
+    if(i.o!=='comune'&&i.k!=='monete'){if(i.by!=='m'&&i.vis==='g')b.push('<i title="Lo vede tutto il gruppo">in vista</i>');if(i.by==='m'&&i.vis==='m')b.push('<i title="Lo vede solo '+esc(nameOf(i.o))+'">riservato</i>')}if(SEC[i.id]&&SEC[i.id].seg)b.push('<i class="y">segreto</i>');
+    return '<button type="button" class="ivr'+(i.ev?' iev':'')+(spec(i)?' spc':'')+(sel===i.id?' on':'')+'" data-id="'+esc(i.id)+'"'+(i.by==='m'?' title="Dato da te"':'')+'>'+(okImg(i.img)?'<img class="th" alt="" src="'+i.img+'">':'')+(i.ev?'<span class="ist" aria-label="Da non dimenticare">★</span>':'')+'<b>'+esc(i.k==='monete'?purseTxt(i.p):i.n||'Oggetto')+'</b>'+((+i.q||1)>1?'<span class="qq">×'+(+i.q)+'</span>':'')+(b.length?'<span class="bb">'+b.join('')+'</span>':'')+'</button>'}
   function colHTML(id){const qq=q.toLowerCase(),all=Object.values(IT).filter(i=>i.o===id&&(!qq||String(i.n+' '+(i.d||'')).toLowerCase().includes(qq))).sort(ordAll);
-    const l=all.filter(i=>!i.via),g=all.filter(i=>i.via&&i.k!=='monete');
-    return '<div class="ivc" data-o="'+id+'"><div class="ivch"><b>'+esc(nameOf(id))+'</b><small>'+(id==='comune'?'':esc(purseTxt(purse[id])||'borsa vuota'))+'</small></div>'+
-      (id==='comune'?'<div class="ivcs">'+COINS.map((c,k)=>'<label>'+c[0]+'<input type="number" min="0" data-cassa="'+k+'" value="'+(+cassa[k]||0)+'"></label>').join('')+'</div>':'')+
-      (l.length?l.map(rowHTML).join(''):'<p class="iv0">'+(qq?'Niente con queste parole.':'Niente.')+'</p>')+
-      (g.length?'<details'+(g.some(i=>i.id===sel)?' open':'')+'><summary>Non più con '+(id==='comune'?'il gruppo':'lui')+' · '+g.length+'</summary>'+g.map(rowHTML).join('')+'</details>':'')+'</div>'}
+    const l=all.filter(i=>!i.via),g=all.filter(i=>i.via&&i.k!=='monete'),sp=l.filter(spec),eq=l.filter(i=>!spec(i)),com=id==='comune',P=PG.find(p=>p.id===id)||{};
+    const via=g.length?'<details'+(g.some(i=>i.id===sel)?' open':'')+'><summary>Non più con '+(com?'il gruppo':'lui')+' · '+g.length+'</summary>'+g.map(rowHTML).join('')+'</details>':'';
+    if(com)return '<div class="ivc com" data-o="comune"><div class="ivct"><div class="ivch"><b>In comune</b></div><div class="ivcs">'+COINS.map((c,k)=>'<label>'+c[0]+'<input type="number" min="0" data-cassa="'+k+'" value="'+(+cassa[k]||0)+'"></label>').join('')+'</div></div>'+(l.length?'<div class="ivl">'+l.map(rowHTML).join('')+'</div>':qq?'':'<p class="iv0">Nessun oggetto in comune.</p>')+via+'</div>';
+    return '<div class="ivc" data-o="'+id+'" style="--a:'+esc(P.accent||'')+';--th:url('+esc(P.thumb||'')+')"><div class="ivch"><i></i><b>'+esc(nameOf(id))+'</b><small>'+esc(purseTxt(purse[id])||'borsa vuota')+'</small></div>'+
+      (l.length?'<div class="ivl">'+sp.map(rowHTML).join('')+(sp.length&&eq.length?'<hr class="ivs">':'')+eq.map(rowHTML).join('')+'</div>':'<p class="iv0">'+(qq?'Niente con queste parole.':'Niente.')+'</p>')+via+'</div>'}
   function edHTML(i){const k=getKey(),own='<option value="comune">In comune</option>'+PG.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.short||p.name)+'</option>').join('');
     return '<h3>'+esc(i.n||'Oggetto')+'<span>'+(i.by==='m'?'consegnato da te':'scritto da '+esc(nameOf(i.by)))+(i.via?' · non c’è più':'')+'</span><button class="bt ghost x" data-ed="close" type="button">Chiudi</button></h3>'+
       '<label class="w2">Oggetto<input data-e="n" autocomplete="off"></label><label>Quantità<input data-e="q" type="number" min="1"></label><label>Di chi<select data-e="o">'+own+'</select></label>'+
@@ -312,6 +319,10 @@ export function master({F,db,table,PG,getKey,onKey}){
     if(a==='del'){if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Elimina'},3500);return}
       const id=sel;sel=null;delete IT[id];F.deleteDoc(D('inventario',id)).catch(()=>{});if(k)F.deleteDoc(D('quaderni',k,'oggetti',id)).catch(()=>{});draw()}});
 
+  // dal generatore: un oggetto a qualcuno (con le proprietà ancora da scoprire, se ne ha) e le monete nella cassa comune
+  window.__dai=x=>{const at=Date.now(),id='m-'+at.toString(36)+Math.random().toString(36).slice(2,5),k=getKey();put(id,{o:x.o,n:String(x.n||'Oggetto').slice(0,80),q:x.q||1,d:x.d||'',vis:'g',ev:false,ms:!!x.ms,qs:false,by:'m',at,c:at});
+    if(x.seg&&k){SEC[id]={seg:x.seg};F.setDoc(D('quaderni',k,'oggetti',id),{seg:x.seg,at}).catch(()=>{})}draw();return id};
+  window.__cassa=p=>{if(!casOk)return false;cassa=cassa.map((x,i)=>(+x||0)+(p[i]||0));F.setDoc(D('cassa','comune'),{p:cassa,at:Date.now()}).catch(()=>{});draw();return true};
   F.onSnapshot(Cl('inventario'),qs=>{IT={};qs.docs.forEach(d=>{IT[d.id]=Object.assign({},d.data(),{id:d.id})});draw()},()=>{});
   F.onSnapshot(D('cassa','comune'),{includeMetadataChanges:true},s=>{if(!s.metadata.fromCache)casOk=true;cassa=(s.exists()&&s.data().p)||[0,0,0,0];draw()},()=>{});
   F.onSnapshot(Cl('pg'),qs=>{qs.docs.forEach(d=>{try{purse[d.id]=JSON.parse(d.data().state||'{}').purse||[]}catch(x){}});draw()},()=>{});

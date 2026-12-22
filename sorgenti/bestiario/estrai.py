@@ -254,6 +254,8 @@ for m in M:
         ix[a['name']]=len(az);az.append(y)
     o['az']=az
     mm=[[next(i for k,i in ix.items() if k==x or base(k)==base(x)),c] for x,c in o.pop('_mm',[]) if any(k==x or base(k)==base(x) for k in ix)]
+    # due multiattacchi che la base dati conta male rispetto al testo ufficiale
+    mm={'Veterano':[[0,2],[1,1]],'Testuggine dragona':[[0,1],[1,2]]}.get(o['n'],mm)
     if mm:o['mm']=mm
     for kk,k in(('tr','tr'),('re','re'),('le','le')):
         l=[]

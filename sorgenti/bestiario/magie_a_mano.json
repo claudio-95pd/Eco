@@ -1,0 +1,248 @@
+{
+"_": "Gli incantesimi che nel PDF hanno le colonne mescolate: qui l'intestazione giusta; il testo si prende dal documento, dalla prima all'ultima parola indicate (o è riscritto in x)",
+"Cono di freddo": {
+"l": 5,
+"s": "Invocazione",
+"t": "1 azione",
+"g": "Incantatore (cono di 18 metri)",
+"c": "V, S, M (un piccolo cono di cristallo o vetro)",
+"d": "Istantanea",
+"da": "Un getto d'aria gelida si propaga",
+"a": "per ogni slot di livello superiore al 5°."
+},
+"Contagio": {
+"l": 5,
+"s": "Necromanzia",
+"t": "1 azione",
+"g": "Contatto",
+"c": "V, S",
+"d": "7 giorni",
+"da": "Il tocco dell'incantatore trasmette una malattia."
+},
+"Interdizione alla morte": {
+"l": 4,
+"s": "Abiurazione",
+"t": "1 azione",
+"g": "Contatto",
+"c": "V, S",
+"d": "8 ore",
+"da": "L'incantatore tocca una creatura e le concede una misura di protezione dalla morte.",
+"a": "quell'effetto viene invece annullato e l'incantesimo termina."
+},
+"Intimorire infernale": {
+"l": 1,
+"s": "Invocazione",
+"t": "1 reazione, che l'incantatore può effettuare quando subisce danni da una creatura entro 18 metri che è in grado di vedere",
+"g": "18 metri",
+"c": "V, S",
+"d": "Istantanea",
+"da": "L'incantatore punta il dito contro la creatura che gli ha inferto danni",
+"a": "per ogni slot di livello superiore al 1°."
+},
+"Inviare": {
+"l": 3,
+"s": "Invocazione",
+"t": "1 azione",
+"g": "Illimitata",
+"c": "V, S, M (un piccolo pezzo di filo di rame)",
+"d": "1 round",
+"da": "L'incantatore invia un breve messaggio",
+"a": "c'è una probabilità del 5% che il messaggio non arrivi."
+},
+"Invisibilità": {
+"l": 2,
+"s": "Illusione",
+"t": "1 azione",
+"g": "Contatto",
+"c": "V, S, M (un ciglio ricoperto da uno strato di resina)",
+"d": "Concentrazione, fino a 1 ora",
+"da": "Una creatura toccata dall'incantatore diventa invisibile",
+"a": "aggiuntiva per ogni slot superiore al 2°."
+},
+"Invocare il fulmine": {
+"l": 3,
+"s": "Evocazione",
+"t": "1 azione",
+"g": "36 metri",
+"c": "V, S",
+"d": "Concentrazione, fino a 10 minuti",
+"da": "Una nube di tempesta appare sotto forma cilindrica",
+"a": "per ogni slot di livello superiore al 3°."
+},
+"Legame planare": {
+"l": 5,
+"s": "Abiurazione",
+"t": "1 ora",
+"g": "18 metri",
+"c": "V, S, M (una gemma del valore di almeno 1.000 mo, che l'incantesimo consuma)",
+"d": "24 ore",
+"da": "Con questo incantesimo, l'incantatore tenta di vincolare un celestiale",
+"a": "e un giorno con uno slot di 9° livello."
+},
+"Labirinto": {
+"l": 8,
+"s": "Evocazione",
+"t": "1 azione",
+"g": "18 metri",
+"c": "V, S",
+"d": "Concentrazione, fino a 10 minuti",
+"da": "L'incantatore bandisce una creatura entro gittata",
+"a": "nello spazio libero più vicino."
+},
+"Linguaggi": {
+"l": 3,
+"s": "Divinazione",
+"t": "1 azione",
+"g": "Contatto",
+"c": "V, M (una piccola riproduzione in argilla di una ziggurat)",
+"d": "1 ora",
+"da": "Questo incantesimo concede alla creatura toccata dall'incantatore l'abilità di comprendere",
+"a": "capisce ciò che esso sta dicendo."
+},
+"Localizza oggetto": {
+"l": 2,
+"s": "Divinazione",
+"t": "1 azione",
+"g": "Incantatore",
+"c": "V, S, M (un ramoscello biforcuto)",
+"d": "Concentrazione, fino a 10 minuti",
+"da": "L'incantatore descrive o nomina un oggetto a lui familiare"
+},
+"Parola del ritiro": {
+"l": 6,
+"s": "Evocazione",
+"t": "1 azione",
+"g": "1,5 metri",
+"c": "V",
+"d": "Istantanea",
+"da": "L'incantatore e un massimo di cinque creature consenzienti",
+"a": "un santuario, l'incantesimo non ha effetto.",
+"piu": " Designa un santuario lanciando questo incantesimo in un luogo consacrato alla sua divinità o fortemente legato ad essa; se prova a lanciarlo in un'area non consacrata alla sua divinità, l'incantesimo non ha effetto."
+},
+"Parola guaritrice": {
+"l": 1,
+"s": "Invocazione",
+"t": "1 azione bonus",
+"g": "18 metri",
+"c": "V",
+"d": "Istantanea",
+"da": "Una creatura scelta dall'incantatore entro gittata e che egli sia in grado di vedere recupera un ammontare di punti ferita pari a 1d4",
+"a": "per ogni slot di livello superiore al 1°."
+},
+"Sfera infuocata": {
+"l": 2,
+"s": "Evocazione",
+"t": "1 azione",
+"g": "18 metri",
+"c": "V, S, M (un pezzetto di sego, un pizzico di zolfo e una manciata di polvere di ferro)",
+"d": "Concentrazione, fino a 1 minuto",
+"da": "Una sfera di fuoco del diametro di 1,5 metri compare",
+"a": "per ogni slot di livello superiore al 2°."
+},
+"Sguardo penetrante": {
+"l": 6,
+"s": "Necromanzia",
+"t": "1 azione",
+"g": "Incantatore",
+"c": "V, S",
+"d": "Concentrazione, fino a 1 minuto",
+"da": "Per tutta la durata dell'incantesimo, gli occhi dell'incantatore diventano neri"
+},
+"Spruzzo velenoso": {
+"l": 0,
+"s": "Evocazione",
+"t": "1 azione",
+"g": "3 metri",
+"c": "V, S",
+"d": "Istantanea",
+"da": "L'incantatore allunga la mano verso una creatura entro gittata che è in grado di vedere e proietta uno sbuffo",
+"a": "e il 17° livello (4d12)."
+},
+"Spruzzo prismatico": {
+"l": 7,
+"s": "Invocazione",
+"t": "1 azione",
+"g": "Incantatore (cono di 18 metri)",
+"c": "V, S",
+"d": "Istantanea",
+"da": "Otto raggi di luce multicolore si sprigionano",
+"a": "ignorando i risultati di 8."
+},
+"Punizione marchiante": {
+"l": 2,
+"s": "Invocazione",
+"t": "1 azione bonus",
+"g": "Incantatore",
+"c": "V",
+"d": "Concentrazione, fino a 1 minuto",
+"da": "La prossima volta che l'incantatore colpisce una creatura con un attacco con arma prima della fine di questo incantesimo, l'arma risplende",
+"a": "per ogni slot di livello superiore al 2°."
+},
+"Raggio di gelo": {
+"l": 0,
+"s": "Invocazione",
+"t": "1 azione",
+"g": "18 metri",
+"c": "V, S",
+"d": "Istantanea",
+"da": "Un raggio gelido di luce bianco-azzurra",
+"a": "e il 17° livello (4d8)."
+},
+"Raggio di affaticamento": {
+"l": 2,
+"s": "Necromanzia",
+"t": "1 azione",
+"g": "18 metri",
+"c": "V, S",
+"d": "Concentrazione, fino a 1 minuto",
+"da": "Un raggio nero di energia logorante",
+"a": "In caso di successo, l'incantesimo termina."
+},
+"Dominare persone": {
+"l": 5,
+"s": "Ammaliamento",
+"t": "1 azione",
+"g": "18 metri",
+"c": "V, S",
+"d": "Concentrazione, fino a 1 minuto",
+"da": "L'incantatore tenta di soggiogare un umanoide",
+"a": "la durata diventa concentrazione, fino a 8 ore."
+},
+"Dominare mostri": {
+"da": "L'incantatore tenta di soggiogare una creatura entro gittata",
+"a": "la durata diventa concentrazione, fino a 8 ore."
+},
+"Comunione": {
+"a": "Il GM effettua questo tiro in segreto."
+},
+"Comunione con la natura": {
+"x": "L'incantatore diventa brevemente un tutt'uno con la natura, acquisendo la conoscenza del territorio circostante. All'aperto, l'incantesimo fornisce all'incantatore la conoscenza del territorio entro un raggio di 4,5 km. Nelle caverne e in altri ambienti naturali sotterranei, il raggio è limitato a 90 metri. L'incantesimo non funziona nei luoghi in cui la natura è stata sostituita da costruzioni, come dungeon e cittadine.\nL'incantatore ottiene immediatamente la conoscenza di un massimo di tre fatti a sua scelta sui seguenti argomenti legati all'area: terreno e distese d'acqua; vegetali, minerali, animali o popolazioni predominanti; celestiali, folletti, immondi, elementali o non morti potenti; influenza da altri piani di esistenza; edifici.\nPer esempio, l'incantatore potrebbe determinare la posizione di potenti non morti nell'area, delle principali fonti d'acqua potabile e di cittadine vicine.",
+"u": ""
+},
+"Confusione": {
+"x": "Questo incantesimo assale e sconvolge le menti delle creature, provocando allucinazioni e azioni incontrollate. Ogni creatura all'interno di una sfera del raggio di 3 metri, centrata su un punto a scelta dell'incantatore entro gittata, deve superare un tiro salvezza su Saggezza al lancio dell'incantesimo, altrimenti ne viene influenzata.\nUn bersaglio influenzato non può effettuare reazioni e deve tirare un d10 all'inizio di ogni suo turno per determinare il suo comportamento.\n1. La creatura utilizza tutti i suoi movimenti per spostarsi in una direzione casuale. Per determinare la direzione, l'incantatore tira un d8 assegnando una direzione a ogni faccia del dado. La creatura non effettua un'azione in questo turno.\n2–6. La creatura non si muove né effettua un'azione in questo turno.\n7–8. La creatura utilizza la sua azione per effettuare un attacco in mischia contro un'altra creatura nella sua portata determinata casualmente. Se non è presente alcuna creatura entro gittata, non fa nulla in questo turno.\n9–10. La creatura può agire e muoversi normalmente.\nUn bersaglio influenzato può effettuare un tiro salvezza su Saggezza alla fine di ogni suo turno. Se ha successo, questo effetto per lui termina.",
+"u": "Quando l'incantatore lancia questo incantesimo usando uno slot incantesimo di 5° livello o superiore, il raggio della sfera aumenta di 1,5 metri per ogni slot di livello superiore al 4°."
+},
+"Libertà di movimento": {
+"a": "il movimento e gli attacchi del bersaglio non subiscono penalità."
+},
+"Insetto gigante": {
+"a": "della vespa gigante."
+},
+"Inversione della gravità": {
+"a": "gli oggetti e le creature influenzati ricadono a terra."
+},
+"Parola del potere uccidere": {
+"a": "Altrimenti, l'incantesimo non sortisce alcun effetto."
+},
+"Protezione dall'energia": {
+"da": "Per la durata dell'incantesimo, una creatura consenziente toccata dall'incantatore dispone di resistenza a un tipo di danni",
+"a": "acido, freddo, fulmine, fuoco o tuono."
+},
+"Spruzzo colorato": {
+"a": "per ogni slot di livello superiore al 1°."
+},
+"Conoscenza delle leggende": {
+"vecchio": "Conoscenza delle legende"
+}
+}

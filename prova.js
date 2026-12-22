@@ -1,13 +1,16 @@
 // la prova di uno scontro: si gioca qualche centinaio di volte con le schede vere del gruppo e i mostri scelti, e si conta come va a finire.
 // È una stima: ognuno fa la cosa più semplice che sa fare, senza terreno, idee e colpi di fortuna raccontati bene.
 // chi: i personaggi [{id,n,hp,hpM,ca,pv}] (pv è il profilo pubblicato dalla scheda) · cont: i mostri [{n,side:0|1,hp,ca,b}] (side 0 = alleati del gruppo)
-import {avg,dpr,turno,misura,svB,mod} from './bestie.js?v=d7597d0cc9';
+import {avg,dpr,turno,misura,svB,mod} from './bestie.js?v=1b4eaa4241';
 const R=Math.random,d=n=>1+Math.floor(R()*n),RX=/^(\d+)d(\d+)([+-]\d+)?$/,memo={};
 const P=e=>memo[e]||(memo[e]=(m=>m?[+m[1],+m[2],+(m[3]||0)]:[0,1,parseInt(e,10)||0])(RX.exec(String(e).replace(/\s/g,''))));
 const tira=(e,c,gwf)=>{const [n,f,k]=P(e);let t=k;for(let i=c?n*2:n;i--;){let x=d(f);if(gwf&&x<3)x=d(f);t+=x}return t>0?t:0};
 const colp=(h,ca,ad)=>{let x=d(20);if(ad)x=Math.max(x,d(20));return x===20?2:x!==1&&x+h>=ca?1:0};
 // chi non ha ancora aperto la scheda con questa versione: un personaggio medio del suo livello
 export function medio(L,front){const pb=L>=5?3:2,m=L>=4?4:3;return {sv:{for:1,des:2,cos:3,int:0,sag:2,car:1},in:2,f:front?1:0,a:{h:pb+m,d:'1d10+'+(m+1),n:L>=5?2:1}}}
+// le quattro schede ai livelli che l'app conosce, riposate: servono quando il telefono non ha ancora mandato i suoi numeri. [PF, CA, profilo]
+// (prove/prova_scontro.py controlla che siano gli stessi delle schede)
+export const SCHEDE={johan:{'3':[28,18,{sv:{for:3,des:-1,cos:2,int:-1,sag:2,car:5},in:-1,f:1,a:{h:5,d:'1d6+5',n:1},b:{h:5,d:'1d4+5'},sm:['2d8','2d8','2d8'],adv:1}],'4':[36,18,{sv:{for:4,des:-1,cos:2,int:-1,sag:2,car:5},in:-1,f:1,a:{h:6,d:'1d6+6',n:1},b:{h:6,d:'1d4+6'},sm:['2d8','2d8','2d8'],adv:1}],'5':[44,18,{sv:{for:4,des:-1,cos:2,int:-1,sag:3,car:6},in:-1,f:1,a:{h:7,d:'1d6+6',n:2},b:{h:7,d:'1d4+6'},sm:['3d8','3d8','2d8','2d8','2d8','2d8'],adv:1}]},shamat:{'3':[24,17,{sv:{for:-1,des:2,cos:2,int:0,sag:5,car:2},in:2,f:0,a:{ab:'sag',dc:13,d:'1d12',d0:'1d8',n:1},b:{h:5,d:'1d8+3',cast:1},cu:['1d4+6',4],big:null}],'4':[31,17,{sv:{for:-1,des:2,cos:2,int:0,sag:6,car:2},in:2,f:0,a:{ab:'sag',dc:14,d:'1d12',d0:'1d8',n:1},b:{h:6,d:'1d8+4',cast:1},cu:['1d4+8',4],big:null}],'5':[38,17,{sv:{for:-1,des:2,cos:2,int:0,sag:7,car:3},in:2,f:0,a:{ab:'sag',dc:15,d:'2d12',d0:'2d8',n:1},b:{h:7,d:'1d8+4',cast:1},cu:['1d4+8',4],big:{ab:'sag',dc:15,d:'3d8',half:1,t:2,n:1,r:1}}]},coco:{'3':[27,13,{sv:{for:-1,des:2,cos:3,int:-1,sag:2,car:5},in:2,f:0,a:{h:5,d:'1d10+3',n:1},x:'1d6',o:2,big:{ab:'sag',dc:13,d:'4d6',half:1,t:1,n:2}}],'4':[35,13,{sv:{for:-1,des:2,cos:3,int:-1,sag:2,car:6},in:2,f:0,a:{h:6,d:'1d10+4',n:1},x:'1d6',o:2,big:{ab:'sag',dc:14,d:'4d6',half:1,t:1,n:2}}],'5':[43,13,{sv:{for:-1,des:2,cos:3,int:-1,sag:3,car:7},in:2,f:0,a:{h:7,d:'1d10+4',n:2},x:'1d6',o:3,big:{ab:'sag',dc:15,d:'5d6',half:1,t:1,n:2}}]},nerian:{'3':[31,16,{sv:{for:5,des:2,cos:5,int:0,sag:-1,car:-1},in:2,f:1,a:{h:5,d:'2d6+3',n:1,gwf:1,gwm:1},kb:1,adv:2,ap:1,sc:['1d10+3',1]}],'4':[40,16,{sv:{for:6,des:2,cos:5,int:0,sag:-1,car:-1},in:2,f:1,a:{h:6,d:'2d6+4',n:1,gwf:1,gwm:1},kb:1,adv:2,ap:1,sc:['1d10+4',1]}],'5':[49,16,{sv:{for:7,des:2,cos:6,int:0,sag:-1,car:-1},in:2,f:1,a:{h:7,d:'2d6+4',n:2,gwf:1,gwm:1},kb:1,adv:3,ap:1,sc:['1d10+5',1]}]}};
 // gli incantesimi ad area che decidono uno scontro: caratteristica, dadi, bersagli
 const MAG={'disintegrazione':['des','10d6+40',1],'cono di freddo':['cos','8d8',3],'palla di fuoco':['des','8d6',3],'fulmine':['des','8d6',2],'colpo infuocato':['des','8d6',3],'nube mortale':['cos','5d8',3],'inaridire':['cos','8d8',1],'tempesta di ghiaccio':['des','6d6',3],'piaga degli insetti':['cos','4d10',3],'tempesta di fuoco':['des','7d10',3],'guardiani spirituali':['sag','3d8',2],'frantumare':['cos','3d8',2],'onda tonante':['cos','2d8',2]};
 // un mostro diventa una sequenza di colpi; chi ha solo i punti ferita prende quelli tipici di uno così robusto
@@ -19,8 +22,8 @@ function fiera(c){const b=c.b,o={n:c.n,s:c.side,hp:c.hp,ca:c.ca,ini:0,f:1,atk:[]
     if(B)o.big={dc:B.dc,d:B.d.map(x=>x[0]),re:/ricarica (\d)/.test(B.u||'')?+RegExp.$1:0,n:/(\d)\/giorno/.test(B.u||'')?+RegExp.$1:B.u?1:99,t:/ogni creatura|tutt|cono|linea|raggio/i.test(B.t||'')?2:1}}
   const tr=b&&(b.tr||[]).find(x=>/^Incantesimi/.test(x[0])),cd=tr&&/CD (\d+)/.exec(tr[1]);
   if(cd&&!o.big){const k=Object.keys(MAG).find(x=>tr[1].includes(x));if(k)o.big={dc:[MAG[k][0],+cd[1],1],d:[MAG[k][1]],re:0,n:2,t:MAG[k][2]}}
-  // chi vale per gli incantesimi (o non ha numeri) colpisce come un mostro del suo grado
-  if(!o.atk.length||(tr&&dpr(b)<.6*med[4])){const n=Math.max(1,Math.round(med[5]));o.atk=[];for(let k=0;k<n;k++)o.atk.push({h:med[3],d:[String(Math.max(1,Math.round(med[4]/n)))],dd:[],r:1})}
+  // chi vale per gli incantesimi (o non ha numeri) colpisce come un mostro del suo grado; chi non ha proprio attacchi resta lì a prenderle
+  if((!o.atk.length&&(!b||tr))||(tr&&dpr(b)<.6*med[4])){const n=Math.max(1,Math.round(med[5]));o.atk=[];for(let k=0;k<n;k++)o.atk.push({h:med[3],d:[String(Math.max(1,Math.round(med[4]/n)))],dd:[],r:1})}
   return o}
 export function gsDaPf(pf){let g=.25;[[7,.125],[13,.25],[20,.5],[28,1],[45,2],[60,3],[85,4],[102,5],[115,6],[126,7],[140,8],[154,9]].forEach(x=>{if(pf>=x[0])g=x[1]});return g}
 function eroe(p){const v=p.pv,o={id:p.id,n:p.n,s:0,pc:1,hp:p.hp,hpM:p.hpM,ca:p.ca,sv:v.sv||{},ini:v.in||0,f:v.f?1:0,v,adv:v.adv||0,ap:v.ap||0,sc:v.sc?v.sc[1]:0,cu:v.cu?v.cu[1]:0,sm:(v.sm||[]).slice(),bg:v.big?v.big.n:0,cast:0,aur:0,prey:null,df:0,ds:0};return o}
@@ -68,5 +71,8 @@ function una(chi,cont){const S=[chi.map(eroe).concat(cont.filter(c=>c.s===0).map
 export function prova(chi,cont,volte){const n=volte||400,F=cont.map(fiera);let win=0,rr=0,pf=0,any=0,mor=0;const giu={},T0=performance.now();let k=0;
   for(;k<n;k++){const x=una(chi,F);if(x.win)win++;rr+=x.r;pf+=x.pf;if(x.giu.size)any++;if(x.morti.length)mor++;x.giu.forEach(i=>{giu[i]=(giu[i]||0)+1});if(k>120&&performance.now()-T0>1500){k++;break}}
   const q=v=>Math.round(100*v/k);return {n:k,win:q(win),round:Math.round(rr/k*10)/10,pf:q(pf),giu:q(any),morti:q(mor),chi:Object.keys(giu).map(i=>[i,q(giu[i])]).sort((a,b)=>b[1]-a[1])}}
-// a parole: conta chi vince, ma anche quanto costa
-export const giudizio=x=>x.win>=98&&x.giu<10&&x.pf>=82?['Una passeggiata','f0']:x.win>=95&&x.giu<35&&x.pf>=60?['Alla loro portata','f1']:x.win>=88&&x.giu<75?['Duro','f2']:x.win>=50?['Molto rischioso','f3']:['Quasi una condanna','f4'];
+// quanto pesa uno scontro, in un numero solo: i punti ferita spesi, chi finisce a terra, le volte che si perde. Più è alto, peggio va
+export const indice=x=>.5*(100-x.pf)+.3*x.giu+1.2*(100-x.win);
+// le parole del master, dalla più leggera alla più pesante: [chiave, nome, che cosa vuol dire, dove si mira quando si bilancia, fin dove arriva]
+export const GRADI=[['f0','Facilissimo','Nessuno rischia niente.',3,6],['f1','Facile','Qualche graffio, e quasi nessuno finisce a terra.',11,16],['f2','Medio','Costa risorse, e qualcuno può finire a terra.',28,42],['f3','Duro','Di solito qualcuno finisce a terra, ma quasi sempre si vince.',57,76],['f4','Mortale','Può morire qualcuno, e si può perdere.',100,140],['f5','Quasi una condanna','Così com’è, il gruppo di solito perde.',170,1e9]];
+export const giudizio=x=>{const i=indice(x);return GRADI.find(g=>i<g[4])||GRADI[5]};

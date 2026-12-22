@@ -4,7 +4,7 @@ const AB=['for','des','cos','int','sag','car'];
 export const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 let DB=null,P=null;
 export const ready=()=>DB;
-export function load(){return P||(P=fetch('bestiario.json?h=85b79d67').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{x.m.forEach(b=>{b._=norm(b.n);b._i=norm(b.i)});DB=x;return x}).catch(e=>{P=null;throw e}))}
+export function load(){return P||(P=fetch('bestiario.json?h=daaa9b19').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{x.m.forEach(b=>{b._=norm(b.n);b._i=norm(b.i)});DB=x;return x}).catch(e=>{P=null;throw e}))}
 export const gsTxt=g=>g===.125?'1/8':g===.25?'1/4':g===.5?'1/2':String(g);
 export const mod=(b,ab)=>b&&b.c?Math.floor((b.c[AB.indexOf(ab)]-10)/2):0;
 export const svB=(b,ab)=>b?(b.ts&&b.ts[ab]!=null?b.ts[ab]:mod(b,ab)):0;
@@ -40,7 +40,7 @@ export function scala(b,s){const x=copia(b);if(!s)return x;const h=Math.round(s*
   x.pf=Math.max(1,Math.round(x.pf*(1+.25*s)));x.ca+=c;
   x.az.forEach(a=>{if(a.b!=null)a.b+=h;if(a.dc)a.dc[1]=Math.max(8,a.dc[1]+c);const l=a.d&&a.d.length?a.d:a.dd;if(l&&l.length){const v=avg(l[0][0]);l[0][0]=add(l[0][0],Math.sign(s)*Math.max(1,Math.round(Math.abs(s)*v*.18)))}});
   // il testo dice i numeri di prima: quando si ritocca, valgono quelli dei tasti
-  if(s)x.rit=s;return x}
+  if(s)x.rit=x.sc=s;return x}
 // ---- un mostro inventato sul momento: quattro misure, con i numeri tipici di un grado di sfida adatto al livello del gruppo
 export const MISURE=[['comparsa','Comparsa','cade in un colpo o due'],['normale','Normale','tiene testa a uno di voi'],['duro','Duro','serve mezzo gruppo'],['capo','Capo','per tutto il gruppo']];
 export function misura(gs){const M=DB?DB.med:[[.25,13,12,4,5,1,11],[1,30,13,4,11,2,12],[2,45,13,5,15,2,12],[4,85,15,6,26,2,13]];let r=M[0];M.forEach(x=>{if(x[0]<=gs)r=x});return r}

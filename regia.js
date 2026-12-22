@@ -1,12 +1,12 @@
 // la regia del master: tiri da chiedere, turni di combattimento, messaggi ai giocatori
-import {gi} from './icone.js?v=d7597d0cc9';
-import {seal,can} from './cripta.js?v=d7597d0cc9';
-import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=d7597d0cc9';
-import {calc,empty,dayTxt} from './serata.js?v=d7597d0cc9';
-import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=d7597d0cc9';
-import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=d7597d0cc9';
-import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=d7597d0cc9';
-import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=d7597d0cc9';
+import {gi} from './icone.js?v=1b4eaa4241';
+import {seal,can} from './cripta.js?v=1b4eaa4241';
+import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=1b4eaa4241';
+import {calc,empty,dayTxt} from './serata.js?v=1b4eaa4241';
+import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=1b4eaa4241';
+import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=1b4eaa4241';
+import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=1b4eaa4241';
+import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=1b4eaa4241';
 export function start({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -112,7 +112,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
 .ld{width:12px;height:12px;border-radius:50%;background:#e2786b;box-shadow:0 0 0 3px rgba(226,120,107,.18)}.ld.ok{background:#86d394;box-shadow:0 0 0 3px rgba(134,211,148,.18)}.ld.mid{background:#e8c76a;box-shadow:0 0 0 3px rgba(232,199,106,.18)}
 .lok{color:#86d394}.lko{color:#e2786b;font-weight:600}.lmu{color:var(--muted);font-size:13.5px}
 .lnr.lvr{grid-template-columns:auto minmax(130px,.5fr) 1fr}.lnr.lvr .bt.ghost{padding:4px 10px;font-size:13px;margin-left:8px}
-.frm select.grow{min-width:120px}.frr{margin-top:12px}#cass .ivh{padding-right:42px}.frr .bt.gold{margin-left:auto}.sdn{display:inline-flex;gap:8px;align-items:center}
+.frm select.grow{min-width:120px}.frr{margin-top:12px}.frr .bt.gold{margin-left:auto}.sdn{display:inline-flex;gap:8px;align-items:center}
 .pseg{display:flex;gap:6px;margin:0 0 10px}
 .frm .lab{font-size:14px;color:var(--muted);margin-right:2px}.ckb{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);cursor:pointer}
 .fz .ck input{display:none}
@@ -130,10 +130,10 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   const RAIL=document.createElement('nav');RAIL.id='rail';RAIL.className='rbar';RAIL.setAttribute('aria-label','Comandi del master');
   const CASS=document.createElement('aside');CASS.id='cass';CASS.hidden=true;CASS.setAttribute('aria-label','Comando aperto');CASS.innerHTML='<button type="button" id="cassx" aria-label="Chiudi" title="Chiudi (Esc)">✕</button>';CASS.append(R);
   $('.top').after(RAIL,CASS);
-  const CMD=[['tiro','dado','Tiro','Chiedi un tiro (T)'],['scontro','scontro','Scontro','Scontro (S)'],['msg','posta','Messaggio','Messaggio o documento (M)'],['scena','scena','Scena','Scena sullo schermo del tavolo'],['cles','clessidra','Clessidra','Clessidra'],['inv','zaino','Inventario','Inventario del gruppo'],0,['falo','falo','Falò','Riposo al falò (F)'],['fine','notte','Fine serata','Riepilogo della serata'],['lv','livello','Livello','Passaggio di livello (L)'],['lnk','legami','Collegati','Chi è collegato (C)']];
+  const CMD=[['tiro','dado','Tiro','Chiedi un tiro (T)'],['scontro','scontro','Scontro','Scontro (S)'],['msg','posta','Messaggio','Messaggio o documento (M)'],['scena','scena','Scena','Scena sullo schermo del tavolo'],['cles','clessidra','Clessidra','Clessidra'],['inv','zaino','Inventario','Inventario del gruppo'],['mag','magie','Incantesimi','Incantesimi con effetto (I)'],['gen','genera','Generatore','Persone, cianfrusaglie, Kaos e bottino (G)'],0,['falo','falo','Falò','Riposo al falò (F)'],['fine','notte','Fine serata','Riepilogo della serata'],['lv','livello','Livello','Passaggio di livello (L)'],['lnk','legami','Collegati','Chi è collegato (C)']];
   RAIL.innerHTML=CMD.map(c=>c?'<button type="button" class="bt" data-p="'+c[0]+'" title="'+c[3]+'" aria-expanded="false" aria-controls="cass">'+gi(c[1])+'<span></span></button>':'<i class="rsp"></i>').join('');
   // quanto è largo il cassetto: lo scontro e le tabelle hanno bisogno di più spazio
-  const WID={scontro:700,scena:620,inv:660,fine:700,lnk:660,lv:580};
+  const WID={scontro:700,scena:620,inv:700,mag:640,gen:640,fine:700,lnk:660,lv:580};
   let wasP='',onSeen=0;
   function shell(){
     CMD.forEach(c=>{if(!c)return;const b=RAIL.querySelector('[data-p="'+c[0]+'"]'),on=panel===c[0];
@@ -306,7 +306,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     const k=(e.key||'').toLowerCase();
     if(stato&&stato.on&&(k==='n'||tav&&(k==='arrowright'||k===' '))){e.preventDefault();step(1);return}
     if(stato&&stato.on&&(k==='p'||tav&&k==='arrowleft')){e.preventDefault();step(-1);return}
-    const map={t:'tiro',s:'scontro',m:'msg',f:'falo',l:'lv',c:'lnk'};
+    const map={t:'tiro',s:'scontro',m:'msg',i:'mag',g:'gen',f:'falo',l:'lv',c:'lnk'};
     if(map[k]){e.preventDefault();openP(panel===map[k]?'':map[k]);return}
     // Esc torna allo scontro, se ce n'è uno in corso, e poi chiude
     if(k==='escape'&&panel)openP(stato&&stato.on&&panel!=='scontro'?'scontro':'')});
@@ -420,8 +420,13 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     if(!foes.length&&!ko.length)return;F.setDoc(D('eventi','_m'),{ev:F.arrayUnion({t:Date.now(),e:'f',r:stato.round||1,k:ko.length,nn:ko.slice(0,20)}),at:Date.now()},{merge:true}).catch(()=>{})}
 
   const NEM=nemMaster({F,D,R,PG,esc,rid,short,getKey,onKey,draw:()=>draw(),stato:()=>stato,nem:()=>nem,pg:()=>pg,side:()=>side,known,forget:k=>{const o=known();Object.keys(o).forEach(x=>{if(x===k||nkey(o[x].n||x)===k)delete o[x]});try{localStorage.setItem(NK,JSON.stringify(o))}catch(e){}},
-    saveNem:(i,v)=>saveNem(i,v),dropNem:i=>dropNem(i),afterDamage:(i,v,h)=>afterDamage(i,v,h),setOrder:(o,x)=>setOrder(o,x),log:l=>{clog.unshift(l);clog=clog.slice(0,8)},send:(id,c)=>sendCmd(F,db,id,c)[1].catch(()=>note('Non è arrivato: riprova.',1)),reqs:()=>reqs,reqHTML:(r,s)=>reqHTML(r,s),
+    saveNem:(i,v)=>saveNem(i,v),quiet:(id,v)=>{nem[id]=v;keepNem(id,v)},dropNem:i=>dropNem(i),afterDamage:(i,v,h)=>afterDamage(i,v,h),setOrder:(o,x)=>setOrder(o,x),log:l=>{clog.unshift(l);clog=clog.slice(0,8)},send:(id,c)=>sendCmd(F,db,id,c)[1].catch(()=>note('Non è arrivato: riprova.',1)),reqs:()=>reqs,reqHTML:(r,s)=>reqHTML(r,s),
     ask:r=>{const id=rid();reqs.unshift(Object.assign({id},r));F.setDoc(D('richieste',id),r).catch(()=>{});return id}});
+
+  // per gli altri pannelli (generatore, incantesimi): mettere qualcuno in campo, chiedere un tiro, scrivere a tutti, aprire un comando
+  window.__regia={apri:p=>openP(p),L:()=>NEM.L(),campo:(n,sd,hp,ca,m,b)=>NEM.add(n,sd,1,hp,ca,m,b),on:()=>!!(stato&&stato.on),
+    chiedi:r=>{const id=rid(),o=Object.assign({at:Date.now()},r);reqs.unshift(Object.assign({id},o));draw();F.setDoc(D('richieste',id),o).catch(()=>{});return id},esito:id=>{const r=reqs.find(x=>x.id===id);return r?reqHTML(r,1):''},
+    scrivi:(titolo,testo)=>F.setDoc(D('messaggi',rid()),{to:'tutti',titolo,testo,at:Date.now()})};
 
   let NT=null;const ntH=()=>NT&&Date.now()-NT.at<7000?'<p class="note'+(NT.bad?' bad':'')+'" id="mnote">'+esc(NT.t)+'</p>':'<p class="note" id="mnote"></p>';
   function note(t,bad){NT={t,bad,at:Date.now()};const n=$('#mnote');if(n){n.textContent=t;n.className='note'+(bad?' bad':'')}}
@@ -455,7 +460,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     if(t.id==='fzgo'){if(!confirmed(t,fzL?'Conferma il riposo lungo':'Conferma il riposo breve','Accendi il falò'))return;
       lightFire();return}
     if(t.id==='srgo'){const r=serata(),w=window_();SER={on:true,da:w.da,fine:w.fine,r,at:Date.now()};draw();F.setDoc(D('stato','serata'),SER).catch(()=>note('Il riepilogo non è partito: riprova.',1));
-      setTimeout(()=>import('./archivio.js?v=d7597d0cc9').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
+      setTimeout(()=>import('./archivio.js?v=1b4eaa4241').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
     if(t.id==='srhide'){SER=Object.assign({},SER,{on:false});draw();F.setDoc(D('stato','serata'),{on:false},{merge:true}).catch(()=>{});return}
     if(t.dataset.t){tgt.has(t.dataset.t)?tgt.delete(t.dataset.t):tgt.add(t.dataset.t);t.classList.toggle('on');return}
     if(t.dataset.cnd){comp=comp&&comp.row===t.dataset.cnd?null:{row:t.dataset.cnd,t:new Set([t.dataset.cnd]),c:new Set(),du:'sem'};draw();return}
@@ -536,7 +541,8 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   const stOf=n=>!n||!n.hpM?'':n.hp<=0?'ko':n.hp>=n.hpM?'ok':n.hp/n.hpM>.5?'fer':n.hp/n.hpM>.25?'mal':'str';
   const npc=(x,id)=>!x.id.startsWith('pg:')&&x.id.slice(3)===id;
   function dropNem(id){delete nem[id];const k=getKey();if(k)F.deleteDoc(D('quaderni',k,'nemici',id)).catch(()=>{});else{try{localStorage.setItem('eco-nem-'+table,JSON.stringify(nem))}catch(e){}}}
-  function saveNem(id,v){nem[id]=v;if(stato&&stato.order&&stato.order.some(x=>npc(x,id)&&x.st!==stOf(v))){stato.order=stato.order.map(x=>npc(x,id)?Object.assign({},x,{st:stOf(v)}):x);write({order:stato.order})}const k=getKey();if(k)F.setDoc(D('quaderni',k,'nemici',id),v).catch(()=>{});else{try{localStorage.setItem('eco-nem-'+table,JSON.stringify(nem))}catch(e){}}draw()}
+  function saveNem(id,v){nem[id]=v;if(stato&&stato.order&&stato.order.some(x=>npc(x,id)&&x.st!==stOf(v))){stato.order=stato.order.map(x=>npc(x,id)?Object.assign({},x,{st:stOf(v)}):x);write({order:stato.order})}keepNem(id,v);draw()}
+  function keepNem(id,v){const k=getKey();if(k)F.setDoc(D('quaderni',k,'nemici',id),v).catch(()=>{});else{try{localStorage.setItem('eco-nem-'+table,JSON.stringify(nem))}catch(e){}}}
 
   // ------- ascolto
   try{nem=JSON.parse(localStorage.getItem('eco-nem-'+table)||'{}')||{}}catch(e){}
