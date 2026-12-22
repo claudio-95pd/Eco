@@ -47,30 +47,152 @@ testa rasata
 capelli castani, cortissimi ai lati
 riccioli biondo scuro tenuti indietro da una fascia di cuoio`)}
 };
-// in Eco le culture si mescolano: nomi e cognomi sono quelli della terra dove uno è cresciuto; cambia solo l'aspetto
+// le razze del manuale: prima quelle descritte in «Le altre razze dell'Impero», poi quelle nominate parlando dei singoli Regni.
+// I nomi e i cognomi restano quelli della terra dove uno è cresciuto. Quanto è facile incontrarle (w) segue il manuale: elfi banditi da Veltania, tiefling assenti al nord, le razze del sud che non reggono il freddo…
+// k chiave · g gruppo nel menu · n nome m|f · w quanto capita in [Luminaris, Aurithia, Dracania, Solandria, Veltania] · eta quante volte la vita di un umano · car ritocchi alle caratteristiche [For,Des,Cos,Int,Sag,Car]
+// um:1 può avere anche gli occhi o i segni della gente del posto · sb:1 niente barba
+// x aspetto (dopo la @ solo se cresciuto lì) · cap capelli e barba propri · pe:1 niente capelli né barba: piume, squame o pelo · tr che cosa sa fare · ca CA naturale, 'd'/'c' più Destrezza/Costituzione · vo modi propri
+const Z=(k,g,n,w,eta,car,x,o)=>Object.assign({k,g,n,w,eta,car,x:R(x)},o);
 export const SPECIE=[
- {n:'umano|umana',w:{luminaris:80,aurithia:58,dracania:80,solandria:72,veltania:86}},
- {n:'nano|nana',w:{luminaris:6,aurithia:3,dracania:18,solandria:5,veltania:6},x:R(`basso e largo come una botte, con una stretta che fa male
-barba curata meglio dei vestiti
-mani enormi, callose, sorprendentemente precise`),xf:R(`bassa e larga come una botte, con una stretta che fa male
-trecce curate meglio dei vestiti
-mani enormi, callose, sorprendentemente precise`)},
- {n:'mezzuomo|halfling',w:{luminaris:6,aurithia:5,dracania:0,solandria:7,veltania:3},x:R(`alto poco più di un tavolo, e lo sa
+Z('umano',0,'umano|umana',[76,45,52,55,76],1,[],''),
+Z('nano-montagna',0,'nano della montagna|nana della montagna',[2,.5,17,.5,2],2.6,[2,0,2],`{alto per un nano, e largo|alta per una nana, e larga} come una porta
+carnagione chiara e spalle da cava
+mani enormi, callose, sorprendentemente precise`,{cap:R(`{barba nera divisa in due trecce|trecce nere lunghe fino alla cintura}
+{barba e capelli scuri|capelli scuri e folti}, con dentro polvere di miniera
+{barba scura fermata da anelli di ferro|capelli scuri fermati da anelli di ferro}`),tr:'vede al buio e resiste al veleno'}),
+Z('nano-collina',0,'nano della collina|nana della collina',[4,1.5,3,3,7],2.6,[0,0,2,0,1],`{basso e tozzo|bassa e tozza}, con una stretta che fa male
+{basso e largo|bassa e larga} come una botte
+guance piene e mani da distillatore|guance piene e mani da distillatrice`,{cap:R(`{barba bionda|treccia bionda} curata meglio dei vestiti
+{barba castana|capelli castani}, con un nastro in fondo
+{barba rada, come tanti nani del posto|capelli fini e braccia lisce, come tanti nani del posto} @solandria`),tr:'vede al buio, resiste al veleno e regge più colpi (1 PF in più per livello)'}),
+Z('nano-sottosuolo',0,'nano del sottosuolo|nana del sottosuolo',[.5,0,6,0,1],2.6,[1,0,2],`pelle scura come la pietra bagnata
+occhi pallidi che si stringono appena c’è sole
+pelle scura, solcata di polvere chiara`,{cap:R(`barba bianchissima, tagliata corta|capelli bianchissimi, tagliati corti
+peluria chiara sulle braccia e {sul mento|sulla nuca}`),tr:'vede al buio fino a 36 metri, resiste al veleno, soffre la luce del sole'}),
+Z('mezzuomo',0,'mezzuomo|halfling',[6,4,.3,10,3],1.4,[0,2],`{alto|alta} poco più di un tavolo, e lo sa
 piedi scalzi anche d’inverno
-guance rosse e tasche piene di roba da mangiare`)},
- {n:'elfo|elfa',w:{luminaris:3,aurithia:3,dracania:1,solandria:8,veltania:2},x:R(`orecchie a punta coperte da un cappuccio, per abitudine
+guance rosse e tasche piene di roba da mangiare
+un passo così leggero che bisogna abbassare gli occhi per accorgersene`,{um:1,tr:'ritira gli 1 sul d20 e non si spaventa facilmente'}),
+Z('elfo',0,'elfo|elfa',[3,3,1,13,0],7,[0,2],`orecchie a punta coperte da un cappuccio, per abitudine
 viso senza età e modi di un altro secolo
-un ricamo a foglie sul bordo della manica, fatto a mano`)},
- {n:'mezzelfo|mezzelfa',w:{luminaris:3,aurithia:4,dracania:0,solandria:6,veltania:1},x:R(`orecchie appena a punta, che copre con i capelli
-lineamenti che i suoi vicini chiamano «forestieri»`)},
- {n:'tiefling|tiefling',w:{luminaris:1,aurithia:3,dracania:0,solandria:2,veltania:0},x:R(`corna limate quasi alla radice
+un ricamo a foglie sul bordo della manica, fatto a mano
+al collo una tavoletta di legno con una riga del Vor-Kelma`,{um:1,sb:1,tr:'vede al buio, non si addormenta per magia, vantaggio contro lo charme'}),
+Z('elfo-ghiacci',0,'elfo dei ghiacci|elfa dei ghiacci',[.3,0,6,0,0],7,[0,2],`pelle chiara come la brina e orecchie a punta segnate dal gelo
+orecchie a punta e ciglia quasi bianche
+viso senza età, e il fiato che non fa mai nuvola`,{cap:R(`capelli color neve, legati stretti
+capelli grigio chiaro, con piccoli ossi intrecciati`),tr:'vede al buio, non si addormenta per magia, vantaggio contro lo charme'}),
+Z('mezzelfo',0,'mezzelfo|mezzelfa',[2,1.5,.5,3,.3],1.8,[0,0,0,0,0,2],`orecchie appena a punta, che copre con i capelli
+lineamenti che i suoi vicini chiamano «forestieri»
+un viso più giovane delle mani`,{um:1,tr:'vede al buio, non si addormenta per magia, vantaggio contro lo charme'}),
+Z('quarterone',0,'quarterone|quarterona',[2,1.5,.5,4,.5],1.3,[0,0,0,0,0,1],`orecchie da {umano|umana}, zigomi da {elfo|elfa}
+{umano|umana} a prima vista: sono gli occhi, troppo fermi, a tradire {un nonno elfo|una nonna elfa}
+orecchie con una punta minuscola, che si nota solo sapendolo`,{um:1}),
+Z('tiefling',0,'tiefling|tiefling',[1.5,3,0,4,0],1.1,[0,0,0,1,0,2],`corna limate quasi alla radice
 corna sottili piegate all’indietro, con un anello d’ottone
-una coda che tiene arrotolata alla vita, sotto la giacca`)},
- {n:'mezzorco|mezzorca',w:{luminaris:1,aurithia:14,dracania:0,solandria:0,veltania:1},x:R(`pelle verdastra e un canino scheggiato
+una coda che tiene arrotolata alla vita, sotto la giacca
+corna ornate di catenelle d’argento, alla moda dei nobili @solandria
+corna lucidate a cera, con una pietra incastonata in punta @solandria`,{tr:'vede al buio e resiste al fuoco'}),
+Z('gnomo',0,'gnomo|gnoma',[2,2,.5,1,4],3.2,[0,0,0,2],`occhiali fatti in casa, con tre lenti di ricambio
+le dita macchiate d’olio e di grafite
+{piccolo e asciutto|piccola e asciutta}, con le tasche che tintinnano`,{um:1,tr:'vede al buio e ha vantaggio quando la magia attacca la sua mente'}),
+Z('mezzorco',0,'mezzorco|mezzorca',[1,9,0,.2,0],.85,[2,0,1],`pelle verdastra e un canino scheggiato
 braccia come remi e una voce sorprendentemente bassa
-zanne corte, una coperta da una capsula d’oro`)},
- {n:'gnomo|gnoma',w:{luminaris:2,aurithia:5,dracania:1,solandria:1,veltania:3},x:R(`occhiali fatti in casa, con tre lenti di ricambio
-le dita macchiate d’olio e di grafite`)}];
+zanne corte, una coperta da una capsula d’oro
+pelle scura, non verde: l’orco si vede solo nella mandibola`,{tr:'vede al buio; la prima volta che cadrebbe a 0 PF resta a 1'}),
+Z('orco',0,'orco|orchessa',[.4,7,0,0,0],.75,[2,0,1],`pelle verde scuro e zanne che spingono sul labbro
+{alto|alta} una testa più di chiunque altro nella stanza
+tatuaggi di onde e di stelle, da navigatori delle isole
+una collana di denti di squalo, consumati dal sale`,{tr:'vede al buio e, quando carica un nemico, si avvicina con l’azione bonus'}),
+Z('arakocra',1,'arakocra|arakocra',[.2,2.5,0,.2,0],.5,[0,2,0,0,1],`piume grigio sabbia e un becco scheggiato
+ali chiuse sotto un mantello troppo corto
+artigli che graffiano il pavimento quando si agita
+penne dipinte d’azzurro, una per ogni viaggio`,{pe:1,tr:'vola, se non porta armature pesanti, e ha artigli da 1d4'}),
+Z('bugbear',1,'bugbear|bugbear',[.2,.2,3,0,0],.85,[2,1],`pelo ruvido color castagna e orecchie che si girano da sole
+braccia lunghe fino al ginocchio
+{alto più della porta, e sempre un po’ chino|alta più della porta, e sempre un po’ china}
+una fiasca di Kalirat legata al collo`,{pe:1,tr:'vede al buio, arriva 1,5 metri più lontano e colpisce più forte chi coglie di sorpresa'}),
+Z('coboldo',1,'coboldo|coboldo',[.2,0,.8,0,0],1.1,[-2,2],`squame rosso mattone e un corno più corto dell’altro
+muso lungo, sempre in movimento
+una coda che batte per terra quando si concentra
+occhi gialli e una sciarpa enorme`,{pe:1,tr:'vede al buio, ha vantaggio se un alleato è vicino al bersaglio, soffre la luce del sole'}),
+Z('draconide',1,'draconide|draconide',[1.5,1,5,5,3],.8,[2,0,0,0,0,1],`squame color rame, più chiare sulla gola
+squame blu notte, opache sulle nocche
+una cresta spezzata sopra l’occhio destro
+squame bianche e un fiato che sa di neve
+squame verdi lucidate con l’olio
+un muso lungo, attraversato da un taglio vecchio
+artigli limati corti, da chi lavora con le mani
+denti come chiodi, e un modo educatissimo di tenerli coperti`,{pe:1,tr:'soffia fuoco, gelo o altro (2d6, TS CD {cd}, metà se riesce) e resiste a quello stesso danno'}),
+Z('firbolg',1,'firbolg|firbolg',[.5,.5,.8,.3,.8],4,[1,0,0,0,2],`pelle azzurra e naso largo
+due metri e mezzo di pazienza
+orecchie cadenti e muschio tra le pieghe del mantello
+mani grandi come piatti, e un modo di muoverle piano`,{cap:R(`{barba|chioma} rossiccia piena di semi
+capelli lunghi intrecciati con erba secca`),tr:'una volta per riposo sparisce fino al turno dopo; si fa capire dalle bestie'}),
+Z('goblin',1,'goblin|goblin',[.3,4,.8,.2,0],.7,[0,2,1],`pelle gialla come lo zafferano, orecchie bucate da tre anelli @aurithia solandria luminaris
+pelle grigio verde e un berretto di pelo @dracania
+{basso|bassa}, {nervoso|nervosa}, con denti piccoli e fitti
+orecchie enormi che si abbassano quando mente
+dita lunghissime, sempre a sistemare qualcosa`,{pe:1,tr:'vede al buio e con l’azione bonus si nasconde o si disimpegna'}),
+Z('goliath',1,'goliath|goliath',[.5,0,4,.2,1.5],.9,[2,0,1],`pelle grigia come la roccia, con macchie più scure
+due metri e venti, e la testa china per le porte
+linee chiare tatuate sul cranio e lungo le braccia
+una mandibola che sembra scolpita`,{cap:R(`cranio rasato
+{cranio rasato|una treccia nera sola, lunghissima}`),tr:'porta il doppio del peso e una volta per riposo assorbe 1d12 + Costituzione danni'}),
+Z('hobgoblin',1,'hobgoblin|hobgoblin',[.2,3,0,.1,0],.95,[0,0,2,1],`pelle rosso scuro e schiena dritta da caserma
+naso blu, segno di buona famiglia fra i suoi
+pelle arancio e una cicatrice in fila con l’altra`,{cap:R(`capelli neri tirati in una coda
+capelli cortissimi, da soldato`),tr:'vede al buio; una volta per riposo, con gli alleati vicini, raddrizza un tiro fallito'}),
+Z('kenku',1,'kenku|kenku',[.6,3,0,.5,0],.7,[0,2,0,0,1],`penne nere e lucide, becco sempre un po’ aperto
+occhi neri che si fermano sulle cose che brillano
+un cappuccio fatto su misura per il becco
+dita nere e sottili, veloci`,{pe:1,vo:R(`parla solo con voci e rumori rubati ad altri
+risponde con la voce di chi ha appena parlato
+quando non trova la parola giusta fa il verso di una porta che cigola
+per dire di sì suona una campanella: con la gola`),tr:'imita voci e suoni che ha sentito, e copia scritture altrui'}),
+Z('lexodonte',1,'lexodonte|lexodonte',[.2,.8,0,0,0],4,[0,0,2,0,1],`una proboscide che sistema il cappello mentre le mani lavorano
+pelle grigia e grinzosa, zanne incise a spirale
+una zanna sola, fasciata di rame
+occhi piccoli e gentili in una testa enorme`,{pe:1,ca:[12,'c'],tr:'ha la pelle spessa, usa la proboscide come una mano, vantaggio contro charme e paura'}),
+Z('lucertoloide',1,'lucertoloide|lucertoloide',[.3,3,0,.2,0],.75,[0,0,2,0,1],`squame color sabbia e una membrana che gli attraversa gli occhi|squame color sabbia e una membrana che le attraversa gli occhi
+una coda mozza a metà
+squame verde oliva, asciutte e polverose
+una lingua sottile che assaggia l’aria`,{pe:1,ca:[13,'d'],tr:'ha squame come un’armatura, morde (1d6) e trattiene il fiato un quarto d’ora'}),
+Z('mannaro',1,'mannaro|mannara',[.1,0,.5,0,.1],1,[1,0,1],`troppo pelo sui polsi, e le maniche sempre abbottonate
+occhi che al buio riflettono la luce
+unghie spesse, limate di fresco
+annusa l’aria prima di entrare`,{cap:R(`capelli grigi da quando era {ragazzo|ragazza}
+{barba che ricresce in un pomeriggio|capelli che ricrescono in una settimana}`),tr:'si trasforma: per la forma di lupo usa il «Lupo mannaro» del bestiario'}),
+Z('mezzogigante',1,'mezzogigante|mezzogigante',[.2,.5,.3,0,0],.9,[2,0,1],`due metri e mezzo, e nessuna sedia adatta
+una voce che fa tremare i bicchieri
+mani che chiudono un barile
+cammina di lato nei vicoli, per abitudine`,{tr:'porta e solleva il doppio degli altri'}),
+Z('owlin',1,'owlin|owlin',[.3,0,.5,.3,0],.9,[0,2,0,0,1],`occhi gialli enormi e la testa che gira troppo
+piume bianche macchiate di grigio
+piume a ciuffo sopra gli occhi, come due sopracciglia
+un mantello che sono le sue ali, ripiegate`,{pe:1,tr:'vola senza far rumore e vede al buio fino a 36 metri'}),
+Z('tabaxi',1,'tabaxi|tabaxi',[.6,6,0,.5,0],1,[0,2,0,0,0,1],`pelo fulvo a macchie e una coda che non sta mai ferma
+pelo grigio cenere e occhi verdi
+un orecchio strappato, con un anello di corallo
+baffi bianchi in un muso nero
+si lecca il dorso della mano, poi si ricorda di avere compagnia`,{pe:1,tr:'vede al buio, si arrampica con gli artigli e per un turno raddoppia la velocità'}),
+Z('tortle',1,'tortle|tortle',[.3,3,0,.2,0],.7,[2,0,0,0,1],`un guscio dipinto con la mappa di un viaggio
+un guscio scheggiato, riparato con la resina
+pelle rugosa e un becco che sembra sorridere
+porta tutto quello che ha legato al guscio`,{pe:1,ca:[17,''],tr:'CA 17 senza armatura, e si può chiudere nel guscio'}),
+Z('tritone',1,'tritone|tritone',[.4,3,0,.3,0],1.8,[1,0,1,0,0,1],`pelle azzurra sempre un po’ umida
+dita unite da una membrana sottile
+branchie chiuse sul collo, che sembrano cicatrici`,{cap:R(`capelli verde alga, pesanti
+capelli blu scuro raccolti in una rete da pesca`),tr:'respira anche sott’acqua, nuota come cammina e resiste al freddo'}),
+Z('yuan-ti',1,'yuan-ti|yuan-ti',[.3,1,0,.2,0],1,[0,0,0,1,0,2],`pupille verticali dietro lenti scure
+squame sottili dietro le orecchie, coperte da un foulard
+una lingua biforcuta, che cerca di non mostrare
+non sbatte mai le palpebre`,{tr:'vede al buio, è immune al veleno e ha vantaggio contro la magia'})];
+// quello che il manuale dice di una razza in un Regno (o dovunque, con *): il master lo vede sotto la razza. Vale la prima riga che va bene
+const CANTO=[['elfo elfo-ghiacci','veltania','A Veltania gli elfi sono banditi.'],['tiefling','veltania','A Veltania i tiefling sono odiati, e ci sono stati i roghi.'],['tiefling','solandria','A Solandria quasi tutta la nobiltà è tiefling.'],['tiefling','*','I tiefling vengono dall’Isola Luna Nuova.'],
+['orco mezzorco goblin hobgoblin','solandria','A Solandria orchi e goblin sono odiati dai tempi della guerra.'],['arakocra kenku lucertoloide owlin tabaxi tortle','solandria','A Solandria li trattano poco meglio delle bestie.'],['mezzuomo','dracania','A Dracania i mezzuomini non ci sono quasi.'],['orco mezzorco arakocra kenku lucertoloide tabaxi tortle tritone yuan-ti hobgoblin','dracania','Le razze del sud non reggono il freddo di Dracania.'],
+['goliath firbolg nano-sottosuolo','veltania','A Veltania li accettano da una trentina d’anni, per i trattati.'],['draconide','veltania','A Veltania i draconidi sono rispettati come discendenti dei draghi.'],['gnomo','veltania','Molti gnomi di Veltania sono studiosi o inventori.'],['mezzelfo','*','La Libera Società Elfica non accetta i mezzelfi.'],['elfo elfo-ghiacci','*','Gli elfi seguono il Vor-Kelma e pregano Asilef.'],['nano-montagna nano-collina nano-sottosuolo','*','I nani venerano la Sacra Triade.'],
+['goblin coboldo','dracania','A Dracania vivono in luoghi separati, o nei circoli druidici.'],['orco mezzorco','aurithia','La lingua di Aurithia viene dall’orchesco.'],['orco mezzorco','*','Al nord li credono tutti guerrieri assetati di sangue.'],['arakocra bugbear coboldo firbolg goblin goliath hobgoblin kenku lexodonte lucertoloide mannaro mezzogigante owlin tabaxi tortle tritone yuan-ti gnomo mezzuomo quarterone','veltania','A Veltania stranieri e non umani restano ai margini.']].map(x=>[x[0].split(' '),x[1],x[2]]);
+export const canto=(k,pop)=>(CANTO.find(x=>x[0].includes(k)&&(x[1]===pop||x[1]==='*'))||[])[2]||'';
 export const SEGNI=R(`gli manca il lobo dell’orecchio sinistro|le manca il lobo dell’orecchio sinistro
 due dita della mano destra non si piegano più
 una bruciatura a forma di chiave sul polso

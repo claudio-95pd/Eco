@@ -20,6 +20,8 @@ export const CSS=`
 .gnp{border-radius:8px;border:1px solid rgba(227,199,122,.32);background:linear-gradient(160deg,rgba(227,199,122,.08),transparent 42%),rgba(17,14,22,.6);padding:14px 16px}
 .gnp h3{margin:0;font:700 25px/1.1 "Alegreya SC",Georgia,serif;color:var(--gold-hi);display:flex;align-items:center;gap:8px}.gnp h3+p{margin:3px 0 10px;color:var(--muted);font-size:15.5px}
 .gnr{display:grid;grid-template-columns:86px minmax(0,1fr) 34px;gap:10px;align-items:start;padding:7px 0;border-top:1px solid rgba(var(--m-lr),.09);font-size:16px;line-height:1.4}.gnr>span{color:var(--muted);font-size:14px;padding-top:2px}
+.gnr small{display:block;font-size:14px;line-height:1.38;color:var(--muted);margin-top:1px}.gnr small.ma{color:var(--gold)}
+.gnq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.gnq select{min-width:0;width:100%}.gnq .bt.gold{grid-column:1/-1;justify-self:end;margin:0}
 .gnb{width:34px;height:30px;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:6px;padding:0}.gnb svg{width:17px;height:17px}.gnb:hover{color:var(--gold-hi);background:rgba(227,199,122,.1)}.gnb:focus-visible{outline:2px solid var(--gold)}
 .gnn{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;margin:0 0 8px;font-size:13.5px;color:var(--muted)}.gnn button{font:inherit;font-size:14.5px;color:var(--ink);background:none;border:0;border-bottom:1px dotted rgba(227,199,122,.55);padding:2px 1px;margin:0 5px 0 0;cursor:pointer}.gnn button:hover{color:var(--gold-hi)}.gnn .gnb{border:0;color:var(--muted);margin:0}
 .gnv{display:flex;flex-wrap:wrap;gap:4px 14px;padding:9px 0 2px;border-top:1px solid rgba(var(--m-lr),.09);font-size:15px;color:var(--muted);align-items:baseline}.gnv b{color:var(--ink);font-weight:700}.gnv i{font-style:normal;flex-basis:100%;font-size:13.5px}
@@ -31,6 +33,7 @@ export const CSS=`
 .gnk{border-radius:8px;padding:18px 18px 16px;border:1px solid var(--kk);background:radial-gradient(120% 140% at 0 0,color-mix(in srgb,var(--kk) 20%,transparent),transparent 60%),#0f0c14;position:relative}.gnk.lieve{--kk:#8f86b8}.gnk.forte{--kk:#c58bd8}.gnk.violento{--kk:#e2786b}
 .gnk small{font-size:14px;color:var(--kk);font-weight:700}.gnk p{margin:5px 0 0;font-size:19px;line-height:1.42}.gnk p u{text-decoration:none;font-weight:700;color:var(--gold-hi)}.gnk .gnd{font-size:14.5px;color:var(--muted);margin-top:9px}
 .gnh{margin:18px 0 6px;font:700 15px "Alegreya SC",Georgia,serif;color:var(--gold)}.gno{display:block;width:100%;text-align:left;font:inherit;font-size:14.5px;line-height:1.35;color:var(--muted);background:none;border:0;border-top:1px solid rgba(var(--m-lr),.08);padding:7px 4px;cursor:pointer}.gno:hover{color:var(--ink)}
+@container cassa (max-width:560px){.gnq{grid-template-columns:1fr 1fr}}
 @container cassa (max-width:470px){.gns svg{display:none}.gns button{font-size:14px;padding:10px 2px}.gnr{grid-template-columns:70px minmax(0,1fr) 30px}}`;
 const INT=[['lieve','Lieve'],['forte','Forte'],['violento','Violento']],TAG=[['tasche','Tasche'],['forziere','Forziere'],['tesoro','Tesoro']];
 export function master({PG,getKey}){
@@ -46,23 +49,40 @@ export function master({PG,getKey}){
   const pq=(k,l)=>l[pesca(k,l,1)[0]];
 
   // ---- le persone
-  const PO=()=>Object.keys(G.POPOLI),PESO={luminaris:42,veltania:18,dracania:13,solandria:14,aurithia:13};let f={pop:'',ses:'',dov:''},P=null,prima=[];
+  const PO=()=>Object.keys(G.POPOLI),PESO={luminaris:42,veltania:18,dracania:13,solandria:14,aurithia:13};let f={raz:'',pop:'',ses:'',dov:''},P=null,prima=[];
   const nomi=p=>{const q=G.POPOLI[p.pop];return uno(p.f?q.f:q.m)+' '+uno(q.c)};
-  const VOCE={asp:p=>{const q=G.POPOLI[p.pop],s=G.SPECIE[p.sp],c=genere(uno(q.cap),p.f);const a=s.x?genere(uno(p.f&&s.xf||s.x),p.f):genere(uno(q.asp),p.f);return alto(a)+'; '+c+'.'},
-    seg:p=>alto(genere(pq('segni',G.SEGNI),p.f))+'.',voce:p=>alto(genere(pq('voci',G.VOCI),p.f))+'.',car:p=>alto(genere(pq('caratteri',G.CARATTERI),p.f))+'.',vuo:p=>alto(genere(pq('vuole',G.VUOLE),p.f))+'.',nas:p=>alto(genere(pq('nasconde',G.NASCONDE),p.f)).replace(/([^.!?])$/,'$1.')};
-  function mest(p){const l=G.MESTIERI.filter(m=>!f.dov||m[2]===f.dov);p.me=pq('mestieri-'+(f.dov||'tutti'),l);p.b=p.me[1];numeri(p)}
-  function numeri(p){const b=B.ready()&&B.esatto(p.b);if(!b){p.c=null;return}p.c=b.c.map(x=>Math.max(4,x+R(5)-2));if(p.sp===1)p.c[2]+=2;if(p.sp===6)p.c[0]+=2;p.ca=b.ca;p.pf=Math.max(2,Math.round(b.pf*(.85+R(31)/100)))}
-  function persona(){const p={pop:f.pop||pesato(PO().map(k=>[k,PESO[k]])),f:f.ses?f.ses==='f':forse(.5)};p.sp=pesato(G.SPECIE.map((s,i)=>[i,s.w[p.pop]]));p.n=nomi(p);
-    const vec=[[1,1],[2.6,1],[1.4,.9],[7,.8],[1.8,1],[1.1,1],[.85,1],[3.2,1]][p.sp][0];p.et=Math.round((18+pesato([[R(12),30],[12+R(18),40],[30+R(16),22],[46+R(16),8]]))*(vec>1?1+(vec-1)*(.5+R(60)/100):vec));p.et=Math.max(18,p.et);
-    Object.keys(VOCE).forEach(k=>{p[k]=VOCE[k](p)});mest(p);p.alt=altri(p);if(P)prima=[P].concat(prima).slice(0,6);P=p}
+  const RZ=k=>G.SPECIE.find(s=>s.k===k);
+  // le righe con una @ valgono solo per chi è cresciuto in quei Regni
+  const del=(l,p)=>{const a=l.map(x=>x.split(' @')).filter(x=>!x[1]||x[1].split(' ').includes(p.pop)).map(x=>x[0]);return a.length?a:l.map(x=>x.split(' @')[0])};
+  // chi ha piume, squame o pelo non può avere le lentiggini; e due righe d’aspetto non parlano della stessa parte del corpo (squame verdi e squame blu)
+  const CORPO=[/squam/,/\bpelo\b/,/\bpelle\b/,/pium|penn/,/gusci/,/orecchi/,/\bocchi/,/artigl|\bdita|\bmani/,/zann|dent/];
+  const PELLE=/lentiggin|sopraccigl|ciocca|orecchi|dent[ie]|labbra|voglia|unghie|\bneo\b|nocche|pelle|capell|barba|palpebr/;
+  const VOCE={asp:p=>{const q=G.POPOLI[p.pop],s=RZ(p.sp);if(p.sp==='umano')return alto(genere(uno(q.asp),p.f))+'; '+genere(uno(q.cap),p.f)+'.';
+      const l=del(s.x,p),a=uno(l);let b;if(s.pe){const l2=l.filter(x=>x!==a),l3=l2.filter(x=>!CORPO.some(r=>r.test(a)&&r.test(x)));b=uno(l3.length?l3:l2)}else if(s.um&&/^(lum|vel)/.test(p.pop)&&forse(.45))b=uno(q.asp);else{const c=del(s.cap||q.cap,p).filter(x=>!s.sb||!/barba/.test(x));b=uno(c.length?c:q.asp)}
+      return alto(genere(a,p.f))+'; '+genere(b,p.f)+'.'},
+    seg:p=>{let x,g=0;do x=pq('segni',G.SEGNI);while(RZ(p.sp).pe&&PELLE.test(x)&&g++<40);return alto(genere(x,p.f))+'.'},voce:p=>alto(genere(RZ(p.sp).vo?uno(RZ(p.sp).vo):pq('voci',G.VOCI),p.f))+'.',car:p=>alto(genere(pq('caratteri',G.CARATTERI),p.f))+'.',vuo:p=>alto(genere(pq('vuole',G.VUOLE),p.f))+'.',nas:p=>alto(genere(pq('nasconde',G.NASCONDE),p.f)).replace(/([^.!?])$/,'$1.')};
+  function mest(p){const l=G.MESTIERI.filter(m=>!f.dov||m[2]===f.dov);p.me=pq('mestieri-'+(f.dov||'tutti'),l);p.b=p.me[1]}
+  function numeri(p){const b=B.ready()&&B.esatto(p.b),s=RZ(p.sp),m=i=>Math.floor((p.c[i]-10)/2);if(!b){p.c=null;return}p.c=b.c.map((x,i)=>Math.max(3,x+R(5)-2+(s.car[i]||0)));
+    p.ca=s.ca?Math.max(b.ca,s.ca[0]+(s.ca[1]==='d'?m(1):s.ca[1]==='c'?m(2):0)):b.ca;p.pf=Math.max(2,Math.round(b.pf*(.85+R(31)/100)))+(p.sp==='nano-collina'?parseInt(b.dv,10)||1:0)}
+  // l'età di un umano, allungata o accorciata secondo la razza
+  function eta(p){const v=RZ(p.sp).eta;p.et=Math.max(18,Math.round(v>1?p.eb*(1+(v-1)*p.er):18+(p.eb-18)*v))}
+  // la razza: quella chiesta, oppure una a caso con le proporzioni del Regno. «nano-» vuol dire tutti i nani
+  const razze=()=>G.SPECIE.filter(s=>!f.raz||s.k===f.raz||f.raz.slice(-1)==='-'&&s.k.startsWith(f.raz)),peso=(s,pop)=>s.w[PO().indexOf(pop)]||1e-6;
+  function razza(p,altra){let l=razze();if(altra&&l.length>1)l=l.filter(s=>s.k!==p.sp);const nob=/^nobile/.test(p.me[0])&&p.pop==='solandria';p.sp=pesato(l.map(s=>[s.k,peso(s,p.pop)*(nob&&s.k==='tiefling'?30:1)*(altra&&s.k==='umano'?.2:1)]))}
+  function persona(){const l=razze(),p={pop:f.pop||pesato(PO().map(k=>[k,PESO[k]*(f.raz?l.reduce((t,s)=>t+peso(s,k),0):1)])),f:f.ses?f.ses==='f':forse(.5),er:.5+R(60)/100};mest(p);razza(p);p.n=nomi(p);
+    p.eb=18+pesato([[R(12),30],[12+R(18),40],[30+R(16),22],[46+R(16),8]]);eta(p);Object.keys(VOCE).forEach(k=>{p[k]=VOCE[k](p)});numeri(p);p.alt=altri(p);if(P)prima=[P].concat(prima).slice(0,6);P=p}
+  function cambiaRazza(p){const era=RZ(p.sp);razza(p,1);const s=RZ(p.sp);eta(p);p.asp=VOCE.asp(p);if(s.pe&&PELLE.test(p.seg))p.seg=VOCE.seg(p);if(s.vo||era.vo)p.voce=VOCE.voce(p);numeri(p)}
   const altri=p=>{const s=new Set();while(s.size<4){const n=nomi(p);if(n!==p.n)s.add(n)}return [...s]};
-  const chi=p=>genere(p.me[0],p.f)+', '+p.et+' anni, '+genere(G.SPECIE[p.sp].n,p.f)+(p.sp?' cresciut'+(p.f?'a':'o')+' in '+G.POPOLI[p.pop].n:' di '+G.POPOLI[p.pop].n);
+  const nR=p=>genere(RZ(p.sp).n,p.f),terra=p=>(p.pop==='aurithia'?'ad ':'a ')+G.POPOLI[p.pop].n,origine=p=>p.sp==='umano'?nR(p)+' di '+G.POPOLI[p.pop].n:nR(p)+' cresciut'+(p.f?'a':'o')+' '+terra(p);
+  const fa=p=>genere(p.me[0],p.f)+', '+p.et+' anni',chi=p=>fa(p)+', '+origine(p),sa=p=>{const t=RZ(p.sp).tr;return t?alto(t.replace('{cd}',p.c?10+Math.floor((p.c[2]-10)/2):11))+'.':''};
   const SG=['For','Des','Cos','Int','Sag','Car'];
   function hPers(){const sel=(k,l,a)=>'<select data-gf="'+k+'" aria-label="'+a+'">'+l.map(([v,n])=>'<option value="'+v+'"'+(f[k]===v?' selected':'')+'>'+n+'</option>').join('')+'</select>';
-    let h='<div class="gnc">'+sel('dov',G.DOVE.map(x=>[x[0],x[1]]),'Dove si incontra')+sel('pop',[['','Di dove capita']].concat(PO().map(k=>[k,'Di '+G.POPOLI[k].n])),'Da dove viene')+sel('ses',[['','Uomo o donna'],['f','Donna'],['m','Uomo']],'Uomo o donna')+'<button type="button" class="bt gold" data-gp>'+(P?'Un’altra persona':'Chi c’è?')+'</button></div>';
+    const gr=g=>G.SPECIE.filter(s=>s.g===g).map(s=>[s.k,alto(genere(s.n))+(s.k==='mezzuomo'?' (halfling)':'')]),op=l=>l.map(([v,n])=>'<option value="'+v+'"'+(f.raz===v?' selected':'')+'>'+n+'</option>').join(''),g0=gr(0),k0=g0.findIndex(x=>/^nano/.test(x[0]));g0.splice(k0,0,['nano-','Nano, di ogni tipo']);
+    let h='<div class="gnc gnq">'+'<select data-gf="raz" aria-label="Razza"><option value="">Ogni razza</option><optgroup label="Le razze dell’Impero">'+op(g0)+'</optgroup><optgroup label="Nominate nei Regni">'+op(gr(1))+'</optgroup></select>'+sel('dov',G.DOVE.map(x=>[x[0],x[1]]),'Dove si incontra')+sel('pop',[['','Di dove capita']].concat(PO().map(k=>[k,'Di '+G.POPOLI[k].n])),'Da dove viene')+sel('ses',[['','Uomo o donna'],['f','Donna'],['m','Uomo']],'Uomo o donna')+'<button type="button" class="bt gold" data-gp>'+(P?'Un’altra persona':'Chi c’è?')+'</button></div>';
     if(!P)return h+'<p class="mg0">Nome, aspetto, modi, che cosa vuole e che cosa nasconde, con le caratteristiche se serve tirare. Ogni riga si cambia da sola.</p>';
     const p=P,r=(k,l)=>'<div class="gnr"><span>'+l+'</span><div>'+esc(p[k])+'</div>'+again(k,l.toLowerCase())+'</div>';
-    h+='<div class="gnp"><h3>'+esc(p.n)+'</h3><p>'+esc(alto(chi(p)))+again('me','il mestiere').replace('gnb"','gnb" style="display:inline-grid;vertical-align:-9px;margin-left:4px"')+'</p><div class="gnn">Oppure '+p.alt.map(n=>'<button type="button" data-gn="'+esc(n)+'">'+esc(n)+'</button>').join('')+again('alt','i nomi')+'</div>'+
+    h+='<div class="gnp"><h3>'+esc(p.n)+'</h3><p>'+esc(alto(fa(p)))+again('me','il mestiere').replace('gnb"','gnb" style="display:inline-grid;vertical-align:-9px;margin-left:4px"')+'</p><div class="gnn">Oppure '+p.alt.map(n=>'<button type="button" data-gn="'+esc(n)+'">'+esc(n)+'</button>').join('')+again('alt','i nomi')+'</div>'+
+      '<div class="gnr"><span>Razza</span><div>'+esc(alto(origine(p)))+'.'+(sa(p)?'<small>'+esc(sa(p))+'</small>':'')+(G.canto(p.sp,p.pop)?'<small class="ma">'+esc(G.canto(p.sp,p.pop))+'</small>':'')+'</div>'+(razze().length>1?again('raz','la razza'):'<i></i>')+'</div>'+
       r('asp','Aspetto')+r('seg','Si nota')+r('voce','Modi')+r('car','Carattere')+r('vuo','Vuole')+r('nas','Nasconde')+
       (p.c?'<div class="gnv">'+p.c.map((x,i)=>'<span>'+SG[i]+' <b>'+x+'</b> '+B.sg(Math.floor((x-10)/2))+'</span>').join('')+'<span>CA <b>'+p.ca+'</b></span><span>PF <b>'+p.pf+'</b></span><i>Se si arriva alle mani combatte come: '+esc(p.b.toLowerCase())+'.</i></div>':'')+
       '<div class="gna">'+(p.cx?'<button type="button" class="bt" data-gcx="'+esc(p.cx)+'">Apri nel Codex</button>':'<button type="button" class="bt" data-gsv>Salva nel Codex</button>')+(p.c?'<button type="button" class="bt" data-gfi="np">In campo contro il gruppo</button><button type="button" class="bt" data-gfi="al">In campo col gruppo</button>':'')+'<span class="gnm">'+esc(nt||(p.cx?'È una bozza: la vedi solo tu.':''))+'</span></div></div>';
@@ -132,11 +152,11 @@ export function master({PG,getKey}){
     if(d.gt){tab=d.gt;nt='';draw();const c=S.closest('#cass');if(c)c.scrollTop=0;return}if(!G)return;
     if(d.gp!==undefined){persona();nt='';draw();return}if(d.gn){P.alt=P.alt.map(x=>x===d.gn?P.n:x);P.n=d.gn;draw();return}
     if(d.gb){const x=prima.splice(+d.gb,1)[0];prima=[P].concat(prima);P=x;draw();return}
-    if(d.ga){const k=d.ga;if(k==='me')mest(P);else if(k==='alt')P.alt=altri(P);else if(VOCE[k])P[k]=VOCE[k](P);else if(k==='m')O.m=monete(O.t,O.L);else if(k[0]==='c')C[+k.slice(1)]=cianf(1)[0];else if(k[0]==='b'){const i=+k.slice(1),o=O.l[i];let x,g=0;do x=FA[o.k==='poz'?'eli':o.k](O.L,O.t);while(g++<8&&O.l.some(y=>tit(y)===tit(x)));O.l[i]=x}draw();return}
+    if(d.ga){const k=d.ga;if(k==='me'){mest(P);numeri(P)}else if(k==='raz')cambiaRazza(P);else if(k==='alt')P.alt=altri(P);else if(VOCE[k])P[k]=VOCE[k](P);else if(k==='m')O.m=monete(O.t,O.L);else if(k[0]==='c')C[+k.slice(1)]=cianf(1)[0];else if(k[0]==='b'){const i=+k.slice(1),o=O.l[i];let x,g=0;do x=FA[o.k==='poz'?'eli':o.k](O.L,O.t);while(g++<8&&O.l.some(y=>tit(y)===tit(x)));O.l[i]=x}draw();return}
     if(d.gsv!==undefined){const p=P,id=window.__cxDraft&&window.__cxDraft({c:'personaggi',t:p.n,f:{ruolo:alto(chi(p)),asp:p.asp+' '+p.seg,tratti:p.car+' '+p.voce}});if(!id){dico('Serve la parola del master.');return}
-      p.cx=id;if(window.__cxSecSet)window.__cxSecSet(id,'Vuole: '+p.vuo+'\nNasconde: '+p.nas+(p.c?'\n'+p.c.map((x,i)=>SG[i]+' '+x).join(', ')+' · CA '+p.ca+' · PF '+p.pf+' · combatte come: '+p.b.toLowerCase():''));draw();return}
+      p.cx=id;if(window.__cxSecSet)window.__cxSecSet(id,'Vuole: '+p.vuo+'\nNasconde: '+p.nas+(p.c?'\n'+p.c.map((x,i)=>SG[i]+' '+x).join(', ')+' · CA '+p.ca+' · PF '+p.pf+' · combatte come: '+p.b.toLowerCase():'')+(sa(p)?'\nDi razza: '+sa(p):''));draw();return}
     if(d.gcx){if(window.__cxOpen)window.__cxOpen(d.gcx);location.hash='codex/'+encodeURIComponent(d.gcx);return}
-    if(d.gfi){const p=P,b=B.esatto(p.b);if(!b)return;const x=B.copia(b);x.c=p.c.slice();x.pf=p.pf;const br=p.n.split(' ')[0];X().campo(br,d.gfi,p.pf,p.ca,Math.floor((p.c[1]-10)/2),x);dico(br+(d.gfi==='al'?' combatte col gruppo':' è in campo')+': lo trovi in Scontro.');return}
+    if(d.gfi){const p=P,b=B.esatto(p.b);if(!b)return;const x=B.copia(b);x.c=p.c.slice();x.pf=p.pf;x.ca=p.ca;if(sa(p))x.tr=(x.tr||[]).concat([[alto(nR(p)),sa(p)]]);const br=p.n.split(' ')[0];X().campo(br,d.gfi,p.pf,p.ca,Math.floor((p.c[1]-10)/2),x);dico(br+(d.gfi==='al'?' combatte col gruppo':' è in campo')+': lo trovi in Scontro.');return}
     if(d.gc){C=cianf(+d.gc);draw();return}
     if(d.gk!==undefined){ki=d.gk;draw();return}if(d.gz!==undefined){kaos();draw();return}if(d.gkb){const x=kp.splice(+d.gkb,1)[0];kp=[K].concat(kp);K=x;draw();return}
     if(d.gw){kt.has(d.gw)?kt.delete(d.gw):kt.add(d.gw);draw();return}

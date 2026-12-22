@@ -54,19 +54,57 @@ async def persone(ok):
     async with Tavolo() as t:
         n = await t.scheda('nerian'); m = await t.master(); await m.bring_to_front(); await comando(m, 'gen', '[data-gp]'); male, nomi = [], []
         for k in range(100):
-            await m.click('[data-gp]'); x = await m.evaluate("({n:document.querySelector('.gnp h3').textContent,c:document.querySelector('.gnp p').textContent,r:[...document.querySelectorAll('.gnr div')].map(d=>d.textContent),v:document.querySelector('.gnv').textContent})"); nomi.append(x['n'])
+            await m.click('[data-gp]'); x = await m.evaluate("({n:document.querySelector('.gnp h3').textContent,c:document.querySelector('.gnp p').textContent,r:[...document.querySelectorAll('.gnr>div')].map(d=>d.firstChild.textContent),v:document.querySelector('.gnv').textContent})"); nomi.append(x['n'])
             s = ' '.join([x['n'], x['c']] + x['r'] + [x['v']]); eta = int(re.search(r'(\d+) anni', x['c'])[1])
-            if re.search(r'[{}|]|undefined|NaN|\.\.|  ', s) or len(x['r']) != 6 or not 18 <= eta <= 900 or not re.search(r'CA \d+PF \d+', x['v']) or not all(r[0].isupper() and r[-1] in '.!?»' for r in x['r']): male.append(s)
+            if re.search(r'[{}|@]|undefined|NaN|\.\.|  ', s) or len(x['r']) != 7 or not 18 <= eta <= 900 or not re.search(r'CA \d+PF \d+', x['v']) or not all(r[0].isupper() and r[-1] in '.!?»' for r in x['r']): male.append(s)
         ok(not male, 'cento persone, nessuna frase rotta', male[:3]); ok(len(set(nomi)) >= 95, 'quasi mai lo stesso nome', len(set(nomi)))
         await m.select_option('[data-gf=pop]', 'dracania'); await m.select_option('[data-gf=ses]', 'f'); await m.select_option('[data-gf=dov]', 'molo'); await m.click('[data-gp]'); P = await m.evaluate("(async()=>{const G=await " + MOD + "('generi');return {f:G.POPOLI.dracania.f,me:G.MESTIERI.filter(x=>x[2]==='molo').map(x=>x[0].split('|')[1])}})()")
         nm = await m.inner_text('.gnp h3'); c = await m.inner_text('.gnp h3+p'); ok(nm.split(' ')[0].lower() in [x.lower() for x in P['f']] and any(c.lower().startswith(x.lower()) for x in P['me']), 'le scelte valgono: donna, di Dracania, ai moli', nm, c)
-        r0 = await m.evaluate("[...document.querySelectorAll('.gnr div')].map(d=>d.textContent)"); await m.click('[data-ga=vuo]'); r1 = await m.evaluate("[...document.querySelectorAll('.gnr div')].map(d=>d.textContent)"); ok(r0[4] != r1[4] and r0[:4] == r1[:4] and r0[5] == r1[5], 'si cambia una riga sola')
+        r0 = await m.evaluate("[...document.querySelectorAll('.gnr>div')].map(d=>d.firstChild.textContent)"); await m.click('[data-ga=vuo]'); r1 = await m.evaluate("[...document.querySelectorAll('.gnr>div')].map(d=>d.firstChild.textContent)"); ok(r0[5] != r1[5] and r0[:5] == r1[:5] and r0[6] == r1[6], 'si cambia una riga sola')
         a = await m.inner_text('[data-gn] >> nth=0'); await m.click('[data-gn] >> nth=0'); nm = await m.inner_text('.gnp h3'); ok(nm.lower() == a.lower(), 'un altro nome con un tocco', a, nm)
         await m.click('[data-gsv]'); await m.wait_for_timeout(700); st = await negozio(m); d = [v for k, v in st.items() if re.match(r'quaderni/\w+/codex/', k)]
-        ok(len(d) == 1 and d[0]['c'] == 'personaggi' and d[0]['t'].lower() == nm.lower() and d[0]['f']['asp'] and r1[5] not in json.dumps(d, ensure_ascii=False), 'nel Codex va una bozza, col segreto a parte', d)
+        ok(len(d) == 1 and d[0]['c'] == 'personaggi' and d[0]['t'].lower() == nm.lower() and d[0]['f']['asp'] and r1[6] not in json.dumps(d, ensure_ascii=False), 'nel Codex va una bozza, col segreto a parte', d)
         ok(nm.split(' ')[1].lower() not in pubblico(st).lower(), 'i giocatori non la vedono')
         await m.click('[data-gfi=np]'); await m.wait_for_timeout(300); st = await negozio(m); o = st['scontro/stato']['order']; ok(len(o) == 1 and o[0]['n'].lower() == nm.split(' ')[0].lower() and list(nemici(st).values())[0]['hpM'] > 0, 'e può finire in campo con i suoi punti ferita', o)
         await m.click('[data-gcx]'); await m.wait_for_timeout(500); ok('codex' in await m.evaluate('location.hash') and nm.lower() in (await m.evaluate("[...document.querySelectorAll('#p-codex input')].map(x=>x.value).join('|')")).lower(), 'da lì si apre la sua voce')
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+async def razze(ok):
+    """Tutte le razze del manuale: si scelgono, stanno dove il manuale le mette, e le frasi reggono."""
+    async with Tavolo() as t:
+        m = await t.master(); await m.bring_to_front(); await comando(m, 'gen', '[data-gp]'); V = await m.evaluate("[...document.querySelectorAll('[data-gf=raz] option')].map(o=>[o.value,o.textContent])"); male = []
+        ok(len(V) == 33 and {'elfo', 'elfo-ghiacci', 'quarterone', 'draconide', 'tabaxi', 'yuan-ti', 'nano-'} <= {v[0] for v in V}, 'ci sono tutte', len(V))
+        LEGGI = "({c:document.querySelector('.gnp p').textContent,r:[...document.querySelectorAll('.gnr>div')].map(d=>d.textContent),v:document.querySelector('.gnv').textContent})"
+        for v, n in V[1:]:
+            await m.select_option('[data-gf=raz]', v)
+            for _ in range(6):
+                await m.click('[data-gp]'); x = await m.evaluate(LEGGI); s = ' '.join([x['c']] + x['r'] + [x['v']]); eta = int(re.search(r'(\d+) anni', x['c'])[1])
+                if re.search(r'[{}|@]|undefined|NaN|\.\.|  ', s) or not 18 <= eta <= 900 or len(x['r']) != 7: male.append((n, s))
+                if v in ('kenku', 'arakocra', 'draconide', 'tortle', 'tabaxi', 'owlin') and re.search('barba|capelli|trecc|lentiggini', x['r'][1] + x['r'][2]): male.append((n, x['r'][1:3]))
+                if v in ('tabaxi', 'kenku', 'orco', 'elfo-ghiacci') and ('Veltania' in x['r'][0].split('.')[0]): male.append((n, x['r'][0]))
+                if v == 'tortle' and int(re.search(r'CA (\d+)', x['v'])[1]) < 17: male.append((n, x['v']))
+        ok(not male, 'sei persone per ogni razza, nessuna fuori posto', len(male), male[:4])
+        await m.select_option('[data-gf=raz]', 'elfo'); await m.select_option('[data-gf=pop]', 'veltania'); await m.click('[data-gp]'); x = await m.evaluate(LEGGI); ok(re.match('Elf[oa] cresciut[oa] a Veltania', x['r'][0]) and 'banditi' in x['r'][0], 'una scelta strana si può fare, e si legge che cosa ne dice il manuale', x['r'][0])
+        ok(not await m.evaluate("!!document.querySelector('[data-ga=raz]')"), 'con una razza sola non c’è niente da cambiare'); await m.select_option('[data-gf=raz]', ''); await m.click('[data-gp]')
+        a = await m.evaluate(LEGGI); n0 = await m.inner_text('.gnp h3'); await m.click('[data-ga=raz]'); b = await m.evaluate(LEGGI); ok(a['r'][0] != b['r'][0] and a['r'][4:] == b['r'][4:] and n0 == await m.inner_text('.gnp h3'), 'la razza si cambia da sola, il resto della persona resta', a['r'][0], b['r'][0])
+        await m.select_option('[data-gf=raz]', 'draconide'); await m.click('[data-gp]'); await m.click('[data-gfi=np]'); await m.wait_for_timeout(300); b = [json.loads(v['b']) for v in nemici(await negozio(m)).values()]; ok(len(b) == 1 and any(x[0] == 'Draconide' and 'soffia' in x[1].lower() for x in b[0].get('tr', [])), 'in campo porta con sé quello che sa fare la sua razza', b)
+        await m.evaluate("[...Array(300)].forEach(()=>0)"); await m.select_option('[data-gf=raz]', ''); await m.select_option('[data-gf=pop]', ''); um = 0
+        for _ in range(120): await m.click('[data-gp]'); um += (await m.inner_text('.gnr>div >> nth=0')).startswith('Uman')
+        ok(55 <= um <= 105, 'senza scegliere, quasi tutti sono umani come nel manuale', um)
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+async def svuota(ok):
+    """Svuotare il campo, o un gruppo intero, con un tocco. E ripensarci."""
+    async with Tavolo() as t:
+        await t.scheda('nerian'); m = await t.master(); await m.bring_to_front(); await apri(m); await metti(m, 'band', None, 4); await metti(m, 'lupo', None, 3); await m.click('[data-side=al]'); await metti(m, 'guardia'); await m.click('[data-side=np]'); await m.wait_for_timeout(200)
+        st = await negozio(m); o0 = [x['id'] for x in st['scontro/stato']['order']]; n0 = nemici(st); ok(len(o0) == 8, 'otto in campo', len(o0))
+        await m.click('.cgr:has-text("Bandit") [data-gx]'); await m.wait_for_timeout(200); st = await negozio(m); ok(len(st['scontro/stato']['order']) == 4 and 'tolti tutti e 4' in await m.inner_text('.bil'), 'un gruppo intero se ne va con un tocco', await m.inner_text('.bil'))
+        await m.click('[data-tolx]'); await m.wait_for_timeout(200); st = await negozio(m); ok(sorted(x['id'] for x in st['scontro/stato']['order']) == sorted(o0), 'e torna')
+        await m.click('[data-svu]'); await m.wait_for_timeout(250); st = await negozio(m); ok(not st['scontro/stato']['order'] and not nemici(st) and not await m.evaluate("!!document.querySelector('.cgr')") and '8 tolti' in await m.inner_text('.bil'), '«Svuota» toglie tutti, alleati compresi, senza lasciare niente dietro', await m.inner_text('.bil'))
+        await m.click('[data-tolx]'); await m.wait_for_timeout(300); st = await negozio(m); ok(sorted(x['id'] for x in st['scontro/stato']['order']) == sorted(o0) and nemici(st) == n0, '«Rimetti» riporta gli stessi, con i loro punti ferita')
+        await m.click('[data-svu]'); await m.wait_for_timeout(150); await metti(m, 'lupo'); await m.wait_for_timeout(150); ok(not await m.evaluate("!!document.querySelector('[data-tolx]')") and len((await negozio(m))['scontro/stato']['order']) == 1, 'aggiunto qualcun altro, si riparte da lì')
     ok(not t.errs, 'nessun errore', t.errs)
 
 
@@ -138,7 +176,7 @@ async def preparato(ok):
         for _ in range(5): await m.click('.sit [data-ppg]'); await m.wait_for_timeout(200); await m.wait_for_function(att, timeout=15000); await m.wait_for_timeout(200); V.append(await m.inner_text('.sit b')); g.append((await m.evaluate("document.querySelector('.prs h4').firstChild.textContent")).strip())
         ok(len(set(V)) >= 5, '«Un altro» cambia davvero', V); ok(sum(x == 'Medio' for x in g) >= 5, 'la difficoltà è quella chiesta', g)
         p0 = await m.inner_text('.sit p'); await m.click('[data-ppt]'); await m.wait_for_timeout(200); ok(await m.inner_text('.sit p') != p0, 'si cambia solo la situazione'); await m.reload(); await m.wait_for_timeout(1300); await apri(m); ok(await m.inner_text('.sit b') == V[-1], 'dopo un ricaricamento è ancora lì')
-        ok((await m.inner_text('.sit p'))[:40] not in pubblico(await negozio(m)), 'e i giocatori non la leggono'); await m.click('[data-ppx]'); await m.wait_for_timeout(200); ok(not (await negozio(m))['scontro/stato']['order'] and not await m.evaluate("!!document.querySelector('.sit')"), '«Togli tutto» svuota')
+        ok((await m.inner_text('.sit p'))[:40] not in pubblico(await negozio(m)), 'e i giocatori non la leggono'); await m.click('[data-svu]'); await m.wait_for_timeout(200); ok(not (await negozio(m))['scontro/stato']['order'] and not await m.evaluate("!!document.querySelector('.sit')"), '«Svuota» toglie anche la situazione'); await m.click('[data-tolx]'); await m.wait_for_timeout(300); ok(await m.inner_text('.sit b') == V[-1], 'e «Rimetti» la riporta')
     ok(not t.errs, 'nessun errore', t.errs)
 
 
@@ -166,4 +204,4 @@ async def ordine(ok):
     ok(not t.errs, 'nessun errore', t.errs)
 
 
-PROVE = [incantesimi, magia, persone, roba, kaos, difficolta, preparato, profili, ordine]
+PROVE = [incantesimi, magia, persone, razze, svuota, roba, kaos, difficolta, preparato, profili, ordine]
