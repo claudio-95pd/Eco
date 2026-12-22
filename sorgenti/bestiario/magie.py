@@ -1,4 +1,4 @@
-"""Incantesimi e oggetti magici: dal testo italiano ufficiale dell'SRD 5.1 (CC BY 4.0) a ../sito/incantesimi.json e ../sito/oggetti.json.
+"""Gli incantesimi: dal testo italiano ufficiale dell'SRD 5.1 (CC BY 4.0) a ../sito/incantesimi.json. (Gli oggetti: oggetti.py.)
 I testi sono quelli italiani; livello, dadi, tiro salvezza e classi degli incantesimi vengono dai dati strutturati (5e-database) e si usano solo se tornano col testo.
     python3 magie.py CARTELLA   (la stessa di estrai.py)"""
 import re,json,sys,os,collections,gzip

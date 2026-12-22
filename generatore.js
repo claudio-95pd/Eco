@@ -1,8 +1,8 @@
 // il generatore del master: persone, cianfrusaglie, effetti del Kaos e bottino. I materiali stanno in generi.js.
 // Quello che esce resta qui finché il master non lo usa: in campo, nel Codex (come bozza), nell'inventario di qualcuno o in un messaggio.
-import * as B from './bestie.js?v=68e98f7b9a';
-import {gi} from './icone.js?v=68e98f7b9a';
-import {ABN} from './condizioni.js?v=68e98f7b9a';
+import * as B from './bestie.js?v=008cbc3803';
+import {gi} from './icone.js?v=008cbc3803';
+import {ABN} from './condizioni.js?v=008cbc3803';
 let G=null;
 const R=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n},uno=l=>l[R(l.length)],forse=p=>R(1000)<p*1000;
 const pesato=l=>{const t=l.reduce((s,x)=>s+x[1],0);let k=R(1e6)/1e6*t;for(const x of l){k-=x[1];if(k<0)return x[0]}return l[l.length-1][0]};
@@ -131,7 +131,7 @@ export function master({PG,getKey}){
   const ICO={mag:'magie',poz:'pozione',eli:'pozione',val:'oggetti',pra:'zaino',cia:'negozio'};
   function riga(i,n){const x=i.x,mg=i.k==='mag',w=mg?perChi(x):[];const em=mg||i.k==='poz'?G.RARITA[x[1]]+(x[4]?', sintonia':''):i.k==='eli'?'circa '+x[2]+' oro':i.k==='val'?i.v+' oro':'';
     const s=mg||i.k==='poz'?x[3]:i.k==='eli'?x[1]:'';
-    return '<div class="gni'+(mg?' mg':'')+(i.a?' fat':'')+'">'+gi(ICO[i.k])+'<div><b'+(i.k==='cia'||i.k==='pra'?' style="font-weight:500"':'')+'>'+esc(tit(i))+(em?'<em>'+esc(em)+'</em>':'')+'</b>'+(s?'<small class="sg">'+esc(s)+'</small>':'')+(mg?'<small>Loro vedono: '+esc(x[5][0].toLowerCase()+x[5].slice(1))+'.'+(w.length&&w.length<PG.length?' Adatto a '+esc(w.map(short).join(', '))+'.':'')+'</small>':'')+'</div><div class="az">'+dai('b'+n,i)+(i.a?'':again('b'+n,'questo'))+'</div></div>'}
+    return '<div class="gni'+(mg?' mg':'')+(i.a?' fat':'')+'">'+gi(ICO[i.k])+'<div><b'+(i.k==='cia'||i.k==='pra'?' style="font-weight:500"':'')+'>'+esc(tit(i))+(em?'<em>'+esc(em)+'</em>':'')+'</b>'+(s?'<small class="sg">'+esc(s)+(window.__oggetti&&i.k!=='cia'?' <button type="button" class="ogi" data-gog="'+esc(x[0])+'">Leggi tutto</button>':'')+'</small>':'')+(mg?'<small>Loro vedono: '+esc(x[5][0].toLowerCase()+x[5].slice(1))+'.'+(w.length&&w.length<PG.length?' Adatto a '+esc(w.map(short).join(', '))+'.':'')+'</small>':'')+'</div><div class="az">'+dai('b'+n,i)+(i.a?'':again('b'+n,'questo'))+'</div></div>'}
   function hBott(){const L=liv();let h='<div class="gnc"><span class="lv"><button type="button" class="bt" data-gl="-1" aria-label="Un livello in meno">−</button>'+L+'° livello<button type="button" class="bt" data-gl="1" aria-label="Un livello in più">+</button></span>'+TAG.map(([v,n])=>'<button type="button" class="ck'+(bt===v?' on':'')+'" data-gg="'+v+'">'+n+'</button>').join('')+'<i style="flex-basis:100%"></i><button type="button" class="ck'+(bm?' on':'')+'" data-gm title="Gli oggetti magici sono scelti fra quelli che qualcuno del gruppo può usare">Su misura per il gruppo</button><button type="button" class="bt gold" data-go>'+(O?'Un altro bottino':'Che cosa c’è?')+'</button></div>';
     if(!O)return h+'<p class="mg0">Monete, oggetti di valore, misture dell’Elixirium e, ogni tanto, qualcosa di magico. Gli oggetti magici arrivano ai giocatori per come si presentano: i poteri li sveli tu dall’inventario.</p>';
     const m=O.m,mt=m.map((x,i)=>x?x+' '+MON[i]:'').filter(Boolean).join(', ');
@@ -146,7 +146,7 @@ export function master({PG,getKey}){
   function draw(){if(S.hidden)return;S.querySelectorAll('[data-gt]').forEach(b=>{b.classList.toggle('on',b.dataset.gt===tab);b.setAttribute('aria-pressed',b.dataset.gt===tab)});
     const h=!G?'<p class="mg0">'+(err?'Il generatore non si è caricato: controlla la rete e riapri.':'Un momento…')+'</p>':tab==='pers'?hPers():tab==='cian'?hCian():tab==='kaos'?hKaos():hBott();if(h!==H)E.innerHTML=H=h}
   let tn=0;const dico=t=>{nt=t;clearTimeout(tn);tn=setTimeout(()=>{nt='';draw()},4500);draw()};
-  function apri(){if(!G){err=false;Promise.all([import('./generi.js?v=68e98f7b9a'),B.load().catch(()=>null)]).then(([m])=>{G=m;if(P)numeri(P);draw()}).catch(()=>{err=true;draw()})}draw()}
+  function apri(){if(!G){err=false;Promise.all([import('./generi.js?v=008cbc3803'),B.load().catch(()=>null)]).then(([m])=>{G=m;if(P)numeri(P);draw()}).catch(()=>{err=true;draw()})}draw()}
   S.addEventListener('change',e=>{const t=e.target;if(t.dataset.gf){f[t.dataset.gf]=t.value;return}if(t.dataset.gd&&t.value){consegna(t.dataset.gd,t.value)}});
   S.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
     if(d.gt){tab=d.gt;nt='';draw();const c=S.closest('#cass');if(c)c.scrollTop=0;return}if(!G)return;
@@ -157,6 +157,7 @@ export function master({PG,getKey}){
       p.cx=id;if(window.__cxSecSet)window.__cxSecSet(id,'Vuole: '+p.vuo+'\nNasconde: '+p.nas+(p.c?'\n'+p.c.map((x,i)=>SG[i]+' '+x).join(', ')+' · CA '+p.ca+' · PF '+p.pf+' · combatte come: '+p.b.toLowerCase():'')+(sa(p)?'\nDi razza: '+sa(p):''));draw();return}
     if(d.gcx){if(window.__cxOpen)window.__cxOpen(d.gcx);location.hash='codex/'+encodeURIComponent(d.gcx);return}
     if(d.gfi){const p=P,b=B.esatto(p.b);if(!b)return;const x=B.copia(b);x.c=p.c.slice();x.pf=p.pf;x.ca=p.ca;if(sa(p))x.tr=(x.tr||[]).concat([[alto(nR(p)),sa(p)]]);const br=p.n.split(' ')[0];X().campo(br,d.gfi,p.pf,p.ca,Math.floor((p.c[1]-10)/2),x);dico(br+(d.gfi==='al'?' combatte col gruppo':' è in campo')+': lo trovi in Scontro.');return}
+    if(d.gog){window.__oggetti.mostra(d.gog);return}
     if(d.gc){C=cianf(+d.gc);draw();return}
     if(d.gk!==undefined){ki=d.gk;draw();return}if(d.gz!==undefined){kaos();draw();return}if(d.gkb){const x=kp.splice(+d.gkb,1)[0];kp=[K].concat(kp);K=x;draw();return}
     if(d.gw){kt.has(d.gw)?kt.delete(d.gw):kt.add(d.gw);draw();return}

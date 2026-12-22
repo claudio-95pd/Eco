@@ -1,6 +1,6 @@
 // gli incantesimi: l'elenco dell'SRD 5.1 in italiano (incantesimi.json, si carica solo quando serve), con in più i riassunti di quelli del gruppo che lì non ci sono.
 // Un incantesimo: {n,e:nome inglese,a:[altri nomi],l:livello,s:scuola,r:rituale,t:tempo,g:gittata,c:componenti,d:durata,x:testo,u:ai livelli superiori,k:classi,ts:[car,metà],at:1 mischia|2 distanza,dm:[[tipo,[dadi per livello dello slot]]],cu:[cure],br:solo riassunto}
-import {ABN} from './condizioni.js?v=68e98f7b9a';
+import {ABN} from './condizioni.js?v=008cbc3803';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9/]+/g,' ').trim();
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ap=s=>esc(String(s||'').replace(/'/g,'’'));
 let DB=null,P=null,IX=null;
@@ -29,7 +29,7 @@ export function carta(s,o){o=o||{};const cl=CLASSI.filter(c=>s.k.includes(c[0]))
 export const CSS=`
 #mag,#gen{padding:14px 0 10px}#mag[hidden],#gen[hidden]{display:none}
 .cph{position:sticky;top:-6px;z-index:3;margin:0 -22px;padding:4px 22px 10px;background:linear-gradient(#1b1822 82%,rgba(27,24,34,0))}.cph h2{padding:4px 50px 0 0;font:700 22px "Alegreya SC",Georgia,serif;margin:0 0 10px}
-#mag .mgq,#mag select{font:inherit;font-size:16px;color:var(--ink);background:var(--m-in);border:1px solid rgba(var(--m-lr),.16);border-radius:8px;padding:10px 12px}#mag .mgq:focus,#mag select:focus{outline:none;border-color:var(--gold)}
+.mgf .mgq,.mgf select{font:inherit;font-size:16px;color:var(--ink);background:var(--m-in);border:1px solid rgba(var(--m-lr),.16);border-radius:8px;padding:10px 12px}.mgf .mgq:focus,.mgf select:focus{outline:none;border-color:var(--gold)}
 .mgf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.mgq{width:100%}
 .mgl{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 10px}.mgl .ck{padding:5px 10px;font-size:13.5px}
 .mgh{margin:14px 0 4px;font:700 15px "Alegreya SC",Georgia,serif;letter-spacing:.03em;color:var(--gold)}

@@ -130,10 +130,10 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   const RAIL=document.createElement('nav');RAIL.id='rail';RAIL.className='rbar';RAIL.setAttribute('aria-label','Comandi del master');
   const CASS=document.createElement('aside');CASS.id='cass';CASS.hidden=true;CASS.setAttribute('aria-label','Comando aperto');CASS.innerHTML='<button type="button" id="cassx" aria-label="Chiudi" title="Chiudi (Esc)">✕</button>';CASS.append(R);
   $('.top').after(RAIL,CASS);
-  const CMD=[['tiro','dado','Tiro','Chiedi un tiro (T)'],['scontro','scontro','Scontro','Scontro (S)'],['msg','posta','Messaggio','Messaggio o documento (M)'],['scena','scena','Scena','Scena sullo schermo del tavolo'],['cles','clessidra','Clessidra','Clessidra'],['inv','zaino','Inventario','Inventario del gruppo'],['mag','magie','Incantesimi','Incantesimi con effetto (I)'],['gen','genera','Generatore','Persone, cianfrusaglie, Kaos e bottino (G)'],0,['falo','falo','Falò','Riposo al falò (F)'],['fine','notte','Fine serata','Riepilogo della serata'],['lv','livello','Livello','Passaggio di livello (L)'],['lnk','legami','Collegati','Chi è collegato (C)']];
+  const CMD=[['tiro','dado','Tiro','Chiedi un tiro (T)'],['scontro','scontro','Scontro','Scontro (S)'],['msg','posta','Messaggio','Messaggio o documento (M)'],['scena','scena','Scena','Scena sullo schermo del tavolo'],['cles','clessidra','Clessidra','Clessidra'],['inv','zaino','Inventario','Inventario del gruppo'],['mag','magie','Incantesimi','Incantesimi con effetto (I)'],['ogg','oggetti','Oggetti','Oggetti con effetto, per rarità (O)'],['gen','genera','Generatore','Persone, cianfrusaglie, Kaos e bottino (G)'],0,['falo','falo','Falò','Riposo al falò (F)'],['fine','notte','Fine serata','Riepilogo della serata'],['lv','livello','Livello','Passaggio di livello (L)'],['lnk','legami','Collegati','Chi è collegato (C)']];
   RAIL.innerHTML=CMD.map(c=>c?'<button type="button" class="bt" data-p="'+c[0]+'" title="'+c[3]+'" aria-expanded="false" aria-controls="cass">'+gi(c[1])+'<span></span></button>':'<i class="rsp"></i>').join('');
   // quanto è largo il cassetto: lo scontro e le tabelle hanno bisogno di più spazio
-  const WID={scontro:700,scena:620,inv:700,mag:640,gen:640,fine:700,lnk:660,lv:580};
+  const WID={scontro:700,scena:620,inv:700,mag:640,ogg:640,gen:640,fine:700,lnk:660,lv:580};
   let wasP='',onSeen=0;
   function shell(){
     CMD.forEach(c=>{if(!c)return;const b=RAIL.querySelector('[data-p="'+c[0]+'"]'),on=panel===c[0];
@@ -300,13 +300,14 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   // il master al computer: scorciatoie da tastiera (mai mentre scrive in un campo)
   document.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const tg=e.target;
-    if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    // nella ricerca di incantesimi e oggetti Esc prima svuota il campo, poi chiude
+    if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))&&!(e.key==='Escape'&&tg.classList.contains('mgq')&&!tg.value))return;
     // le frecce e lo spazio nelle altre sezioni servono a scorrere: lì il turno passa solo con N e P
     const pt=document.getElementById('p-tavolo'),tav=pt&&!pt.hidden;
     const k=(e.key||'').toLowerCase();
     if(stato&&stato.on&&(k==='n'||tav&&(k==='arrowright'||k===' '))){e.preventDefault();step(1);return}
     if(stato&&stato.on&&(k==='p'||tav&&k==='arrowleft')){e.preventDefault();step(-1);return}
-    const map={t:'tiro',s:'scontro',m:'msg',i:'mag',g:'gen',f:'falo',l:'lv',c:'lnk'};
+    const map={t:'tiro',s:'scontro',m:'msg',i:'mag',o:'ogg',g:'gen',f:'falo',l:'lv',c:'lnk'};
     if(map[k]){e.preventDefault();openP(panel===map[k]?'':map[k]);return}
     // Esc torna allo scontro, se ce n'è uno in corso, e poi chiude
     if(k==='escape'&&panel)openP(stato&&stato.on&&panel!=='scontro'?'scontro':'')});

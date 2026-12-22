@@ -1,12 +1,12 @@
 // la regia del master: tiri da chiedere, turni di combattimento, messaggi ai giocatori
-import {gi} from './icone.js?v=68e98f7b9a';
-import {seal,can} from './cripta.js?v=68e98f7b9a';
-import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=68e98f7b9a';
-import {calc,empty,dayTxt} from './serata.js?v=68e98f7b9a';
-import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=68e98f7b9a';
-import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=68e98f7b9a';
-import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=68e98f7b9a';
-import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=68e98f7b9a';
+import {gi} from './icone.js?v=008cbc3803';
+import {seal,can} from './cripta.js?v=008cbc3803';
+import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=008cbc3803';
+import {calc,empty,dayTxt} from './serata.js?v=008cbc3803';
+import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=008cbc3803';
+import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=008cbc3803';
+import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=008cbc3803';
+import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=008cbc3803';
 export function start({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -130,10 +130,10 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   const RAIL=document.createElement('nav');RAIL.id='rail';RAIL.className='rbar';RAIL.setAttribute('aria-label','Comandi del master');
   const CASS=document.createElement('aside');CASS.id='cass';CASS.hidden=true;CASS.setAttribute('aria-label','Comando aperto');CASS.innerHTML='<button type="button" id="cassx" aria-label="Chiudi" title="Chiudi (Esc)">✕</button>';CASS.append(R);
   $('.top').after(RAIL,CASS);
-  const CMD=[['tiro','dado','Tiro','Chiedi un tiro (T)'],['scontro','scontro','Scontro','Scontro (S)'],['msg','posta','Messaggio','Messaggio o documento (M)'],['scena','scena','Scena','Scena sullo schermo del tavolo'],['cles','clessidra','Clessidra','Clessidra'],['inv','zaino','Inventario','Inventario del gruppo'],['mag','magie','Incantesimi','Incantesimi con effetto (I)'],['gen','genera','Generatore','Persone, cianfrusaglie, Kaos e bottino (G)'],0,['falo','falo','Falò','Riposo al falò (F)'],['fine','notte','Fine serata','Riepilogo della serata'],['lv','livello','Livello','Passaggio di livello (L)'],['lnk','legami','Collegati','Chi è collegato (C)']];
+  const CMD=[['tiro','dado','Tiro','Chiedi un tiro (T)'],['scontro','scontro','Scontro','Scontro (S)'],['msg','posta','Messaggio','Messaggio o documento (M)'],['scena','scena','Scena','Scena sullo schermo del tavolo'],['cles','clessidra','Clessidra','Clessidra'],['inv','zaino','Inventario','Inventario del gruppo'],['mag','magie','Incantesimi','Incantesimi con effetto (I)'],['ogg','oggetti','Oggetti','Oggetti con effetto, per rarità (O)'],['gen','genera','Generatore','Persone, cianfrusaglie, Kaos e bottino (G)'],0,['falo','falo','Falò','Riposo al falò (F)'],['fine','notte','Fine serata','Riepilogo della serata'],['lv','livello','Livello','Passaggio di livello (L)'],['lnk','legami','Collegati','Chi è collegato (C)']];
   RAIL.innerHTML=CMD.map(c=>c?'<button type="button" class="bt" data-p="'+c[0]+'" title="'+c[3]+'" aria-expanded="false" aria-controls="cass">'+gi(c[1])+'<span></span></button>':'<i class="rsp"></i>').join('');
   // quanto è largo il cassetto: lo scontro e le tabelle hanno bisogno di più spazio
-  const WID={scontro:700,scena:620,inv:700,mag:640,gen:640,fine:700,lnk:660,lv:580};
+  const WID={scontro:700,scena:620,inv:700,mag:640,ogg:640,gen:640,fine:700,lnk:660,lv:580};
   let wasP='',onSeen=0;
   function shell(){
     CMD.forEach(c=>{if(!c)return;const b=RAIL.querySelector('[data-p="'+c[0]+'"]'),on=panel===c[0];
@@ -300,13 +300,14 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   // il master al computer: scorciatoie da tastiera (mai mentre scrive in un campo)
   document.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const tg=e.target;
-    if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    // nella ricerca di incantesimi e oggetti Esc prima svuota il campo, poi chiude
+    if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))&&!(e.key==='Escape'&&tg.classList.contains('mgq')&&!tg.value))return;
     // le frecce e lo spazio nelle altre sezioni servono a scorrere: lì il turno passa solo con N e P
     const pt=document.getElementById('p-tavolo'),tav=pt&&!pt.hidden;
     const k=(e.key||'').toLowerCase();
     if(stato&&stato.on&&(k==='n'||tav&&(k==='arrowright'||k===' '))){e.preventDefault();step(1);return}
     if(stato&&stato.on&&(k==='p'||tav&&k==='arrowleft')){e.preventDefault();step(-1);return}
-    const map={t:'tiro',s:'scontro',m:'msg',i:'mag',g:'gen',f:'falo',l:'lv',c:'lnk'};
+    const map={t:'tiro',s:'scontro',m:'msg',i:'mag',o:'ogg',g:'gen',f:'falo',l:'lv',c:'lnk'};
     if(map[k]){e.preventDefault();openP(panel===map[k]?'':map[k]);return}
     // Esc torna allo scontro, se ce n'è uno in corso, e poi chiude
     if(k==='escape'&&panel)openP(stato&&stato.on&&panel!=='scontro'?'scontro':'')});
@@ -460,7 +461,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     if(t.id==='fzgo'){if(!confirmed(t,fzL?'Conferma il riposo lungo':'Conferma il riposo breve','Accendi il falò'))return;
       lightFire();return}
     if(t.id==='srgo'){const r=serata(),w=window_();SER={on:true,da:w.da,fine:w.fine,r,at:Date.now()};draw();F.setDoc(D('stato','serata'),SER).catch(()=>note('Il riepilogo non è partito: riprova.',1));
-      setTimeout(()=>import('./archivio.js?v=68e98f7b9a').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
+      setTimeout(()=>import('./archivio.js?v=008cbc3803').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
     if(t.id==='srhide'){SER=Object.assign({},SER,{on:false});draw();F.setDoc(D('stato','serata'),{on:false},{merge:true}).catch(()=>{});return}
     if(t.dataset.t){tgt.has(t.dataset.t)?tgt.delete(t.dataset.t):tgt.add(t.dataset.t);t.classList.toggle('on');return}
     if(t.dataset.cnd){comp=comp&&comp.row===t.dataset.cnd?null:{row:t.dataset.cnd,t:new Set([t.dataset.cnd]),c:new Set(),du:'sem'};draw();return}

@@ -1,4 +1,4 @@
-"""Gli strumenti del master: incantesimi con effetto, generatore, difficoltà a scelta, scontri preparati, inventario in ordine."""
+"""Gli strumenti del master: incantesimi e oggetti con effetto, generatore, difficoltà a scelta, scontri preparati, inventario in ordine."""
 import json, re
 from base import *
 from prova_scontro import negozio, apri, metti, nemici, CHI, SITO
@@ -17,15 +17,53 @@ async def incantesimi(ok):
     ok(not [(s['n'], x) for s in L for d in s.get('dm', []) for x in d[1] if not RX.match(x)], 'i dadi si leggono', [(s['n'], x) for s in L for d in s.get('dm', []) for x in d[1] if not RX.match(x)][:5])
     ok(not [s['n'] for s in L if re.search(r'\b(the|target|damage|spell slot)\b', s['x'] + s.get('u', '')) or re.search(r'[a-zà-ù]- [a-zà-ù]|\ufffd|\{', s['x'])], 'testi in italiano, senza parole spezzate')
     async with Tavolo() as t:
-        m = await t.master(); await m.bring_to_front(); await comando(m, 'mag', '.mgr')
+        m = await t.master(); await m.bring_to_front(); await comando(m, 'mag', '#mag .mgr')
         ok(await m.evaluate("document.querySelectorAll('.mgr').length") == len(L), 'si sfogliano tutti'); ok(await m.evaluate("document.activeElement.classList.contains('mgq')"), 'si può scrivere subito')
-        async def q(x): await m.fill('.mgq', x); await m.wait_for_timeout(80); return await m.evaluate("[...document.querySelectorAll('.mgr b')].map(b=>b.textContent)")
+        async def q(x): await m.fill('#mag .mgq', x); await m.wait_for_timeout(80); return await m.evaluate("[...document.querySelectorAll('.mgr b')].map(b=>b.textContent)")
         r = await q('palla di fuoco'); tx = await m.inner_text('.mgc'); ok(r[0] == 'Palla di fuoco' and '8d6' in tx and '6 metri' in tx and 'Destrezza' in tx, 'col nome giusto si apre da solo', r, tx[:80])
         ok((await q('fireball'))[:1] == ['Palla di fuoco'], 'si trova anche col nome inglese'); ok('Blocca persone' in await q('blocca'), 'basta un pezzo'); ok('Presagio' in await q('augurio'), 'e col nome che usa la scheda')
         ok('Sussurri dissonanti' in await q('sussurri') and 'riassunto' in await m.inner_text('.mgc'), 'quelli del gruppo ci sono, detti per quello che sono'); ok(await q('zzzz') == [] and 'Nessun incantesimo' in await m.inner_text('#mag'), 'se non c’è lo dice')
         await q(''); await m.click('[data-ml="3"]'); await m.select_option('#mag select', 'C'); n = await m.evaluate("[...document.querySelectorAll('.mgr')].length"); ok(n == len([s for s in L if s['l'] == 3 and 'C' in s['k']]), 'livello e classe filtrano insieme', n)
         await m.click('.mgr >> nth=2'); ok(await m.is_visible('.mgc'), 'un tocco apre'); await m.click('.mgr >> nth=2'); ok(not await m.evaluate("!!document.querySelector('.mgc')"), 'un altro chiude')
         await m.keyboard.press('Escape'); ok(not await m.is_visible('#mag'), 'Esc chiude il pannello')
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+async def oggetti(ok):
+    """L'elenco degli oggetti: dati completi, rarità, ricerca, scheda con tabelle e incantesimi che si aprono, consegna da scoprire o già noti."""
+    L = json.load(open(os.path.join(SITO, 'oggetti.json'), encoding='utf8')); U = [o for o in L if o['r'][0] in range(5) and not o.get('o')]; N = sum(len(o['va']) if 'va' in o else len(o['r']) for o in L)
+    ok(len(U) == 239 and len({o['n'] for o in L}) == len(L), 'ci sono tutti i 239 magici ufficiali, ognuno una volta', len(U), len(L))
+    ok(not [o['n'] for o in U if not all(o.get(k) for k in ('e', 'b', 'v', 'x', 'c')) or len(o['x']) < 60], 'a ognuno non manca niente', [o['n'] for o in U if not all(o.get(k) for k in ('e', 'b', 'v', 'x', 'c')) or len(o['x']) < 60])
+    T = [(o['n'], x) for o in L for x in [o.get('x', '')] + [c for t in o.get('tb', []) for r in t['r'] for c in r]]
+    ok(not [n for n, x in T if re.search(r"\b(the|damage|wearer|attunement)\b|[a-zà-ù]- [a-zà-ù]|\ufffd|§|Rivendita vietata|(?<=\w)'", x)], 'testi in italiano, senza parole spezzate', [n for n, x in T if re.search(r"\b(the|damage)\b|[a-zà-ù]- [a-zà-ù]|§|Rivendita|(?<=\w)'", x)][:5])
+    ok(not [(o['n'], t['h']) for o in L for t in o.get('tb', []) if any(len(r) != len(t['h']) for r in t['r'])], 'le tabelle hanno tutte le colonne')
+    ok(all(o.get('pz') for o in L if o['r'] == [-1]) and {'eli': 24, 'rel': 15} == {k: sum(o.get('o') == k for o in L) for k in ('eli', 'rel')}, 'dotazioni col prezzo, misture e reliquie del manuale')
+    async with Tavolo() as t:
+        n = await t.scheda('nerian'); m = await t.master(); await m.bring_to_front(); await comando(m, 'ogg', '#ogg .mgr'); nomi = "[...document.querySelectorAll('#ogg .mgr b')].map(b=>b.textContent)"
+        ok(len(await m.evaluate(nomi)) == N, 'si sfogliano tutti', N); h = await m.evaluate("[...document.querySelectorAll('#ogg .mgh')].map(x=>x.textContent)"); ok(h == ['Comuni', 'Non comuni', 'Rari', 'Molto rari', 'Leggendari', 'Di Eco', 'Senza magia'], 'dai comuni ai leggendari', h)
+        async def q(x): await m.fill('#ogg .mgq', x); await m.wait_for_timeout(80); return await m.evaluate(nomi)
+        r = await q('lingua di fiamme'); tx = await m.inner_text('#ogg .ogc'); ok(r == ['Lingua di fiamme'] and '2d6' in tx and 'Raro' in tx and 'sintonia' in tx, 'col nome giusto si apre da solo', r, tx[:90])
+        ok((await q('bag of holding'))[:1] == ['Borsa conservante'], 'si trova anche col nome inglese'); ok((await q('guarigione superiore'))[:1] == ['Pozione di guarigione superiore'] and '8d4 + 8' in await m.inner_text('#ogg .mgr >> nth=0'), 'ogni pozione ha la sua riga', await m.inner_text('#ogg .mgr >> nth=0'))
+        ok('Pantofole del ragno' in await q('soffitti'), 'e con una parola del testo'); ok(await q('zzzz') == [] and 'Nessun oggetto' in await m.inner_text('#ogg'), 'se non c’è lo dice')
+        await q('')
+        for v in range(-1, 6):
+            await m.click('#ogg [data-or="%d"]' % v); k = len(await m.evaluate(nomi)); a = sum(sum(w[0] == v for w in o['va']) if 'va' in o else v in o['r'] for o in L); ok(k == a > 20, 'rarità %d: %d' % (v, a), k)
+        await m.click('#ogg [data-or=""]'); await m.select_option('#ogg .mgf select', 'anelli'); ok(all(x.startswith('Anello') for x in await m.evaluate(nomi)), 'il tipo filtra'); await m.select_option('#ogg .mgf select', '')
+        await q('agilità'); tx = await m.inner_text('#ogg .ogc'); ok('Destrezza' in tx and 'Carisma' not in tx and 'CA 24' in tx, 'di una pietra di Ioun si legge solo la sua', tx[:200])
+        await q('bacchetta delle meraviglie'); ok(await m.evaluate("document.querySelectorAll('#ogg .ogt tbody tr').length") == 22, 'la tabella è intera'); await m.click('#ogg [data-oi="palla di fuoco"] >> nth=0'); await m.wait_for_timeout(100); ok('8d6' in await m.inner_text('#ogg .ogm') and 'Palla di fuoco' in await m.inner_text('#ogg .ogm'), 'un incantesimo nominato si legge lì')
+        inv = lambda st: [v for k, v in st.items() if k.startswith('inventario/') and v.get('by') == 'm']
+        await q('spada vorpal'); ok(not await m.evaluate("!!document.querySelector('.ogm')"), 'cambiando oggetto si chiude'); await m.select_option('#ogg [data-od]', 'nerian'); await m.wait_for_timeout(400); st = await negozio(m); y = inv(st); sg = [v for k, v in st.items() if re.match(r'quaderni/\w+/oggetti/', k)]
+        ok(len(y) == 1 and y[0]['o'] == 'nerian' and y[0]['ms'] and 'vorpal' not in pubblico(st).lower() and any('Spada vorpal (leggendario, richiede sintonia)' in s['seg'] for s in sg), 'arriva da scoprire: il nome vero resta al master', y, sg); ok('✓ a Nerian' in await m.inner_text('#ogg .oga'), 'e lo segna')
+        await m.click('#ogg [data-os]'); await q('stivali elfici'); await m.select_option('#ogg [data-od]', 'comune'); await m.wait_for_timeout(400); y = [v for v in inv(await negozio(m)) if v['o'] == 'comune']; ok(len(y) == 1 and y[0]['n'] == 'Stivali elfici' and not y[0]['ms'] and 'Furtività' in y[0]['d'] and '**' not in y[0]['d'], 'o già noto, col suo testo', y)
+        await q('corda di seta'); ok(await m.evaluate("!document.querySelector('#ogg [data-os]')") and '10 oro' in await m.inner_text('#ogg .mgr >> nth=0'), 'una corda non ha niente da scoprire, ma ha un prezzo')
+        await m.click('#rail [data-p=gen]'); await m.wait_for_selector('[data-gt=bott]'); await m.click('[data-gt=bott]'); await m.click('[data-gg=tesoro]'); male = []
+        for _ in range(25):
+            await m.click('#gen [data-go]'); V = await m.evaluate("[...document.querySelectorAll('#gen [data-gog]')].map(b=>b.dataset.gog)")
+            for v in V[:2]:
+                await m.evaluate("v=>window.__oggetti.mostra(v)", v); await m.wait_for_timeout(30)
+                if not await m.evaluate("!!document.querySelector('#ogg .ogc')"): male.append(v)
+            await m.click('#rail [data-p=gen]')
+        ok(not male, 'dal bottino si apre la scheda di ogni oggetto', male); await m.keyboard.press('Escape'); await m.evaluate('document.activeElement.blur()'); await m.keyboard.press('o'); await m.wait_for_timeout(200); ok(await m.is_visible('#ogg'), 'il tasto O lo apre'); await m.keyboard.press('Escape'); await m.keyboard.press('Escape'); ok(not await m.is_visible('#ogg'), 'Esc lo chiude, anche dalla ricerca')
     ok(not t.errs, 'nessun errore', t.errs)
 
 
@@ -204,4 +242,4 @@ async def ordine(ok):
     ok(not t.errs, 'nessun errore', t.errs)
 
 
-PROVE = [incantesimi, magia, persone, razze, svuota, roba, kaos, difficolta, preparato, profili, ordine]
+PROVE = [incantesimi, oggetti, magia, persone, razze, svuota, roba, kaos, difficolta, preparato, profili, ordine]

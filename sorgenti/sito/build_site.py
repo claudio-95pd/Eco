@@ -63,13 +63,13 @@ for page in ['index.html','master.html','schermo.html']:
     t=open(f'{SRC}/{page}').read()
     t=t.replace('/*__VESTE__*/',VESTE)
     t=t.replace('</head>',{'index.html':'<link rel="preload" as="image" href="arte/dorea-titolo.webp">\n<link rel="preload" as="image" href="dorea.webp">\n',
-        'master.html':subito(['sync.js','invito.js','regia.js','nemici.js','inventario.js','incanti.js','generatore.js','scena.js','registro.js','codex.js','moduli.js','banco.js','mappa.js']),
+        'master.html':subito(['sync.js','invito.js','regia.js','nemici.js','inventario.js','incanti.js','oggetti.js','generatore.js','scena.js','registro.js','codex.js','moduli.js','banco.js','mappa.js']),
         'schermo.html':subito(['schermo.js'])}[page]+'</head>',1)
     if page!='schermo.html':t=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,t,1)
     t=t.replace('__FONTS__','&'.join(fonts)).replace('__PG__',json.dumps(pj if page=='master.html' else [{k:v for k,v in q.items() if k!='thumb'} for q in pj],ensure_ascii=False).replace('<','\\u003c'))
     t=re.sub(r'__I_(\w+?)__',lambda m:gi(m[1]),t)
     open(f'{DST}/{page}','w').write(t)
-for f in ['qrcode.js','invito.js','documenti.js','clessidra.js','dadi3d.js','dadipg.js','icone.js','archivio.js','sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','suoni.js','suonilib.js','banco.js','nemici.js','bestie.js','prova.js','bilancia.js','incanti.js','generatore.js','generi.js','bestiario.json','incantesimi.json','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
+for f in ['qrcode.js','invito.js','documenti.js','clessidra.js','dadi3d.js','dadipg.js','icone.js','archivio.js','sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','suoni.js','suonilib.js','banco.js','nemici.js','bestie.js','prova.js','bilancia.js','incanti.js','oggetti.js','generatore.js','generi.js','bestiario.json','incantesimi.json','oggetti.json','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
 # la versione dell'app: un'impronta dei sorgenti. Le pagine la confrontano con versione.json e, se è cambiata, propongono «Aggiorna»
 _h=hashlib.sha1()
 for _f in sorted(os.listdir(SRC)):
@@ -82,8 +82,8 @@ for _f in sorted(os.listdir(os.path.join(SRC,'arte'))):_h.update(open(os.path.jo
 APPV=_h.hexdigest()[:10]
 # ogni pezzo della veste porta la sua impronta nell'indirizzo: quando cambia, si riscarica
 _art={f:hashlib.sha1(open(os.path.join(SRC,'arte',f),'rb').read()).hexdigest()[:8] for f in os.listdir(os.path.join(SRC,'arte')) if f.endswith('.webp')}
-_dati={n:n+'?h='+hashlib.sha1(open(os.path.join(SRC,n),'rb').read()).hexdigest()[:8] for n in('bestiario.json','incantesimi.json')}
-_arte=lambda t:re.sub(r'arte/([\w-]+\.webp)(?!\?)',lambda m:f'arte/{m[1]}?h={_art[m[1]]}' if m[1] in _art else m[0],t).replace("'bestiario.json'",f"'{_dati['bestiario.json']}'").replace("'incantesimi.json'",f"'{_dati['incantesimi.json']}'")
+_dati={n:n+'?h='+hashlib.sha1(open(os.path.join(SRC,n),'rb').read()).hexdigest()[:8] for n in('bestiario.json','incantesimi.json','oggetti.json')}
+_arte=lambda t:re.sub(r'arte/([\w-]+\.webp)(?!\?)',lambda m:f'arte/{m[1]}?h={_art[m[1]]}' if m[1] in _art else m[0],t).replace("'bestiario.json'",f"'{_dati['bestiario.json']}'").replace("'incantesimi.json'",f"'{_dati['incantesimi.json']}'").replace("'oggetti.json'",f"'{_dati['oggetti.json']}'")
 # ogni file di codice è chiamato con la sua versione (sync.js?v=…): così una pagina non mescola mai file vecchi e nuovi
 _js=sorted(f for f in os.listdir(SRC) if f.endswith('.js') and f!='sw.js');_names='|'.join(re.escape(f) for f in _js)
 def _ver(t):
