@@ -31,16 +31,17 @@ resources:(L,m,pb,D)=>[
  {id:'ds',n:'Percezione del Divino',note:'azione · 18 m',max:1+m.car,rest:'long',acts:[{n:'Percepisci',say:'Fino alla fine del tuo prossimo turno conosci la posizione e il tipo di celestiali, immondi e non morti entro 18 m, e senti i luoghi consacrati o profanati.'}]}
 ],
 attacks:D=>{const m=D.m,pb=D.pb,L=D.L;return [
- {n:'Lancia',note:'mischia 1,5 m · perforanti · Duellare'+(L>=5?' · due attacchi per azione':''),hit:m.for+pb,dmg:`1d6+${m.for+2}`,type:'perforanti',smite:1},
- {n:'Calcio della lancia',note:'azione bonus dopo l’Attacco · contundenti',hit:m.for+pb,dmg:`1d4+${m.for+2}`,type:'contundenti',smite:1},
- {n:'Giavellotto',note:'lancio 9/36 m · perforanti',hit:m.for+pb,dmg:`1d6+${m.for}`,type:'perforanti'},
- {n:'Punizione Divina',kind:'smite',note:'su un colpo in mischia · radiosi'}
+ {ic:`__I_a_lancia__`,n:'Lancia',note:'mischia 1,5 m · perforanti · Duellare'+(L>=5?' · due attacchi per azione':''),hit:m.for+pb,dmg:`1d6+${m.for+2}`,type:'perforanti',smite:1},
+ {ic:`__I_a_calcio__`,n:'Calcio della lancia',note:'azione bonus dopo l’Attacco · contundenti',hit:m.for+pb,dmg:`1d4+${m.for+2}`,type:'contundenti',smite:1},
+ {ic:`__I_a_giavellotto__`,n:'Giavellotto',note:'lancio 9/36 m · perforanti',hit:m.for+pb,dmg:`1d6+${m.for}`,type:'perforanti'},
+ {ic:`__I_a_punizione__`,n:'Punizione Divina',kind:'smite',note:'su un colpo in mischia · radiosi'}
 ]},
 fx:{
  wrath:{n:'Punizione Collerica',r:10,d:'+1d6 psichici al prossimo colpo in mischia, e il bersaglio rischia lo spavento'},
  traitor:{n:'Nome del Traditore',r:10,adv:'atk',incap:1,d:'vantaggio ai tiri per colpire contro il traditore'},
  undead:{n:'Non morto o immondo',toggle:1,d:'la Punizione Divina infligge 1d8 in più'}
 },
+fxMine:['wrath','traitor','undead'],
 fxShow:L=>['bless','sof','hero','wrath','traitor','undead','aid','guide','sanct','invis'],
 turn:L=>[
  ['Azione',[L>=5?'Attacco, due colpi':'Attacco','Imposizione delle Mani','Benedizione','Eroismo','Comando','Percezione del Divino']],

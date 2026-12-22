@@ -80,22 +80,23 @@ if(E&&E.id){
   let grp={};window.__ecoGrp=()=>grp;
   E.ACT.posto=()=>{location.href='index.html'+(code?'?t='+encodeURIComponent(code):'')+'#scegli'};
   const st=document.createElement('style');st.textContent=`
-#grp .gm{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
-#grp .gm:first-of-type{border-top:0}
-#grp .gt{width:34px;height:34px;border-radius:50%;background:var(--s2) center 15%/cover;border:1px solid var(--line)}
-#grp .gn b{display:block}#grp .gn small{display:block;font-size:12.5px;color:var(--danger);line-height:1.25}
-#grp .gh{min-width:88px;text-align:right}#grp .gh b{font-size:17px;font-variant-numeric:tabular-nums}
-#grp .gh b span{color:var(--muted);font-size:13px;font-weight:400}#grp .gh em{font-style:normal;color:var(--accent);font-size:12px;margin-left:4px}
-#grp .gb{height:5px;border-radius:3px;background:rgba(0,0,0,.35);margin-top:4px;overflow:hidden}#grp .gb i{display:block;height:100%;border-radius:3px}
-#grp .gc{font-size:12.5px;color:var(--muted);white-space:nowrap}#grp .down .gn b{color:var(--danger)}#grp .away{opacity:.55}`;
+#grp .gmr{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:2px 0}
+#grp .gm{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+/* il volto dentro un anello che si consuma con i punti ferita */
+#grp .gt{position:relative;width:62px;height:62px;border-radius:50%;background:conic-gradient(from 0deg,var(--gc) calc(var(--gp)*1%),rgba(0,0,0,.62) 0);box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 0 2px var(--line),0 4px 10px rgba(0,0,0,.5);transition:--gp .4s}
+#grp .gt::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--s2) var(--gt) center 12%/cover;box-shadow:0 0 0 1.5px rgba(0,0,0,.85),inset 0 0 8px rgba(0,0,0,.55)}
+#grp .gn{font-weight:700;font-size:15px;line-height:1.15;margin-top:7px}
+#grp .gh{font-size:14.5px;line-height:1.25;color:var(--ink);font-variant-numeric:tabular-nums}#grp .gh small{font-size:12.5px;color:var(--muted)}#grp .gh em{font-style:normal;color:var(--accent);font-size:12.5px;margin-left:3px}
+#grp .gc{font-size:12px;line-height:1.25;color:var(--danger)}
+#grp .down .gt::before{filter:grayscale(1) brightness(.55)}#grp .down .gn{color:var(--danger)}#grp .away{opacity:.6}`;
   document.head.appendChild(st);
   function grpHTML(){
     const rows=META.filter(p=>p.id!==E.id).map(p=>{const g=grp[p.id],s=g&&g.sum;if(!s)return '';
       const hp=Math.max(0,s.hp|0),pct=Math.max(0,Math.min(100,100*hp/s.hpM)),col=pct>50?'var(--good)':pct>25?'var(--accent)':'var(--danger)',down=s.hp<=0;
       const t=[];if(down)t.push(s.ds&&s.ds[1]>=3?'Morto':s.stable?'Stabile':'A terra');(s.cond||[]).forEach(c=>t.push(c));if(s.exh)t.push('Indebolimento '+s.exh);if(s.fear)t.push(s.fearN);
       const away=!(g.seen&&Date.now()-g.seen<20*60e3);
-      return '<div class="gm'+(down?' down':'')+(away?' away':'')+'"><i class="gt" style="background-image:url('+p.thumb+')"></i><div class="gn"><b>'+esc(p.short)+'</b>'+(t.length?'<small>'+esc(t.join(' · '))+'</small>':'')+'</div><div class="gh"><b>'+hp+'<span> / '+s.hpM+'</span>'+(s.thp?'<em>+'+s.thp+'</em>':'')+'</b><div class="gb"><i style="width:'+pct+'%;background:'+col+'"></i></div></div><span class="gc">CA '+s.ac+'</span></div>'}).join('');
-    return rows?E.card('Il gruppo',rows,{id:'grp'}):''}
+      return '<div class="gm'+(down?' down':'')+(away?' away':'')+'"><i class="gt" style="--gp:'+pct.toFixed(1)+';--gc:'+col+';--gt:url('+p.thumb+')"></i><span class="gn">'+esc(p.short)+'</span><span class="gh">'+hp+'<small> / '+s.hpM+'</small>'+(s.thp?'<em>+'+s.thp+'</em>':'')+' <small>· CA '+s.ac+'</small></span>'+(t.length?'<span class="gc">'+esc(t.join(' · '))+'</span>':'')+'</div>'}).join('');
+    return rows?E.card('Il gruppo','<div class="gmr">'+rows+'</div>',{id:'grp'}):''}
   const sOn=()=>LS.g('eco-suoni')==='1';
   const netTxt=()=>({ok:'<span style="color:var(--good)">●</span> Collegato al tavolo',wait:'<span style="color:var(--muted)">●</span> Mi collego al tavolo…',off:'<span style="color:var(--danger)">●</span> Non collegato al tavolo',none:'<span style="color:var(--danger)">●</span> Nessun tavolo: apri il link del master'})[NET.st]||'';
   const instHTML=()=>INST.standalone()?'':INST.can()?'<button class="btn" data-a="installa" style="grid-column:1/-1">Installa l’app</button>':IOSDEV?'<button class="btn" data-a="installa" style="grid-column:1/-1">Come installare l’app</button>':'';
@@ -117,7 +118,7 @@ if(E&&E.id){
   function place(id,html,sec,where){const el=document.getElementById(id);
     if(el){if(html)el.outerHTML=html;else el.remove();return}
     if(!html||!sec)return;
-    if(where==='second'){const f=sec.querySelector('.card');if(f){f.insertAdjacentHTML('afterend',html);return}}
+    if(where[0]==='.'){const f=sec.querySelector(where)||sec.querySelector('.card');if(f){f.insertAdjacentHTML('afterend',html);return}}
     sec.insertAdjacentHTML(where==='top'?'afterbegin':'beforeend',html)}
   E.ACT.ricollega=()=>NET.retry();
   E.ACT.entra=()=>join();
@@ -137,7 +138,7 @@ if(E&&E.id){
     if(st==='ok'&&wasOff){wasOff=false;pill.className='ok';pill.innerHTML='<div>Di nuovo collegato al tavolo</div>';pill.hidden=false;pillT=setTimeout(()=>{pill.hidden=true},2500);return}
     if(st==='ok')pill.hidden=true});
   window.__ecoExtra=(t,sec)=>{
-    if(t==='scontro')place('grp',grpHTML(),sec,'second');
+    if(t==='scontro')place('grp',grpHTML(),sec,'.atks');
     if(t==='storia')place('posto',postoHTML(),sec,'end')};
   // il diario (cronache, Codex, messaggi) è pronto subito, i contenuti arrivano quando il tavolo è collegato
   if(code)import('./diario.js').then(m=>m.start({E,LS,code,ready})).catch(e=>console.warn('diario',e));
@@ -206,15 +207,15 @@ if(E&&E.id){
       }
     },e=>console.warn('tavolo',e));
     import('./tavolo.js').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
-    F.onSnapshot(F.collection(db,'tavoli',code,'pg'),q=>{q.docs.forEach(d=>{if(d.id!==E.id)grp[d.id]=d.data()});place('grp',grpHTML(),sec('scontro'),'second')},()=>{});
+    F.onSnapshot(F.collection(db,'tavoli',code,'pg'),q=>{q.docs.forEach(d=>{if(d.id!==E.id)grp[d.id]=d.data()});place('grp',grpHTML(),sec('scontro'),'.atks')},()=>{});
     // quando il master registra la sessione, tutti lo vedono
     let rg=null;const pill=()=>{let p=document.getElementById('recpill');const on=!!(rg&&rg.on&&Date.now()-(rg.at||0)<10*60e3);
       if(!p){if(!on)return;p=document.createElement('div');p.id='recpill';p.setAttribute('role','status');p.innerHTML='<i></i>Si registra';p.title='Il master sta registrando la sessione';document.body.appendChild(p);
         const c=document.createElement('style');c.textContent='#recpill{position:fixed;left:10px;bottom:64px;z-index:80;display:flex;align-items:center;gap:7px;font:600 12.5px/1 system-ui,sans-serif;color:#fff;background:rgba(110,16,16,.9);border:1px solid rgba(255,140,120,.45);border-radius:20px;padding:5px 11px 5px 9px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}#recpill i{width:8px;height:8px;border-radius:50%;background:#ff6b5c;animation:recp 1.4s ease-in-out infinite}@keyframes recp{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){#recpill i{animation:none}}#recpill[hidden]{display:none}';document.head.appendChild(c)}
-      p.hidden=!on;place()};
+      p.hidden=!on;posa()};
     // sopra la barra in basso, quella della scheda o quella del diario
-    const place=()=>{const p=document.getElementById('recpill');if(!p||p.hidden)return;const d=document.getElementById('dia'),n=d&&!d.hidden?d.querySelector('.dn'):document.querySelector('nav');p.style.bottom=((n?n.getBoundingClientRect().height:0)+10)+'px'};
-    addEventListener('click',()=>setTimeout(place,80));addEventListener('resize',place);
+    const posa=()=>{const p=document.getElementById('recpill');if(!p||p.hidden)return;const d=document.getElementById('dia'),n=d&&!d.hidden?d.querySelector('.dn'):document.querySelector('nav');p.style.bottom=((n?n.getBoundingClientRect().height:0)+10)+'px'};
+    addEventListener('click',()=>setTimeout(posa,80));addEventListener('resize',posa);
     F.onSnapshot(F.doc(db,'tavoli',code,'stato','reg'),d=>{rg=d.exists()?d.data():null;pill()},()=>{});setInterval(pill,60000);
   });
 }

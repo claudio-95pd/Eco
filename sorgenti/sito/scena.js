@@ -6,12 +6,14 @@
 // La risposta di un indovinello non è mai pubblica finché non viene risolto: i telefoni la verificano confrontando un'impronta.
 // L'archivio degli indovinelli sta sotto la parola del master: tavoli/{t}/quaderni/{chiave}/enigmi/{id}.
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// le scene pronte messe in scena prima di dicembre 2026 puntano ai vecchi .jpg: si mostra la copia leggera
+export const leggera=u=>String(u||'').replace(/^scene\/([\w-]+)\.jpg$/,'scene/$1.webp');
 export const PRONTE=[
-  {k:'piazza',t:'Piazza dell’Ordine del Padre',s:'Dorea',img:'scene/piazza.jpg'},
-  {k:'strada',t:'La strada per Dorea',s:'Dintorni di Dorea',img:'scene/strada.jpg'},
-  {k:'lago',t:'Lago Chiana',s:'Dintorni di Dorea',img:'scene/lago.jpg'},
-  {k:'mesina',t:'Le rovine di Mesina',s:'Lago Gran Occhio',img:'scene/mesina.jpg'},
-  {k:'oniromante',t:'L’antro dell’oniromante',s:'Dorea',img:'scene/oniromante.jpg'}];
+  {k:'piazza',t:'Piazza dell’Ordine del Padre',s:'Dorea',img:'scene/piazza.webp'},
+  {k:'strada',t:'La strada per Dorea',s:'Dintorni di Dorea',img:'scene/strada.webp'},
+  {k:'lago',t:'Lago Chiana',s:'Dintorni di Dorea',img:'scene/lago.webp'},
+  {k:'mesina',t:'Le rovine di Mesina',s:'Lago Gran Occhio',img:'scene/mesina.webp'},
+  {k:'oniromante',t:'L’antro dell’oniromante',s:'Dorea',img:'scene/oniromante.webp'}];
 const FACE=c=>c==='personaggi'||c==='mostri',PLACE=c=>c==='luoghi'||c==='attivita';
 const CATN={fazioni:'Fazioni',fede:'Fede',magia:'Magia',storia:'Storia',oggetti:'Oggetti',altro:'Altro'};
 // la risposta si confronta senza maiuscole, accenti, articoli iniziali e punteggiatura: «L’Eco!» vale «eco»
@@ -115,7 +117,7 @@ export function master({F,db,table,PG,getKey,onKey}){
   F.onSnapshot(D('scena'),d=>{SC=d.exists()?d.data():null;draw()},()=>{});
   F.onSnapshot(D('png'),d=>{PN=d.exists()?d.data():null;draw()},()=>{});
   setInterval(()=>{if(on&&tab==='enigmi'&&EN&&EN.on&&EN.dur){const el=S.querySelector('.live .tl');if(el){const l=left(EN);el.textContent=l>0?'tempo: '+mmss(l):'il tempo è scaduto'}}},1000);
-  const bg=u=>u?' style="background-image:url(\''+String(u).replace(/'/g,'%27')+'\')"':'';
+  const bg=u=>(u=leggera(u))?' style="background-image:url(\''+String(u).replace(/'/g,'%27')+'\')"':'';
 
   function draw(){if(!on)return;const ae=document.activeElement,keep=ae&&S.contains(ae)&&ae.matches('input,textarea,select')?{c:ae.className,n:ae.name,s:ae.selectionStart}:null;
     if(tab==='enigmi'&&S.querySelector('.fi')&&(dirty||keep&&ae.closest('.fi'))){drawLive();drawList();return}
@@ -271,7 +273,7 @@ export async function giocatore({E,LS,code,ready}){
   let PN=null,EN=null,ENI=null,TEN=[],last=0,openE=false,fb='';
   const card=o=>{const old=document.getElementById('scnc');if(old)old.remove();const c=document.createElement('div');c.id='scnc';c.setAttribute('role','dialog');c.setAttribute('aria-label','Nuova scena: '+o.t);
     c.innerHTML='<div class="sx-i"></div><div class="sx-t">'+(o.s?'<small>'+esc(o.s)+'</small>':'')+'<b>'+esc(o.t)+'</b><i class="sx-r"></i></div>';
-    if(o.img)c.querySelector('.sx-i').style.backgroundImage='url("'+String(o.img).replace(/"/g,'%22')+'")';
+    if(o.img)c.querySelector('.sx-i').style.backgroundImage='url("'+leggera(o.img).replace(/"/g,'%22')+'")';
     const close=()=>{if(!c.isConnected)return;c.classList.add('out');setTimeout(()=>c.remove(),480)};c.addEventListener('click',close);document.body.appendChild(c);setTimeout(close,3800);
     try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}};
   const redraw=()=>{if(window.__tvDraw)window.__tvDraw()};

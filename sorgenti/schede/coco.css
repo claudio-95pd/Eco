@@ -1,17 +1,16 @@
-:root{--display:"Caveat","Segoe Print","Bradley Hand",cursive;
+:root{--t-nome:30px;--t-tit:25px;--t-fe:25px;--display:"Caveat","Segoe Print","Bradley Hand",cursive;
  --a-cornice:url(arte/coco-cornice.webp);--a-fondo:url(arte/coco-fondo.webp);--a-tasto:url(arte/coco-tasto.webp);--a-acceso:url(arte/coco-acceso.webp);--a-caratt:url(arte/coco-caratt.webp);--a-listello:url(arte/coco-listello.webp);--a-tubo:url(arte/coco-tubo.webp);--a-gettone:url(arte/coco-gettone.webp);--a-ritratto:url(arte/coco-ritratto.webp);--a-sfondo:url(arte/coco-sfondo.webp);
  --a-penna:#094643;--a-velo:rgba(9,12,24,.3);--a-velo2:rgba(10,14,28,.2);--a-sangue:linear-gradient(90deg,#1f6f6c,#8fe0cf);--a-lettera:#a3aed0;--a-inchiostro:#06211d;--a-male:150deg}
-.who h1{font-size:30px;font-weight:700;letter-spacing:0;line-height:1}
-.lv{font-size:19px}
-.ch h2{font-family:var(--display);text-transform:none;letter-spacing:0;font-size:25px;font-weight:700;color:var(--accent);line-height:1}
+.who h1{font-weight:700;letter-spacing:0;line-height:1}
+.ch h2{font-family:var(--display);text-transform:none;letter-spacing:0;font-weight:700;color:var(--accent);line-height:1}
 .ab b{font-size:30px;font-weight:700;line-height:1}
 .vital b{font-size:26px;font-weight:700;line-height:1}
 .vital b small{font-size:17px}.vital b i{font-size:16px}
-.hpbig b{font-size:62px;font-weight:700}.hpbig span{font-size:24px}
+.bar.big b{font-size:32px;font-weight:700}.bar.big small{font-size:20px}
 .row .v,.die,.pool b{font-size:22px;font-weight:700}
 .die small{font-weight:400}
 .die.cast{font-family:var(--display);font-size:22px}
-.feat h3{font-size:25px;font-weight:700;line-height:1.1}
+.feat h3{font-weight:700;line-height:1.1}
 .seg .btn{font-size:28px;font-weight:700;padding:4px}
 .coin input{font-weight:700;font-size:24px}
 #motto{font-size:19px;font-style:normal;margin-top:2px}
@@ -20,8 +19,7 @@
 #dark{--lx:50%;--ly:40%}
 body.fear #dark{opacity:1;background:radial-gradient(circle at var(--lx) var(--ly),transparent 0,transparent 70px,rgba(2,3,8,.93) 170px,rgba(2,3,8,.985) 260px)}
 #thumb{border-radius:3px;transform:rotate(-3deg)}
-header.slim .who h1{font-size:24px}
-header.slim .lv{font-size:16px}
+header.slim .who h1{font-size:24px!important}
 .hero b{font-size:32px;font-weight:700}
 #view .pic{animation:lamp 1.6s ease-out}
 #view .cap{font-size:30px;font-weight:700}
@@ -29,3 +27,6 @@ header.slim .lv{font-size:16px}
 #toast.on{transform:rotate(-.5deg)}
 #toast .tr>b{font-size:46px;font-weight:700}
 #toast .rt b{font-size:34px;font-weight:700}
+/* la scrittura a mano ha bisogno di corpi più grandi, anche su iPad */
+@media (min-width:760px) and (min-height:640px){:root .vital b{font-size:30px}:root .ab b{font-size:34px}:root .die{font-size:24px}:root .row .v{font-size:25px}:root .sv b{font-size:21px}:root #motto{font-size:22px}:root #trayc .tdie b{font-size:23px}}
+.sv b{font-size:20px;font-weight:700}

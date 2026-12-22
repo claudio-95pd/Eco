@@ -1,17 +1,17 @@
 // lo schermo del tavolo: il tablet al centro registra la serata e mostra a tutti la scena, il volto del PNG che parla,
 // l'ordine dei turni, i tiri appena fatti e lo stato del gruppo. Mostra solo quello che possono vedere tutti:
 // la parola del master qui serve soltanto per registrare, e la pagina del master su questo tablet la chiede comunque.
-import {ready,table,devInfo,reloadOnce} from './sync.js?v=901977c349';
-import {plain,paras,rich,index} from './codex.js?v=901977c349';
-import {left} from './scena.js?v=901977c349';
-import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js?v=901977c349';
-import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js?v=901977c349';
-import {MAP_CSS,ONMAP,pinOf,pinsOn,watchMap,MAIN,grpPos,stage,mount} from './mappa.js?v=901977c349';
-import * as SND from './suoni.js?v=901977c349';
-import {qrSVG,joinURL,showInvite} from './invito.js?v=901977c349';
-import {docHTML,DOC_CSS} from './documenti.js?v=901977c349';
-import {screen as clScreen} from './clessidra.js?v=901977c349';
-import * as D3 from './dadi3d.js?v=901977c349';
+import {ready,table,devInfo,reloadOnce} from './sync.js?v=767214ceec';
+import {plain,paras,rich,index} from './codex.js?v=767214ceec';
+import {left,leggera} from './scena.js?v=767214ceec';
+import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js?v=767214ceec';
+import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js?v=767214ceec';
+import {MAP_CSS,ONMAP,pinOf,pinsOn,watchMap,MAIN,grpPos,stage,mount} from './mappa.js?v=767214ceec';
+import * as SND from './suoni.js?v=767214ceec';
+import {qrSVG,joinURL,showInvite} from './invito.js?v=767214ceec';
+import {docHTML,DOC_CSS} from './documenti.js?v=767214ceec';
+import {screen as clScreen} from './clessidra.js?v=767214ceec';
+import * as D3 from './dadi3d.js?v=767214ceec';
 {const c=document.createElement('style');c.textContent=DOC_CSS+`
 #sdoc{position:fixed;inset:0;z-index:32;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:4vh 4vw;background:radial-gradient(ellipse at 50% 40%,rgba(30,22,12,.78),rgba(4,4,6,.94));cursor:pointer;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 #sdoc.on{opacity:1;visibility:visible;transition:opacity .6s}
@@ -54,7 +54,7 @@ const fxBig=(t,s,c)=>fx('<b>'+esc(t)+'</b>'+(s?'<small>'+esc(s)+'</small>':''),'
 const D20F=[['c','50,29 74,70 26,70'],['a','74,70 26,70 50,99'],['a','50,29 74,70 92,27'],['a','26,70 50,29 8,27'],['t','50,3 50,29 92,27'],['t','50,3 8,27 50,29'],['s','92,27 92,75 74,70'],['b','92,75 50,99 74,70'],['b','50,99 8,75 26,70'],['s','8,75 8,27 26,70']].map(f=>'<polygon class="'+f[0]+'" points="'+f[1]+'"/>').join('');
 const fxCrit=(n,l,p,dd)=>{const hi=n===20;let sp='';if(hi)for(let i=0;i<26;i++)sp+='<i class="spk" style="--a:'+(i*360/26+Math.random()*8)+'deg;--d:'+(22+Math.random()*20)+'vh;--t:'+(700+Math.random()*600)+'ms"></i>';
   fx('<div class="cdw">'+sp+'<i class="ring"></i><i class="ring r2"></i><svg class="cd20" viewBox="0 0 100 102" aria-hidden="true">'+D20F+(hi?'':'<path class="crk" pathLength="1" d="M50 31 L46 44 L53 51 L45 63 L49 70 M53 51 L62 56 L68 66"/>')+'<text x="50" y="57">'+n+'</text></svg>'
-   +(p?'<i class="who" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></i>':'')+'</div><b>'+(hi?'Venti naturale':'Uno naturale')+'</b><small>'+esc(l)+'</small>','fx-crit '+(hi?'hi':'lo'),hi?3200:2600,p?'--dc:'+p.accent:'',dd?(el,ms)=>{// il dado che è appena rotolato sul tavolo si solleva e prende il posto del disegno
+   +(p?'<i class="who" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"></i>':'')+'</div><b>'+(hi?'Venti naturale':'Uno naturale')+'</b><small>'+esc(l)+'</small>','fx-crit '+(hi?'hi':'lo'),hi?3200:2600,p?'--dc:'+p.accent:'',dd?(el,ms)=>{// il dado che è appena rotolato sul tavolo si solleva e prende il posto del disegno
     const c=el.querySelector('.cdw');if(c&&dd.hero(c,n,ms))c.classList.add('d3')}:null)};
 // i dadi sul tavolo: partono dal ritratto di chi tira e si fermano in mezzo allo schermo
 const D3K='eco-scr-dadi',d3on=()=>LS.g(D3K)!=='0';
@@ -74,15 +74,15 @@ function condList(e){const out=[],cd=e.cd||[];
   else cd.forEach(x=>out.push({c:x.c,x,l:x.src}));return out}
 const nameOfId=id=>{const e=FT&&(FT.order||[]).find(x=>x.id===id),p=id&&id.startsWith('pg:')&&pgOf(id.slice(3));return p?p.short:e?e.n:'?'};
 function fxTurn(e){const p=e.id.startsWith('pg:')&&pgOf(e.id.slice(3)),al=e.id.startsWith('al:'),cs=condList(e).map(o=>o.c);
-  fx('<div class="band"></div>'+(p?'<div class="face" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></div>':'<div class="medal"><b>'+esc(ini(e.n))+'</b></div>')+'<div class="tx"><small>'+(p?'Tocca a':al?'Tocca all’alleato':'Tocca al nemico')+'</small><b>'+esc(p?p.short:e.n)+'</b>'+(cs.length?'<i class="cnds">'+cs.map(c=>'<span style="--k:'+colOf(c)+'">'+icon(c,22)+esc(c)+'</span>').join('')+'</i>':'')+'</div>','fx-turn'+(p?'':al?' al':' en'),1900,'--c:'+(p?p.accent:al?'#4f9e6b':'#c4473a'))}
+  fx('<div class="band"></div>'+(p?'<div class="face" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"></div>':'<div class="medal"><b>'+esc(ini(e.n))+'</b></div>')+'<div class="tx"><small>'+(p?'Tocca a':al?'Tocca all’alleato':'Tocca al nemico')+'</small><b>'+esc(p?p.short:e.n)+'</b>'+(cs.length?'<i class="cnds">'+cs.map(c=>'<span style="--k:'+colOf(c)+'">'+icon(c,22)+esc(c)+'</span>').join('')+'</i>':'')+'</div>','fx-turn'+(p?'':al?' al':' en'),1900,'--c:'+(p?p.accent:al?'#4f9e6b':'#c4473a'))}
 let noteT=0;function note(html){const n=$('#note');n.innerHTML=html;n.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>{n.hidden=true},9000)}
 window.__regNote=note;
 
 /* ---------------- la scena ---------------- */
 let bgi=0;
-function setBg(u){const L=document.querySelectorAll('#bg .l'),nx=L[bgi^1],src=u||'dorea.jpg';if(setBg.cur===src)return;setBg.cur=src;
+function setBg(u){const L=document.querySelectorAll('#bg .l'),nx=L[bgi^1],src=u||'dorea.webp';if(setBg.cur===src)return;setBg.cur=src;
   const im=new Image();im.onload=im.onerror=()=>{if(setBg.cur!==src)return;nx.style.backgroundImage=url(src);L[bgi].classList.remove('on');nx.classList.add('on');bgi^=1};im.src=src}
-function drawScene(){const s=SC&&SC.t?SC:null;$('#where b').textContent=s?s.t:'I segreti di Dorea';$('#where span').textContent=s?(s.s||''):'';setBg(s&&s.img)}
+function drawScene(){const s=SC&&SC.t?SC:null;$('#where b').textContent=s?s.t:'I segreti di Dorea';$('#where span').textContent=s?(s.s||''):'';setBg(s&&leggera(s.img))}
 // un volto nell'ombra mostra solo una sagoma e «???»: il nome arriva quando il master lo svela
 function drawNpc(){const box=$('#npc'),p=PN&&PN.on&&PN.t?PN:null;if(!p){box.classList.remove('on');box.__k='';drawZoom();return}
   const pf=box.querySelector('.pf'),k=p.t+'|'+p.img;
@@ -156,7 +156,7 @@ addEventListener('resize',()=>{if(EN&&EN.on)fitEn()});
 
 /* ---------------- il gruppo ---------------- */
 const party=$('#party');
-party.innerHTML=PG.map(p=>'<div class="pc win" data-pg="'+esc(p.id)+'" style="--a:'+p.accent+';--f:'+p.font+'"><div class="pt" style="--ph:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></div><div class="pb"><div class="pn">'+esc(p.short)+'</div><div class="st"></div></div></div>').join('');
+party.innerHTML=PG.map(p=>'<div class="pc win" data-pg="'+esc(p.id)+'" style="--a:'+p.accent+';--f:'+p.font+'"><div class="pt" style="--ph:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"></div><div class="pb"><div class="pn">'+esc(p.short)+'</div><div class="st"></div></div></div>').join('');
 function drawParty(){const cur=FT&&FT.on&&FT.order&&FT.order[FT.turn];
   PG.forEach(p=>{const el=party.querySelector('[data-pg="'+p.id+'"]'),d=PGD[p.id],s=d&&d.sum,away=!s||Date.now()-(d.seen||d.at||0)>20*60e3;
     el.classList.toggle('away',away);el.classList.toggle('now',!!(cur&&cur.id==='pg:'+p.id));const st=el.querySelector('.st');
@@ -181,7 +181,7 @@ function roll(id,t){const p=pgOf(id);if(!p)return;const box=$('#rolls'),n20=t.n=
   // un tiro corretto (il vantaggio ricordato dopo) prende il posto di quello di prima
   if(t.re){const old=[...box.querySelectorAll('.rl[data-pg="'+id+'"]')].reverse().find(x=>x.dataset.l===String(t.l||''));if(old)old.remove()}
   const el=document.createElement('div');el.className='rl win'+(n20?' n20':n1?' n1':'');el.dataset.pg=id;el.dataset.l=String(t.l||'');el.style.setProperty('--c',p.accent);
-  el.innerHTML='<i style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></i><div><b>'+esc(p.short)+'</b><span>'+esc(t.l||'Tiro')+(n20||n1?' · '+t.n+' naturale':'')+'</span></div><em>'+esc(t.v)+'</em>';
+  el.innerHTML='<i style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"></i><div><b>'+esc(p.short)+'</b><span>'+esc(t.l||'Tiro')+(n20||n1?' · '+t.n+' naturale':'')+'</span></div><em>'+esc(t.v)+'</em>';
   // prima rotolano i dadi, poi si legge il risultato; un tiro corretto mentre i dadi girano ancora sostituisce quello di prima
   const g=dadi(id,t.d),w=rollW[id];if(w&&t.re&&w.l===String(t.l||'')){w.no=true;if(w.g)w.g.kill()}
   const me={l:String(t.l||''),g},show=()=>{if(me.no)return;if(rollW[id]===me)delete rollW[id];box.appendChild(el);while(box.children.length>4)box.firstChild.remove();
@@ -191,13 +191,13 @@ function roll(id,t){const p=pgOf(id);if(!p)return;const box=$('#rolls'),n20=t.n=
 
 function feedHit(o){const p=pgOf(o.by);if(!p)return;const e=FT&&(FT.order||[]).find(x=>x.id===o.to),box=$('#rolls'),el=document.createElement('div');
   el.className='rl win hitf';el.style.setProperty('--c',p.accent);
-  el.innerHTML='<i style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></i><div><b>'+esc(p.short)+' → '+esc(e?e.n:'un nemico')+'</b><span>'+esc(o.l||'colpo')+'</span></div><em>−'+esc(o.n)+'</em>';
+  el.innerHTML='<i style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"></i><div><b>'+esc(p.short)+' → '+esc(e?e.n:'un nemico')+'</b><span>'+esc(o.l||'colpo')+'</span></div><em>−'+esc(o.n)+'</em>';
   const show=()=>{box.appendChild(el);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},30000);fxs('colpo')},g=dadi(o.by,o.d);if(g)g.land.then(show);else show()}
 /* ---------------- gli scontri ---------------- */
 function drawTl(){const tl=$('#tl'),o=FT&&FT.on&&FT.order||[];if(!o.length){tl.hidden=true;return}tl.hidden=false;
   tl.querySelector('.rd').textContent='Round '+(FT.round||1);const t=Math.min(FT.turn||0,o.length-1),fit=Math.max(4,Math.min(9,Math.floor((innerWidth-240)/84))),rot=o.slice(t).concat(o.slice(0,t)).slice(0,fit);
   const h=rot.map((e,i)=>{const p=e.id.startsWith('pg:')&&pgOf(e.id.slice(3)),sd=side(e),ko=e.st==='ko';
-    return '<li data-id="'+esc(e.id)+'" class="'+sd+(i===0?' cur':'')+(ko?' ko':'')+'" style="--c:'+SIDE_C[sd]+'"><div class="av"'+(p?' style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"':'')+'>'+(p?'':'<b>'+esc(ini(e.n))+'</b>')+'</div><div class="nm">'+esc(p?p.short:e.n)+'</div>'+(!p&&e.st?'<span class="sv s-'+e.st+'">'+stName(e)+'</span>':'')+ciHTML(e)+'</li>'}).join('');
+    return '<li data-id="'+esc(e.id)+'" class="'+sd+(i===0?' cur':'')+(ko?' ko':'')+'" style="--c:'+SIDE_C[sd]+'"><div class="av"'+(p?' style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"':'')+'>'+(p?'':'<b>'+esc(ini(e.n))+'</b>')+'</div><div class="nm">'+esc(p?p.short:e.n)+'</div>'+(!p&&e.st?'<span class="sv s-'+e.st+'">'+stName(e)+'</span>':'')+ciHTML(e)+'</li>'}).join('');
   const ol=tl.querySelector('ol');if(ol.__h!==h){ol.__h=h;ol.innerHTML=h}
   // un nemico che peggiora trema e si arrossa; uno che cade viene tagliato e si spegne
   const RK={ok:0,fer:1,mal:2,str:3,ko:4};o.forEach(e=>{if(e.id.startsWith('pg:'))return;const pv=TLST[e.id];TLST[e.id]=e.st||'';
@@ -383,5 +383,5 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(C('tentativi'),q=>{TEN=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(EN&&EN.on)drawEn()},()=>{});
   window.__ecoNewSes=()=>{const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:ymd(new Date()),at:Date.now()};
     SES[id]=Object.assign({id},o);F.setDoc(D('sessioni',id),o).catch(()=>{});return id};
-  import('./registro.js?v=901977c349').then(m=>{m.start({F,db,table,PG,getKey:()=>qk,onKey:cb=>kcbs.push(cb),SES,headless:true});
+  import('./registro.js?v=767214ceec').then(m=>{m.start({F,db,table,PG,getKey:()=>qk,onKey:cb=>kcbs.push(cb),SES,headless:true});
     recUI()}).catch(e=>console.warn('registro',e))});

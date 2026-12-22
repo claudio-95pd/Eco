@@ -1,4 +1,4 @@
-<div id="splash" aria-hidden="true"><div class="sp-img"><img src="dorea.jpg" alt="" decoding="async"></div><div class="sp-fog"></div><div class="sp-t"><img class="sp-l" src="arte/dorea-titolo.webp" alt="" width="340" height="188"><i>Un’avventura nel mondo di Eco</i></div></div>
+<div id="splash" aria-hidden="true"><div class="sp-img"><img data-src="dorea.webp" alt="" decoding="async"></div><div class="sp-fog"></div><div class="sp-t"><img class="sp-l" data-src="arte/dorea-titolo.webp" alt="" width="340" height="188"><i>Un’avventura nel mondo di Eco</i></div></div>
 <style>
 #splash{position:fixed;left:0;top:0;right:0;bottom:0;z-index:300;background:#07090c;overflow:hidden;transition:opacity .7s ease;cursor:pointer}
 #splash.out{opacity:0;pointer-events:none}
@@ -17,5 +17,5 @@
 </style>
 <script>(function(){var s=document.getElementById('splash');try{var dd=new Date().toDateString();if(sessionStorage.getItem('eco-splash')||localStorage.getItem('eco-splash')===dd){s.remove();return}sessionStorage.setItem('eco-splash','1');localStorage.setItem('eco-splash',dd)}catch(e){}
 var t=0,done=function(){clearTimeout(t);if(!s.isConnected||s.classList.contains('out'))return;s.classList.add('out');setTimeout(function(){s.remove()},750)};
-s.addEventListener('click',done);var im=s.querySelector('.sp-img img'),go=function(){if(s.classList.contains('go'))return;requestAnimationFrame(function(){s.classList.add('go')});t=setTimeout(done,2600)};
+s.addEventListener('click',done);s.querySelectorAll('img').forEach(function(i){i.src=i.dataset.src});var im=s.querySelector('.sp-img img'),go=function(){if(s.classList.contains('go'))return;requestAnimationFrame(function(){s.classList.add('go')});t=setTimeout(done,2600)};
 if(im.complete)go();else{im.onload=go;im.onerror=go;setTimeout(go,1200)}})();</script>

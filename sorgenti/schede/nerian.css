@@ -1,10 +1,9 @@
-:root{--display:"Grenze","Georgia",serif;--r:4px;--frost:#e8f1f6;--iron1:#1e2831;--iron2:#141b22;
+:root{--a-male:-96deg;--a-male-s:.62;--t-nome:22px;--t-tit:18px;--t-fe:19px;--display:"Grenze","Georgia",serif;--r:4px;--frost:#e8f1f6;--iron1:#1e2831;--iron2:#141b22;
  --a-cornice:url(arte/nerian-cornice.webp);--a-fondo:url(arte/nerian-fondo.webp);--a-tasto:url(arte/nerian-tasto.webp);--a-acceso:url(arte/nerian-acceso.webp);--a-caratt:url(arte/nerian-caratt.webp);--a-listello:url(arte/nerian-listello.webp);--a-tubo:url(arte/nerian-tubo.webp);--a-gettone:url(arte/nerian-gettone.webp);--a-ritratto:url(arte/nerian-ritratto.webp);--a-sfondo:url(arte/nerian-sfondo.webp);
  --a-clip:polygon(10.6% 0.9%,0.6% 9.0%,0.6% 90.5%,10.6% 98.6%,89.4% 98.6%,99.4% 90.5%,99.4% 9.0%,98.9% 8.1%,89.4% 0.9%);--a-penna:#80180d;--a-velo:rgba(11,15,19,.30);--a-velo2:rgba(13,18,23,.18);--a-sangue:linear-gradient(90deg,#7c1d12,#c43a26);--a-lettera:#9aa8b3;--a-inchiostro:#0e0302}
 #amb{z-index:0}
 /* intestazione: una placca di ferro brunito */
-.who h1{font-weight:600;font-size:22px;text-transform:uppercase;letter-spacing:.13em;background:repeating-linear-gradient(100deg,#f2f7fa 0 9px,#9fb0bb 9px 10px,#eef4f8 10px 23px,#c2cfd7 23px 25px);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.85))}
-.lv{text-transform:uppercase;letter-spacing:.12em;font-size:12px}
+.who h1{font-weight:600;text-transform:uppercase;letter-spacing:.13em;background:repeating-linear-gradient(100deg,#f2f7fa 0 9px,#9fb0bb 9px 10px,#eef4f8 10px 23px,#c2cfd7 23px 25px);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.85))}
 .sub{letter-spacing:.02em}
 #motto{font-style:italic;color:#c9d7df;font-size:15px}
 #motto .dr i{font-style:inherit;animation:ink .55s ease-out both}
@@ -12,16 +11,15 @@
 #motto .br{display:inline-block;font-style:normal;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--frost);animation:breath 8s ease-in-out infinite;transform-origin:left center}
 #motto .br i{font-style:normal}
 @keyframes breath{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.1);opacity:1}}
-header.slim .who h1{font-size:16px}
+header.slim .who h1{font-size:16px!important}
 .vital b,.ab b{color:var(--frost)}
 /* le carte: piastre di ferro con il graffio */
 .card{position:relative}
-.ch h2{font-family:var(--display);font-size:18px;letter-spacing:.1em;text-transform:uppercase;color:var(--frost);font-weight:600;text-shadow:0 1px 0 rgba(0,0,0,.9)}
+.ch h2{font-family:var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--frost);font-weight:600;text-shadow:0 1px 0 rgba(0,0,0,.9)}
 .ch h2::before{content:"";display:inline-block;width:8px;height:11px;margin-right:9px;background:var(--accent);clip-path:polygon(0 0,100% 0,50% 100%);vertical-align:1px}
-.feat h3{font-weight:600;font-size:19px;color:var(--frost);letter-spacing:.02em}
+.feat h3{font-weight:600;color:var(--frost);letter-spacing:.02em}
 .feat .src{color:var(--accent)}
-.ab b,.vital b,.hpbig b{font-weight:600}
-.hpbig b{color:var(--frost);text-shadow:0 2px 0 rgba(0,0,0,.8)}
+.ab b,.vital b,.sv b{font-weight:600}
 .chip.on[data-v="prey"]{box-shadow:inset 0 0 0 1px var(--accent)}
 .st.ok{color:#bcd6e6;border-color:rgba(188,214,230,.4)}
 .ev.best b{color:var(--accent)}
@@ -35,8 +33,7 @@ header.slim .who h1{font-size:16px}
 body.fear #vig{opacity:1;background:radial-gradient(ellipse at 50% 45%,transparent 26%,rgba(0,0,0,.9) 78%);animation:tunnel 8s ease-in-out infinite}
 @keyframes tunnel{0%,100%{opacity:.98}50%{opacity:.5}}
 body.fear main{filter:saturate(.3)}
-@media (max-width:380px){.who h1{font-size:18px;letter-spacing:.1em}}
+@media (max-width:380px){:root{--t-nome:18px}.who h1{letter-spacing:.1em}}
 header,nav{z-index:58}
 
 .mo-dice{--dc:#b8c6d0}
-#pines{display:none}

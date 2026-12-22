@@ -156,7 +156,7 @@ export function master({F,db,table,getKey,onKey,root,SES}){
 #bib .bf button.on{color:#e3c77a;border-color:#e3c77a}#bib .bf button small{opacity:.7;margin-left:4px}
 #bib .bf label{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-left:6px}
 #bib .bgrid{display:grid;grid-template-columns:minmax(280px,400px) minmax(0,1fr);gap:18px;align-items:start}
-#bib .bl{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 210px);overflow:auto;padding-right:4px;position:sticky;top:12px}
+#bib .bl{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 210px);overflow:auto;padding-right:4px;position:sticky;top:98px}
 #bib .br{background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.08);border-radius:12px;padding:22px 28px 26px;min-height:300px}
 @media(max-width:860px){#bib .bgrid{grid-template-columns:minmax(0,1fr)}#bib .bl{max-height:none;position:static}#bib.rd .bl{display:none}#bib:not(.rd) .br{display:none}}
 #bib .bi{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.07);border-radius:10px;padding:10px 12px;cursor:pointer}

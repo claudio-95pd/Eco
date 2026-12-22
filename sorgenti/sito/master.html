@@ -24,7 +24,7 @@ button{font:inherit;color:inherit}
 .top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px max(2.4vw,14px) 10px}
 #lock{display:flex;align-items:center;gap:6px}#lock input{font:inherit;font-size:14.5px;background:var(--m-in,#0e1217);color:var(--ink);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;padding:7px 10px;width:170px}
 #lock input:focus{outline:none;border-color:#e3c77a}#lock .bt{padding:7px 12px;font-size:14px}#lock .ok{font-size:13px;color:var(--good)}
-.mtabs{position:sticky;top:0;z-index:30;display:flex;gap:4px;padding:0 max(2.4vw,14px);background:rgba(11,13,16,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.mtabs{display:flex;gap:2px}
 .mtabs a{font:700 17px "Alegreya SC",Georgia,serif;letter-spacing:.02em;color:var(--muted);text-decoration:none;padding:13px 16px 11px;border-bottom:2px solid transparent;margin-bottom:-1px}
 .mtabs a:hover{color:var(--ink)}.mtabs a.on{color:#e3c77a;border-bottom-color:#e3c77a}
 .mtabs a:focus-visible{outline:2px solid #e3c77a;outline-offset:-2px}
@@ -118,13 +118,24 @@ html{background:var(--m-bg)}
 body{background:radial-gradient(1100px 560px at 8% -180px,rgba(232,170,88,.17),transparent 70%),radial-gradient(900px 640px at 105% -60px,rgba(120,96,180,.13),transparent 70%),url(arte/dorea-fondo.webp) 0 0/256px,var(--m-bg);min-height:100vh}
 ::selection{background:rgba(227,199,122,.32);color:#fff8e6}
 *{scrollbar-color:rgba(227,199,122,.28) transparent;scrollbar-width:thin}
-/* l'intestazione: Dorea sul lago dietro al titolo */
-.top{position:relative;isolation:isolate;padding-top:26px;padding-bottom:22px;min-height:100px}
-.top::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(18,16,23,.9) 4%,rgba(21,18,27,.6) 30%,rgba(21,18,27,.2) 50%,rgba(21,18,27,.14) 64%,rgba(21,18,27,.84) 92%),url(dorea.jpg) center 33%/cover no-repeat}
-.top h1{line-height:0;font-size:0}.top h1 img{width:clamp(270px,31vw,430px);height:auto;aspect-ratio:456/74}
-.top .net,.top a,#lock .ok{text-shadow:0 1px 3px rgba(0,0,0,.9)}
-.top a{color:var(--ink);opacity:.8}.top a:hover{opacity:1}
-.top a{padding:8px 4px;border-bottom:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+/* in alto una fascia sola: Dorea sul lago, il titolo, le sezioni e gli strumenti; resta in vista scorrendo */
+.top{position:sticky;top:0;z-index:30;isolation:isolate;gap:0 14px;min-height:74px;padding:0 max(2.4vw,14px) 6px;margin-bottom:20px;box-shadow:0 10px 20px -4px rgba(0,0,0,.7)}
+.top::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(18,16,23,.86),rgba(21,18,27,.7) 32%,rgba(21,18,27,.66) 62%,rgba(21,18,27,.84)),url(dorea.webp) center 33%/cover no-repeat}
+.top::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:14px;background:url(arte/dorea-listello.webp) 50% 0/42px 14px repeat-x;pointer-events:none}
+.top h1{line-height:0;font-size:0;margin-right:auto}.top h1 img{width:clamp(210px,19.5vw,300px);height:auto;aspect-ratio:456/74}
+.top .net{margin:0}#regtop{order:1}#sbbtn{order:2}#lock{order:3}.men{order:4}.top .net,.mtabs a{text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.top .bt,.top #sbbtn{margin:0;background:none}
+.men{position:relative}
+#menu{display:flex;align-items:center;justify-content:center;gap:4px;width:44px;height:44px;margin-right:-10px;border:0;border-radius:6px;background:none;cursor:pointer}#menu i{width:5px;height:5px;transform:rotate(45deg);background:var(--gold)}#menu:hover i,#menu[aria-expanded=true] i{background:var(--gold-hi);box-shadow:0 0 8px var(--gold)}
+#menu:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.menp{position:absolute;right:-10px;top:calc(100% + 8px);z-index:5;width:290px;padding:10px;border:1px solid transparent;border-image:url(arte/dorea-cornice.webp) 114/30px/4px round;background:linear-gradient(rgba(22,20,29,.5),rgba(22,20,29,.5)),url(arte/dorea-fondo.webp) 0 0/256px;box-shadow:0 22px 44px rgba(0,0,0,.8)}
+.menp[hidden],.menp [hidden],#lock[hidden]{display:none}
+.menp button,.menp a{display:block;width:100%;padding:11px 12px;border:0;border-bottom:1px solid rgba(var(--m-lr),.1);background:none;text-align:left;text-decoration:none;font:700 15.5px/1.25 "Alegreya Sans",sans-serif;color:var(--ink);cursor:pointer}
+.menp>:last-child{border-bottom:0}.menp small{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--muted)}
+.menp button:hover,.menp a:hover,.menp button:focus-visible,.menp a:focus-visible{background:rgba(227,199,122,.1);color:var(--gold-hi);outline:none}
+/* schermi più stretti, o parola del master ancora da scrivere: le sezioni scendono su una riga loro, che resta in vista */
+@media(max-width:1239px){.top{top:-62px}.top h1{padding:14px 0 12px}.mtabs{order:9;flex-basis:100%;margin-left:-14px}}
+.top:has(#parola){top:-62px}.top:has(#parola) h1{padding:14px 0 12px}.top:has(#parola) .mtabs{order:9;flex-basis:100%;margin-left:-14px}
 #grid .pg{position:relative}
 .mhpf{position:fixed;z-index:40;font:700 40px/1 "Alegreya SC",Georgia,serif;pointer-events:none;text-shadow:0 2px 10px #000,0 0 20px currentColor;animation:mhpf 1.6s cubic-bezier(.2,.8,.3,1) both}
 .mhpf.dn{color:#ff7a68}.mhpf.up{color:#8fe39b}
@@ -141,17 +152,15 @@ body{background:radial-gradient(1100px 560px at 8% -180px,rgba(232,170,88,.17),t
 .sempty{max-width:560px;margin:30px 0;color:var(--muted);font-size:15px;line-height:1.55}
 .rnd .kbh{flex-basis:100%;text-align:right;font-size:12px;color:var(--muted);opacity:.75}
 @media (hover:none){.rnd .kbh{display:none}}
-.top .rd{background:rgba(21,18,27,.7);backdrop-filter:blur(4px)}
+.top .rd{background:rgba(21,18,27,.7)}
 #lock input{background:rgba(17,14,22,.85)}
-/* le linguette: una modanatura di pietra, con gli archetti accesi */
-.mtabs{background:linear-gradient(rgba(20,18,26,.5),rgba(20,18,26,.5)),url(arte/dorea-fondo.webp) 0 0/256px;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;box-shadow:0 10px 20px -4px rgba(0,0,0,.7);padding-bottom:7px;margin-bottom:12px}
-.mtabs::before,.mtabs::after{content:'';position:absolute;left:0;right:0;height:14px;background:url(arte/dorea-listello.webp) 50% 0/42px 14px repeat-x;pointer-events:none}
-.mtabs::before{top:-7px}.mtabs::after{bottom:-7px}
-.mtabs a{position:relative;display:flex;align-items:center;gap:9px;letter-spacing:.05em;padding:17px 16px 12px;margin:0;border:0;transition:color .15s}
+/* le linguette, con la luce di una lanterna sotto quella aperta */
+.mtabs a{position:relative;display:flex;align-items:center;gap:9px;letter-spacing:.03em;padding:22px 13px 19px;margin:0;border:0;white-space:nowrap;transition:color .15s}
 .mtabs a svg{width:23px;height:23px;flex:none}
 .mtabs a.on{color:var(--gold-hi)}.mtabs a.on svg{filter:drop-shadow(0 0 8px rgba(255,190,90,.7))}
 .mtabs a.on::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:22px;background:radial-gradient(50% 100% at 50% 100%,rgba(255,183,90,.34),transparent);pointer-events:none}
-@media(max-width:760px){.mtabs{overflow-x:auto;scrollbar-width:none}.mtabs a{padding:17px 11px 12px;font-size:16px}.mtabs a svg{display:none}}
+@media(max-width:1239px){.mtabs a{padding:12px 14px 14px}}.top:has(#parola) .mtabs a{padding:12px 14px 14px}
+@media(max-width:760px){.mtabs{overflow-x:auto;scrollbar-width:none}.mtabs a{padding:12px 11px 14px;font-size:16px}.mtabs a svg{display:none}}
 /* i tasti: pietra orlata d'oro; quelli accesi sono placche d'ottone */
 body .bt{background:none;border:1px solid transparent;border-radius:0;border-image:url(arte/dorea-tasto.webp) 42 fill/13px/1px round;transition:filter .15s}
 body .bt:hover{filter:brightness(1.35)}body .bt:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -205,8 +214,7 @@ body aside#banco{border-left:1px solid rgba(227,199,122,.28);box-shadow:-24px 0 
 </style>
 </head>
 <body>
-<div class="top"><h1><img src="arte/dorea-testata.webp" alt="I segreti di Dorea" width="456" height="74"></h1><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><span id="lock"></span><button type="button" class="bt" id="invita" title="Il QR e il link per far entrare i giocatori">Invita i giocatori</button><button type="button" class="bt ghost" id="copia" title="Copia di sicurezza: scarica o ripristina tutto il tavolo">Backup</button><a href="index.html#scegli">Cambia posto</a></div>
-<nav class="mtabs" aria-label="Sezioni"><a href="#tavolo" data-p="tavolo">__I_tavolo__Tavolo</a><a href="#sessioni" data-p="sessioni">__I_cronache__Sessioni</a><a href="#codex" data-p="codex">__I_codex__Codex</a><a href="#mappa" data-p="mappa">__I_mappa__Mappa</a><a href="#biblioteca" data-p="biblioteca">__I_manuale__Biblioteca</a></nav>
+<div class="top"><h1><img src="arte/dorea-testata.webp" alt="I segreti di Dorea" width="456" height="74"></h1><nav class="mtabs" aria-label="Sezioni"><a href="#tavolo" data-p="tavolo">__I_tavolo__Tavolo</a><a href="#sessioni" data-p="sessioni">__I_cronache__Sessioni</a><a href="#codex" data-p="codex">__I_codex__Codex</a><a href="#mappa" data-p="mappa">__I_mappa__Mappa</a><a href="#biblioteca" data-p="biblioteca">__I_manuale__Biblioteca</a></nav><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><span id="lock"></span><div class="men"><button type="button" id="menu" aria-haspopup="true" aria-expanded="false" aria-controls="menp" aria-label="Altri strumenti" title="Altri strumenti"><i></i><i></i><i></i></button><div class="menp" id="menp" hidden><button type="button" id="invita">Invita i giocatori<small>il QR e il link del tavolo</small></button><button type="button" id="copia">Backup<small>scarica o ripristina tutto il tavolo</small></button><button type="button" id="blocca" hidden>Blocca i quaderni<small>toglie la parola del master da questo dispositivo</small></button><a href="index.html#scegli">Cambia posto<small>torna alla scelta dei personaggi</small></a></div></div></div>
 <div class="pane" id="p-tavolo"><main class="grid" id="grid"></main></div>
 <div class="pane" id="p-sessioni" hidden><section class="ses" id="ses"><div class="sh"><h2>Sessioni</h2><button class="bt ghost" id="sord" type="button" hidden title="Riordina le sessioni dalla più recente alla più vecchia, secondo la data al tavolo">Metti in ordine di data</button><button class="bt gold" id="nuova" type="button">Nuova sessione</button></div><div id="slist"></div></section></div>
 <div class="pane" id="p-codex" hidden></div>
@@ -216,6 +224,11 @@ body aside#banco{border-left:1px solid rgba(227,199,122,.28);box-shadow:-24px 0 
 <script type="module">
 import {ready,table,sendCmd,waiting} from './sync.js';
 import {showInvite} from './invito.js';
+// il menu degli strumenti che servono di rado
+const MEN=document.getElementById('menu'),MNP=document.getElementById('menp'),menSet=on=>{MNP.hidden=!on;MEN.setAttribute('aria-expanded',on)};
+MEN.addEventListener('click',()=>{menSet(MNP.hidden);if(!MNP.hidden){const b=MNP.querySelector('button:not([hidden]),a');if(b)b.focus({preventScroll:true})}});
+document.addEventListener('click',e=>{if(!MNP.hidden&&!e.target.closest('#menu'))menSet(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!MNP.hidden){menSet(false);MEN.focus()}});
 document.getElementById('invita').addEventListener('click',()=>showInvite(table));
 document.getElementById('copia').addEventListener('click',()=>{if(!F)return;import('./archivio.js').then(m=>m.showArchive({F,db,table,getKey:()=>qkey})).catch(e=>console.warn('copia',e))});
 const PG=window.PG,$=s=>document.querySelector(s);
@@ -289,7 +302,7 @@ const SES={},PREP={};window.__ecoPrep=PREP;window.__ecoPrepOk=false;window.__eco
 try{word=localStorage.getItem('eco-parola')}catch(e){}
 async function keyOf(w){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(table+':'+w));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}
 function lockUI(){const l=$('#lock');
-  l.innerHTML=qkey?'<span class="ok">Parola del master inserita</span><button class="bt ghost" id="blocca" type="button" title="Toglie la parola da questo dispositivo">Blocca</button>':'<input id="parola" type="password" placeholder="Parola del master" autocomplete="current-password" aria-label="Parola del master"><button class="bt" id="apri" type="button">Apri</button>'}
+  $('#blocca').hidden=!qkey;l.hidden=!!(qkey||word);l.innerHTML=qkey||word?'':'<input id="parola" type="password" placeholder="Parola del master" autocomplete="current-password" aria-label="Parola del master"><button class="bt" id="apri" type="button">Apri</button>'}
 function ordered(){return Object.values(SES).sort((a,b)=>(b.n||0)-(a.n||0)||(a.id<b.id?1:a.id>b.id?-1:0))}
 function grow(t){if(!t.offsetParent)return;t.style.height='auto';t.style.height=Math.max(150,t.scrollHeight+2)+'px'}
 addEventListener('resize',()=>document.querySelectorAll('#slist .ss:not(.closed) .sb > label textarea, #slist .ss:not(.closed) .prv textarea').forEach(grow));

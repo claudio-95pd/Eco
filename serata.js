@@ -76,7 +76,7 @@ export const PHONE_CSS=`
 @keyframes fsin{from{opacity:0;transform:translateY(10px)}}@keyframes fspop{from{opacity:0;transform:scale(.6)}}
 @media (prefers-reduced-motion:reduce){#fsr,#fsr *{animation:none!important}}`;
 export function phoneHTML(r,me,name){const o=r.pg[me];if(!o)return '';
-  let h='<div class="in"><span class="fd">'+esc(dayTxt(r.fine))+'</span><h2>Fine della serata</h2><div class="fp" style="background-image:url(ritratti/'+encodeURIComponent(me)+'.jpg)"></div><div class="fn">'+esc(name)+'</div>';
+  let h='<div class="in"><span class="fd">'+esc(dayTxt(r.fine))+'</span><h2>Fine della serata</h2><div class="fp" style="background-image:url(ritratti/'+encodeURIComponent(me)+'.webp)"></div><div class="fn">'+esc(name)+'</div>';
   if(o.tit)h+='<p class="ft"><b>'+esc(o.tit.n)+'</b><span>'+esc(o.tit.s)+'</span></p>';
   h+='<div class="fg">'+stats(o).map((x,i)=>'<div style="--i:'+i+'"><b data-n="'+x.v+'">'+x.v+'</b><span>'+esc(x.l)+'</span></div>').join('')+'</div>';
   if(o.best)h+='<p class="fb">Il tuo tiro migliore<b>'+esc(o.best.l)+' · '+o.best.v+'</b></p>';
@@ -112,7 +112,7 @@ export const SCREEN_CSS=`
 export function screenHTML(r,PG,title){
   let h='<div class="hd"><small>'+esc(title?title+' · ':'')+esc(dayTxt(r.fine))+'</small><h1>Fine della serata</h1></div><div class="cs">';
   PG.forEach((p,i)=>{const o=r.pg[p.id];if(!o)return;const idle=!o.d&&!o.ogg.length&&!o.sub&&!o.ric;
-    h+='<article class="c win'+(idle?' away':'')+'" data-pg="'+esc(p.id)+'" style="--i:'+i+';--a:'+esc(p.accent||'')+'"><div class="pf" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.jpg)"></div><div class="nm">'+esc(p.short)+'</div>';
+    h+='<article class="c win'+(idle?' away':'')+'" data-pg="'+esc(p.id)+'" style="--i:'+i+';--a:'+esc(p.accent||'')+'"><div class="pf" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"></div><div class="nm">'+esc(p.short)+'</div>';
     if(idle){h+='</article>';return}
     if(o.tit)h+='<div class="tt"><b>'+esc(o.tit.n)+'</b><span>'+esc(o.tit.s)+'</span></div>';
     h+='<dl>'+stats(o).slice(0,6).map(x=>'<dt>'+esc(x.l.charAt(0).toUpperCase()+x.l.slice(1))+'</dt><dd data-n="'+x.v+'">'+x.v+'</dd>').join('')+'</dl>';

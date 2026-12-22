@@ -23,7 +23,7 @@ export function start({F,db,table,PG,getKey,onKey}){
 
   const css=document.createElement('style');css.textContent=`
 #regia{padding:4px max(2.4vw,14px) 10px}
-.rbar{display:flex;flex-wrap:wrap;gap:8px}
+.rbar{display:flex;flex-wrap:wrap;gap:8px}.rbar .rsp{flex:1 0 14px;max-width:none}
 .pan{margin-top:12px;background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.09);border-radius:12px;padding:14px}
 .pan h3{margin:0 0 10px;font:700 19px "Alegreya SC",Georgia,serif}
 .frm{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -110,7 +110,7 @@ export function start({F,db,table,PG,getKey,onKey}){
   // si ridisegna solo se qualcosa è cambiato davvero: gli aggiornamenti dei telefoni non disturbano chi scrive o ha un menu aperto
   let lastH=null;
   function draw(){
-    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">'+gi('dado')+'Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+gi('scontro')+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">'+gi('posta')+'Messaggio</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">'+gi('zaino')+'Inventario</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">'+gi('scena')+'Scena</button><button class="bt'+(panel==='cles'||CLM.live()?' on':'')+'" data-p="cles" type="button">'+gi('clessidra')+'Clessidra</button><button class="bt'+(panel==='falo'?' on':'')+'" data-p="falo" type="button">'+gi('falo')+'Falò</button><button class="bt'+(panel==='fine'||(SER&&SER.on)?' on':'')+'" data-p="fine" type="button">'+gi('notte')+'Fine serata</button><button class="bt'+(panel==='lv'?' on':'')+'" data-p="lv" type="button">'+gi('livello')+'Livello</button><button class="bt'+(panel==='lnk'?' on':'')+(liveN()<PG.length?' lnkw':'')+'" data-p="lnk" type="button">'+gi('legami')+'Collegamenti · '+liveN()+'/'+PG.length+'</button></div>';
+    let h='<div class="rbar"><button class="bt'+(panel==='tiro'?' on':'')+'" data-p="tiro" type="button">'+gi('dado')+'Chiedi un tiro</button><button class="bt'+(panel==='scontro'||(stato&&stato.on)?' on':'')+'" data-p="scontro" type="button">'+gi('scontro')+(stato&&stato.on?'Scontro · round '+stato.round:'Scontro')+'</button><button class="bt'+(panel==='msg'?' on':'')+'" data-p="msg" type="button">'+gi('posta')+'Messaggio</button><button class="bt'+(panel==='scena'?' on':'')+'" data-p="scena" type="button">'+gi('scena')+'Scena</button><button class="bt'+(panel==='cles'||CLM.live()?' on':'')+'" data-p="cles" type="button">'+gi('clessidra')+'Clessidra</button><button class="bt'+(panel==='inv'?' on':'')+'" data-p="inv" type="button">'+gi('zaino')+'Inventario</button><i class="rsp"></i><button class="bt'+(panel==='falo'?' on':'')+'" data-p="falo" type="button">'+gi('falo')+'Falò</button><button class="bt'+(panel==='fine'||(SER&&SER.on)?' on':'')+'" data-p="fine" type="button">'+gi('notte')+'Fine serata</button><button class="bt'+(panel==='lv'?' on':'')+'" data-p="lv" type="button">'+gi('livello')+'Livello</button><button class="bt'+(panel==='lnk'?' on':'')+(liveN()<PG.length?' lnkw':'')+'" data-p="lnk" type="button">'+gi('legami')+'Collegamenti · '+liveN()+'/'+PG.length+'</button></div>';
     if(stato&&stato.on||panel==='scontro')h+=fight();
     if(panel==='tiro')h+=tiro();
     if(panel==='msg')h+=posta();

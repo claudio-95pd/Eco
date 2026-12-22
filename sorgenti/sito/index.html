@@ -32,7 +32,7 @@ html{background:var(--bg)}
 html,body{margin:0;min-height:100%;color:var(--ink);font:16px/1.4 "Alegreya Sans","Segoe UI",Roboto,Arial,sans-serif}
 /* Dorea sul lago, che sfuma nella pietra */
 body{position:relative;min-height:100vh;background:var(--bg) url(arte/dorea-fondo.webp) 0 0/256px}
-body::before{content:"";position:absolute;left:0;right:0;top:0;height:max(600px,56.25vw);background:radial-gradient(420px 150px at 50% 128px,rgba(10,8,16,.6),transparent),linear-gradient(180deg,rgba(16,15,21,.18),rgba(16,15,21,.62) 260px),url(dorea.jpg) center top/cover no-repeat;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent);pointer-events:none}
+body::before{content:"";position:absolute;left:0;right:0;top:0;height:max(600px,56.25vw);background:radial-gradient(420px 150px at 50% 128px,rgba(10,8,16,.6),transparent),linear-gradient(180deg,rgba(16,15,21,.18),rgba(16,15,21,.62) 260px),url(dorea.webp) center top/cover no-repeat;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent);pointer-events:none}
 main{position:relative;max-width:1060px;margin:0 auto;padding:max(3.4vh,22px) 16px 40px;display:flex;flex-direction:column;gap:20px}
 h1{margin:0 auto;width:min(330px,84vw);line-height:0}
 @media(min-width:761px){h1{width:400px}}
@@ -74,7 +74,7 @@ h1 img{width:100%;height:auto;aspect-ratio:340/188}
 <script>
 const PG=__PG__;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('pgs').innerHTML=PG.map(p=>'<a class="pg" href="'+p.id+'.html" data-r="'+p.id+'" style="--a:'+p.accent+';--sf:'+p.surface+';--s2:'+p.s2+';--ln:'+p.line+';--mu:'+p.muted+';--f:'+p.font+'"><div class="pic" style="background-image:url(ritratti/'+p.id+'.jpg)"></div><div class="nm"><b>'+esc(p.name)+'</b></div></a>').join('');
+document.getElementById('pgs').innerHTML=PG.map(p=>'<a class="pg" href="'+p.id+'.html" data-r="'+p.id+'" style="--a:'+p.accent+';--sf:'+p.surface+';--s2:'+p.s2+';--ln:'+p.line+';--mu:'+p.muted+';--f:'+p.font+'"><div class="pic" style="background-image:url(ritratti/'+p.id+'.webp)"></div><div class="nm"><b>'+esc(p.name)+'</b></div></a>').join('');
 // il codice del tavolo viaggia anche nel link: così funziona pure dove Safari non tiene la memoria del sito
 const T0=(()=>{const t=new URLSearchParams(location.search).get('t');if(t&&t.length>=20)return t;try{return localStorage.getItem('eco-tavolo')||''}catch(e){return ''}})();
 // senza il codice del tavolo la scheda funziona ma nessuno la vede: lo si dice subito, e si entra incollando il link

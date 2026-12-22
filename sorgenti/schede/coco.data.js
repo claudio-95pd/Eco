@@ -30,16 +30,17 @@ resources:(L,m,pb,D)=>[
  {id:'hex',free:'Sortilegio',n:'Sortilegio',note:'senza slot · Toccato dall’Altrove',max:1,rest:'long'}
 ],
 attacks:D=>{const m=D.m,pb=D.pb,L=D.L;return [
- {n:'Deflagrazione Occulta',note:(D.hasI('lancia')?'90 m':'36 m')+' · forza'+(L>=5?' · due raggi':'')+(D.hasI('respingente')?' · ogni raggio spinge di 3 m':''),hit:D.sa,dmg:'1d10'+(D.hasI('agonizzante')?'+'+m.car:''),type:'forza',beams:L>=5?2:1,hex:1,mark:1},
- {n:'Pugnale',note:'mischia o lancio 6/18 m · perforanti',hit:m.des+pb,dmg:`1d4+${m.des}`,type:'perforanti',hex:1,mark:1},
- {n:'Sussurri Dissonanti',note:'18 m · TS Saggezza · psichici, e il bersaglio fugge',cast:'Sussurri Dissonanti'},
- {n:'Marchio del Patto',note:'una volta per turno, su un colpo · psichici · già negli attacchi',flat:pb},
- {n:'Sortilegio',note:'su ogni colpo al bersaglio maledetto · necrotici · già negli attacchi',dmg:'1d6',type:'necrotici',only:1}
+ {ic:`__I_a_raggio__`,n:'Deflagrazione Occulta',note:(D.hasI('lancia')?'90 m':'36 m')+' · forza'+(L>=5?' · due raggi':'')+(D.hasI('respingente')?' · ogni raggio spinge di 3 m':''),hit:D.sa,dmg:'1d10'+(D.hasI('agonizzante')?'+'+m.car:''),type:'forza',beams:L>=5?2:1,hex:1,mark:1},
+ {ic:`__I_a_pugnale__`,n:'Pugnale',note:'mischia o lancio 6/18 m · perforanti',hit:m.des+pb,dmg:`1d4+${m.des}`,type:'perforanti',hex:1,mark:1},
+ {ic:`__I_a_sussurri__`,n:'Sussurri Dissonanti',note:'18 m · TS Saggezza · psichici, e il bersaglio fugge',cast:'Sussurri Dissonanti'},
+ {ic:`__I_a_marchio__`,n:'Marchio del Patto',note:'una volta per turno, su un colpo · psichici · già negli attacchi',flat:pb},
+ {ic:`__I_a_sortilegio__`,n:'Sortilegio',note:'su ogni colpo al bersaglio maledetto · necrotici · già negli attacchi',dmg:'1d6',type:'necrotici',only:1}
 ]},
 fx:{
  hex:{n:'Sortilegio',r:600,d:'+1d6 necrotici a ogni tuo colpo sul bersaglio maledetto'},
  aoa:{n:'Armatura di Agathys',r:600,d:'finché hai i temporanei, chi ti colpisce in mischia subisce danni da freddo'}
 },
+fxMine:['hex','aoa','invis'],
 fxShow:L=>['hex','aoa','invis','bless','sof','hero','aid','guide','sanct'],
 turn:(L,D)=>[
  ['Azione',['Deflagrazione Occulta','Sussurri Dissonanti','Blocca Persone','Invisibilità'].concat(['Suggestione','Trama Ipnotica'].filter(n=>D.hasS(n)))],

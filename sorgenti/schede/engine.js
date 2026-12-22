@@ -203,7 +203,7 @@ function ctx(k,ab,sk){
 function pickMode(force,c){if(force==='none')return '';if(force)return force;if(c.adv.length&&!c.dis.length)return 'adv';if(c.dis.length&&!c.adv.length)return 'dis';return ''}
 function whyTxt(force,md,c){if(force==='none')return '';if(force)return md==='adv'?'vantaggio':'svantaggio';if(md==='adv')return 'vantaggio: '+c.adv.join(', ');if(md==='dis')return 'svantaggio: '+c.dis.join(', ');if(c.adv.length&&c.dis.length)return 'vantaggio e svantaggio si annullano';return ''}
 const modeBtns=md=>[{t:'Normale',a:'mode',v:'none',on:!md},{t:'Vantaggio',a:'mode',v:'adv',on:md==='adv'},{t:'Svantaggio',a:'mode',v:'dis',on:md==='dis'}];
-function logRoll(l,v,d,re){if(re&&S.log[0]&&S.log[0].l===String(l))S.log.shift();S.log.unshift({t:Date.now(),l:String(l),v:String(v),d:String(d||'').replace(/<br>/g,' · ').replace(/<[^>]+>/g,'')});if(S.log.length>25)S.log.length=25;save();const lc=$('#logc');if(lc)lc.outerHTML=logCard()}
+function logRoll(l,v,d,re){if(re&&S.log[0]&&S.log[0].l===String(l))S.log.shift();S.log.unshift({t:Date.now(),l:String(l),v:String(v),d:String(d||'').replace(/<br>/g,' · ').replace(/<[^>]+>/g,'')});if(S.log.length>25)S.log.length=25;save();const lc=$('#logc');if(lc)lc.innerHTML=logHtml()}
 
 /* ================= i dadi che rotolano =================
    Se il dispositivo li ha (dadipg.js), risultato, effetti e scheda aspettano che si fermino. I conti sono già fatti e salvati: si ritarda solo quello che si vede */
@@ -529,12 +529,7 @@ function hpkEl(){let k=$('#hpk');if(k)return k;k=document.createElement('div');k
   +'<div class="kpad">'+['1','2','3','4','5','6','7','8','9','c','0','x'].map(d=>'<button data-a="hpkd" data-v="'+d+'"'+(d==='x'?' aria-label="Cancella una cifra"':d==='c'?' aria-label="Azzera"':'')+'>'+(d==='x'?'<svg viewBox="0 0 24 24"><path d="M9 6h11v12H9l-6-6z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>':d==='c'?'C':d)+'</button>').join('')+'</div>'
   +'<button class="kgo" data-a="hpkgo"></button></div>';
  document.body.appendChild(k);
- // si chiude anche trascinando il pannello verso il basso
- const ks=k.querySelector('.ks');let y0=null,dy=0;
- ks.addEventListener('touchstart',e=>{if(!e.target.closest('.kh,.ktop,.kbar'))return;y0=e.touches[0].clientY;dy=0;ks.style.transition='none'},{passive:true});
- ks.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);ks.style.transform='translateY('+dy+'px)'},{passive:true});
- const end=()=>{if(y0==null)return;y0=null;ks.style.transition='';ks.style.transform='';if(dy>90)hpkClose()};
- ks.addEventListener('touchend',end,{passive:true});ks.addEventListener('touchcancel',end,{passive:true});
+ trascina(k.querySelector('.ks'),'.kh,.ktop,.kbar',()=>hpkClose());
  return k}
 function hpkDraw(){const k=hpkEl(),n=parseInt(HK.v||'0',10)||0,M=Math.max(1,D.hpMax);
  let hp=S.hp,thp=S.thp||0,note='';
@@ -880,7 +875,7 @@ ACT.goto=v=>{
  const sp=spell(v),t=sp?'magia':'doti';ACT.tab(t);
  requestAnimationFrame(()=>{let x=null;
   if(sp)$$('#s-magia details').forEach(d=>{const n=d.querySelector('.nm');if(n&&n.textContent===v){d.open=true;x=d}});
-  else $$('#s-doti .feat').forEach(f=>{const h=f.querySelector('h3');if(h&&h.textContent===v)x=f});
+  else $$('#s-doti .feat').forEach(f=>{const h=f.querySelector('h3');if(h&&h.textContent===v){f.open=true;x=f}});
   if(x){x.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});x.classList.remove('hl');void x.offsetWidth;x.classList.add('hl')}});
 };
 
@@ -888,9 +883,9 @@ ACT.goto=v=>{
 const card=(t,body,o)=>{o=o||{};return '<div class="card'+(o.cls?' '+o.cls:'')+'"'+(o.id?' id="'+o.id+'"':'')+'><div class="ch"><h2>'+t+'</h2>'+(o.x||'')+'</div>'+body+'</div>'};
 function pips(g,id,max,filled,o){o=o||{};let h='';for(let i=0;i<max;i++)h+='<button class="pp'+(o.sq?' sq':'')+(i<filled?' f':'')+'" data-a="pip" data-g="'+g+'" data-id="'+(id||'')+'" data-i="'+i+'" data-max="'+max+'" aria-label="'+(o.lab||'')+' '+(i+1)+'"></button>';return '<div class="pips">'+h+'</div>'}
 function head(){
- $('#h-name').textContent=C.name;
- $('#h-lv').textContent='Livello '+D.L;
- $('#h-sub').textContent=C.line;
+ if($('#h-name').textContent!==C.name)$('#h-name').textContent=C.name;
+ // il livello sta accanto alla classe, come sulla scheda di carta: «Guerriero 3 · Via del Lupo · Umano»
+ $('#h-sub').textContent=C.line.replace(/^[^·]*[^·\s]/,m=>m+' '+D.L);
  const mh=T.motto?T.motto(S,D):'';if(mh!==head.m){$('#motto').innerHTML=mh;head.m=mh}
  hpHud();
  $('#v-ac b').textContent=D.ac;$('#v-ac').classList.toggle('up',D.acUp);
@@ -902,6 +897,9 @@ function head(){
  const stH=status(),stE=$('#status');if(stH!==head.st){head.st=stH;stE.innerHTML=stH;const l=stE.firstChild;if(l)requestAnimationFrame(()=>l.classList.toggle('ov',l.scrollWidth>l.clientWidth+2))}
  const nb=$('nav [data-v="scontro"]');if(nb)nb.classList.toggle('dot',!!S.round||S.hp<=0);
 }
+/* il nome sta sempre su una riga: se non ci entra, si stringe quanto basta */
+function fitName(){const h=$('#h-name');h.style.fontSize='';const w=h.clientWidth,s=h.scrollWidth;if(w&&s>w)h.style.fontSize=Math.max(.66,w/s*.985)*parseFloat(getComputedStyle(h).fontSize)+'px'}
+addEventListener('resize',fitName);try{document.fonts.ready.then(fitName)}catch(e){}
 /* la barra dei PF nell'intestazione: il riempimento scende subito, una scia chiara lo segue e mostra quanto si è appena perso */
 let hpPrev=null,hpT=0;
 function hpHud(){
@@ -936,9 +934,10 @@ function status(){
 }
 function rScheda(){
  let h='';
- h+=card('Caratteristiche','<div class="abil">'+AB.map(x=>'<button class="ab" data-a="test" data-k="check" data-ab="'+x[0]+'" data-b="'+D.m[x[0]]+'" data-l="Prova di '+x[1]+'"><span>'+x[0]+'</span><u aria-hidden="true">'+ABI[x[0]]+'</u><b>'+sg(D.m[x[0]])+'</b><i>'+D.a[x[0]]+'</i></button>').join('')+'</div>');
- h+=card('Tiri salvezza','<div class="two">'+AB.map(x=>{const p=D.saves.indexOf(x[0])>=0,b=D.m[x[0]]+(p?D.pb:0);return '<button class="row" data-a="test" data-k="save" data-ab="'+x[0]+'" data-b="'+b+'" data-l="Tiro salvezza su '+x[1]+'"><i class="pip'+(p?' p':'')+'"></i><span class="nm">'+x[1]+'</span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>'+(C.saveNote?'<p class="note">'+C.saveNote+'</p>':''));
- h+=card('Abilità','<div class="rows">'+SK.map(x=>{const n=x[0],k=x[1],p=D.skills.indexOf(n)>=0,e=p&&D.exp.indexOf(n)>=0,b=D.m[k]+(p?D.pb*(e?2:1):0),dz=C.skillDis&&C.skillDis[n];return '<button class="row" data-a="test" data-k="check" data-ab="'+k+'" data-sk="'+n+'" data-b="'+b+'" data-l="'+n+'"><i class="pip'+(p?' p':'')+(e?' e':'')+'"></i><span class="nm">'+n+'<small>'+k.toUpperCase()+(dz?' · svantaggio':'')+(C.skillNote&&C.skillNote[n]?' · '+C.skillNote[n]:'')+'</small></span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>');
+ // ogni caratteristica ha sotto il suo tiro salvezza: due tocchi vicini per la stessa cosa
+ h+=card('Caratteristiche','<div class="abil">'+AB.map(x=>{const p=D.saves.indexOf(x[0])>=0,b=D.m[x[0]]+(p?D.pb:0);return '<div class="abw"><button class="ab" data-a="test" data-k="check" data-ab="'+x[0]+'" data-b="'+D.m[x[0]]+'" data-l="Prova di '+x[1]+'"><span>'+x[0]+'</span><u aria-hidden="true">'+ABI[x[0]]+'</u><b>'+sg(D.m[x[0]])+'</b><i>'+D.a[x[0]]+'</i></button>'
+  +'<button class="sv'+(p?' p':'')+'" data-a="test" data-k="save" data-ab="'+x[0]+'" data-b="'+b+'" data-l="Tiro salvezza su '+x[1]+'" aria-label="Tiro salvezza su '+x[1]+' '+sg(b)+'"><i class="pip'+(p?' p':'')+'"></i><span>TS</span><b>'+sg(b)+'</b></button></div>'}).join('')+'</div>'+(C.saveNote?'<p class="note">'+C.saveNote+'</p>':''));
+ h+=card('Abilità','<div class="two sk">'+SK.map(x=>{const n=x[0],k=x[1],p=D.skills.indexOf(n)>=0,e=p&&D.exp.indexOf(n)>=0,b=D.m[k]+(p?D.pb*(e?2:1):0),dz=C.skillDis&&C.skillDis[n];return '<button class="row" data-a="test" data-k="check" data-ab="'+k+'" data-sk="'+n+'" data-b="'+b+'" data-l="'+n+'"><i class="pip'+(p?' p':'')+(e?' e':'')+'"></i><span class="nm">'+n+'<small>'+k.toUpperCase()+(dz?' · svantaggio':'')+(C.skillNote&&C.skillNote[n]?' · '+C.skillNote[n]:'')+'</small></span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>');
  const c=ctx('check');let pp=D.pp;const ppd=c.dis.length&&!c.adv.length;if(ppd)pp-=5;
  h+=card('Sensi e competenze','<div class="kv"><div><b>Percezione passiva</b>'+pp+(ppd?' (svantaggio)':'')+(C.senses?' · '+C.senses:'')+'</div><div><b>Velocità</b>'+fmtM(D.spB)+'</div><div><b>Linguaggi</b>'+C.langs+'</div><div><b>Armature e armi</b>'+C.profs+'</div><div><b>Strumenti</b>'+fn(C.tools,D.L,D)+'</div></div>');
  h+=card('Equipaggiamento','<div class="prose"><p>'+fn(C.gear,D.L,D)+'</p></div><div class="purse">'+COINS.map((x,i)=>'<label class="coin"><span>'+x[0]+'</span><input type="number" inputmode="numeric" min="0" data-coin="'+i+'" value="'+(S.purse[i]||0)+'" aria-label="Monete di '+x[0]+'"><small>'+x[1]+'</small></label>').join('')+'</div>');
@@ -954,19 +953,19 @@ function ev(a,ac,pw){
  return {e:e,p:ph,md:md,c:c};
 }
 const f1=x=>x.toFixed(1).replace('.',',');
-function calcCard(){
+function calcHtml(){
  const a=D.atk.find(x=>x.heavy);if(!a)return '';const ac=S.tac||14,k=a.multi||1;
  const n=ev(a,ac,false),p=ev(a,ac,true),best=p.e>n.e;
  const why=n.md==='adv'?'con vantaggio':n.md==='dis'?'con svantaggio':'senza vantaggio';
  const t=(x,lab,v,sel,b)=>'<button class="ev'+(b?' best':'')+(sel?' sel':'')+'" data-a="gwmset" data-v="'+v+'"><small>'+lab+'</small><b>'+f1(x.e*k)+'</b><i>'+Math.round(x.p*100)+'% a segno</i></button>';
- return card('Bersaglio','<div class="trk"><div class="nm">Classe Armatura<small>'+why+(n.c.dice.length?' · '+n.c.dice.map(x=>x[1]).join(', '):'')+' · danni attesi '+(k>1?'per azione':'per attacco')+'</small></div><div class="pool"><button class="btn" data-a="tac" data-v="-1" aria-label="Meno">−</button><b>'+ac+'</b><button class="btn" data-a="tac" data-v="1" aria-label="Più">+</button></div></div><div class="evs">'+t(n,'colpo normale','0',!on('gwm'),!best)+t(p,'colpo potente','1',on('gwm'),best)+'</div>');
+ return '<div class="berS"><div class="trk"><div class="nm">Contro Classe Armatura<small>'+why+(n.c.dice.length?' · '+n.c.dice.map(x=>x[1]).join(', '):'')+' · danni attesi '+(k>1?'per azione':'per attacco')+'</small></div><div class="pool"><button class="btn" data-a="tac" data-v="-1" aria-label="Meno">−</button><b>'+ac+'</b><button class="btn" data-a="tac" data-v="1" aria-label="Più">+</button></div></div><div class="evs">'+t(n,'colpo normale','0',!on('gwm'),!best)+t(p,'colpo potente','1',on('gwm'),best)+'</div></div>';
 }
 function atkRow(a,i){
- const hd='<div class="nm"><b>'+a.n+'</b><small>'+(a.note||'')+'</small></div>';
- if(a.kind==='smite')return '<div class="atk">'+'<div class="nm"><b>'+a.n+'</b><small>'+a.note+(on('undead')?' · +1d8 a non morti e immondi':'')+'</small></div>'+D.slots.map(sl=>'<button class="die" data-a="smiterow" data-v="'+sl.lv+'"'+(usedSlot(sl)>=sl.max?' disabled':'')+'><small>'+sl.lv+'° livello</small>'+smiteE(sl.lv)+'</button>').join('')+'</div>';
+ const ic='<span class="ai" aria-hidden="true">'+(a.ic||'')+'</span>',note=a.save?String(a.note||'').replace(/TS [^·]+/,m=>m.trim()+' CD '+D.dc+' '):a.note||'',hd=ic+'<div class="nm"><b>'+a.n+'</b><small>'+note+'</small></div>';
+ if(a.kind==='smite')return '<div class="atk">'+ic+'<div class="nm"><b>'+a.n+'</b><small>'+a.note+(on('undead')?' · +1d8 a non morti e immondi':'')+'</small></div>'+D.slots.map(sl=>'<button class="die" data-a="smiterow" data-v="'+sl.lv+'"'+(usedSlot(sl)>=sl.max?' disabled':'')+'><small>'+sl.lv+'° livello</small>'+smiteE(sl.lv)+'</button>').join('')+'</div>';
  if(a.flat!=null)return '<div class="atk">'+hd+'<div class="die st"><small>danni</small>+'+a.flat+'</div></div>';
  if(a.cast&&!(a.live&&on(a.live)))return '<div class="atk">'+hd+'<button class="die cast" data-a="cast" data-v="'+esc(a.cast)+'"><small>incantesimo</small>Lancia</button></div>';
- if(a.save)return '<div class="atk'+(a.live&&on(a.live)?' live':'')+'">'+hd+'<div class="die st"><small>TS</small>CD '+D.dc+'</div>'+a.dmgs.map((x,j)=>'<button class="die" data-a="sdmg" data-v="'+i+'" data-j="'+j+'"><small>'+x[0]+'</small>'+ex(x[1])+'</button>').join('')+'</div>';
+ if(a.save)return '<div class="atk'+(a.live&&on(a.live)?' live':'')+'">'+hd+a.dmgs.map((x,j)=>'<button class="die" data-a="sdmg" data-v="'+i+'" data-j="'+j+'"><small>'+x[0]+'</small>'+ex(x[1])+'</button>').join('')+'</div>';
  if(a.only)return '<div class="atk">'+hd+'<button class="die" data-a="roll" data-e="'+a.dmg+'" data-l="'+esc(a.n)+'"><small>danni</small>'+ex(a.dmg)+'</button></div>';
  const pw=a.heavy&&on('gwm'),eh=pw?a.hit-5:a.hit,ed=pw?a.dmg+'+10':a.dmg;
  return '<div class="atk'+(a.live&&on(a.live)||pw?' live':'')+'">'+hd+'<button class="die" data-a="atk" data-v="'+i+'"><small>colpire</small>'+sg(eh)+'</button>'+(a.multi>1?'<button class="die" data-a="atk2" data-v="'+i+'"><small>'+a.multi+' colpi</small>×'+a.multi+'</button>':'')+'<button class="die" data-a="roll" data-e="'+ed+'" data-l="'+esc(a.n)+' · danni"'+(a.gwf?' data-g="1"':'')+'><small>danni</small>'+ex(ed)+'</button></div>';
@@ -985,39 +984,58 @@ function deathCard(top){
 const TRAY={d:{},m:0},TF=[4,6,8,10,12,20,100];
 function trayExpr(){const p=TF.filter(f=>TRAY.d[f]).map(f=>TRAY.d[f]+'d'+f);return p.length?p.join('+')+(TRAY.m?(TRAY.m>0?'+':'-')+Math.abs(TRAY.m):''):''}
 function trayCard(){const ex=trayExpr();
- return card('Dadi',
-  '<div class="tray">'+TF.map(f=>'<button class="tdie'+(TRAY.d[f]?' on':'')+'" data-a="tray" data-v="'+f+'" aria-label="Aggiungi un d'+f+'"><b>d'+f+'</b>'+(TRAY.d[f]?'<i>'+TRAY.d[f]+'</i>':'')+'</button>').join('')+'</div>'
+ return '<div id="trayc"><div class="tray">'+TF.map(f=>'<button class="tdie'+(TRAY.d[f]?' on':'')+'" data-a="tray" data-v="'+f+'" aria-label="Aggiungi un d'+f+'"><b>d'+f+'</b>'+(TRAY.d[f]?'<i>'+TRAY.d[f]+'</i>':'')+'</button>').join('')+'</div>'
   +'<div class="tline"><span class="texp'+(ex?'':' z')+'">'+(ex?esc(ex.replace(/\+/g,' + ').replace(/-/g,' − ')):'Tocca i dadi da tirare')+'</span>'
   +'<span class="tmod"><button class="btn sm" data-a="traym" data-v="-1" aria-label="Meno uno">−</button><b>'+(TRAY.m>0?'+':TRAY.m<0?'−':'±')+Math.abs(TRAY.m)+'</b><button class="btn sm" data-a="traym" data-v="1" aria-label="Più uno">+</button></span></div>'
-  +'<div class="duo"><button class="btn" data-a="trayx"'+(ex?'':' disabled')+'>Azzera</button><button class="btn acc" data-a="traygo"'+(ex?'':' disabled')+'>'+(ex?'Tira':'Tira')+'</button></div>',{id:'trayc'})}
+  +'<div class="duo"><button class="btn" data-a="trayx"'+(ex?'':' disabled')+'>Azzera</button><button class="btn acc" data-a="traygo"'+(ex?'':' disabled')+'>Tira</button></div></div>'}
 function trayDraw(){const c=$('#trayc');if(c)c.outerHTML=trayCard()}
 ACT.tray=v=>{const f=+v;TRAY.d[f]=Math.min(20,(TRAY.d[f]||0)+1);trayDraw()};
 ACT.traym=v=>{TRAY.m=Math.max(-20,Math.min(20,TRAY.m+(+v)));trayDraw()};
 ACT.trayx=()=>{TRAY.d={};TRAY.m=0;trayDraw()};
-ACT.traygo=()=>{const ex=trayExpr();if(!ex)return;rawRoll(ex,'Dadi liberi · '+ex.replace(/\+/g,' + ').replace(/-/g,' − '),{nocrit:1})};
-function logCard(){return card('Ultimi tiri',S.log.length?'<div class="log">'+S.log.slice(0,10).map(e=>'<div><b>'+esc(e.v)+'</b><span>'+esc(e.l)+'<small>'+esc(e.d)+'</small></span><i>'+ago(e.t)+'</i></div>').join('')+'</div>':'<p class="note">Ancora nessun tiro.</p>',{id:'logc'})}
+ACT.traygo=()=>{const ex=trayExpr();if(!ex)return;fgClose();rawRoll(ex,'Dadi liberi · '+ex.replace(/\+/g,' + ').replace(/-/g,' − '),{nocrit:1})};
+const logHtml=()=>S.log.length?'<div class="log">'+S.log.slice(0,10).map(e=>'<div><b>'+esc(e.v)+'</b><span>'+esc(e.l)+'<small>'+esc(e.d)+'</small></span><i>'+ago(e.t)+'</i></div>').join('')+'</div>':'<p class="note">Ancora nessun tiro.</p>';
 const lk=x=>(spell(x)||feat(x))?'<button class="lk" data-a="goto" data-v="'+esc(x)+'">'+x+'</button>':x;
+/* effetti e condizioni: in vista restano quelli attivi e quelli che cambiano i propri attacchi, tutti gli altri stanno nel foglio */
+const fxChip=id=>{const f=S.fx[id],r=f&&S.round&&f.r!=null&&f.r<=100?'<i>'+f.r+'</i>':'';return '<button class="chip'+(f?' on':'')+(f&&f.own&&f.conc?' own':'')+'" data-a="fx" data-v="'+id+'">'+FX[id].n+r+'</button>'};
+const condChip=c=>'<button class="chip bad'+(S.cond[c]?' on':'')+'" data-a="cond" data-v="'+c+'">'+c+'</button>';
+const exhRow=()=>'<div class="trk"><div class="nm">Indebolimento</div><div class="pool"><button class="btn" data-a="exh" data-v="-1" aria-label="Meno">−</button><b>'+S.exh+'<span> / 6</span></b><button class="btn" data-a="exh" data-v="1" aria-label="Più">+</button></div></div>';
+const stressRow=()=>'<div class="trk"><div class="nm">Punti Stress</div><div class="pool"><button class="btn" data-a="stress" data-v="-1" aria-label="Meno stress"'+(S.stress?'':' disabled')+'>−</button><b>'+S.stress+'</b><button class="btn" data-a="stress" data-v="1" aria-label="Più stress">+</button></div></div>';
+const fearRow=()=>C.fear?'<div class="trk"><div class="nm">'+C.fear.n+'<small>'+C.fear.note+'</small></div><button class="btn'+(S.fear?' arm':'')+'" data-a="fear">'+(S.fear?C.fear.off:C.fear.on)+'</button></div>':'';
+const condTxt=()=>CONDS.filter(c=>S.cond[c[0]]).map(c=>'<p><b>'+c[0]+'.</b> '+c[1]+(c[0]==='Spaventato'&&on('hero')?' Eroismo ti rende immune.':'')+'</p>').join('')+(S.exh?'<p><b>Indebolimento '+S.exh+'.</b> '+EXH.slice(1,S.exh+1).join(' ')+'</p>':'');
+/* i fogli che salgono dal basso, da qualunque sezione: dadi liberi con gli ultimi tiri, effetti e condizioni */
+const FOGLI={
+ dadi:{t:'Dadi',h:()=>trayCard()+'<h3>Ultimi tiri</h3><div id="logc">'+logHtml()+'</div>'},
+ stato:{t:'Effetti e condizioni',h:()=>{const l=condTxt();return '<h3>Effetti su di te</h3><div class="chips">'+C.fxShow(D.L,D).filter(id=>FX[id]).map(fxChip).join('')+'</div><h3>Condizioni</h3><div class="chips">'+CONDS.map(c=>condChip(c[0])).join('')+'</div>'+(l?'<div class="cfx">'+l+'</div>':'')+'<div class="fgr">'+exhRow()+stressRow()+fearRow()+'</div>'}}};
+let FG=null;
+// un pannello che sale dal basso si chiude anche trascinandolo in giù
+function trascina(ks,presa,chiudi){let y0=null,dy=0;
+ ks.addEventListener('touchstart',e=>{if(!e.target.closest(presa))return;y0=e.touches[0].clientY;dy=0;ks.style.transition='none'},{passive:true});
+ ks.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);ks.style.transform='translateY('+dy+'px)'},{passive:true});
+ const end=()=>{if(y0==null)return;y0=null;ks.style.transition='';ks.style.transform='';if(dy>90)chiudi()};
+ ks.addEventListener('touchend',end,{passive:true});ks.addEventListener('touchcancel',end,{passive:true})}
+function fgEl(){let k=$('#fg');if(k)return k;k=document.createElement('div');k.id='fg';k.hidden=true;k.setAttribute('role','dialog');k.setAttribute('aria-modal','true');
+ k.innerHTML='<div class="kb" data-a="fgx"></div><div class="ks"><div class="kh"><i></i></div><div class="fgh"><h2></h2><button class="fgc" data-a="fgx" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="fgb"></div></div>';
+ document.body.appendChild(k);trascina(k.querySelector('.ks'),'.kh,.fgh',()=>fgClose());return k}
+function fgDraw(){const k=$('#fg');if(!FG||!k)return;const f=FOGLI[FG];k.querySelector('h2').textContent=f.t;k.querySelector('.fgb').innerHTML=f.h()}
+ACT.foglio=(v,el,posto)=>{if(!FOGLI[v])return;derive();const k=fgEl();FG=v;fgDraw();k.querySelector('.fgb').scrollTop=0;hideToast();k.setAttribute('aria-label',FOGLI[v].t);if(k.hidden)(posto?f=>OV.push(f):ovPush)(p=>fgClose(p));k.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>k.classList.add('on')))};
+function fgClose(pop){const k=$('#fg');if(!k||k.hidden||!FG)return;FG=null;if(pop!==true)ovDone();k.classList.remove('on');setTimeout(()=>{if(!FG)k.hidden=true},still?0:260)}
+ACT.fgx=()=>fgClose();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FG)fgClose()});
 function rScontro(){
  const down=S.hp<=0;let h='';
  if(down)h+=deathCard(1);
- const pct=Math.max(0,Math.min(100,100*S.hp/D.hpMax)),tp=S.thp?Math.min(100,100*S.thp/D.hpMax):0;
- h+=card('Punti ferita','<div class="hpbig"><b>'+S.hp+'</b><span>/ '+D.hpMax+'</span>'+(S.thp?'<em>+'+S.thp+' temporanei</em>':'')+'</div><div class="bar"><i style="width:'+pct+'%"></i>'+(tp?'<u style="width:'+tp+'%"></u>':'')+'</div><div class="hpctl k3"><button class="btn dmg" data-a="hpk" data-v="dmg">Danno</button><button class="btn heal" data-a="hpk" data-v="heal">Cura</button><button class="btn acc" data-a="hpk" data-v="thp">Temporanei</button></div>');
- const ids=C.fxShow(D.L,D).filter(id=>FX[id]);
- const chips=ids.map(id=>{const f=S.fx[id];const r=f&&S.round&&f.r!=null&&f.r<=100?'<i>'+f.r+'</i>':'';return '<button class="chip'+(f?' on':'')+(f&&f.own&&f.conc?' own':'')+'" data-a="fx" data-v="'+id+'">'+FX[id].n+r+'</button>'}).join('');
+ // i punti ferita in una fascia sola: il tubo con il numero dentro e i tre comandi
+ const q=Math.max(0,Math.min(1,S.hp/D.hpMax)),tp=S.thp?Math.min(1-q,S.thp/D.hpMax):0;
+ h+='<div class="card pf"><div class="bar big" style="--p:'+q.toFixed(4)+';--t:'+tp.toFixed(4)+'"><i></i>'+(tp?'<u></u>':'')+'<b><span class="sro">Punti ferita </span>'+S.hp+'<small> / '+D.hpMax+'</small>'+(S.thp?'<em>+'+S.thp+' temporanei</em>':'')+'</b></div><div class="hpctl k3"><button class="btn dmg" data-a="hpk" data-v="dmg">Danno</button><button class="btn heal" data-a="hpk" data-v="heal">Cura</button><button class="btn acc" data-a="hpk" data-v="thp">Temporanei</button></div></div>';
+ const all=C.fxShow(D.L,D).filter(id=>FX[id]),mine=C.fxMine||[],ids=all.filter(id=>S.fx[id]||mine.indexOf(id)>=0);act().forEach(f=>{if(ids.indexOf(f.id)<0)ids.push(f.id)});
+ const cn=CONDS.map(c=>c[0]).filter(c=>S.cond[c]),lines=condTxt();
  const concL=S.conc?'<div class="conc"><span>Concentrazione<b>'+S.conc+(S.round&&S.concR!=null&&S.concR<=100?' · '+S.concR+' round':'')+'</b></span><button class="btn sm" data-a="conc" data-v="">Interrompi</button></div>':'';
  const ctl=S.round&&S.table?'<p class="note" style="margin-top:0">I round li segna il master: gli effetti scalano da soli all’inizio di ogni tuo turno.</p>':S.round?'<div class="duo"><button class="btn acc" data-a="round" data-v="next">Nuovo turno</button><button class="btn" data-a="round" data-v="end">Fine scontro</button></div>':'<button class="btn acc wide" data-a="round" data-v="start">Inizia lo scontro · iniziativa '+sg(D.ini)+'</button>';
- h+=card(S.round?'Round '+S.round:'Scontro',ctl+concL+'<div class="chips">'+chips+'</div>',{cls:'turn'});
- if(C.calc)h+=calcCard();
- h+=card('Attacchi',D.atk.map(atkRow).join(''));
- h+=card('Risorse',D.res.map(resRow).join('')+(()=>{const left=D.L-Math.min(S.hd,D.L);return '<div class="trk"><div class="nm">Dadi Vita<small>d'+C.hd+' '+sg(D.m.cos)+'</small></div><button class="die" data-a="hd"'+(left?'':' disabled')+'><small>spendi</small>d'+C.hd+'</button>'+pips('hd','',D.L,left,{sq:1,lab:'Dado Vita'})+'</div>'})()+'<div class="trk"><div class="nm">Ispirazione</div>'+pips('insp','',1,S.insp?1:0,{sq:1,lab:'Ispirazione'})+'</div>');
+ h+=card(S.round?'Round '+S.round:'Scontro',ctl+concL+'<div class="chips">'+cn.map(condChip).join('')+ids.map(fxChip).join('')+'</div>'+(lines?'<div class="cfx">'+lines+'</div>':'')+(S.exh||S.stress||S.fear?'<div class="fgr">'+(S.exh?exhRow():'')+(S.stress?stressRow():'')+(S.fear?fearRow():'')+'</div>':''),{cls:'turn',x:'<button class="mini" data-a="foglio" data-v="stato">Effetti e condizioni</button>'});
+ h+=card('Attacchi',D.atk.map(atkRow).join('')+(C.calc?calcHtml():''),{cls:'atks'});
+ const rip=(v,t)=>'<button class="btn'+(armed===v?' arm':'')+'" data-a="rest" data-v="'+v+'">'+(armed===v?'Conferma '+t.toLowerCase():t)+'</button>';
+ h+=card('Risorse',D.res.map(resRow).join('')+(()=>{const left=D.L-Math.min(S.hd,D.L);return '<div class="trk"><div class="nm">Dadi Vita<small>d'+C.hd+' '+sg(D.m.cos)+'</small></div><button class="die" data-a="hd"'+(left?'':' disabled')+'><small>spendi</small>d'+C.hd+'</button>'+pips('hd','',D.L,left,{sq:1,lab:'Dado Vita'})+'</div>'})()+'<div class="trk"><div class="nm">Ispirazione</div>'+pips('insp','',1,S.insp?1:0,{sq:1,lab:'Ispirazione'})+'</div><div class="duo rest">'+rip('short','Riposo breve')+rip('long','Riposo lungo')+'</div>');
  if(C.turn)h+=card('Nel turno','<div class="turnl">'+C.turn(D.L,D).map(x=>[x[0],x[1].filter(n=>!(lookSp(n)&&!spell(n)))]).filter(x=>x[1].length).map(x=>'<div><b>'+x[0]+'</b>'+x[1].map(lk).join(' · ')+'</div>').join('')+'</div>');
- const ac=CONDS.filter(c=>S.cond[c[0]]);const nC=ac.length+(S.exh?1:0);
- const lines=ac.map(c=>'<p><b>'+c[0]+'.</b> '+c[1]+(c[0]==='Spaventato'&&on('hero')?' Eroismo ti rende immune.':'')+'</p>').join('')+(S.exh?'<p><b>Indebolimento '+S.exh+'.</b> '+EXH.slice(1,S.exh+1).join(' ')+'</p>':'');
- h+=card('Condizioni','<div class="chips">'+CONDS.map(c=>'<button class="chip bad'+(S.cond[c[0]]?' on':'')+'" data-a="cond" data-v="'+c[0]+'">'+c[0]+'</button>').join('')+'</div><div class="trk exh"><div class="nm">Indebolimento</div><div class="pool"><button class="btn" data-a="exh" data-v="-1" aria-label="Meno">−</button><b>'+S.exh+'<span> / 6</span></b><button class="btn" data-a="exh" data-v="1" aria-label="Più">+</button></div></div>'+'<div class="trk exh"><div class="nm">Punti Stress</div><div class="pool"><button class="btn" data-a="stress" data-v="-1" aria-label="Meno stress"'+(S.stress?'':' disabled')+'>−</button><b>'+S.stress+'</b><button class="btn" data-a="stress" data-v="1" aria-label="Più stress">+</button></div></div>'+(lines?'<div class="cfx">'+lines+'</div>':''),{x:nC?'<span class="cnt">'+nC+'</span>':''});
- if(C.fear)h+=card('Paura','<div class="trk"><div class="nm">'+C.fear.n+'<small>'+C.fear.note+'</small></div><button class="btn'+(S.fear?' arm':'')+'" data-a="fear">'+(S.fear?C.fear.off:C.fear.on)+'</button></div>');
- if(!down)h+=deathCard(0);
- h+=trayCard();h+=logCard();
- h+='<div class="duo rest"><button class="btn'+(armed==='short'?' arm':'')+'" data-a="rest" data-v="short">'+(armed==='short'?'Conferma riposo breve':'Riposo breve')+'</button><button class="btn'+(armed==='long'?' arm':'')+'" data-a="rest" data-v="long">'+(armed==='long'?'Conferma riposo lungo':'Riposo lungo')+'</button></div>';
  $('#s-scontro').innerHTML=h;
 }
 function spellHtml(sp){
@@ -1032,12 +1050,15 @@ function spellHtml(sp){
 }
 function rMagia(){
  let h='';
- h+=card(C.castTitle,'<div class="castline"><div class="vital"><b>'+D.dc+'</b><span>CD</span></div><button class="vital" data-a="spatk"><b>'+sg(D.sa)+'</b><span>Attacco</span></button><div class="vital"><b>'+C.cast.toUpperCase()+'</b><span>Caratt.</span></div></div><p class="note">'+C.castNote(D)+'</p>');
- if(B.prep){const N=B.prep.n(D),pr=prepNow(D.L);h+=card('Incantesimi preparati','<div class="trk"><div class="nm">'+pr.length+' di '+N+'<small>'+esc(pr.join(', '))+'</small></div><button class="btn sm" data-a="prepOpen">Cambia</button></div>'+(pr.length<N?'<p class="note">Puoi prepararne '+(N-pr.length)+' in più.</p>':''))}
- h+=card('Slot e concentrazione',D.slots.map(sl=>'<div class="trk"><div class="nm">'+sl.n+'<small>'+(sl.rest==='short'?'tornano con un riposo breve':'tornano con un riposo lungo')+'</small></div>'+pips('slot',sl.id,sl.max,sl.max-usedSlot(sl),{lab:sl.n})+'</div>').join('')+'<div class="trk"><div class="nm">Concentrazione<small>'+(S.conc?'<b class="cc">'+S.conc+'</b>':'nessuna')+'</small></div>'+(S.conc?'<button class="btn sm" data-a="conc" data-v="">Interrompi</button>':'')+'</div>');
+ const pr=B.prep?prepNow(D.L):null,N=B.prep?B.prep.n(D):0;
+ h+=card(C.castTitle,'<div class="castline"><div class="vital"><b>'+D.dc+'</b><span>CD</span></div><button class="vital" data-a="spatk"><b>'+sg(D.sa)+'</b><span>Attacco</span></button><div class="vital"><b>'+C.cast.toUpperCase()+'</b><span>Caratt.</span></div></div>'
+  +'<div class="slots">'+D.slots.map(sl=>'<div class="trk"><div class="nm">'+(/slot/i.test(sl.n)?sl.n:'Slot di '+sl.n)+'<small>'+(sl.rest==='short'?'tornano con un riposo breve':'tornano con un riposo lungo')+'</small></div>'+pips('slot',sl.id,sl.max,sl.max-usedSlot(sl),{lab:sl.n})+'</div>').join('')
+  +(S.conc?'<div class="trk"><div class="nm">Concentrazione<small><b class="cc">'+S.conc+'</b></small></div><button class="btn sm" data-a="conc" data-v="">Interrompi</button></div>':'')
+  +(pr?'<div class="trk"><div class="nm">Preparati<small>'+pr.length+' di '+N+(pr.length<N?' · puoi aggiungerne '+(N-pr.length):'')+'</small></div><button class="btn sm" data-a="prepOpen">Cambia</button></div>':'')+'</div>');
  const G={},NM={'0':'Trucchetti','1':'1° livello','2':'2° livello','3':'3° livello'};
  SPL().forEach(x=>{const g=x.g||String(x.lv);(G[g]=G[g]||[]).push(x)});
  Object.keys(G).sort((a,b)=>(isNaN(a)?9:+a)-(isNaN(b)?9:+b)).forEach(g=>{h+=card(NM[g]||g,G[g].map(spellHtml).join(''))});
+ h+='<p class="note fondo">'+C.castNote(D)+'</p>';
  $('#s-magia').innerHTML=h;
 }
 function rDoti(){
@@ -1050,15 +1071,15 @@ function rDoti(){
    return '<div class="trk"><div class="nm">'+l+'° livello<small>'+esc(t.join(' · ')||'nessuna scelta')+(S.ch&&S.ch[l]?'':' · il percorso previsto')+'</small></div><button class="btn sm" data-a="lvredo" data-v="'+l+'">Rivedi</button></div>'}).join('')
   +(S.role&&S.role.length?'<p class="note">Il tuo ruolo nel gruppo: '+S.role.map(r=>ROLEN[r]||r).join(' e ')+'.</p>':''),{id:'chc'});
  const f=featList();
- f.map(x=>x.cat).filter((c,i,a)=>a.indexOf(c)===i).forEach(c=>{h+=card(c,f.filter(x=>x.cat===c).map(x=>'<div class="feat"><h3>'+x.n+'</h3><div class="src">'+x.src+'</div>'+fn(x.d,D).split('\n').map(p=>'<p>'+p+'</p>').join('')+'</div>').join(''))});
+ f.map(x=>x.cat).filter((c,i,a)=>a.indexOf(c)===i).forEach(c=>{h+=card(c,f.filter(x=>x.cat===c).map(x=>'<details class="feat"><summary><div class="nm"><h3>'+x.n+'</h3><small>'+x.src+'</small></div></summary><div class="body">'+fn(x.d,D).split('\n').map(p=>'<p>'+p+'</p>').join('')+'</div></details>').join(''))});
  const nx=C.path.filter(p=>p.lv>D.L);
- if(nx.length)h+=card('Il percorso previsto',nx.map(p=>'<div class="feat"><h3>'+p.lv+'° livello</h3>'+p.d.split('\n').map(x=>'<p>'+x+'</p>').join('')+'</div>').join('')+'<p class="note">È una proposta: quando sali di livello puoi scegliere altro.</p>');
+ if(nx.length)h+=card('Il percorso previsto',nx.map(p=>'<details class="feat"><summary><div class="nm"><h3>'+p.lv+'° livello</h3></div></summary><div class="body">'+p.d.split('\n').map(x=>'<p>'+x+'</p>').join('')+'</div></details>').join('')+'<p class="note">È una proposta: quando sali di livello puoi scegliere altro.</p>');
  h+='<button class="btn wide ghost'+(armed==='reset'?' arm':'')+'" data-a="reset">'+(armed==='reset'?'Conferma: azzera la scheda':'Azzera la scheda')+'</button>';
  $('#s-doti').innerHTML=h;
 }
 function rStoria(){
  let h=C.scene?'<button class="hero scene" data-a="view" data-v="2" aria-label="Immagine della storia"></button>':'';
- h+=card('Identità',(C.identTop||'')+'<div class="kv">'+C.ident.map(x=>'<div><b>'+x[0]+'</b>'+x[1]+'</div>').join('')+'</div>');
+ h+=card('Identità',(C.identTop||'')+'<div class="kv g2">'+C.ident.map(x=>'<div'+(String(x[1]).length>26?' class="l"':'')+'><b>'+x[0]+'</b>'+x[1]+'</div>').join('')+'</div>');
  C.story.forEach(b=>{h+=card(b.t,'<div class="prose">'+b.p.map(x=>'<p>'+x+'</p>').join('')+'</div>')});
  h+=card('Appunti','<textarea id="notes" aria-label="Appunti" rows="7">'+esc(S.notes||'')+'</textarea>');
  $('#s-storia').innerHTML=h;
@@ -1087,6 +1108,8 @@ function findIndex(){const out=[],cur=S.tab;
    const cd=el.closest('.card'),ch=cd&&cd.querySelector('h2');seen.add(cd);
    out.push({t:t,q:'.feat,details,.trk,.atk,.row',i:i,ti:ti,ctx:ch?ch.textContent.trim():'',tx:txtOf(el)})});
   sec.querySelectorAll('.card').forEach((cd,i)=>{const ch=cd.querySelector('h2');if(!ch)return;out.push({t:t,q:'.card',i:i,ti:ch.textContent.trim(),ctx:'',tx:txtOf(cd),card:1})})});
+ out.push({go:'dadi',ti:'Dadi liberi',ctx:'Dadi',tx:'Tira d4, d6, d8, d10, d12, d20 e d100 e rivedi gli ultimi tiri'},{go:'stato',ti:'Effetti e condizioni',ctx:'Scontro',tx:'Effetti su di te, condizioni, indebolimento, punti stress, paura: '+C.fxShow(D.L,D).filter(id=>FX[id]).map(id=>FX[id].n).join(', ')});
+ AB.forEach((x,i)=>out.push({t:'scheda',q:'.sv',i:i,ti:'Tiro salvezza su '+x[1],ctx:'Caratteristiche',tx:x[1]+' '+sg(D.m[x[0]]+(D.saves.indexOf(x[0])>=0?D.pb:0))}));
  CONDS.forEach(c=>out.push({cond:1,ti:c[0],ctx:'Condizione',tx:c[1]}));
  R[cur]();return out}
 function findDraw(){const box=$('#find');if(!box)return;const q=fold(box.querySelector('input').value.trim()),L=box.querySelector('.fr');
@@ -1101,14 +1124,14 @@ function findDraw(){const box=$('#find');if(!box)return;const q=fold(box.querySe
  const hl=(s,raw)=>{const f=fold(s),i=f.indexOf(q);if(i<0)return esc(s);return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))};
  const snip=x=>{const f=fold(x.tx),i=f.indexOf(q);let s=x.tx;if(x.cond)return esc(s);if(i<0||fold(x.ti).indexOf(q)>=0){s=x.tx.indexOf(x.ti)===0?x.tx.slice(x.ti.length).replace(/^[\s·,.:]+/,''):x.tx;return esc(s.length>110?s.slice(0,110)+'…':s)}
   const a=Math.max(0,i-45);const part=(a?'…':'')+x.tx.slice(a,i+q.length+65)+(i+q.length+65<x.tx.length?'…':'');return hl(part)};
- L.innerHTML=keep.slice(0,40).map(([s,x],n)=>'<button class="fi'+(x.cond?' fc':'')+'" data-a="findgo" data-v="'+FIX.indexOf(x)+'"><b>'+hl(x.ti)+'</b><small>'+(x.cond?'Condizione':esc(TABN[x.t]+(x.ctx&&x.ctx!==x.ti?' · '+x.ctx:'')))+'</small><span>'+snip(x)+'</span></button>').join('')}
+ L.innerHTML=keep.slice(0,40).map(([s,x],n)=>'<button class="fi'+(x.cond?' fc':'')+'" data-a="findgo" data-v="'+FIX.indexOf(x)+'"><b>'+hl(x.ti)+'</b><small>'+(x.cond?'Condizione':x.go?esc(x.ctx):esc(TABN[x.t]+(x.ctx&&x.ctx!==x.ti?' · '+x.ctx:'')))+'</small><span>'+snip(x)+'</span></button>').join('')}
 ACT.find=()=>{hideToast();FIX=findIndex();let box=$('#find');if(!box){box=document.createElement('div');box.id='find';box.setAttribute('role','dialog');box.setAttribute('aria-label','Cerca nella scheda');
   box.innerHTML='<div class="fb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca nella scheda" aria-label="Cerca"><button class="btn sm" data-a="findx">Chiudi</button></div><div class="fr"></div>';
   document.body.appendChild(box);box.querySelector('input').addEventListener('input',findDraw);box.addEventListener('keydown',e=>{if(e.key==='Escape')ACT.findx();if(e.key==='Enter'){const f=box.querySelector('.fi');if(f)f.click()}})}
  if(box.hidden!==false||!box.classList.contains('on'))ovPush(p=>findClose(p));box.hidden=false;const inp=box.querySelector('input');inp.value='';findDraw();requestAnimationFrame(()=>{box.classList.add('on');inp.focus()})};
 function findClose(pop){const box=$('#find');if(!box||box.hidden)return;if(pop!==true)ovDone();box.classList.remove('on');box.hidden=true;FIX=null}
 ACT.findx=()=>findClose();
-ACT.findgo=v=>{const x=FIX&&FIX[+v];if(!x)return;if(x.cond){findClose();say({rows:[{big:'◆',cls:'acc',l:x.ti,s:x.tx}],ms:9000});return}
+ACT.findgo=v=>{const x=FIX&&FIX[+v];if(!x)return;if(x.go){findClose(true);OV.pop();ACT.foglio(x.go,null,true);return}// il foglio prende il posto della ricerca, anche per il tasto Indietroif(x.cond){findClose();say({rows:[{big:'◆',cls:'acc',l:x.ti,s:x.tx}],ms:9000});return}
  findClose();if(S.tab!==x.t)tab(x.t);
  requestAnimationFrame(()=>{const sec=$('#s-'+x.t),el=sec&&sec.querySelectorAll(x.q)[x.i];if(!el)return;
   if(el.tagName==='DETAILS')el.open=true;const det=el.closest('details');if(det)det.open=true;
@@ -1119,7 +1142,7 @@ document.addEventListener('focusout',e=>{if(soft.late&&e.target&&e.target.matche
 function soft(){
  derive();
  if(rot){save();if(!soft.att){soft.att=1;CODA.unshift(()=>{soft.att=0;soft()})}return}
- head();
+ head();fgDraw();
  const sec=$('#s-'+S.tab);
  if(typing(sec))soft.late=1;
  else if(sec){const m=$('#main'),y=m.scrollTop;const open=Array.prototype.map.call(sec.querySelectorAll('details[open] .nm'),x=>x.textContent);R[S.tab]();if(open.length)sec.querySelectorAll('details').forEach(d=>{const n=d.querySelector('.nm');if(n&&open.indexOf(n.textContent)>=0)d.open=true});m.scrollTop=y}
@@ -1206,16 +1229,23 @@ function slideTo(t,dir){if(sliding)return;sliding=true;const m=$('#main'),W=m.cl
 if(C.noPortrait){const th=$('#thumb');th.innerHTML=C.crest||'';th.classList.add('ph')}
 if(!C.cast){const mb=$('nav [data-v="magia"]');if(mb)mb.style.display='none'}
 const hs=(location.hash||'').slice(1);if(TABS.indexOf(hs)>=0)S.tab=hs;
-derive();head();R[S.tab]();show();requestAnimationFrame(()=>{navOn(S.tab);requestAnimationFrame(()=>$('#nav').classList.add('ready'))});
+derive();head();fitName();R[S.tab]();show();requestAnimationFrame(()=>{navOn(S.tab);requestAnimationFrame(()=>$('#nav').classList.add('ready'))});
 try{if(T.init)T.init(API)}catch(x){}
 if(T.draw){
  const cv=$('#amb'),ctx2=cv.getContext('2d');let w=0,h=0,lt=0,run=!document.hidden;
- const size=()=>{w=innerWidth;h=innerHeight;const d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx2.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
- document.addEventListener('visibilitychange',()=>{run=!document.hidden});
- // quando il telefono resta fermo sul tavolo l'animazione di sfondo rallenta: meno batteria nelle serate lunghe
- let act0=performance.now();['pointerdown','touchstart','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{act0=performance.now()},{passive:true,capture:true}));
- const loop=t=>{if(run&&!rot&&t-lt>=(t-act0>25000?62:31)){const dt=Math.min(80,lt?t-lt:33);lt=t;try{T.draw(ctx2,w,h,t,API,dt)}catch(x){}}if(!still)requestAnimationFrame(loop)};
- requestAnimationFrame(loop);
+ const size=()=>{w=innerWidth;h=innerHeight;const d=Math.min(1.5,window.devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx2.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
+ // l'animazione di sfondo lavora solo quando si vede: ferma sotto il diario, un foglio o i dadi; dopo venticinque secondi senza tocchi rallenta e dopo un minuto e mezzo
+ // si dissolve e si spegne del tutto, così il telefono posato sul tavolo per quattro ore non consuma. Al primo tocco riprende
+ let act0=performance.now(),giro=0;cv.style.transition='opacity 1.6s';
+ const sotto=()=>{const d=document.getElementById('dia');return OV.length>0||(d&&!d.hidden)};
+ const loop=t=>{giro=0;if(!run||still)return;const q=t-act0;if(q>90000){cv.style.opacity='0';if(q>92000)return}
+  const giu=rot||sotto();if(!giu){const dt=Math.min(80,lt?t-lt:33);lt=t;try{T.draw(ctx2,w,h,t,API,dt)}catch(x){}}
+  // un fotogramma ogni due (o ogni quattro) dello schermo: fra uno e l'altro il telefono non fa niente
+  giro=1;setTimeout(()=>{giro=requestAnimationFrame(loop)},giu?180:q>25000?58:26)};
+ const via=()=>{if(!giro&&run)giro=requestAnimationFrame(loop)};
+ document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run){act0=performance.now();cv.style.opacity='';via()}});
+ ['pointerdown','touchstart','keydown','wheel'].forEach(ev=>addEventListener(ev,()=>{act0=performance.now();if(cv.style.opacity)cv.style.opacity='';via()},{passive:true,capture:true}));
+ via();
 }
 /* ================= tavolo condiviso ================= */
 function syncState(){const o=Object.assign({},S);delete o.tab;return o}

@@ -44,14 +44,15 @@ for k,p in P.items():
     # le immagini grandi (ritratto e scena) stanno in file a parte: la pagina pesa meno e, dopo un aggiornamento, non si riscaricano
     os.makedirs('out/img',exist_ok=True)
     def ext(name,data):
-        open(f'out/img/{name}','wb').write(data);return f'img/{name}?v='+hashlib.sha1(data).hexdigest()[:8]
+        im=Image.open(io.BytesIO(data)).convert('RGB');bb=io.BytesIO();im.save(bb,'WEBP',quality=70,method=6);data=bb.getvalue();name=name.replace('.jpg','.webp')
+        open(f'out/img/{name}','wb').write(data);return f'img/{name}?h='+hashlib.sha1(data).hexdigest()[:8]
     if os.path.exists(f'img/{k}-ritratto.jpg'):
         img[k]['p']=ext(f'{k}-ritratto.jpg',open(f'img/{k}-ritratto.jpg','rb').read());noP=''
     elif img[k]['p'].startswith('data:'):
         img[k]['p']=ext(f'{k}-ritratto.jpg',base64.b64decode(img[k]['p'].split(',',1)[1]))
     sc=f'scene-{k}.jpg';scene='none';extra=''
     if os.path.exists(sc):
-        si=Image.open(sc).convert('RGB');si.thumbnail((1200,800),Image.LANCZOS);bb=io.BytesIO();si.save(bb,'JPEG',quality=74,optimize=True,progressive=True)
+        si=Image.open(sc).convert('RGB');si.thumbnail((1200,800),Image.LANCZOS);bb=io.BytesIO();si.save(bb,'JPEG',quality=95)
         scene='url('+ext(f'{k}-scena.jpg',bb.getvalue())+')';extra='\nC.scene=1;'
     h=(T.replace('__SCENE__',scene).replace('__TOKENS__',tok).replace('__BASE__',BASE).replace('__CSS__',open(k+'.css').read())
         .replace('__DATA__',open(k+'.data.js').read()).replace('__THEME__',open(k+'.theme2.js').read()+extra+noP).replace('__ENGINE__',ENG)

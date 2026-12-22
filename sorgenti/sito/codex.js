@@ -218,7 +218,7 @@ export function master({F,db,table,getKey,onKey,root}){
   const css=document.createElement('style');css.textContent=`
 #cxe.wait{opacity:.55;cursor:progress}
 #cxm{display:grid;grid-template-columns:250px minmax(270px,350px) minmax(0,1fr);gap:20px;align-items:start;padding:16px max(2.4vw,14px) 48px}
-.cxs{position:sticky;top:66px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 80px);overflow:auto;padding-bottom:6px}
+.cxs{position:sticky;top:98px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 112px);overflow:auto;padding-bottom:6px}
 #cxq{width:100%;font:inherit;font-size:15.5px;background:var(--m-in,#0e1217);color:var(--ink);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;padding:9px 12px}
 #cxq:focus{outline:none;border-color:#e3c77a}
 .cxst{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid rgba(var(--m-lr,255,255,255),.14);border-radius:8px;overflow:hidden}
@@ -262,8 +262,8 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
 .cxrow .sd{width:9px;height:9px;border-radius:50%;flex:none;border:1.5px solid #6a7480}
 .cxrow .sd.pub{background:var(--good);border-color:var(--good)}
 .cx0{color:var(--muted);font-size:15px;padding:18px 10px}
-.cxe0{border:1px dashed rgba(var(--m-lr,255,255,255),.14);border-radius:12px;padding:46px 20px;text-align:center;color:var(--muted);position:sticky;top:66px}
-.cxe{background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.09);border-radius:12px;padding:14px 18px 16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:66px;max-height:calc(100vh - 80px);overflow:auto}
+.cxe0{border:1px dashed rgba(var(--m-lr,255,255,255),.14);border-radius:12px;padding:46px 20px;text-align:center;color:var(--muted);position:sticky;top:98px}
+.cxe{background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.09);border-radius:12px;padding:14px 18px 16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:98px;max-height:calc(100vh - 112px);overflow:auto}
 .cxtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cxe .tt{flex:1;min-width:200px;font:700 26px "Alegreya SC",Georgia,serif;color:var(--ink);background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin-left:-8px}
 .cxe .tt:hover{border-color:rgba(var(--m-lr,255,255,255),.12)}.cxe .tt:focus{outline:none;border-color:rgba(var(--m-lr,255,255,255),.22);background:var(--m-in,#0e1217)}

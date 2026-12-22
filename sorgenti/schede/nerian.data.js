@@ -31,14 +31,15 @@ resources:(L,m,pb,D)=>[
  {id:'as',n:'Azione Impetuosa',note:'un’azione in più nel tuo turno · torna con un riposo breve',max:1,rest:'short',acts:[{n:'Usa',say:'Un’azione in più in questo turno.'}]}
 ],
 attacks:D=>{const m=D.m,pb=D.pb,L=D.L;return [
- {n:'Spadone',note:'mischia 1,5 m · tagliente · Armi Possenti'+(L>=5?' · due attacchi per azione':''),hit:m.for+pb,dmg:`2d6+${m.for}`,type:'taglienti',heavy:1,gwf:1,multi:L>=5?2:1},
- {n:'Ascia da lancio',note:'lancio 6/18 m · tagliente',hit:m.for+pb,dmg:`1d6+${m.for}`,type:'taglienti'}
+ {ic:`__I_a_spadone__`,n:'Spadone',note:'mischia 1,5 m · tagliente · Armi Possenti'+(L>=5?' · due attacchi per azione':''),hit:m.for+pb,dmg:`2d6+${m.for}`,type:'taglienti',heavy:1,gwf:1,multi:L>=5?2:1},
+ {ic:`__I_a_ascia__`,n:'Ascia da lancio',note:'lancio 6/18 m · tagliente',hit:m.for+pb,dmg:`1d6+${m.for}`,type:'taglienti'}
 ]},
 fx:{
  prey:{n:'Preda designata',r:10,incap:1,d:'la tua preda per 1 minuto; termina se sei incapacitato'},
  pack:{n:'Alleato accanto alla preda',toggle:1,adv:'atk',advIf:'prey',d:'vantaggio ai tiri per colpire contro la preda'},
  gwm:{n:'Colpo potente',toggle:1,d:'−5 a colpire e +10 ai danni con lo spadone'}
 },
+fxMine:['prey','pack','gwm'],
 fxShow:L=>['prey','pack','gwm','bless','sof','hero','aid','guide','sanct','invis'],
 turn:L=>[
  ['Azione',[L>=5?'Attacco, due colpi':'Attacco','Azione Impetuosa']],

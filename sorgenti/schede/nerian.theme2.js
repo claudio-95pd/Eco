@@ -8,24 +8,15 @@ C.theme={
  init(A){
   this.dpr=Math.min(2,window.devicePixelRatio||1);
   const mk=(id,z)=>{const c=document.createElement('canvas');c.id=id;c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:'+z;document.body.insertBefore(c,document.body.firstChild);return c};
-  this.tc=mk('pines',0);this.fcv=mk('frost',58);this.cc=mk('claw',61);
+  // le tele dei graffi compaiono solo quando c'è qualcosa da mostrare: vuote e a tutto schermo costerebbero a ogni fotogramma
+  this.fcv=mk('frost',58);this.cc=mk('claw',61);this.fcv.style.display=this.cc.style.display='none';
   this.size();addEventListener('resize',()=>this.size());
  },
  fit(c){const d=this.dpr;c.width=Math.round(this.w*d);c.height=Math.round(this.h*d);const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return g},
  size(){
   const w=innerWidth,h=innerHeight;this.w=w;this.h=h;
-  const g=this.fit(this.tc);
-  const R=this.rng(11);
-  const layer=(base,hmin,hmax,col,count,mist)=>{g.fillStyle=col;for(let i=0;i<count;i++){const x=R()*w*1.1-w*.05,ph=hmin+R()*(hmax-hmin),bw=ph*(.28+R()*.08),by=base+R()*h*.02;
-    for(let k=0;k<4;k++){const ty=by-ph+k*ph*.22,tw=bw*(.45+k*.2);g.beginPath();g.moveTo(x,ty);g.lineTo(x-tw,ty+ph*.34);g.lineTo(x+tw,ty+ph*.34);g.closePath();g.fill()}
-    g.fillRect(x-bw*.06,by-ph*.1,bw*.12,ph*.12)}
-   g.fillRect(0,base+h*.01,w,h);
-   if(mist){const m=g.createLinearGradient(0,base-h*.12,0,base+h*.04);m.addColorStop(0,'rgba(190,210,225,0)');m.addColorStop(1,'rgba(190,210,225,'+mist+')');g.fillStyle=m;g.fillRect(0,base-h*.12,w,h*.16)}};
-  layer(h*.80,h*.10,h*.17,'rgba(30,40,49,.55)',Math.ceil(w/26),.05);
-  layer(h*.87,h*.11,h*.2,'rgba(16,22,28,.85)',Math.ceil(w/34),.04);
-  layer(h*.95,h*.14,h*.26,'#07090c',Math.ceil(w/48),0);
   this.fx=this.fit(this.fcv);this.fit(this.cc);
-  this.grow();this.drawn=-1;
+  this.fseg=null;this.drawn=-1;
  },
  /* i graffi: tagli dritti a grappoli, come lame sul ferro, che dai bordi avanzano con le ferite; sotto, la fuliggine */
  grow(){
@@ -45,7 +36,8 @@ C.theme={
   this.lay=document.createElement('canvas');this.lay.width=w;this.lay.height=h;
  },
  paint(reach){
-  const w=this.w,h=this.h,g=this.fx;g.clearRect(0,0,w,h);this.drawn=reach;if(reach<2)return;
+  const w=this.w,h=this.h,g=this.fx;g.clearRect(0,0,w,h);this.drawn=reach;this.fcv.style.display=reach<2?'none':'block';if(reach<2)return;
+  if(!this.fseg)this.grow();
   const L=this.lay,l=L.getContext('2d');l.globalCompositeOperation='source-over';l.clearRect(0,0,w,h);l.imageSmoothingEnabled=true;l.drawImage(this.rime,0,0,w,h);
   l.globalCompositeOperation='destination-in';
   const M=document.createElement('canvas');M.width=w;M.height=h;const mg=M.getContext('2d');mg.globalCompositeOperation='lighter';
@@ -80,7 +72,8 @@ C.theme={
   ctx.globalAlpha=1;
   if(this.claw||this.cdirty){const g=this.cc.getContext('2d');g.clearRect(0,0,w,h);this.cdirty=false;
    const c=this.claw;if(c){if(!c.t0)c.t0=t;const el=t-c.t0,p=Math.min(1,el/230),al=el<480?1:Math.max(0,1-(el-480)/420);
-    if(al<=0){this.claw=null;this.cdirty=true}else{
+    if(al<=0){this.claw=null;this.cdirty=false;this.cc.style.display='none'}else{
+     if(this.cc.style.display)this.cc.style.display='';
      const L=Math.min(w,h)*.62*c.s,cx=w*(.5+c.dx),cy=h*.4,W=(c.crit?9:6)*c.s;
      g.fillStyle=c.crit?'rgba(196,58,44,'+al+')':'rgba(176,186,194,'+(al*.9)+')';g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=6;
      [-1,0,1].forEach((o,j)=>{const pj=Math.max(0,Math.min(1,p*1.3-j*.15));if(!pj)return;
@@ -90,7 +83,6 @@ C.theme={
        const hw=W*Math.pow(Math.sin(Math.PI*u),.75)*(o?0.85:1);const X=cx+a0[0]*L,Y=cy+a0[1]*L;Lf.push([X-ty*hw,Y+tx*hw]);Rt.push([X+ty*hw,Y-tx*hw])}
       g.beginPath();Lf.forEach((v,k)=>k?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));for(let k=Rt.length-1;k>=0;k--)g.lineTo(Rt[k][0],Rt[k][1]);g.closePath();g.fill()});
      g.shadowBlur=0;this.cdirty=true}}}
-  if(!this.fseg)return;
   const hpf=D.hpMax?Math.max(0,Math.min(1,S.hp/D.hpMax)):1;
   let target=(1-hpf)*.62+(fear?.4:0)+(S.hp<=0?.3:0);target=Math.min(1,target);
   if(this.fc<0)this.fc=target;else this.fc+=(target-this.fc)*Math.min(1,.05*k);

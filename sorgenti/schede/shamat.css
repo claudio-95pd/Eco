@@ -1,14 +1,14 @@
-:root{--display:"IM Fell English","Hoefler Text",Georgia,serif;--r:14px;
+:root{--t-nome:22px;--t-tit:19px;--t-fe:19px;--display:"IM Fell English","Hoefler Text",Georgia,serif;--r:14px;
  --a-cornice:url(arte/shamat-cornice.webp);--a-fondo:url(arte/shamat-fondo.webp);--a-tasto:url(arte/shamat-tasto.webp);--a-acceso:url(arte/shamat-acceso.webp);--a-caratt:url(arte/shamat-caratt.webp);--a-listello:url(arte/shamat-listello.webp);--a-tubo:url(arte/shamat-tubo.webp);--a-gettone:url(arte/shamat-gettone.webp);--a-ritratto:url(arte/shamat-ritratto.webp);--a-sfondo:url(arte/shamat-sfondo.webp);
  --a-clip:polygon(24.6% 6.3%,19.0% 9.5%,10.1% 17.2%,4.5% 25.3%,1.7% 32.6%,1.7% 34.8%,1.1% 35.3%,1.1% 95.0%,2.2% 96.8%,5.0% 98.6%,8.4% 98.6%,8.9% 99.1%,91.6% 99.1%,96.1% 98.2%,98.9% 95.5%,98.9% 35.3%,96.6% 27.6%,92.2% 19.9%,88.3% 15.4%,78.8% 8.1%,68.7% 3.6%,62.0% 1.8%,56.4% 1.4%,55.9% 0.9%,44.1% 0.9%,43.6% 1.4%,38.0% 1.8%,31.3% 3.6%);--a-penna:#6b3309;--a-velo:rgba(18,11,6,.32);--a-velo2:rgba(22,14,8,.2);--a-sangue:linear-gradient(90deg,#8a4a12,#e2a04a);--a-lettera:#c7a983;--a-inchiostro:#241103;--a-male:-24deg}
-.who h1{font-size:22px;letter-spacing:0}
+.who h1{letter-spacing:0}
 .card{padding:17px 17px 15px}
 .ch{position:relative;justify-content:center}
 .ch>:not(h2){position:absolute;right:0;top:50%;transform:translateY(-50%)}
-.ch h2{font-family:var(--display);font-style:italic;text-transform:none;letter-spacing:.01em;font-size:19px;font-weight:400;color:var(--accent);text-align:center}
+.ch h2{font-family:var(--display);font-style:italic;text-transform:none;letter-spacing:.01em;font-weight:400;color:var(--accent);text-align:center}
 .ch h2::before,.ch h2::after{content:"·";margin:0 10px;color:var(--muted)}
-.feat h3{font-size:19px;font-style:italic}
-.ab b,.vital b,.hpbig b,.die,.pool b,.row .v{font-family:var(--display)}
+.feat h3{font-style:italic}
+.ab b,.vital b,.die,.pool b,.row .v{font-family:var(--display)}
 #motto{font-size:15px;color:#e8c99a}
 .prose p:first-child::first-letter{font-family:var(--display);font-size:2.9em;float:left;line-height:.85;padding:4px 6px 0 0;color:var(--accent)}
 body.fear main{animation:tremor .16s linear infinite}

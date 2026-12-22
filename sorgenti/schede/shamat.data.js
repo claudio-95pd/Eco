@@ -33,18 +33,19 @@ resources:(L,m,pb,D)=>[
   {n:'Cura',roll:'1d6+4',say:'Azione. Aggiungi i Dadi Vita massimi del bersaglio. Una volta per creatura tra un riposo e l’altro.'}]}
 ].concat(D.hasF('cuoco')?[{id:'boc',n:'Bocconcini',note:`azione bonus · ${pb} punti ferita temporanei · durano 8 ore`,max:pb,rest:'long',acts:[{n:'Mangiane uno',thp:pb}]}]:[]),
 attacks:D=>{const m=D.m,pb=D.pb,L=D.L,k=L>=5?2:1,swl=(D.fx.sw&&D.fx.sw.lv)||2,sgl=(D.fx.sg&&D.fx.sg.lv)||3;return [
- {n:'Rintocco dei Morti',note:'18 m · TS Saggezza · necrotici',save:1,saveAb:'Saggezza',dmgs:[['illeso',k+'d8'],['ferito',k+'d12']]},
- {n:'Arma Spirituale',note:'azione bonus · forza · resta 1 minuto',cast:'Arma Spirituale',live:'sw',hit:D.sa,dmg:`${1+Math.floor((swl-2)/2)}d8+${m.sag}`,type:'forza'},
- {n:'Dardo Tracciante',note:'36 m · radiosi · vantaggio al prossimo attacco contro il bersaglio',cast:'Dardo Tracciante'}
-].concat(D.hasS('Guardiani Spirituali')?[{n:'Guardiani Spirituali',note:'4,5 m · TS Saggezza · radiosi, metà se lo supera',cast:'Guardiani Spirituali',live:'sg',save:1,saveAb:'Saggezza',half:1,dmgs:[['radiosi',sgl+'d8']]}]:[]).concat([
- {n:'Balestra leggera',note:'gittata 24/96 m · perforanti',hit:m.des+pb,dmg:`1d8+${m.des}`,type:'perforanti'},
- {n:'Mazza',note:'mischia · contundenti',hit:m.for+pb,dmg:'1d6'+(m.for<0?'-'+Math.abs(m.for):'+'+m.for),type:'contundenti'}
+ {ic:`__I_a_campana__`,n:'Rintocco dei Morti',note:'18 m · TS Saggezza · necrotici',save:1,saveAb:'Saggezza',dmgs:[['illeso',k+'d8'],['ferito',k+'d12']]},
+ {ic:`__I_a_armasp__`,n:'Arma Spirituale',note:'azione bonus · forza · resta 1 minuto',cast:'Arma Spirituale',live:'sw',hit:D.sa,dmg:`${1+Math.floor((swl-2)/2)}d8+${m.sag}`,type:'forza'},
+ {ic:`__I_a_dardo__`,n:'Dardo Tracciante',note:'36 m · radiosi · vantaggio al prossimo attacco contro il bersaglio',cast:'Dardo Tracciante'}
+].concat(D.hasS('Guardiani Spirituali')?[{ic:`__I_a_guardiani__`,n:'Guardiani Spirituali',note:'4,5 m · TS Saggezza · radiosi, metà se lo supera',cast:'Guardiani Spirituali',live:'sg',save:1,saveAb:'Saggezza',half:1,dmgs:[['radiosi',sgl+'d8']]}]:[]).concat([
+ {ic:`__I_a_balestra__`,n:'Balestra leggera',note:'gittata 24/96 m · perforanti',hit:m.des+pb,dmg:`1d8+${m.des}`,type:'perforanti'},
+ {ic:`__I_a_mazza__`,n:'Mazza',note:'mischia · contundenti',hit:m.for+pb,dmg:'1d6'+(m.for<0?'-'+Math.abs(m.for):'+'+m.for),type:'contundenti'}
 ])},
 fx:{
  sw:{n:'Arma Spirituale',r:10,d:'l’arma resta: ogni turno, con l’azione bonus, si sposta e attacca'},
  sg:{n:'Guardiani Spirituali',r:100},
  perd:{n:'Perdono del Padre',r:10,incap:1,d:'chi bersaglia te o un alleato nell’aura fa prima un TS su Saggezza'}
 },
+fxMine:['sw','sg','perd'],
 fxShow:(L,D)=>['bless','sof','sw'].concat(D.hasS('Guardiani Spirituali')?['sg']:[]).concat(['perd','hero','aid','guide','sanct','invis']),
 turn:(L,D)=>[
  ['Azione',['Rintocco dei Morti','Dardo Tracciante','Cura Ferite','Perdono del Padre','Guaritore'].concat(D.hasS('Guardiani Spirituali')?['Guardiani Spirituali']:[])],

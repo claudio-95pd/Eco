@@ -14,9 +14,9 @@ const PASSI=[['cammina','Camminata'],['corsa','Di corsa'],['avvicina','Si avvici
 const KEYS='1234567890';
 const FREQ=[['spesso',4,12],['ogni tanto',8,30],['di rado',25,70]];
 const STY=`
-#sbbtn{margin-left:auto;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border:1px solid transparent;border-image:url(arte/dorea-tasto.webp) 42 fill/13px/1px round;background:none;color:#e3c77a;cursor:pointer}
+#sbbtn{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border:1px solid transparent;border-image:url(arte/dorea-tasto.webp) 42 fill/13px/1px round;background:none;color:#e3c77a;cursor:pointer}
 #sbbtn svg{width:20px;height:20px}#sbbtn:hover{filter:brightness(1.35)}
-#sbbtn.on{border-image-source:url(arte/dorea-acceso.webp);color:#231806}#sbbtn + #lock{margin-left:10px}
+#sbbtn.on{border-image-source:url(arte/dorea-acceso.webp);color:#231806}
 #banco{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);z-index:60;display:flex;flex-direction:column;background:linear-gradient(rgba(13,12,17,.55),rgba(13,12,17,.55)),url(arte/dorea-fondo.webp) 0 0/256px;border-left:1px solid rgba(var(--m-lr,255,255,255),.1);box-shadow:-20px 0 60px rgba(0,0,0,.55);color:#e9e4d8;font-size:14px}
 #banco[hidden]{display:none}
 #banco header{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:12px 14px 17px}

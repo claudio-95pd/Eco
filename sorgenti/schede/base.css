@@ -17,9 +17,8 @@ header{flex:none;padding:10px 14px 8px;background:var(--hdr);border-bottom:1px s
 .top{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
 .idb{min-width:0}
 #thumb{display:block;width:54px;height:66px;background:var(--thumb) center top/cover;border:1.5px solid var(--accent);border-radius:var(--r);transition:filter .6s,width .24s ease,height .24s ease}
-.who{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.who h1{flex:1;min-width:0;font-size:22px;line-height:1.1;color:var(--accent);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.lv{font-family:var(--display);font-size:14px;color:var(--muted);white-space:nowrap}
+.who{display:flex;align-items:center;justify-content:space-between;gap:2px}
+.who h1{flex:1;min-width:0;white-space:nowrap;font-size:var(--t-nome,22px);line-height:1.1;color:var(--accent);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sub{color:var(--muted);font-size:14px;margin-top:2px;max-height:40px;overflow:hidden;transition:max-height .24s ease,opacity .18s ease,margin .24s ease}
 #motto{display:block;width:100%;text-align:left;margin-top:5px;font-family:var(--display);font-size:14px;color:var(--muted);font-style:italic;line-height:1.3;min-height:18px;max-height:44px;overflow:hidden;transition:max-height .24s ease,opacity .18s ease,margin .24s ease,min-height .24s ease}
 .vitals{display:grid;grid-template-columns:1.45fr repeat(4,1fr);gap:6px;margin-top:10px}
@@ -60,8 +59,7 @@ header.slim .sub,header.slim #motto{max-height:0;min-height:0;opacity:0;margin-t
 header.slim #thumb{width:34px;height:42px}
 #thumb.ph{display:flex;align-items:center;justify-content:center;color:var(--accent);background:var(--s2)}
 #thumb.ph svg{width:62%;height:62%}
-header.slim .who h1{font-size:18px}
-header.slim .lv{font-size:12px}
+header.slim .who h1{font-size:18px!important}
 header.slim .vitals{margin-top:6px}
 header.slim .vital{padding:4px 2px}
 header.slim .vital span{max-height:0;opacity:0}
@@ -77,41 +75,13 @@ section.on.fr{animation-name:tr}section.on.fl{animation-name:tl}
 section.on.noanim{animation:none}
 section.peek{display:flex;position:absolute;left:14px;right:14px;margin:0 auto;will-change:transform;pointer-events:none}
 section.on{will-change:auto}
-/* su iPad: una colonna sola, più larga, con testo e tasti più grandi; intestazione e barra in basso allineate alla colonna */
-@media (min-width:760px) and (min-height:640px){
- body{font-size:17.5px}
- section{max-width:720px;gap:16px}
- #hd>.top,#hd>.vitals,#hd>#status{max-width:720px;margin-left:auto;margin-right:auto}
- nav{padding-left:max(0px,calc((100% - 720px)/2));padding-right:max(0px,calc((100% - 720px)/2))}
- :root nav button{font-size:12px;padding:10px 2px 9px}
- :root nav button svg{width:25px;height:25px}
- :root .lv{font-size:15.5px}
- :root .sub,:root #motto{font-size:15.5px}
- :root .vital b{font-size:24px}:root .vital span{font-size:12.5px}
- :root .st{font-size:13.5px;padding:6px 10px}
- :root .card{padding:15px}
- :root .ch h2{font-size:14.5px}
- :root .note{font-size:15.5px}
- :root .ab{padding:11px 6px}:root .ab b{font-size:29px}:root .ab span{font-size:12.5px}
- :root .row .v{font-size:19px}:root .row .nm small{font-size:12.5px}
- :root .btn{font-size:16.5px;padding:12px 10px}:root .btn.sm{font-size:14.5px;padding:8px 14px}
- :root .chip{font-size:15.5px}
- :root .atk .nm small{font-size:14px}
- :root .die{font-size:18px}:root .die small{font-size:11px}
- :root .trk{padding:11px 0}:root .trk .nm small{font-size:13.5px}
- :root .feat h3{font-size:19px}:root .feat p,:root .body{font-size:16.5px}:root .prose p{font-size:17.5px}
- :root .log span{font-size:15px}
- :root .hpbig b{font-size:54px}
- :root #trayc .tdie{height:52px}:root #trayc .tdie b{font-size:18px}
-}
-}
 main{position:relative;overflow-x:hidden}
 @keyframes tin{from{opacity:.35}to{opacity:1}}
 @keyframes tr{from{opacity:.35;transform:translateX(16px)}to{opacity:1;transform:none}}
 @keyframes tl{from{opacity:.35;transform:translateX(-16px)}to{opacity:1;transform:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
 .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;min-height:20px}
-.ch h2{font-family:var(--body);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.ch h2{font-family:var(--body);font-size:var(--t-tit,13px);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .cnt{font-size:12px;line-height:1;color:var(--danger);border:1px solid var(--dangerL);border-radius:20px;padding:4px 9px;white-space:nowrap}
 .cnt.ok{color:var(--good);border-color:var(--goodL)}
 .card.urgent{border-color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
@@ -146,10 +116,6 @@ main{position:relative;overflow-x:hidden}
 .coin small{font-size:11px;color:var(--muted)}
 
 /* ---------- scontro ---------- */
-.hpbig{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 10px;font-family:var(--display)}
-.hpbig b{font-size:48px;font-weight:400;line-height:1}
-.hpbig span{color:var(--muted);font-size:19px}
-.hpbig em{font-style:normal;font-family:var(--body);font-size:14px;color:var(--accent);flex-basis:100%;text-align:center}
 .bar{position:relative;height:7px;border-radius:4px;background:var(--s2);overflow:hidden;margin:10px 0 12px}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);transition:width .25s}
 .bar u{position:absolute;right:0;top:0;bottom:0;background:var(--good);opacity:.75;text-decoration:none}
@@ -252,7 +218,7 @@ details[open] summary::after{transform:rotate(-135deg);margin-bottom:-3px}
 /* ---------- privilegi ---------- */
 .feat{padding:11px 0;border-bottom:1px solid var(--line)}
 .feat:first-of-type{padding-top:0}.feat:last-child{border-bottom:0;padding-bottom:0}
-.feat h3{font-size:17px;color:var(--accent)}
+.feat h3{font-size:var(--t-fe,17px);color:var(--accent)}
 .feat .src{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:2px 0 5px}
 .feat p{margin:0 0 6px;font-size:15px;line-height:1.5}
 .feat p:last-child{margin-bottom:0}
@@ -473,10 +439,10 @@ body.lvflash::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:
 .pip.e{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--accent)}
 
 /* cerca nella scheda */
-#findb{align-self:center;flex:none;width:34px;height:34px;margin:-6px -6px -6px 0;display:flex;align-items:center;justify-content:center;color:var(--muted);border-radius:50%}
-#findb svg,#find .fb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#findb:active{scale:.9;color:var(--accent)}
-header.slim #findb{width:30px;height:30px}
+.hb{flex:none;width:36px;height:36px;margin:-6px 0;display:flex;align-items:center;justify-content:center;color:var(--muted);border-radius:50%}
+.hb:last-child{margin-right:-8px}.hb .gi,.hb svg{width:21px;height:21px}#findb svg,#find .fb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.hb:active{scale:.9;color:var(--accent)}
+header.slim .hb{height:32px}
 #find{position:fixed;left:0;top:0;right:0;bottom:0;z-index:87;display:flex;flex-direction:column;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transform:translateY(-12px);transition:opacity .2s,transform .2s}
 #find.on{opacity:1;transform:none}
 #find[hidden]{display:none}
@@ -499,8 +465,7 @@ header.slim #findb{width:30px;height:30px}
 #trayc .tray{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 #trayc .tdie{position:relative;display:flex;align-items:center;justify-content:center;height:46px;border-radius:var(--r);background:var(--s2);border:1px solid var(--line);transition:border-color .15s,background-color .15s,scale .12s}
 #trayc .tdie b{font-family:var(--display);font-weight:400;font-size:16px}
-#trayc .tdie.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--s2))}
-#trayc .tdie.on b{color:var(--accent)}
+#trayc .tdie.on b{color:inherit}
 #trayc .tdie i{position:absolute;top:-7px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--accent);color:var(--bg);font-style:normal;font-size:11.5px;font-weight:700;line-height:19px;text-align:center}
 #trayc .tdie:active{scale:.94}
 #trayc .tline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
@@ -700,7 +665,15 @@ nav::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;bac
 .vital.hp{padding-bottom:10px}
 .vital .hpb{left:7px;right:7px;bottom:5px;height:4px}
 .ab{background:var(--a-caratt) 50% 50%/100% 100% no-repeat;border:0;border-radius:0;aspect-ratio:110/104;padding:0 4px 4%;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.abil{gap:6px 4px;margin:0 -4px}
+.abil{gap:10px 4px;margin:0 -4px}
+/* sotto ogni caratteristica, la targhetta del suo tiro salvezza */
+.abw{display:flex;flex-direction:column;align-items:center;min-width:0}.abw .ab{width:100%}
+.sv{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 18px);max-width:112px;height:34px;margin-top:-5px;border:1px solid transparent;border-image:var(--a-tasto) 42 fill/11px/1px round}
+.sv span{font-size:11px;letter-spacing:.08em;color:var(--muted)}.sv b{font-family:var(--display);font-weight:400;font-size:17px;line-height:1}
+.sv.p b{color:var(--accent)}.sv:active{filter:brightness(1.35)}.sv .pip{width:8px;height:8px;border-width:1.3px}
+.two.sk{grid-auto-flow:column;grid-template-rows:repeat(9,auto)}
+.two.sk .row{padding:6px 0;min-height:46px;gap:9px}.two.sk .row:nth-child(9n){border-bottom:0}
+.two.sk .nm{line-height:1.15}.two.sk .nm small{display:block;margin:1px 0 0;line-height:1.2}.two.sk .v{min-width:26px}
 .ab span{color:var(--a-lettera)}
 .bar{height:20px;margin:12px 0 14px;border-radius:10px;background:none;overflow:visible}
 .bar::before{content:"";position:absolute;inset:4px 4px 5px;border-radius:7px;background:rgba(0,0,0,.72);box-shadow:inset 0 2px 5px #000}
@@ -708,14 +681,37 @@ nav::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;bac
 .bar i{left:4.5px;max-width:calc(100% - 9px);background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 42%,rgba(0,0,0,.34)),var(--a-sangue)}
 .bar u{right:4.5px}
 .bar::after{content:"";position:absolute;inset:0;border:1px solid transparent;border-image:var(--a-tubo) 0 42 fill/0 14px stretch}
+/* i punti ferita nello scontro: un tubo solo, con il numero inciso dentro */
+.bar.big{height:42px;margin:0 0 11px}
+.bar.big::before{inset:8px 9px 10px;border-radius:12px}.bar.big i,.bar.big u{top:9px;bottom:11px;border-radius:11px}.bar.big i{left:9px;width:calc((100% - 18px)*var(--p));max-width:none}.bar.big u{left:calc(9px + (100% - 18px)*var(--p));right:auto;width:calc((100% - 18px)*var(--t));background:repeating-linear-gradient(115deg,var(--ink) 0 4px,color-mix(in srgb,var(--ink) 45%,transparent) 4px 8px);opacity:.62;transition:left .25s,width .25s}
+.bar.big::after{border-image-width:0 28px}
+.bar.big b{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:7px;padding-bottom:2px;font-family:var(--display);font-weight:600;font-size:25px;line-height:1;color:#fff;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.95),0 0 12px rgba(0,0,0,.7)}
+.bar.big small{font-size:15px;font-weight:400;opacity:.86}.bar.big em{font:700 13px/1 var(--body);color:#fff}
+.sro{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pp,.pp.sq{border:0;border-radius:0;clip-path:none;transform:none;box-shadow:none;width:30px;height:32px;margin:-2px;background:var(--a-gettone) 100% 0/200% 100%}
 .pp.f,.pp.sq.f{background:var(--a-gettone) 0 0/200% 100%;box-shadow:none}
 .pips{gap:4px}
 @media (min-width:560px){.ab{aspect-ratio:auto;height:104px}}
 .chip,.mini,.st,.cnt{border:1px solid transparent;border-radius:0;background:none;border-image:var(--a-tasto) 42 fill/11px/2px round}
 .chip{padding:8px 13px}
+.chips+.cfx,.chips+.fgr{margin-top:12px}
+.fgr{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+/* il segno dell'arma o dell'incantesimo accanto a ogni attacco */
+.ai{flex:none;align-self:center;width:29px;height:29px;margin:0 2px 0 -1px;color:var(--accent);opacity:.82;filter:drop-shadow(0 1px 1px #000)}.ai svg{display:block;width:100%;height:100%}
+.ai:empty{display:none}.atk{padding:9px 0}.atk .nm b{display:block;line-height:1.2}
+.berS{border-top:1px solid var(--line);padding-top:12px}.atk+.berS{margin-top:0}.atk:nth-last-child(2):has(+.berS){border-bottom:0;padding-bottom:12px}
+.berS .trk{padding:0;border:0}.berS .evs{margin-top:9px}.berS .ev{display:grid;grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:0 10px;padding:7px 12px}.berS .ev b{grid-row:1/3;font-size:24px}.berS .ev small{align-self:end}.berS .ev i{align-self:start}
+.rest{margin-top:13px}
+.card.turn .ch{justify-content:space-between}.card.turn .ch>:not(h2){position:static;transform:none}.card.turn .ch h2{text-align:left}
+.slots{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
+.note.fondo{margin:0;padding:0 18px;text-align:center;text-shadow:0 1px 3px #000}
+/* un privilegio è una riga: si legge toccandola */
+.feat,.feat:first-of-type,.feat:last-child{padding:0}.feat summary{padding:10px 0}.feat .nm{line-height:1.2}
+.feat .nm small{display:block;margin-top:2px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.feat .body{padding-bottom:12px}
+.kv.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px 16px}.kv.g2 .l{grid-column:1/-1}
 .chip.on,.mini:active,#toast .tb button.on{background:none;border-image-source:var(--a-acceso);color:var(--a-inchiostro)}
-.chip.bad.on{background:none;border-image-source:var(--a-acceso);filter:hue-rotate(var(--a-male,-30deg)) saturate(1.3)}
+.chip.bad.on{background:none;border-image-source:var(--a-acceso);filter:hue-rotate(var(--a-male,-30deg)) saturate(var(--a-male-s,1.3))}
 #toast .tb button{border:1px solid transparent;border-radius:0;background:none;border-image:var(--a-tasto) 42 fill/12px/1px round}
 #toast{background:linear-gradient(var(--a-velo2),var(--a-velo2)),var(--a-fondo) 0 0/256px;padding:12px 18px 14px;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 #thumb{border:0;border-radius:0;box-shadow:none;clip-path:var(--a-clip,none);width:60px;height:74px;background:var(--a-ritratto) 50% 50%/100% 100% no-repeat,var(--thumb) 50% 0/cover}
@@ -743,6 +739,19 @@ nav button.on svg{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 55%
 #hpk .kseg button,#hpk .kpad button,#hpk .kgo{border:1px solid transparent;border-radius:0;background:none;border-image:var(--a-tasto) 42 fill/14px/1px round}
 #hpk .kpad button:active{background:none;filter:brightness(1.4)}
 #hpk .kseg button.on.dmg,#hpk .kseg button.on.heal,#hpk .kseg button.on.thp,#hpk .kgo.dmg:not(:disabled),#hpk .kgo.heal:not(:disabled),#hpk .kgo.thp:not(:disabled){border:0;border-image:none;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),inset 0 14px 14px -10px rgba(255,255,255,.35),inset 0 -14px 14px -10px rgba(0,0,0,.4)}
+/* i fogli che salgono dal basso: dadi, effetti e condizioni */
+#fg{position:fixed;inset:0;z-index:86}#fg[hidden]{display:none}
+#fg .kb{position:absolute;inset:0;background:rgba(0,0,0,.58);opacity:0;transition:opacity .25s}#fg.on .kb{opacity:1}
+#fg .ks{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;max-height:86%;display:flex;flex-direction:column;background:linear-gradient(var(--a-velo),var(--a-velo)),var(--a-fondo) 0 0/256px;transform:translateY(104%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 -16px 34px rgba(0,0,0,.6)}
+#fg .ks::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;background:var(--a-listello) 50% 0/42px 12px repeat-x}
+#fg.on .ks{transform:none}
+#fg .kh{flex:none;display:flex;justify-content:center;padding:12px 0 4px}#fg .kh i{width:40px;height:4px;border-radius:2px;background:var(--line)}
+#fg .fgh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 12px 8px 18px}
+#fg .fgh h2{font-family:var(--display);font-size:22px;color:var(--accent)}
+#fg .fgc{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted)}#fg .fgc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#fg .fgb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+#fg h3{font:700 12px/1.2 var(--body);letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px}#fg .fgb>h3:first-child{margin-top:4px}
+#fg .chips{margin:0}
 /* la salita di livello */
 #lvup{background:radial-gradient(ellipse 120% 60% at 50% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),linear-gradient(rgba(5,6,9,.72),rgba(5,6,9,.72)),var(--a-fondo) 0 0/256px}
 #lvup .lvk .btn.acc{background:none;border-image-source:var(--a-acceso);color:var(--a-inchiostro)}
@@ -750,3 +759,30 @@ nav button.on svg{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 55%
 /* telefoni stretti: meno margine alle cornici, scritte appena più piccole dentro scudi e corone */
 @media (max-width:379px){main{padding-left:12px;padding-right:12px}.card{padding-left:12px;padding-right:12px}.two{gap:0 12px}.ab span{font-size:10px;letter-spacing:.04em}.ab b{font-size:21px;line-height:1.05}.ab i{font-size:10.5px}.ab{padding-top:3px}}
 @media (max-width:349px){.two{gap:0 10px}.two .row{gap:7px;font-size:14px}}
+/* su iPad: una colonna sola, più larga, con testo e tasti più grandi; intestazione e barra in basso allineate alla colonna */
+@media (min-width:760px) and (min-height:640px){
+ body{font-size:17.5px}
+ section{max-width:720px;gap:21px}
+ #hd>.top,#hd>.vitals,#hd>#status{max-width:720px;margin-left:auto;margin-right:auto}
+ nav{padding-left:max(0px,calc((100% - 720px)/2));padding-right:max(0px,calc((100% - 720px)/2))}
+ :root nav button{font-size:12px;padding:10px 2px 9px}
+ :root nav button svg{width:25px;height:25px}
+ :root .sub,:root #motto{font-size:15.5px}
+ :root .vital b{font-size:24px}:root .vital span{font-size:12.5px}
+ :root .st{font-size:13.5px;padding:6px 10px}
+ :root .card{padding:15px}
+ /* i titoli crescono insieme al resto, ognuno con il carattere del suo personaggio */
+ .who h1{font-size:calc(var(--t-nome,22px)*1.28)}.ch h2{font-size:calc(var(--t-tit,13px)*1.16)}
+ :root .note{font-size:15.5px}
+ :root .ab{padding:11px 6px}:root .ab b{font-size:29px}:root .ab span{font-size:12.5px}
+ :root .row .v{font-size:19px}:root .row .nm small{font-size:12.5px}
+ :root .btn{font-size:16.5px;padding:12px 10px}:root .btn.sm{font-size:14.5px;padding:8px 14px}
+ :root .chip{font-size:15.5px}
+ :root .atk .nm small{font-size:14px}
+ :root .die{font-size:18px}:root .die small{font-size:11px}
+ :root .trk{padding:11px 0}:root .trk .nm small{font-size:13.5px}
+ .feat h3{font-size:calc(var(--t-fe,17px)*1.12)}:root .feat p,:root .body{font-size:16.5px}:root .prose p{font-size:17.5px}
+ :root .log span{font-size:15px}
+ :root .sv{height:38px}:root .sv b{font-size:19px}:root .sv span{font-size:12px}.ai{width:34px;height:34px}:root .bar.big{height:48px}:root .bar.big b{font-size:29px}#fg .ks{max-width:680px}:root .mini{font-size:14.5px}
+ :root #trayc .tdie{height:52px}:root #trayc .tdie b{font-size:18px}
+}

@@ -23,7 +23,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
 #bg{position:fixed;inset:0;overflow:hidden}
 #bg .l{position:absolute;inset:-4%;background:#0b0d10 center/cover;opacity:0;transition:opacity 1.6s ease;animation:drift 80s ease-in-out infinite alternate}
-#bg .l.on{opacity:1}
+#bg .l.on{opacity:1}#bg .l:not(.on){animation-play-state:paused}#zoom:not(.on) img{animation:none}
 @keyframes drift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.1) translate(-1.5%,-1%)}}
 #shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,8,11,.78) 0,rgba(7,8,11,0) 18%,rgba(7,8,11,0) 52%,rgba(7,8,11,.86) 84%),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
 
@@ -323,7 +323,7 @@ body.clean #shade{opacity:.35}
 /* avvio, riassunto della volta prima, impostazioni */
 .ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:4vh 5vw}
 .ov[hidden]{display:none}
-#start{background:linear-gradient(180deg,rgba(7,8,11,.35),rgba(7,8,11,.88)),url(dorea.jpg) center/cover;flex-direction:column;text-align:center}
+#start{background:linear-gradient(180deg,rgba(7,8,11,.35),rgba(7,8,11,.88)),url(dorea.webp) center/cover;flex-direction:column;text-align:center}
 #start h1{margin:0;line-height:0}#start h1 img{width:min(560px,78vw,86vh);height:auto;aspect-ratio:340/188}
 #start .sub{margin:20px 0 26px;text-shadow:0 1px 8px #000;font-size:22px;color:var(--gold)}
 #go{font:700 30px "Alegreya SC",Georgia,serif;padding:18px 62px 20px;border:1px solid transparent;border-image:url(arte/dorea-acceso.webp) 42 fill/20px stretch;background:none;color:#231806;text-shadow:0 1px 0 rgba(255,240,200,.45);filter:drop-shadow(0 8px 26px rgba(227,180,90,.45))}

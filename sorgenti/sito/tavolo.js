@@ -230,7 +230,7 @@ export function start({F,db,code,dev,E,LS}){
   window.__tvDraw=()=>draw();addEventListener('online',draw);addEventListener('offline',draw);
   // il proprio turno entra in scena come in un JRPG: fascia del colore del personaggio, ritratto e «Tocca a te»
   function cutin(r){const o=document.getElementById('cutin');if(o)o.remove();const c=document.createElement('div');c.id='cutin';c.setAttribute('role','alert');
-    c.innerHTML='<div class="cb"></div><div class="cp" style="background-image:url(ritratti/'+encodeURIComponent(me)+'.jpg)"></div><div class="ct"><b>Tocca a te</b><small>Round '+(r||1)+'</small></div>';
+    c.innerHTML='<div class="cb"></div><div class="cp" style="background-image:url(ritratti/'+encodeURIComponent(me)+'.webp)"></div><div class="ct"><b>Tocca a te</b><small>Round '+(r||1)+'</small></div>';
     const close=()=>{if(!c.isConnected)return;c.classList.add('out');setTimeout(()=>c.remove(),340)};c.addEventListener('click',close);document.body.appendChild(c);setTimeout(close,1900)}
   F.onSnapshot(F.collection(db,'tavoli',code,'risposte'),q=>{let ch=false;q.docs.forEach(d=>{const a=d.data();if(a&&a[me]&&!done.has(d.id)){done.add(d.id);ch=true}});if(ch){keepDone();draw()}},()=>{});
   F.onSnapshot(F.collection(db,'tavoli',code,'richieste'),q=>{

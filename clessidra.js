@@ -42,7 +42,7 @@ export function update(svg,f,flow){const b=botSand(f);svg.querySelector('.ts').s
   svg.querySelectorAll('.st,.st0').forEach(l=>l.setAttribute('y2',f2(b.top)));svg.classList.toggle('nf',!flow)}
 const GLASS_CSS=`.clg .st{stroke:#f3d48c;stroke-width:1.35;stroke-dasharray:1.1 2.7;stroke-linecap:round;animation:clst .34s linear infinite;transition:opacity .5s}
 .clg .st0{stroke:rgba(243,212,140,.3);stroke-width:.7;transition:opacity .5s}
-.clg.nf .st,.clg.nf .st0{opacity:0}
+.clg.nf .st,.clg.nf .st0{opacity:0}.clg.nf .st,#cles:not(.on) .clg .st{animation-play-state:paused}
 @keyframes clst{to{stroke-dashoffset:-7.6}}
 @media (prefers-reduced-motion:reduce){.clg .st{animation:none}}`;
 

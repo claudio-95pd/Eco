@@ -1,0 +1,89 @@
+"""La disposizione della scheda e della pagina del master: quello che serve in combattimento sta nella prima schermata,
+i fogli dal basso si aprono da ovunque e si chiudono col tasto Indietro, niente esce dai bordi su nessuna misura."""
+from base import *
+PGS = ('nerian', 'johan', 'shamat', 'coco')
+
+
+async def misure(ok):
+    """Nessuna sezione esce di lato, il nome sta su una riga, gli attacchi si vedono senza scorrere."""
+    async with Tavolo() as t:
+        for pg in PGS:
+            p = await t.scheda(pg, attesa=900)
+            for w, h in ((320, 640), (360, 740), (390, 844), (820, 1180)):
+                await p.set_viewport_size({'width': w, 'height': h}); male = []
+                for v in ('scheda', 'scontro', 'magia', 'doti', 'storia'):
+                    if v == 'magia' and pg == 'nerian': continue
+                    await p.evaluate("v=>window.__eco.ACT.tab(v)", v); await p.wait_for_timeout(430)
+                    male += await p.evaluate("""v=>{const out=[],s=document.querySelector('#s-'+v);s.querySelectorAll('.card').forEach(c=>{const R=c.getBoundingClientRect();if(R.right>innerWidth+1||R.left<-1)out.push(v+': riquadro fuori '+Math.round(R.right));
+                      c.querySelectorAll('button,b,span,small,input').forEach(x=>{const q=x.getBoundingClientRect();if(q.width&&q.right>R.right+1)out.push(v+': '+(x.textContent||x.tagName).trim().slice(0,24)+' +'+Math.round(q.right-R.right))})});return out.slice(0,4)}""", v)
+                if await p.evaluate("(()=>{const n=document.querySelector('#h-name');return n.scrollWidth>n.clientWidth+1})()"): male.append('nome tagliato')
+                ok(not male, '%s a %d punti: niente fuori posto' % (pg, w), male[:5])
+            await p.close(); t.pages.remove(p)
+            p = await t.scheda(pg, attesa=900); await p.evaluate("window.__eco.ACT.tab('scontro')"); await p.wait_for_timeout(500)
+            y = await p.evaluate("[document.querySelector('.atks .die').getBoundingClientRect().bottom,document.querySelector('nav').getBoundingClientRect().top]")
+            ok(y[0] < y[1], '%s: il primo attacco si vede senza scorrere' % pg, y)
+            ok(bool(await p.evaluate("/^\\S+ \\d+ · /.test(document.querySelector('#h-sub').textContent)")), pg + ': il livello sta accanto alla classe')
+            await p.close(); t.pages.remove(p)
+        ok(not t.errs, 'nessun errore', t.errs[:4])
+
+
+async def fogli(ok):
+    """I dadi liberi e gli effetti si aprono da qualunque sezione; Indietro chiude il foglio e non esce dalla scheda."""
+    async with Tavolo() as t:
+        n = await t.scheda('nerian', init=DADI)
+        aperto = "(()=>{const k=document.querySelector('#fg');return !!k&&!k.hidden&&k.classList.contains('on')})()"
+        await n.evaluate("window.__eco.ACT.tab('storia')"); await n.wait_for_timeout(500)
+        await n.click('#diceb'); await n.wait_for_timeout(500); ok(await n.evaluate(aperto), 'il dado in alto apre i dadi liberi')
+        await n.click('#fg [data-a=tray][data-v="6"]'); await n.click('#fg [data-a=tray][data-v="6"]'); ok('2d6' in await n.evaluate("document.querySelector('#trayc .texp').textContent"), 'due tocchi: 2d6')
+        await n.evaluate('window.__q=[4,5]'); await n.click('#fg [data-a=traygo]'); await n.wait_for_timeout(900)
+        ok(not await n.evaluate(aperto), 'tirando il foglio si chiude'); ok('9' in await n.evaluate("document.querySelector('#toast').textContent"), 'e il risultato si vede')
+        await n.click('#diceb'); await n.wait_for_timeout(500); ok(await n.evaluate("document.querySelectorAll('#logc .log>div').length") == 1, 'il tiro sta fra gli ultimi tiri')
+        u = n.url.split('#')[0]; await n.go_back(); await n.wait_for_timeout(500); ok(not await n.evaluate(aperto) and n.url.split('#')[0] == u, 'Indietro chiude il foglio e resta sulla scheda')
+        await n.evaluate("window.__eco.ACT.tab('scontro')"); await n.wait_for_timeout(500); await n.click('.turn [data-a=foglio]'); await n.wait_for_timeout(500)
+        await n.click('#fg [data-a=cond][data-v="Avvelenato"]'); await n.click('#fg [data-a=fx][data-v="bless"]'); await n.click('#fg [data-a=fgx].fgc'); await n.wait_for_timeout(500)
+        c = await n.evaluate("[...document.querySelectorAll('.turn .chip.on')].map(x=>x.textContent)"); ok('Avvelenato' in c and any(x.startswith('Benedizione') for x in c), 'quello che è attivo resta in vista nello scontro', c)
+        ok('Svantaggio' in await n.evaluate("(document.querySelector('.turn .cfx')||{}).textContent||''"), 'con la regola della condizione')
+        await n.click('#findb'); await n.fill('#find input', 'dadi lib'); await n.wait_for_timeout(200); await n.click('#find .fi'); await n.wait_for_timeout(600); ok(await n.evaluate(aperto), 'dalla ricerca si arriva ai dadi')
+        await n.go_back(); await n.wait_for_timeout(500); ok(not await n.evaluate(aperto) and await n.evaluate("!!window.__eco"), 'e Indietro torna alla scheda')
+        await n.click('#findb'); await n.fill('#find input', 'fiuto'); await n.wait_for_timeout(200); await n.click('#find .fi'); await n.wait_for_timeout(700)
+        ok(await n.evaluate("[...document.querySelectorAll('#s-doti details[open] h3,#s-scontro .found')].length") >= 1, 'un privilegio trovato si apre da solo')
+        await n.evaluate("window.__eco.ACT.goto('Passo del Cacciatore')"); await n.wait_for_timeout(500); ok(await n.evaluate("[...document.querySelectorAll('#s-doti details[open] h3')].some(h=>h.textContent==='Passo del Cacciatore')"), 'e anche quello toccato in «Nel turno»')
+        ok(not t.errs, 'nessun errore', t.errs[:4])
+
+
+async def gruppo(ok):
+    async with Tavolo() as t:
+        n = await t.scheda('nerian'); s = await t.scheda('shamat', attesa=1800); await n.bring_to_front(); await n.evaluate("window.__eco.ACT.tab('scontro')"); await n.wait_for_timeout(600)
+        g = await n.evaluate("[...document.querySelectorAll('#grp .gm')].map(x=>x.textContent)"); ok(len(g) == 1 and 'Shamat' in g[0] and '24 / 24' in g[0], 'il compagno al tavolo compare fra i medaglioni', g)
+        await s.bring_to_front(); await s.evaluate("window.__eco.ACT.hp('dmg',null,12)"); await s.wait_for_timeout(1500); await n.bring_to_front(); await n.wait_for_timeout(700)
+        v = await n.evaluate("(()=>{const e=document.querySelector('#grp .gt');return e&&e.style.getPropertyValue('--gp')})()"); ok(v == '50.0', 'l’anello scende con i punti ferita', v)
+        ok(not t.errs, 'nessun errore', t.errs[:4])
+
+
+async def menu_master(ok):
+    async with Tavolo() as t:
+        m = await t.master(); ok(await m.evaluate("document.querySelector('.top').offsetHeight") < 100, 'titolo, sezioni e strumenti stanno in una fascia sola')
+        await m.click('#menu'); ok(await m.is_visible('#invita') and await m.is_visible('#blocca'), 'il menu si apre')
+        await m.keyboard.press('Escape'); ok(not await m.is_visible('#invita'), 'e si chiude con Esc')
+        await m.click('#menu'); await m.click('#invita'); await m.wait_for_timeout(400); ok(await m.evaluate("!!document.querySelector('.ivp,#inv,[class*=iv]')"), 'l’invito si apre dal menu'); await m.keyboard.press('Escape')
+        await m.reload(); await m.wait_for_timeout(1300); await m.click('#menu'); await m.click('#blocca'); await m.wait_for_timeout(300); ok(await m.is_visible('#parola'), 'bloccando i quaderni torna il campo della parola')
+        await m.fill('#parola', PAROLA); await m.click('#apri'); await m.wait_for_timeout(700); ok(not await m.is_visible('#parola') and await m.evaluate("document.querySelector('.top').offsetHeight") < 100, 'e con la parola giusta sparisce')
+        for w in (1240, 1100, 800, 420):
+            await m.set_viewport_size({'width': w, 'height': 800}); await m.wait_for_timeout(200); ok(await m.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), 'a %d punti la pagina non esce di lato' % w, await m.evaluate("document.documentElement.scrollWidth"))
+        ok(not t.errs, 'nessun errore', t.errs[:4])
+
+
+async def leggerezza(ok):
+    """Una scheda aperta non scarica immagini che non mostra, e lo sfondo animato si ferma quando non si vede."""
+    async with Tavolo() as t:
+        n = await t.scheda('nerian', attesa=2500)
+        r = await n.evaluate("performance.getEntriesByType('resource').map(x=>x.name.replace(/^.*?\\/\\/[^/]+\\//,'').replace(/\\?.*/,''))")
+        ok(not [x for x in r if x.endswith('.jpg') or 'dorea.webp' in x or 'titolo' in x], 'niente copertina se non si vede', [x for x in r if 'dorea' in x or x.endswith('.jpg')])
+        F = "new Promise(k=>{const c=document.querySelector('#amb').getContext('2d'),o=c.clearRect;let n=0;c.clearRect=function(){n++;return o.apply(c,arguments)};setTimeout(()=>{c.clearRect=o;k(n)},1500)})"
+        a = await n.evaluate(F); ok(20 <= a <= 60, 'lo sfondo si muove a circa trenta fotogrammi al secondo', a)
+        await n.evaluate("window.__eco.ACT.diario()"); await n.wait_for_timeout(800); b = await n.evaluate(F); ok(b == 0, 'sotto il diario sta fermo', b)
+        await n.evaluate("window.__eco.ACT.dclose()"); await n.wait_for_timeout(600); ok(await n.evaluate(F) > 10, 'e poi riprende')
+        ok(not t.errs, 'nessun errore', t.errs[:4])
+
+
+PROVE = [misure, fogli, gruppo, menu_master, leggerezza]
