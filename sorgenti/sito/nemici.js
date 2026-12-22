@@ -1,0 +1,253 @@
+// i nemici del master: cercarli o inventarli, metterli in campo, farli attaccare, provare lo scontro prima di giocarlo e tenerne di pronti.
+// Tutto quello che riguarda numeri e attacchi resta nel quaderno del master: ai giocatori arrivano solo i nomi e i danni che subiscono.
+// quaderni/{k}/nemici/{id}: {hp,hpM,ca,tsb,b:mostro in testo,sp:{azioni già usate}} · quaderni/{k}/meta/bestie: i mostri ritoccati o inventati · quaderni/{k}/meta/scontri: gli scontri pronti
+import * as B from './bestie.js';
+import {prova,giudizio,medio,gsDaPf} from './prova.js';
+import {gi} from './icone.js';
+import {ABN} from './condizioni.js';
+const AB6=['for','des','cos','int','sag','car'],SIG={for:'For',des:'Des',cos:'Cos',int:'Int',sag:'Sag',car:'Car'},sg=B.sg;
+export const CSS=`
+.bform{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}.bform .sidz{display:flex}
+.bform .sidz .ck{border-radius:0;padding:9px 13px}.bform .sidz .ck:first-child{border-radius:8px 0 0 8px;border-right:0}.bform .sidz .ck:last-child{border-radius:0 8px 8px 0}
+.bform input{font:inherit;font-size:16px;color:var(--ink);background:var(--m-in);border:1px solid;border-radius:8px;padding:10px 12px;width:100%}
+.bnum{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(58px,1fr)) auto;gap:8px;align-items:end}.bnum label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.bnum input{padding:8px 9px;text-align:center}
+.bnum .bt{height:42px;padding:0 18px}
+#bst{margin-top:10px}#bst:empty{display:none}
+.btp{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.btp .ck{padding:5px 11px;font-size:13.5px}
+.bls{display:flex;flex-direction:column;max-height:min(46vh,430px);overflow-y:auto;overscroll-behavior:contain;border-radius:8px;background:rgba(17,14,22,.6);border:1px solid rgba(var(--m-lr),.1)}
+.blr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;border-top:1px solid rgba(var(--m-lr),.07)}.blr:first-child{border-top:0}
+.blr>span{display:flex;align-items:stretch}.blr button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;padding:8px 12px}.blr .bn b{display:block;font-weight:700;font-size:15.5px}.blr .bn b em{font-style:normal;font-weight:500;font-size:12px;color:var(--gold);margin-left:7px}.blr .bn small{display:block;font-size:13px;color:var(--muted)}
+.blr button:hover,.blr button:focus-visible{background:rgba(227,199,122,.1);outline:none}.blr .bq,.blr .bx{width:44px;text-align:center;font-size:21px;color:var(--gold);padding:0}.blr .bx{font-size:15px;color:var(--muted);width:34px}
+.blc{margin:8px 0 0;font-size:12px;color:var(--muted)}.blc a{color:inherit}
+.blh{font-size:13px;color:var(--muted);margin:0 0 6px}.blh+.bls{margin-bottom:12px}
+.bvo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:10px 12px;border-radius:8px;background:rgba(227,199,122,.07);border:1px solid rgba(227,199,122,.24)}.bvo>span{flex-basis:100%;font-size:14px;color:var(--muted)}.bvo>span b{color:var(--ink)}
+.bvo .bt{padding:7px 13px;text-align:left;line-height:1.15}.bvo .bt small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.bpk{margin-top:10px;padding:12px 14px;border-radius:8px;background:rgba(227,199,122,.07);border:1px solid rgba(227,199,122,.3)}
+.bph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bph b{font:700 18px "Alegreya SC",Georgia,serif;color:var(--gold-hi)}.bph small{color:var(--muted);font-size:13px;flex:1;min-width:120px}
+.bfz{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}.bfz button{width:34px;height:34px;font-size:18px;padding:0!important}.bfz i{font-style:normal;color:var(--ink);min-width:84px;text-align:center}
+.baz{margin:8px 0 0;padding:0;list-style:none;font-size:14.5px;line-height:1.45}.baz li{display:flex;gap:8px;flex-wrap:wrap}.baz li b{font-weight:700}.baz li span{color:var(--muted)}
+.bed{display:grid;grid-template-columns:minmax(0,1.6fr) 74px minmax(0,1fr);gap:6px;margin-top:8px}.bed input{font:inherit;font-size:14.5px;color:var(--ink);background:var(--m-in);border:1px solid;border-radius:7px;padding:7px 9px;width:100%}.bed small{font-size:12px;color:var(--muted)}
+.lnkb{font:inherit;font-size:14px;color:var(--gold);background:none;border:0;border-bottom:1px solid rgba(227,199,122,.35);padding:2px 0;cursor:pointer}.lnkb:hover{color:var(--gold-hi)}
+.cmp0{margin-top:16px}.cmp0 h4,.prt h4{margin:0 0 8px;font:700 16px "Alegreya SC",Georgia,serif;color:var(--gold-hi);letter-spacing:.03em}
+.cgr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 8px 8px 12px;border-radius:7px;background:var(--m-in);border-left:3px solid #c95a48;margin-bottom:6px}.cgr.al{border-left-color:#79bf8f}
+.cgr b{font-size:16px}.cgr b i{font-style:normal;color:var(--gold);margin-left:7px}.cgr small{display:block;font-size:13px;color:var(--muted)}
+.cgr div:last-child{display:flex;gap:4px}.cgr .bt{width:36px;height:36px;padding:0;font-size:18px}
+.csi{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.prs{margin-top:14px;padding:14px 16px;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--pk) 16%,transparent),transparent 80%),var(--m-in);border:1px solid color-mix(in srgb,var(--pk) 45%,transparent)}
+.prs.f0{--pk:#86d394}.prs.f1{--pk:#b9cf7a}.prs.f2{--pk:#e3c77a}.prs.f3{--pk:#e8975a}.prs.f4{--pk:#e2786b}
+.prs h4{margin:0;font:700 22px "Alegreya SC",Georgia,serif;color:var(--pk);display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.prs h4 small{font:500 14px "Alegreya Sans",sans-serif;color:var(--muted)}
+.prb{height:10px;border-radius:6px;background:rgba(0,0,0,.45);margin:10px 0 8px;overflow:hidden}.prb i{display:block;height:100%;background:var(--pk);border-radius:6px}
+.prs p{margin:6px 0 0;font-size:15px;line-height:1.45}.prs p.note{font-size:13px}.prs .vr{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:14.5px;color:var(--muted)}.prs .vr b{color:var(--ink)}
+.prt{margin-top:18px}.qq .prt{display:none}.pro{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:7px;background:var(--m-in);margin-bottom:6px}.pro div{flex:1;min-width:0}.pro b{display:block;font-size:15.5px}.pro small{font-size:13px;color:var(--muted)}
+/* la scheda di un nemico, aperta sotto la sua riga */
+.nsc{margin:-6px 0 4px;padding:12px 14px 14px;border-radius:0 0 9px 9px;background:var(--m-s1b);border:1px solid rgba(208,87,74,.35);border-top:0;font-size:15px}.nsc.al{border-color:rgba(111,191,138,.35)}
+.nst{font-size:13.5px;color:var(--muted);line-height:1.45;margin-bottom:8px}.nst b{color:var(--ink);font-weight:600}
+.nsc .crow{margin-top:7px}.nsc .crow .lb{min-width:36px}.nsc .crow .ck{padding:6px 11px;font-size:14px}.nsc .crow input[type=number]{width:92px;font-size:14px;padding:6px 9px}
+.nat{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;margin-top:10px}
+.na{display:grid;grid-template-columns:26px minmax(0,1fr);gap:1px 9px;align-items:center;font:inherit;text-align:left;color:var(--ink);background:none;border:1px solid transparent;border-image:url(arte/dorea-tasto.webp) 42 fill/13px/1px round;padding:9px 12px;cursor:pointer;transition:filter .15s}.na:hover{filter:brightness(1.3)}.na:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.na svg{grid-row:1/3;width:24px;height:24px;color:var(--gold)}.na b{font-weight:700;font-size:15.5px;line-height:1.15}.na b em{font-style:normal;font-weight:500;font-size:12.5px;color:var(--gold);margin-left:6px}.na small{font-size:13px;color:var(--muted);line-height:1.25}.na.usd{opacity:.5}
+.nmu{margin:10px 0 0;font-size:14px;color:var(--muted);line-height:1.4}
+.nre{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.nr{padding:9px 12px;border-radius:7px;background:rgba(0,0,0,.28);border-left:3px solid var(--rk,#8a8094)}.nr.si{--rk:#e2786b}.nr.cr{--rk:#f4dfa0}.nr.no{--rk:#6d6478}.nr .t{line-height:1.35}.nr .t b{font-weight:700}.nr .t small{color:var(--muted);font-size:13px}
+.nr .do{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}.nr .do input{width:72px;font:700 17px "Alegreya SC",Georgia,serif;text-align:center;color:var(--ink);background:var(--m-s1);border:1px solid;border-radius:7px;padding:5px}.nr .do .bt{padding:7px 12px;font-size:14px}
+.nr .x{font-size:13.5px;color:var(--muted);margin-top:5px;line-height:1.4}
+.nsc details{margin-top:10px}.nsc summary{cursor:pointer;color:var(--gold);font-size:14.5px;padding:3px 0}.nsc details p{margin:7px 0 0;font-size:14px;line-height:1.45}.nsc details p b{color:var(--gold-hi);font-weight:600}
+.nsv{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;align-items:center}.nsv .lb{font-size:13px;color:var(--muted);margin-right:3px}.nsv button{font:inherit;font-size:13.5px;color:var(--ink);background:var(--m-in);border:1px solid rgba(var(--m-lr),.16);border-radius:6px;padding:5px 9px;cursor:pointer}.nsv button:hover{border-color:var(--gold)}.nsv button b{color:var(--gold-hi);margin-left:3px}
+.nft{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;align-items:center}
+@container cassa (max-width:460px){.bform{grid-template-columns:minmax(0,1fr)}.bnum{grid-template-columns:repeat(4,minmax(0,1fr))}.bnum .bt{grid-column:1/-1}}
+`;
+const VIA=['Bandito','Guardia','Malvivente','Cultista','Spia','Goblin','Lupo','Zombi','Scheletro','Ghoul','Ragno gigante','Sciame di topi','Orsogufo','Ogre','Veterano','Mago'];
+const PALE={'Accecato':1,'Paralizzato':1,'Pietrificato':1,'Stordito':1,'Trattenuto':1,'Privo di sensi':1},PEGGIO={'Accecato':1,'Avvelenato':1,'Prono':1,'Spaventato':1,'Trattenuto':1};
+export function master(X){
+  const {F,D,R,PG,esc,rid,getKey,draw,short}=X;
+  const S=()=>X.stato(),nemOf=id=>X.nem()[id]||{},gF=f=>{const e=R.querySelector('[data-f="'+f+'"]');return e?e.value.trim():''},sF=(f,v)=>{const e=R.querySelector('[data-f="'+f+'"]');if(e)e.value=v};
+  const dadi=l=>(l||[]).map(x=>x[0].replace('-','−')+(x[1]?' '+x[1]:'')).join(' + '),liv=()=>{const l=PG.map(p=>X.pg()[p.id]&&X.pg()[p.id].sum).filter(Boolean).map(s=>s.L);return l.length?Math.round(l.reduce((a,b)=>a+b,0)/l.length):3};
+  let pick=null,tipo='',tutti=false,sfo=false,rit=false,PR=null,oggi=false,busy=false,salva=false;// il mostro scelto, il filtro, gli attacchi da ritoccare, l'ultima prova
+  let MIEI={},SCO={},open='',turnoDi='',tg=new Set(),piu=false,modo='auto',res=[],ned='';
+  // ---- i mostri ritoccati e gli scontri pronti: nel quaderno privato, o su questo computer se manca la parola
+  const LK='eco-bestie',ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const nkey=n=>B.norm(n).replace(/\s+\d+$/,'').replace(/[.#$\/\[\]]/g,' ').slice(0,60)||'x';
+  function keepB(){const l=Object.entries(MIEI).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,80);MIEI=Object.fromEntries(l);const k=getKey();if(k)F.setDoc(D('quaderni',k,'meta','bestie'),{m:MIEI}).catch(()=>{});else ls(LK,MIEI)}
+  function keepS(){const k=getKey();if(k)F.setDoc(D('quaderni',k,'meta','scontri'),{s:SCO}).catch(()=>{});else ls('eco-scontri',SCO)}
+  let un=[];function keyed(){un.forEach(f=>f());un=[];const k=getKey();MIEI=ls(LK)||{};SCO=ls('eco-scontri')||{};
+    if(k){const L=MIEI,LS=SCO;un=[F.onSnapshot(D('quaderni',k,'meta','bestie'),d=>{MIEI=Object.assign({},L,d.exists()&&d.data().m||{});draw();lista()},()=>{}),F.onSnapshot(D('quaderni',k,'meta','scontri'),d=>{SCO=Object.assign({},LS,d.exists()&&d.data().s||{});draw()},()=>{})]}}
+  keyed();X.onKey(keyed);
+  const PJ={};const testo=j=>{if(!j)return null;if(PJ[j])return PJ[j];try{return PJ[j]=JSON.parse(j)}catch(e){return null}};
+  const blk=id=>testo(nemOf(id).b);
+  const miei=()=>{const o=Object.assign({},MIEI),V=X.known();Object.keys(V).forEach(k=>{const n=nkey(V[k].n||k);if(!o[n])o[n]={n:V[k].n||k,hp:V[k].hp,ca:V[k].ca,mod:V[k].mod,at:1}});return o};
+  const deiMiei=q=>{const k=B.norm(q);return Object.values(miei()).filter(x=>!k||(' '+B.norm(x.n)).includes(' '+k)).sort((a,b)=>(b.at||0)-(a.at||0))};
+  let lib=false;const chiama=()=>{if(lib)return;lib=true;B.load().then(()=>{draw();lista()}).catch(()=>{lib=false;const e=R.querySelector('#bst');if(e)e.innerHTML='<p class="blh">Il bestiario non si è caricato: controlla la rete. Intanto puoi scrivere i numeri a mano.</p>'})};
+
+  // ---- cercare: la lista si aggiorna mentre si scrive, senza ridisegnare il resto
+  const row=(b,i,src,x)=>'<div class="blr"><button type="button" class="bn" data-bm="'+esc(src+'|'+i)+'"><b>'+esc(b.n)+(src==='mio'?'<em>tuo</em>':'')+'</b><small>'+esc(b.az||b.ca?b.az?B.riga(b):[b.ca&&'CA '+b.ca,b.pf&&b.pf+' PF'].filter(Boolean).join(' · '):x||'')+'</small></button><span>'+(src==='mio'?'<button type="button" class="bx" data-bdel="'+esc(i)+'" aria-label="Dimentica '+esc(b.n)+'" title="Dimentica">✕</button>':'')+'<button type="button" class="bq" data-bq="'+esc(src+'|'+i)+'" aria-label="Aggiungi subito '+esc(b.n)+'" title="Aggiungi subito">+</button></span></div>';
+  const mioB=x=>{const b=testo(x.b);return b?Object.assign({},b,{n:x.n,ca:x.ca||b.ca,pf:x.hp||b.pf}):{n:x.n,ca:x.ca,pf:x.hp}};
+  function lista(){const E=R.querySelector('#bst');if(!E)return;if(pick&&!pick.volo){E.innerHTML=E._h='';return}
+    if(!B.ready()){if(!lib)E.innerHTML='';chiama();return}
+    const q=gF('nn'),L=liv();R.classList.toggle('qq',!!q);let h='';if(!q&&!pick&&!sfo&&gruppi().length&&!(S()&&S().on)){const x='<button type="button" class="lnkb" data-bsf>Sfoglia i mostri</button>';if(E._h!==x)E.innerHTML=E._h=x;return}const M=deiMiei(q);
+    if(q&&!B.esatto(q)&&!M.some(x=>nkey(x.n)===nkey(q)))h+='<div class="bvo"><span><b>«'+esc(q)+'»</b> al volo: scegli quanto conta, i numeri sono quelli adatti a un gruppo di '+L+'° livello.</span>'+B.MISURE.map(([k,n,d])=>'<button type="button" class="bt'+(pick&&pick.volo===k?' on':'')+'" data-bv="'+k+'">'+n+'<small>'+d+'</small></button>').join('')+'</div>';
+    if(q){const T=B.cerca(q,40),k=B.norm(q),cx=(window.__cxAll?window.__cxAll():[]).filter(x=>x.t&&(x.c==='personaggi'||x.c==='mostri')&&(' '+B.norm(x.t)).includes(' '+k)&&nkey(x.t)!==nkey(q)&&!M.some(y=>nkey(y.n)===nkey(x.t))).slice(0,6),r=cx.map(x=>'<div class="blr"><button type="button" class="bn" data-bcx="'+esc(x.t)+'"><b>'+esc(x.t)+'<em>dal Codex</em></b><small>prende il nome, poi scegli quanto conta</small></button></div>').concat(M.map(x=>row(mioB(x),nkey(x.n),'mio')),T.map(b=>row(b,b._,'srd')));
+      if(r.length&&!pick)h+='<p class="blh">'+(T.length?'Oppure parti da uno già pronto: il nome che hai scritto resta.':'')+'</p><div class="bls">'+r.join('')+'</div>'}
+    else if(!pick){h+='<div class="btp"><button type="button" class="ck'+(tipo?'':' on')+'" data-bt="">Pronti da usare</button>'+B.TIPI.map(([k,n])=>'<button type="button" class="ck'+(tipo===k?' on':'')+'" data-bt="'+k+'">'+n+'</button>').join('')+'</div>';
+      if(tipo){const T=B.diTipo(tipo,tutti?null:L+2),tot=B.diTipo(tipo).length;h+='<div class="bls">'+T.map(b=>row(b,b._,'srd')).join('')+'</div>'+(tot>T.length?'<button type="button" class="lnkb" data-btt="1" style="margin-top:8px">Mostra anche i '+(tot-T.length)+' più forti</button>':'')}
+      else{if(M.length)h+='<p class="blh">I tuoi</p><div class="bls">'+M.slice(0,12).map(x=>row(mioB(x),nkey(x.n),'mio')).join('')+'</div>';
+        h+='<p class="blh">Dal più debole al più forte</p><div class="bls">'+VIA.map(n=>B.esatto(n)).filter(Boolean).sort((a,b)=>a.gs-b.gs).map(b=>row(b,b._,'srd')).join('')+'</div>'}
+      h+='<p class="blc">Mostri dal System Reference Document 5.1 di Wizards of the Coast, CC BY 4.0. <a href="arte/CREDITI.md" target="_blank" rel="noopener">Crediti</a></p>'}
+    const o=E.querySelector('.bls'),y=o?o.scrollTop:0;if(E._h!==h){E._h=h;const same=E.dataset.k===q+'|'+tipo;E.dataset.k=q+'|'+tipo;E.innerHTML=h;const n=E.querySelector('.bls');if(n&&same)n.scrollTop=y}}
+  const trova=s=>{const i=s.indexOf('|'),src=s.slice(0,i),k=s.slice(i+1);if(src==='mio'){const x=miei()[k];return x?{b:mioB(x),src:'mio',mod:x.mod}:null}const b=B.ready()&&B.ready().m.find(y=>y._===k);return b?{b,src:'srd'}:null};
+  function scegli(o,volo){pick={b:o.b,src:o.src,s:0,volo:volo||'',mod:o.mod};rit=false;const nome=gF('nn'),cur=o.b;if(!nome||B.norm(cur.n).includes(B.norm(nome))||o.src==='mio')sF('nn',cur.n);numeri();draw();lista();const q=R.querySelector('[data-f="nq"]');if(q&&!volo)q.focus({preventScroll:true})}
+  const forte=()=>pick&&(pick.b.az?B.scala(pick.b,pick.s):B.copia(pick.b));
+  const numeri=()=>{const b=forte();if(!b)return;sF('np',b.pf||'');sF('nc',b.ca||'');sF('ni',pick.mod!=null&&pick.mod!==''?pick.mod:b.c?B.mod(b,'des'):'')};
+  const uno=a=>'<b>'+esc(a.n)+'</b><span>'+(a.k==='s'?a.dc?'TS '+ABN[a.dc[0]]+' CD '+a.dc[1]+(a.d?' · '+dadi(a.d)+(a.dc[2]?', metà se riesce':''):''):'':sg(a.b)+' a colpire · '+dadi(a.d))+(a.u?' · '+esc(a.u):'')+'</span>';
+  const editor=(b,p)=>'<div class="bed"><small>Attacco</small><small>Colpire o CD</small><small>Danni</small>'+b.az.map((a,i)=>'<input data-f="'+p+'n:'+i+'" value="'+esc(a.n)+'" aria-label="Nome dell’attacco"><input data-f="'+p+'b:'+i+'" type="number" value="'+(a.k==='s'?a.dc?a.dc[1]:'':a.b)+'" aria-label="Bonus per colpire o CD"><input data-f="'+p+'d:'+i+'" value="'+esc(a.d&&a.d[0]?a.d[0][0]:'')+'" placeholder="es. 2d6+3" aria-label="Danni">').join('')+'</div>';
+  function daEditor(b,p){b.az.forEach((a,i)=>{const e=R.querySelector('[data-f="'+p+'n:'+i+'"]');if(!e)return;if(e.value.trim())a.n=e.value.trim().slice(0,40);const v=parseInt(gF(p+'b:'+i),10);if(!isNaN(v)){if(a.k==='s'){if(a.dc)a.dc[1]=v}else a.b=v}
+      const d=gF(p+'d:'+i).replace(/\s/g,'');if(d&&B.okDadi(d)){if(a.d&&a.d[0])a.d[0][0]=d;else a.d=[[d,'']]}});return b}
+  function form(){const al=X.side()==='al';
+    let h='<div class="bform"><div class="sidz"><span class="ck side np'+(al?'':' on')+'" data-side="np">Nemici</span><span class="ck side al'+(al?' on':'')+'" data-side="al">Alleati</span></div><input data-f="nn" autocomplete="off" placeholder="'+(al?'Chi sta col gruppo? Un nome o un mostro':'Chi c’è? Un nome o un mostro')+'" aria-label="'+(al?'Nome dell’alleato':'Nome del nemico')+'">'+
+      '<div class="bnum"><label>PF<input type="number" data-f="np" min="1"></label><label>CA<input type="number" data-f="nc" min="1"></label><label>Iniziativa<input type="number" data-f="ni" placeholder="+0" aria-label="Modificatore di iniziativa"></label><label>Quanti<input type="number" data-f="nq" placeholder="1" min="1" max="12"></label><button class="bt gold" id="addn" type="button">Aggiungi</button></div></div>';
+    if(pick){const b=forte();h+='<div class="bpk"><div class="bph"><b>'+esc(pick.volo?'Al volo':pick.b.n)+'</b><small>'+esc((b.i||'')+(b.gs!=null?' · GS '+B.gsTxt(b.gs):''))+'</small>'+
+      (b.az?'<span class="bfz"><button type="button" class="bt" data-bs="-1" aria-label="Più debole"'+(pick.s<=-2?' disabled':'')+'>−</button><i>'+(pick.s?pick.s>0?'più forte'+(pick.s>1?' ×'+pick.s:''):'più debole'+(pick.s<-1?' ×2':''):'forza giusta')+'</i><button type="button" class="bt" data-bs="1" aria-label="Più forte"'+(pick.s>=4?' disabled':'')+'>+</button></span>':'')+'<button type="button" class="bx" data-bno style="font-size:16px;padding:6px 8px;background:none;border:0;color:var(--muted);cursor:pointer" aria-label="Togli il mostro scelto">✕</button></div>';
+      if(b.az){h+='<ul class="baz">'+(b.mm&&b.mm.length?'<li><b>'+(n=>n>1?n+' attacchi':'Un attacco')(B.turno(b).reduce((t,x)=>t+x[1],0))+'</b><span>per turno</span></li>':'')+b.az.map(a=>'<li>'+uno(a)+'</li>').join('')+'</ul>';
+        h+=rit?editor(b,'pa'):'<p style="margin:8px 0 0"><button type="button" class="lnkb" data-brit>Ritocca gli attacchi</button></p>'}
+      h+='</div>'}
+    return h+(X.stato()&&X.stato().on||pick||gruppi().length?'':pronti())+'<div id="bst"></div>'}
+  // ---- mettere in campo
+  function campoAdd(n,side,q,hp,ca,m,b){const st=S(),o=(st&&st.order||[]).slice(),base=n.replace(/\s+\d+$/,''),nums=o.map(x=>{const y=x.n.match(/^(.*?)(?:\s+(\d+))?$/);return y&&y[1]===base?+(y[2]||1):0}),st0=n===base?Math.max(0,...nums):0,js=b?JSON.stringify(Object.assign({},b,{n:base})):'';
+    // se ce n'è già uno con lo stesso nome la numerazione continua: Lupo, Lupo 2, Lupo 3
+    for(let i=0;i<q;i++){const id=side+':'+rid()+i,nm=q>1||st0?n+' '+(st0+i+1):n;o.push({id,n:nm,ini:B.d20()+m,st:hp?'ok':''});if(hp||js)X.saveNem(id.slice(3),Object.assign({hp:hp||0,hpM:hp||0,ca:ca||0},js?{b:js}:{}))}
+    PR=null;X.setOrder(o,st&&st.on?undefined:{on:false})}
+  function aggiungi(){const n=gF('nn');if(!n)return;const q=Math.max(1,Math.min(12,+gF('nq')||1)),hp=+gF('np')||0,ca=+gF('nc')||0,m=+gF('ni')||0;let b=pick&&pick.b.az?forte():null;
+    if(!b&&!pick){const x=miei()[nkey(n)];if(x&&x.b)b=mioB(x);else if(B.ready()){const e=B.esatto(n);if(e)b=B.copia(e)}}
+    if(b){b=rit?daEditor(b,'pa'):b;if(hp)b.pf=hp;if(ca)b.ca=ca;b.n=n}
+    const HP=hp||(b?b.pf:0),CA=ca||(b?b.ca:0),M=gF('ni')!==''?m:b?B.mod(b,'des'):0;
+    // resta fra i tuoi solo quello che non si ritroverebbe uguale nel bestiario
+    const o=b&&B.ready()&&B.esatto(n);if(HP&&!(o&&o.pf===HP&&o.ca===CA&&!(pick&&pick.s)&&!rit)){const k=nkey(n);MIEI=Object.assign({},MIEI,{[k]:Object.assign({n:n.replace(/\s+\d+$/,''),hp:HP,ca:CA,mod:M,at:Date.now()},b?{b:JSON.stringify(b)}:{})});keepB()}
+    ['nn','np','nc','ni','nq'].forEach(f=>sF(f,''));pick=null;rit=false;sfo=false;campoAdd(n,X.side(),q,HP,CA,M,b);lista();const i=R.querySelector('[data-f="nn"]');if(i&&matchMedia('(hover:hover)').matches)i.focus({preventScroll:true})}
+  const gruppi=()=>{const o=S()&&S().order||[],g=[];o.forEach(e=>{if(e.id.startsWith('pg:'))return;const n=e.n.replace(/\s+\d+$/,''),side=e.id.slice(0,2),x=g.find(y=>y.n===n&&y.side===side&&(nemOf(y.ids[0].slice(3)).b||'')===(nemOf(e.id.slice(3)).b||''));if(x)x.ids.push(e.id);else g.push({n,side,ids:[e.id]})});return g};
+  function campo(){const g=gruppi();if(!g.length)return '';
+    let h='<div class="cmp0"><h4>In campo</h4>'+g.map((x,i)=>{const n=nemOf(x.ids[0].slice(3)),b=testo(n.b);return '<div class="cgr '+x.side+'"><div><b>'+esc(x.n)+(x.ids.length>1?'<i>×'+x.ids.length+'</i>':'')+'</b><small>'+esc((x.side==='al'?'alleato · ':'')+(b?B.riga(Object.assign({},b,{ca:n.ca||b.ca,pf:n.hpM||b.pf})):[n.ca&&'CA '+n.ca,n.hpM&&n.hpM+' PF'].filter(Boolean).join(' · ')||'senza numeri'))+'</small></div><div><button type="button" class="bt" data-gm="'+i+'" aria-label="Togli un '+esc(x.n)+'">−</button><button type="button" class="bt" data-gp="'+i+'" aria-label="Aggiungi un altro '+esc(x.n)+'">+</button></div></div>'}).join('');
+    h+='<div class="csi"><button class="bt gold" id="via" type="button">Inizia lo scontro</button><button class="bt" type="button" data-prv>'+(busy?'Un momento…':'Come andrebbe a finire?')+'</button>'+(salva?'<input data-f="scn" placeholder="Come lo chiami?" maxlength="60" style="font:inherit;font-size:15px;color:var(--ink);background:var(--m-in);border:1px solid;border-radius:8px;padding:9px 11px;flex:1;min-width:160px"><button type="button" class="bt" data-scs>Salva</button>':'<button type="button" class="bt ghost" data-scq>Tieni da parte</button>')+'</div>';
+    return h+esito()+'</div>'}
+  // ---- la prova: qualche centinaio di scontri giocati in un attimo
+  function gruppo(){const L=liv();return PG.map((p,i)=>{const s=X.pg()[p.id]&&X.pg()[p.id].sum;let v=null;try{v=s&&s.pv?JSON.parse(s.pv):null}catch(e){}
+    if(!s)return {id:p.id,n:p.short,hp:8+7*L,hpM:8+7*L,ca:15,pv:medio(L,i%2),vuoto:1};if(!v)return {id:p.id,n:p.short,hp:oggi?Math.max(0,s.hp|0)+(s.thp|0):s.hpM,hpM:s.hpM,ca:s.ac,pv:medio(s.L,s.ac>15),vuoto:1};
+    return {id:p.id,n:p.short,hp:oggi?Math.max(0,s.hp|0)+(s.thp|0):s.hpM,hpM:s.hpM,ca:s.ac,pv:oggi?v:pieno(v,s)}})}
+  // «al massimo»: gli stessi colpi, con tutte le risorse
+  function pieno(v,s){const m=(n,k)=>{const r=(s.res||[]).find(x=>x.n===n);return r?r.m:k},sl=l=>{const x=(s.sl||[]).find(y=>l.test(y.n));return x?x.m:0},o=Object.assign({},v);
+    if(v.adv!=null)o.adv=Math.max(v.adv,m('Fiuto del Branco',0),m('Incanalare Divinità',0));if(v.ap!=null)o.ap=1;if(v.sc)o.sc=[v.sc[0],1];
+    if(v.sm)o.sm=Array(sl(/2°/)).fill('3d8').concat(Array(sl(/1°/)).fill('2d8'));if(v.cu)o.cu=[v.cu[0],sl(/1°/)];if(v.big&&!v.big.r)o.big=Object.assign({},v.big,{n:sl(/patto/)});return o}
+  const contro=()=>(S()&&S().order||[]).filter(e=>!e.id.startsWith('pg:')).map(e=>{const n=nemOf(e.id.slice(3)),b=testo(n.b);return {id:e.id,n:e.n.replace(/\s+\d+$/,''),side:e.id.startsWith('al:')?0:1,hp:n.hpM?n.hp:b?b.pf:0,ca:n.ca,b}}).filter(c=>!(c.hp<=0&&nemOf(c.id.slice(3)).hpM));
+  function calcola(){if(busy)return;const chi=gruppo(),C=contro();if(!C.some(c=>c.side===1)){PR={vuoto:1};draw();return}busy=true;draw();
+    B.load().catch(()=>{}).then(()=>setTimeout(()=>{const t0=performance.now();try{const r=prova(chi,C,500),g={};C.filter(c=>c.side===1).forEach(c=>{g[c.n]=(g[c.n]||0)+1});const k=Object.keys(g).sort((a,b)=>g[b]-g[a])[0],x=C.find(c=>c.n===k&&c.side===1),piu_=prova(chi,C.concat([Object.assign({},x)]),250);
+        let meno=null;if(C.filter(c=>c.side===1).length>1){const i=C.indexOf(x);meno=prova(chi,C.slice(0,i).concat(C.slice(i+1)),250)}
+        PR={r,piu:piu_,meno,k,miss:chi.filter(c=>c.vuoto).map(c=>c.n),senza:C.filter(c=>!c.b).map(c=>c.n),oggi,on:!!(S()&&S().on),ms:Math.round(performance.now()-t0)}}catch(e){console.warn('prova',e);PR={err:1}}busy=false;draw()},30))}
+  const volte=v=>v>=99?'praticamente sempre':v>=1?v+' volte su 100':'quasi mai',nome=id=>short(id);
+  function esito(){if(!PR)return '';if(PR.vuoto)return '<p class="note">Metti in campo almeno un nemico.</p>';if(PR.err)return '<p class="note bad">La prova non è riuscita: riprova.</p>';
+    const r=PR.r,[g,c]=giudizio(r),gx=x=>{const j=giudizio(x);return j[0].toLowerCase()+' ('+x.win+'%)'},chi=r.chi.filter(x=>x[1]>=8).slice(0,2);
+    return '<div class="prs '+c+'"><h4>'+g+'<small>il gruppo vince '+volte(r.win)+'</small></h4><div class="prb"><i style="width:'+Math.max(2,r.win)+'%"></i></div>'+
+      '<p>Dura circa '+(n=>n+(n===1?' round':' round'))(Math.max(1,Math.round(r.round)))+' e alla fine '+(r.pf>=95?'il gruppo è quasi intero':r.pf<3?'non resta in piedi nessuno':'al gruppo resta il '+r.pf+'% dei punti ferita')+'. '+(r.giu<8?'Difficilmente qualcuno finisce a terra.':'Qualcuno finisce a terra '+r.giu+' volte su 100'+(chi.length?', più spesso '+chi.map(x=>esc(nome(x[0]))+' ('+x[1]+')').join(' e '):'')+'.')+(r.morti>=3&&r.win>=50?' Muore qualcuno '+r.morti+' volte su 100.':'')+'</p>'+
+      '<div class="vr"><span>Con un '+esc(PR.k)+' in più: <b>'+gx(PR.piu)+'</b></span>'+(PR.meno?'<span>Con uno in meno: <b>'+gx(PR.meno)+'</b></span>':'')+'</div>'+
+      '<div class="crow" style="margin-top:10px"><button type="button" class="ck'+(oggi?'':' on')+'" data-prm="0">Gruppo riposato</button><button type="button" class="ck'+(oggi?' on':'')+'" data-prm="1">Come stanno adesso</button><button type="button" class="lnkb" data-prx style="margin-left:auto">Chiudi</button></div>'+
+      '<p class="note">'+r.n+' scontri giocati in un attimo, con i numeri delle schede. È una stima: non sa del terreno, delle idee e delle trappole.'+(PR.miss.length?' Per '+esc(PR.miss.join(', '))+' ho usato un personaggio medio: la scheda non ha ancora mandato i suoi attacchi.':'')+(PR.senza.length?' '+esc([...new Set(PR.senza)].join(', '))+': senza attacchi, ho usato quelli tipici per i suoi punti ferita.':'')+'</p></div>'}
+  // ---- gli scontri pronti
+  function pronti(){const l=Object.entries(SCO).sort((a,b)=>(b[1].at||0)-(a[1].at||0));if(!l.length)return '';
+    return '<div class="prt"><h4>Pronti da giocare</h4>'+l.map(([id,s])=>{let g=[];try{g=JSON.parse(s.l)}catch(e){}return '<div class="pro"><div><b>'+esc(s.n)+'</b><small>'+esc(g.map(x=>(x.q>1?x.q+' ':'')+x.n).join(', '))+'</small></div><button type="button" class="bt" data-scl="'+esc(id)+'">Metti in campo</button><button type="button" class="blx bt ghost" data-scx="'+esc(id)+'" style="padding:8px 11px">Elimina</button></div>'}).join('')+'</div>'}
+  function salvaS(){const n=gF('scn')||gruppi().map(x=>x.n).join(' e '),l=gruppi().map(x=>{const y=nemOf(x.ids[0].slice(3)),b=testo(y.b);return {n:x.n,side:x.side,q:x.ids.length,hp:y.hpM||0,ca:y.ca||0,mod:b?B.mod(b,'des'):0,b:y.b||''}});
+    SCO=Object.assign({},SCO,{[rid()]:{n:n.slice(0,60),at:Date.now(),l:JSON.stringify(l)}});salva=false;keepS();draw()}
+
+  // ---- la scheda di un nemico in campo
+  const conds=e=>{const l=(e.cd||[]).map(x=>x.c);if(e.id.startsWith('pg:')){const s=X.pg()[e.id.slice(3)];if(s&&s.sum)(s.sum.cond||[]).forEach(c=>{if(l.indexOf(c)<0)l.push(c)})}return l};
+  // vantaggi e svantaggi che si sanno già: quelli delle condizioni segnate
+  function perche(e,t,a){let u=0,g=0;const w=[],lon=a.k===2;conds(e).forEach(c=>{if(PEGGIO[c]){g=1;w.push(e.n+' è '+c.toLowerCase())}if(c==='Invisibile'){u=1;w.push(e.n+' è invisibile')}});
+    conds(t).forEach(c=>{if(PALE[c]){u=1;w.push(t.n+' è '+c.toLowerCase())}if(c==='Prono'){if(lon)g=1;else u=1;w.push(t.n+' è prono')}if(c==='Invisibile'){g=1;w.push(t.n+' è invisibile')}});
+    const crit=!lon&&conds(t).some(c=>c==='Paralizzato'||c==='Privo di sensi');return {m:u&&g?0:u?1:g?-1:0,w:w.join(', '),crit}}
+  const caDi=t=>{if(t.id.startsWith('pg:')){const s=X.pg()[t.id.slice(3)];return s&&s.sum?s.sum.ac:0}const n=nemOf(t.id.slice(3)),b=testo(n.b);return n.ca||(b?b.ca:0)};
+  const bersagli=e=>(S().order||[]).filter(t=>t.id!==e.id&&(t.id.startsWith('pg:')||e.id.slice(0,2)!==t.id.slice(0,2))&&!(e.id.startsWith('al:')&&t.id.startsWith('pg:'))&&!(!t.id.startsWith('pg:')&&nemOf(t.id.slice(3)).hpM&&nemOf(t.id.slice(3)).hp<=0));
+  function mira(e){const l=bersagli(e),ok=[...tg].filter(i=>l.some(t=>t.id===i));if(!ok.length&&l.length){const v=l.filter(t=>{const s=t.id.startsWith('pg:')&&X.pg()[t.id.slice(3)];return !(s&&s.sum&&s.sum.hp<=0)});ok.push((v[0]||l[0]).id)}tg=new Set(piu?ok:ok.slice(0,1));return l}
+  function sheet(e){const id=e.id.slice(3),n=nemOf(id),b=testo(n.b),al=e.id.startsWith('al:');if(open!==e.id)return '';
+    let h='<div class="nsc'+(al?' al':'')+'">';
+    if(!b)h+='<p class="nst" style="margin:0">Non ha attacchi. '+(n.hpM?'Posso dargli quelli tipici di un mostro da '+n.hpM+' punti ferita, poi li ritocchi.':'Dagli i numeri di una comparsa e poi ritoccali.')+'</p><div class="nft"><button type="button" class="bt" data-nda="'+esc(e.id)+'">Dagli degli attacchi</button>';
+    else{const l=mira(e);
+      const inf=[b.v&&'velocità '+b.v,b.se,b.res&&'resiste a '+b.res,b.imm&&'immune a '+b.imm,b.vul&&'vulnerabile a '+b.vul,b.cim&&'mai '+b.cim].filter(Boolean).join(' · ');
+      h+='<div class="nst"><b>'+esc(b.i||'')+(b.gs!=null?' · GS '+B.gsTxt(b.gs):'')+'</b>'+(inf?'<br>'+esc(inf):'')+'</div>';
+      if(ned===e.id)h+=editor(b,'ne')+'<div class="nft"><button type="button" class="bt gold" data-nok="'+esc(e.id)+'">Fatto</button><button type="button" class="lnkb" data-ned="">Annulla</button></div>';
+      else{
+      h+='<div class="crow"><span class="lb">Su</span>'+(l.length?l.map(t=>'<button type="button" class="ck'+(tg.has(t.id)?' on':'')+'" data-ntg="'+esc(t.id)+'">'+esc(t.n)+'</button>').join('')+(l.length>1?'<button type="button" class="ck'+(piu?' on':'')+'" data-npi title="Scegline più di uno">Più di uno</button>':''):'<span class="note">Nessuno da colpire.</span>')+'</div>';
+      h+='<div class="crow"><span class="lb">Tiro</span>'+[['auto','Automatico'],['0','Normale'],['1','Vantaggio'],['-1','Svantaggio']].map(([k,t])=>'<button type="button" class="ck'+(modo===k?' on':'')+'" data-nmo="'+k+'"'+(k==='auto'?' title="Vantaggio e svantaggio dalle condizioni segnate"':'')+'>'+t+'</button>').join('')+'<input type="number" min="1" max="20" data-f="nd20" placeholder="d20 vero" title="Tiri un dado vero? Scrivi qui il risultato, poi premi l’attacco" aria-label="Risultato di un d20 vero"></div>';
+      if(b.mu&&!b.rit)h+='<p class="nmu">'+esc(b.mu)+'</p>';else if(B.turno(b).reduce((t,x)=>t+x[1],0)>1)h+='<p class="nmu">'+B.turno(b).reduce((t,x)=>t+x[1],0)+' attacchi per turno.</p>';
+      h+='<div class="nat">'+b.az.map((a,i)=>{const us=n.sp&&n.sp[i];return '<button type="button" class="na'+(us?' usd':'')+'" data-nat="'+esc(e.id)+'|'+i+'">'+gi(a.k==='s'?a.dc?'magie':'altro':'attacco')+'<b>'+esc(a.n)+(a.u?'<em>'+esc(us?/ricarica/.test(a.u)?'da ricaricare':'usato':a.u)+'</em>':'')+'</b><small>'+(a.k==='s'?a.dc?'TS '+ABN[a.dc[0]]+' CD '+a.dc[1]+(a.d?' · '+esc(dadi(a.d)):''):'si legge, senza tiri':sg(a.b)+' · '+esc(dadi(a.d))+(a.p?' · '+esc(a.p.replace('portata ','')):''))+'</small></button>'}).join('')+'</div>';
+      h+=risultati(e);
+      h+='<div class="nsv"><span class="lb">Tiri salvezza</span>'+AB6.map(k=>'<button type="button" data-nts="'+esc(e.id)+'|'+k+'" title="Tira il tiro salvezza su '+ABN[k]+'">'+SIG[k]+'<b>'+sg(B.svB(b,k))+'</b></button>').join('')+(b.ab?'<span class="lb" style="flex-basis:100%;margin-top:3px">'+esc(b.ab)+'</span>':'')+'</div>';
+      const T=[].concat((b.tr||[]).map(x=>['',x]),(b.re||[]).map(x=>['Reazione: ',x]),(b.le||[]).map(x=>['Azione leggendaria: ',x]));
+      if(T.length)h+='<details'+(DET[e.id]||DET[e.id]===undefined&&(b.tr||[]).some(x=>/^Incantesimi/.test(x[0]))?' open':'')+' data-det="'+esc(e.id)+'"><summary>'+(b.le?'Tratti, reazioni e azioni leggendarie':b.re?'Tratti e reazioni':'Tratti')+'</summary>'+(b.rit?'<p>Li hai ritoccati: per bonus, CD e danni valgono i numeri dei tasti.</p>':'')+T.map(([p,x])=>'<p><b>'+p+esc(x[0])+'.</b> '+esc(x[1]||'')+'</p>').join('')+'</details>';
+      h+='<div class="nft"><button type="button" class="lnkb" data-ned="'+esc(e.id)+'">Ritocca gli attacchi</button>'}}
+    if(!(b&&ned===e.id))h+='<button type="button" class="lnkb" data-sw="'+esc(e.id)+'">'+(al?'Passa con i nemici':'Passa col gruppo')+'</button></div>';
+    return h+'</div>'}
+  const DET={};
+  function risultati(e){const l=res.filter(r=>r.e===e.id).slice(-6);if(!l.length)return '';
+    return '<div class="nre">'+l.map(r=>{
+      if(r.rq){const q=X.reqs().find(x=>x.id===r.rq);return '<div class="nr si"><div class="t"><b>'+esc(r.n)+'</b> · chiesto il tiro salvezza'+(r.g?' · <b>'+r.g+'</b> danni a chi fallisce':'')+'</div>'+(q?X.reqHTML(q,1):'')+(r.t?'<div class="x">'+esc(r.t)+'</div>':'')+'</div>'}
+      if(r.solo)return '<div class="nr"><div class="t"><b>'+esc(r.n)+'</b></div><div class="x">'+esc(r.t||'')+'</div></div>';
+      return '<div class="nr '+(r.h===2?'cr':r.h?'si':'no')+'"><div class="t"><b>'+esc(r.n)+'</b> su <b>'+esc(r.to)+'</b>: '+r.tot+' '+(r.ca?'contro CA '+r.ca+', ':'')+'<b>'+(r.h===2?'critico':r.h?'colpito':'mancato')+'</b> <small>d20 '+r.d+(r.d2?' e '+r.d2:'')+' '+sg(r.b)+(r.w?' · '+esc(r.w):'')+'</small></div>'+
+        (r.fatto?'<div class="x">'+esc(r.fatto)+'</div>':r.h?'<div class="do"><input type="number" min="0" max="999" data-f="ndm:'+r.id+'" value="'+r.g+'" aria-label="Danni"><button type="button" class="bt gold" data-nap="'+r.id+'">Applica</button><button type="button" class="bt" data-nap2="'+r.id+'">Metà</button><button type="button" class="bt ghost" data-nno="'+r.id+'">Niente</button><small style="color:var(--muted)">'+esc(r.det)+'</small></div>':'<div class="do"><button type="button" class="bt ghost" data-nsi="'+r.id+'">Colpisce lo stesso</button></div>')+
+        (r.h&&r.t?'<div class="x">'+esc(r.t)+'</div>':'')+(r.h&&r.dc&&!r.ts?'<div class="do"><button type="button" class="bt" data-ntt="'+r.id+'">Tiro salvezza su '+ABN[r.dc[0]]+', CD '+r.dc[1]+(r.dd?' · '+esc(dadi(r.dd)):'')+'</button></div>':'')+'</div>'}).join('')+'</div>'}
+  const EL=id=>(S()&&S().order||[]).find(x=>x.id===id);
+  function attacca(id,i){const e=EL(id);if(!e)return;const n=nemOf(id.slice(3)),b=testo(n.b),a=b&&b.az[i];if(!a)return;mira(e);const T=[...tg].map(EL).filter(Boolean);
+    if(a.u)X.saveNem(id.slice(3),Object.assign({},n,{sp:Object.assign({},n.sp||{},{[i]:1})}));
+    res=res.filter(r=>r.e===id&&!r.fatto&&(r.h||r.rq)).slice(-3);
+    if(a.k==='s'){if(!a.dc){res.push({id:rid(),e:id,n:a.n,solo:1,t:a.t||''});draw();return}chiediTS(e,a.n,a.dc,a.d,T,a.t);draw();return}
+    const vero=parseInt(gF('nd20'),10);sF('nd20','');
+    T.forEach((t,j)=>{const p=perche(e,t,a),m=modo==='auto'?p.m:+modo;let d=j===0&&vero>=1&&vero<=20?vero:B.d20(),d2=0,x=d;if(m&&!(j===0&&vero)){d2=B.d20();x=m>0?Math.max(d,d2):Math.min(d,d2)}
+      const ca=caDi(t),tot=x+a.b;let h=x===20?2:x===1?0:!ca||tot>=ca?1:0;if(h===1&&p.crit)h=2;
+      res.push(Object.assign({id:rid()+j,e:id,to:t.n,ti:t.id,n:a.n,d,d2,b:a.b,tot,ca,h,a:i,t:a.t||'',dc:a.dc||null,dd:a.dd||null,w:[modo==='auto'?p.w:'',m>0?'vantaggio':m<0?'svantaggio':''].filter(Boolean).join(': ')},danni(a,h===2)))});
+    draw()}
+  const danni=(a,cr)=>{const l=(a.d||[]).map(x=>[B.tira(x[0],cr),x[1]]);return {g:l.reduce((t,x)=>t+x[0],0),det:l.length>1?l.map(x=>x[0]+(x[1]?' '+x[1]:'')).join(' + '):(a.d||[]).map(x=>x[1]).join('')}};
+  // i giocatori rispondono dal telefono (e i danni si applicano da soli); per chi muovi tu il tiro lo fa l'app
+  function chiediTS(e,n,dc,d,T,t){const g=(d||[]).reduce((s,x)=>s+B.tira(x[0]),0),pg=T.filter(x=>x.id.startsWith('pg:')).map(x=>x.id.slice(3));
+    if(pg.length){const id=X.ask(Object.assign({t:'save',ab:dc[0],dc:dc[1],a:pg,at:Date.now(),why:n},g?Object.assign({dmg:g},dc[2]?{half:1}:{}):{}));res.push({id:rid(),e:e.id,n,rq:id,g,t:t||''})}
+    T.filter(x=>!x.id.startsWith('pg:')).forEach(x=>{const k=x.id.slice(3),y=nemOf(k),b=testo(y.b),r=B.d20(),v=r+((y.tsb||{})[dc[0]]!=null?y.tsb[dc[0]]:B.svB(b,dc[0])),ok=v>=dc[1],q=ok?(dc[2]?Math.floor(g/2):0):g;colpisci(x,q);X.log(x.n+' · TS '+ABN[dc[0]]+' contro '+n+': '+v+(ok?', riuscito':', fallito')+(q?' · −'+q+' PF':''))})}
+  function colpisci(t,g,why){if(!(g>0))return;if(t.id.startsWith('pg:')){X.send(t.id.slice(3),{op:'hp',t:'dmg',n:Math.min(999,g),why});return}
+    const k=t.id.slice(3),n=nemOf(k);if(!n.hpM)return;const hp=Math.max(0,(n.hp|0)-g);X.saveNem(k,Object.assign({},n,{hp}));X.afterDamage(t.id,g,hp)}
+  function applica(id,q){const r=res.find(x=>x.id===id);if(!r||r.fatto)return;let g=Math.max(0,parseInt(gF('ndm:'+id),10));if(isNaN(g))g=r.g;if(q===2)g=Math.floor(g/2);const t=EL(r.ti),e=EL(r.e);if(!t)return;
+    r.fatto=q===0?'Nessun danno.':g+' danni a '+r.to+(t.id.startsWith('pg:')?': arrivano sulla sua scheda.':'.');if(q!==0){colpisci(t,g,(e?e.n:'Nemico')+', '+r.n.toLowerCase());X.log((e?e.n:'')+' → '+r.to+': −'+g+' PF · '+r.n)}draw()}
+  // all'inizio del suo turno: la scheda si apre da sola e le azioni che si ricaricano tirano il d6
+  function turno(){const s=S();if(!s||!s.on||!(s.order||[]).length){turnoDi='';return}const c=s.order[s.turn],k=c?c.id+'|'+s.round:'';if(k===turnoDi)return;const prima=!turnoDi;turnoDi=k;if(!c)return;ned='';
+    if(c.id.startsWith('pg:')){if(!prima)open='';return}if(getKey()||nemOf(c.id.slice(3)).hpM)open=c.id;res=[];modo='auto';
+    const n=nemOf(c.id.slice(3)),b=testo(n.b);if(prima||!b||!n.sp)return;const sp=Object.assign({},n.sp);let ch=false;Object.keys(sp).forEach(i=>{const m=/ricarica (\d)/.exec(b.az[i]&&b.az[i].u||'');if(!m)return;const d=B.d6();if(d>=+m[1]){delete sp[i];ch=true}X.log(c.n+' · '+b.az[i].n+': '+(d>=+m[1]?'di nuovo pronto':'non ancora')+' (d6: '+d+')')});
+    if(ch)setTimeout(()=>X.saveNem(c.id.slice(3),Object.assign({},nemOf(c.id.slice(3)),{sp})),0)}
+  let vist='';
+  function after(){lista();const s=S();if(s&&s.on&&turnoDi!==vist){vist=turnoDi;const c=R.querySelector('.tr.cur');if(c&&c.scrollIntoView)c.scrollIntoView({block:'nearest'})}}
+  R.addEventListener('toggle',e=>{const d=e.target.dataset&&e.target.dataset.det;if(d)DET[d]=e.target.open},true);
+  R.addEventListener('input',e=>{if(e.target.dataset.f==='nn'){const q=e.target.value.trim();if(pick&&(!q||pick.volo&&(B.esatto(q)||!q))){pick=null;['np','nc','ni'].forEach(f=>sF(f,''));draw()}lista()}});
+  R.addEventListener('keydown',e=>{const f=e.target.dataset&&e.target.dataset.f;if(e.key!=='Enter'||!f)return;
+    if(/^(nn|np|nc|ni|nq)$/.test(f)){e.preventDefault();aggiungi()}else if(f==='scn'){e.preventDefault();salvaS()}else if(f.startsWith('ndm:')){e.preventDefault();applica(f.slice(4),1)}});
+  function click(t,confirmed){const d=t.dataset;if(t.id==='via')PR=null;
+    if(d.bm){const o=trova(d.bm);if(o)scegli(o);return true}
+    if(d.bcx){sF('nn',d.bcx);lista();return true}
+    if(d.bq){const o=trova(d.bq);if(!o)return true;const b=o.b.az?B.copia(o.b):null;campoAdd(o.b.n,X.side(),1,o.b.pf||0,o.b.ca||0,o.mod!=null?o.mod:b?B.mod(b,'des'):0,b);return true}
+    if(d.bdel){if(!confirmed(t,'?','✕'))return true;delete MIEI[d.bdel];X.forget(d.bdel);MIEI=Object.assign({},MIEI);keepB();draw();lista();return true}
+    if(d.bsf!==undefined){sfo=true;lista();return true}
+    if(d.bt!==undefined){tipo=d.bt;tutti=false;lista();return true}if(d.btt){tutti=true;lista();return true}
+    if(d.bv){const q=gF('nn')||'Sconosciuto';scegli({b:B.alvolo(q,d.bv,liv()),src:'volo'},d.bv);return true}
+    if(d.bs){if(pick){if(rit)pick={...pick,b:daEditor(B.copia(pick.b),'pa')};pick.s=Math.max(-2,Math.min(4,pick.s+ +d.bs));rit=false;numeri();draw()}return true}
+    if(d.bno!==undefined){pick=null;rit=false;['np','nc','ni'].forEach(f=>sF(f,''));draw();lista();return true}
+    if(d.brit!==undefined){rit=true;draw();return true}
+    if(t.id==='addn'){aggiungi();return true}
+    if(d.gm||d.gp){const g=gruppi()[+(d.gm||d.gp)];if(!g)return true;const n=nemOf(g.ids[0].slice(3)),b=testo(n.b);PR=null;
+      if(d.gp)campoAdd(g.n,g.side,1,n.hpM||0,n.ca||0,b?B.mod(b,'des'):0,b);else{const via=g.ids[g.ids.length-1];X.setOrder(S().order.filter(x=>x.id!==via),S().on?undefined:{on:false});X.dropNem(via.slice(3))}return true}
+    if(d.prv!==undefined){calcola();return true}if(d.prm){oggi=d.prm==='1';calcola();return true}if(d.prx!==undefined){PR=null;draw();return true}
+    if(d.scq!==undefined){salva=true;draw();const i=R.querySelector('[data-f="scn"]');if(i)i.focus();return true}if(d.scs!==undefined){salvaS();return true}
+    if(d.scx){if(!confirmed(t,'Conferma','Elimina'))return true;SCO=Object.assign({},SCO);delete SCO[d.scx];keepS();draw();return true}
+    if(d.scl){const s=SCO[d.scl];if(!s)return true;let g=[];try{g=JSON.parse(s.l)}catch(e){}g.forEach(x=>campoAdd(x.n,x.side==='al'?'al':'np',Math.max(1,Math.min(12,x.q||1)),x.hp,x.ca,x.mod||0,testo(x.b)));return true}
+    if(d.nop){open=open===d.nop?'':d.nop;ned='';draw();return true}
+    if(d.ntg){if(piu)tg.has(d.ntg)?tg.size>1&&tg.delete(d.ntg):tg.add(d.ntg);else tg=new Set([d.ntg]);draw();return true}
+    if(d.npi!==undefined){piu=!piu;draw();return true}if(d.nmo){modo=d.nmo;draw();return true}
+    if(d.nat){const [i,k]=d.nat.split('|');attacca(i,+k);return true}
+    if(d.nap||d.nap2){applica(d.nap||d.nap2,d.nap?1:2);return true}if(d.nno){applica(d.nno,0);return true}
+    if(d.nsi){const r=res.find(x=>x.id===d.nsi);if(r)r.h=1;draw();return true}
+    if(d.ntt){const r=res.find(x=>x.id===d.ntt),e=r&&EL(r.e),x=r&&EL(r.ti);if(!e||!x)return true;r.ts=1;chiediTS(e,r.n,r.dc,r.dd,[x],'');draw();return true}
+    if(d.nts){const [i,k]=d.nts.split('|'),e=EL(i),b=e&&blk(i.slice(3));if(!b)return true;const v=B.d20(),m=B.svB(b,k);X.log(e.n+' · TS '+ABN[k]+': '+(v+m)+' (d20 '+v+' '+sg(m)+')');draw();return true}
+    if(d.nda){const e=EL(d.nda),k=d.nda.slice(3),n=nemOf(k);if(!e)return true;B.load().catch(()=>{}).then(()=>{const g=gsDaPf(n.hpM||20),m=B.misura(g),c=B.tipico(e.n.replace(/\s+\d+$/,''),g);if(n.hpM)c.pf=n.hpM;if(n.ca)c.ca=n.ca;X.saveNem(k,Object.assign({hp:c.pf,hpM:c.pf,ca:m[2]},n,{b:JSON.stringify(c)}));ned=d.nda;draw()});return true}
+    if(d.ned!==undefined){ned=d.ned;draw();return true}
+    if(d.nok){const k=d.nok.slice(3),n=nemOf(k),b=blk(k);if(b){const c=daEditor(B.copia(b),'ne');c.rit=c.rit||1;X.saveNem(k,Object.assign({},n,{b:JSON.stringify(c)}))}ned='';draw();return true}
+    return false}
+  return {form,campo,pronti,sheet,esito,after,turno,click,blk,isOpen:id=>open===id,has:()=>gruppi().length>0,sv:(id,ab)=>{const b=blk(id);return b?B.svB(b,ab):null}}}

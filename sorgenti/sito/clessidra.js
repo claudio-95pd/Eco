@@ -137,7 +137,7 @@ export function master({F,D,rid,redraw,note}){
   document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.f;if(f!=='clm'&&f!=='cls')return;const R=e.target.closest('.clp');if(!R)return;readDur(R);
     R.querySelectorAll('[data-cld]').forEach(b=>b.classList.toggle('on',+b.dataset.cld===dur))});
   // ogni quarto di secondo: il tempo sul tasto e nel riquadro, la sabbia della clessidra piccola
-  function tick(R){const b=R.querySelector('[data-p="cles"]');if(b){const l=label();if(b.textContent!==l)b.textContent=l}
+  function tick(R,B){const b=B&&B.querySelector('[data-p="cles"] span');if(b){const l=label();if(b.textContent!==l)b.textContent=l}
     if(!live())return;const r=rem(),t=R.querySelector('[data-clt]');if(t)t.textContent=mmss(r);
     const sv=R.querySelector('.clmini svg');if(sv)update(sv,C.dur?r/C.dur:0,!C.pause&&r>0);
     if(fin()&&ended!==C.id){ended=C.id;redraw()}}

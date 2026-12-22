@@ -1,6 +1,6 @@
 // lo Scriba: scrive per il master con Gemini (piano gratuito, la chiave è quella salvata per la registrazione),
 // partendo da quello che la Biblioteca sa: manuale, quaderno, Codex e cronache. Quello che inventa lo dice sempre.
-import {md} from './biblioteca.js?v=db14bb9187';
+import {md} from './biblioteca.js?v=d7597d0cc9';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GEM='https://generativelanguage.googleapis.com/v1beta/models/';
 const MODELS=['gemini-flash-latest','gemini-3.8-flash','gemini-3.6-flash','gemini-flash-lite-latest'];

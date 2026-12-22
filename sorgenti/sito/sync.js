@@ -187,7 +187,9 @@ if(E&&E.id){
       }
       // gli errori della scheda arrivano al master (Collegamenti), al massimo uno ogni mezzo minuto
       if(!window.__ecoErr){let lastE=0,nE=0;window.__ecoErr=en=>{nE++;const now=Date.now();if(now-lastE<30000)return;lastE=now;F.setDoc(ref,{err:{m:en.m,w:en.w||'',n:nE,at:en.at,v:APPV}},{merge:true}).catch(()=>{})}}
-      if(first){first=false;if(J()===meta.j&&meta.ok!==0)seen();else push();NET.track(F.setDoc(ref,{cli:devInfo()},{merge:true})).catch(()=>{});
+      if(first){first=false;if(J()===meta.j&&meta.ok!==0){seen();
+          // la scheda è la stessa ma il riassunto è di una versione vecchia dell'app: si rimanda solo quello
+          const u=E.sum();if(d&&d.sum&&u.pv&&d.sum.pv!==u.pv)NET.track(F.setDoc(ref,{sum:u},{merge:true})).catch(()=>{})}else push();NET.track(F.setDoc(ref,{cli:devInfo()},{merge:true})).catch(()=>{});
         F.onSnapshot(cref,c=>{if(!c.exists())return;const o=c.data();
           if(o.reload&&reloadOnce(o.reload))return;
           // tutti i comandi in attesa, dal più vecchio; quello fuori dalla fila arriva da una pagina del master non ancora aggiornata

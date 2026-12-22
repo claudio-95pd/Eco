@@ -30,6 +30,8 @@ resources:(L,m,pb,D)=>[
  {id:'sw',n:'Recuperare Energie',note:'azione bonus · torna con un riposo breve',max:1,rest:'short',acts:[{n:'Recupera',heal:`1d10+${L}`}]},
  {id:'as',n:'Azione Impetuosa',note:'un’azione in più nel tuo turno · torna con un riposo breve',max:1,rest:'short',acts:[{n:'Usa',say:'Un’azione in più in questo turno.'}]}
 ],
+// per la stima degli scontri del master: cosa fa in un turno e che cosa gli resta da spendere (vedi sito/prova.js)
+prova:(D,k)=>({f:1,a:{h:D.m.for+D.pb,d:`2d6+${D.m.for}`,n:D.L>=5?2:1,gwf:1,gwm:1},kb:1,adv:k.r('prey'),ap:k.r('as'),sc:[`1d10+${D.L}`,k.r('sw')]}),
 attacks:D=>{const m=D.m,pb=D.pb,L=D.L;return [
  {ic:`__I_a_spadone__`,n:'Spadone',note:'mischia 1,5 m · tagliente · Armi Possenti'+(L>=5?' · due attacchi per azione':''),hit:m.for+pb,dmg:`2d6+${m.for}`,type:'taglienti',heavy:1,gwf:1,multi:L>=5?2:1},
  {ic:`__I_a_ascia__`,n:'Ascia da lancio',note:'lancio 6/18 m · tagliente',hit:m.for+pb,dmg:`1d6+${m.for}`,type:'taglienti'}

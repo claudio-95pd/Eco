@@ -1252,11 +1252,15 @@ if(T.draw){
 /* ================= tavolo condiviso ================= */
 function syncState(){const o=Object.assign({},S);delete o.tab;return o}
 function syncApply(st){if(!st||typeof st!=='object')return;const t=S.tab;S=Object.assign(DEF(),st);S.tab=t;fix();U.length=0;derive();head();R[S.tab]();show();persist();try{sxSync()}catch(e){}}
+// quello che serve al master per stimare uno scontro: tiri salvezza, iniziativa e cosa fa il personaggio in un turno
+function syncProva(){if(!C.prova)return '';try{const sv={};AB.forEach(x=>{sv[x[0]]=D.m[x[0]]+(D.saves.indexOf(x[0])>=0?D.pb:0)});
+ const k={r:id=>{const r=D.res.find(x=>x.id===id);return r?r.max-usedRes(r):0},s:id=>{const x=D.slots.find(y=>y.id===id);return x?x.max-usedSlot(x):0},on:f=>!!D.fx[f]};
+ return JSON.stringify(Object.assign({sv,in:D.ini},C.prova(D,k)))}catch(e){return ''}}
 function syncSum(){derive();const ini=S.log.find(e=>/^Iniziativa/.test(e.l));
  return {n:C.name,L:D.L,hp:S.hp,hpM:D.hpMax,thp:S.thp||0,ac:D.ac,pp:D.pp,dc:D.dc||0,spd:D.speed,cond:Object.keys(S.cond).filter(c=>S.cond[c]),exh:S.exh||0,conc:S.conc||'',st:S.stress||0,
   fear:!!(S.fear&&C.fear),fearN:C.fear?C.fear.n:'',insp:!!S.insp,ds:S.ds,stable:!!S.stable,round:S.round||0,fx:act().filter(f=>!(f.own&&f.conc)).map(f=>f.n),
   sl:D.slots.map(sl=>({n:sl.n,l:sl.max-usedSlot(sl),m:sl.max})),res:D.res.map(r=>({n:r.n,l:r.max-usedRes(r),m:r.max})),hd:D.L-Math.min(S.hd,D.L),
-  last:S.log[0]||null,rb:C.restBonus?C.restBonus(D).map(x=>({n:x[0],e:String(x[1])})):[],ini:ini?{v:ini.v,t:ini.t}:null}}
+  last:S.log[0]||null,rb:C.restBonus?C.restBonus(D).map(x=>({n:x[0],e:String(x[1])})):[],ini:ini?{v:ini.v,t:ini.t}:null,pv:syncProva()}}
 function specOf(o){let s=null;
  if(o.t==='save'&&ABN[o.ab]){const p=D.saves.indexOf(o.ab)>=0;s={k:'save',ab:o.ab,b:D.m[o.ab]+(p?D.pb:0),l:'Tiro salvezza su '+ABN[o.ab]}}
  else if(o.t==='skill'){const r=SK.find(x=>x[0]===o.sk);if(r){const p=D.skills.indexOf(o.sk)>=0,e=p&&D.exp.indexOf(o.sk)>=0;s={k:'check',ab:r[1],sk:o.sk,b:D.m[r[1]]+(p?D.pb*(e?2:1):0),l:o.sk}}}

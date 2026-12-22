@@ -5,7 +5,7 @@
 // e la riscrive. Le correzioni fatte a mano restano: la volta dopo le voci si riconoscono meglio.
 // Tutto sotto la parola del master: tavoli/{t}/quaderni/{chiave}/meta/reg (chiavi), voci/{chi}, reg/{sessione}/pz|au.
 // Ai giocatori arriva solo tavoli/{t}/stato/reg, per sapere che si sta registrando.
-import {esc,paras,TPL} from './codex.js?v=db14bb9187';
+import {esc,paras,TPL} from './codex.js?v=d7597d0cc9';
 
 const CHUNK=()=>window.__regChunkMs||300000,SLICE=15000,SAMPLE=()=>window.__regSampleMs||10000,PART=600000;
 const QUIET=()=>window.__regQuietMs||20*60e3,MAXREC=10*3600e3,LOUD=.012,LOUDN=8;

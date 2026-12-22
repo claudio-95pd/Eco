@@ -90,7 +90,7 @@ export function master({F,db,table,PG,getKey,onKey}){
 #scn .sf{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#scn .sf input{flex:1;min-width:200px;font:inherit;font-size:15px;color:var(--ink);background:var(--m-in,#0e1217);border:1px solid rgba(var(--m-lr,255,255,255),.12);border-radius:8px;padding:8px 11px}
 #scn .note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
 #scn .eg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
-@media(max-width:900px){#scn .eg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){#scn .eg{grid-template-columns:minmax(0,1fr)}}@container cassa (max-width:900px){#scn .eg{grid-template-columns:minmax(0,1fr)}}
 #scn .el{display:flex;flex-direction:column;gap:8px}
 #scn .ei{text-align:left;font:inherit;color:var(--ink);background:var(--m-s1,#12161b);border:1px solid rgba(var(--m-lr,255,255,255),.1);border-radius:10px;padding:10px 12px;cursor:pointer}
 #scn .ei.on{border-color:#e3c77a}#scn .ei b{display:block;font:700 16px "Alegreya SC",Georgia,serif}#scn .ei span{display:block;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -113,7 +113,7 @@ export function master({F,db,table,PG,getKey,onKey}){
 #scn .tn{display:flex;flex-direction:column;gap:4px;margin-top:10px}#scn .tn div{display:flex;align-items:center;gap:8px;font-size:14.5px}#scn .tn b{color:var(--c)}#scn .tn s{color:var(--muted)}#scn .tn .ok{color:var(--good)}#scn .tn .bt{font-size:12.5px;padding:3px 8px}`;
   document.head.appendChild(css);
   const S=document.createElement('section');S.id='scn';S.hidden=true;const G=document.getElementById('grid');if(G)G.before(S);else document.body.appendChild(S);
-  addEventListener('eco-regia',e=>{const R=document.getElementById('regia');if(R&&S.previousElementSibling!==R)R.after(S);on=e.detail&&e.detail.panel==='scena';S.hidden=!on;if(on)draw()});
+  addEventListener('eco-regia',e=>{const R=document.getElementById('regia');if(R&&S.parentNode!==R.parentNode)R.after(S);on=e.detail&&e.detail.panel==='scena';S.hidden=!on;if(on)draw()});
   F.onSnapshot(D('scena'),d=>{SC=d.exists()?d.data():null;draw()},()=>{});
   F.onSnapshot(D('png'),d=>{PN=d.exists()?d.data():null;draw()},()=>{});
   setInterval(()=>{if(on&&tab==='enigmi'&&EN&&EN.on&&EN.dur){const el=S.querySelector('.live .tl');if(el){const l=left(EN);el.textContent=l>0?'tempo: '+mmss(l):'il tempo è scaduto'}}},1000);

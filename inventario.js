@@ -2,7 +2,7 @@
 // tavoli/{t}/inventario/{id}: {o:'comune'|pg, n, q, d, vis:'g'|'m', ev, ms, qs, by:'m'|pg, via, k:'monete', p:[r,a,o,i], at, c}
 // tavoli/{t}/cassa/comune: {p:[r,a,o,i]} · tavoli/{t}/semi/{pg}: lo zaino iniziale è già stato creato
 // tavoli/{t}/quaderni/{chiave}/oggetti/{id}: {seg} le proprietà nascoste, solo per il master
-import {esc} from './codex.js?v=db14bb9187';
+import {esc} from './codex.js?v=d7597d0cc9';
 export const COINS=[['Rame','M.R.'],['Argento','M.A.'],['Oro','M.O.'],['Imperio','M.I.']];
 export const purseTxt=p=>{p=p||[];const t=COINS.map((c,i)=>(+p[i]||0)?(+p[i])+' '+c[1]:'').filter(Boolean);return t.join(' · ')};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -226,7 +226,7 @@ export function master({F,db,table,PG,getKey,onKey}){
 .ive h3 span{font:400 13px "Alegreya Sans",sans-serif;color:var(--muted)}
 .ive .x{margin-left:auto}
 .bt.armed{border-color:var(--danger);color:var(--danger)}
-@media(max-width:1200px){.ivg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1200px){.ivg{grid-template-columns:repeat(3,minmax(0,1fr))}}@container cassa (max-width:900px){.ivg{grid-template-columns:repeat(2,minmax(0,1fr))}}@container cassa (max-width:480px){.ivg{grid-template-columns:minmax(0,1fr)}.ivp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.ivg{grid-template-columns:minmax(0,1fr)}.ivp{grid-template-columns:minmax(0,1fr)}.ivp .w2{grid-column:auto}}`;
   document.head.appendChild(css);
   const S=document.createElement('section');S.id='inv';S.hidden=true;
@@ -240,7 +240,7 @@ export function master({F,db,table,PG,getKey,onKey}){
     '<div class="ivp" id="ivm" hidden><div class="coins w2">'+COINS.map((c,i)=>'<label>'+c[0]+'<input type="number" min="0" value="0" data-gc="'+i+'"></label>').join('')+'</div><label>A chi<select id="mto">'+who+'</select></label><div class="row" style="grid-column:auto"><span class="note" id="mnote"></span><button class="bt gold" id="mok" type="button">Dai</button></div></div>'+
     '<div class="ivp ive" id="ive" hidden></div><div class="ivg" id="ivg"></div>';
   const R=$('#regia');(R||$('#grid')).after(S);
-  addEventListener('eco-regia',e=>{const on=e.detail&&e.detail.panel==='inv';S.hidden=!on;if(on)draw()});
+  addEventListener('eco-regia',e=>{const R=$('#regia');if(R&&S.parentNode!==R.parentNode)R.after(S);const on=e.detail&&e.detail.panel==='inv';S.hidden=!on;if(on)draw()});
 
   const put=(id,o)=>{IT[id]=Object.assign({},IT[id]||{},o);return F.setDoc(D('inventario',id),o,{merge:true}).catch(()=>{})};
   const ordAll=(a,b)=>(a.via?1:0)-(b.via?1:0)||(b.ev?1:0)-(a.ev?1:0)||(b.qs?1:0)-(a.qs?1:0)||String(a.n||'').localeCompare(String(b.n||''),'it');

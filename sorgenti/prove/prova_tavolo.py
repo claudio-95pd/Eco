@@ -75,7 +75,7 @@ async def scontro_ordine(ok):
         st = lambda: leggi(m, 'scontro/stato')
         await inizia('Lupo', 15); s = await st()
         ok(s['order'][s['turn']]['id'] == 'pg:nerian', 'primo scontro: comincia chi ha l’iniziativa più alta', s['order'])
-        await m.keyboard.press('Escape'); await m.click('[data-c=next]'); await m.wait_for_timeout(300)
+        await m.click('[data-c=next]'); await m.wait_for_timeout(300)
         # il master corregge l'iniziativa a mano: resta anche quando arrivano altre risposte
         await m.fill('[data-ini="pg:nerian"]', '3'); await m.press('[data-ini="pg:nerian"]', 'Tab'); await m.wait_for_timeout(250)
         await scrivi(m, 'risposte/zz', {'coco': {'v': 9, 'at': 1}}); await m.wait_for_timeout(400); s = await st()

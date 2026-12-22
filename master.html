@@ -150,9 +150,8 @@ body{background:radial-gradient(1100px 560px at 8% -180px,rgba(232,170,88,.17),t
 .pg .mhp small{font-size:12px;color:var(--muted)}
 .pg .mhp.wait input{opacity:.6}
 .sempty{max-width:560px;margin:30px 0;color:var(--muted);font-size:15px;line-height:1.55}
-.rnd .kbh{flex-basis:100%;text-align:right;font-size:12px;color:var(--muted);opacity:.75}
-@media (hover:none){.rnd .kbh{display:none}}
-.top .rd{background:rgba(21,18,27,.7)}
+/* il round si legge sul comando dello scontro */
+.top .rd{display:none}
 #lock input{background:rgba(17,14,22,.85)}
 /* le linguette, con la luce di una lanterna sotto quella aperta */
 .mtabs a{position:relative;display:flex;align-items:center;gap:9px;letter-spacing:.03em;padding:22px 13px 19px;margin:0;border:0;white-space:nowrap;transition:color .15s}
@@ -164,11 +163,9 @@ body{background:radial-gradient(1100px 560px at 8% -180px,rgba(232,170,88,.17),t
 /* i tasti: pietra orlata d'oro; quelli accesi sono placche d'ottone */
 body .bt{background:none;border:1px solid transparent;border-radius:0;border-image:url(arte/dorea-tasto.webp?h=51b4959f) 42 fill/13px/1px round;transition:filter .15s}
 body .bt:hover{filter:brightness(1.35)}body .bt:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-body .bt.gold,body .bt.on,body .rbar .bt.on{border-image-source:url(arte/dorea-acceso.webp?h=333eb383);background:none;color:#231806;font-weight:700;text-shadow:0 1px 0 rgba(255,240,200,.35)}
+body .bt.gold,body .bt.on{border-image-source:url(arte/dorea-acceso.webp?h=333eb383);background:none;color:#231806;font-weight:700;text-shadow:0 1px 0 rgba(255,240,200,.35)}
 body .bt.gold:hover,body .bt.on:hover{filter:brightness(1.12)}
 body .bt.ghost{border-image:none;background:none;border:1px solid rgba(var(--m-lr),.2);border-radius:4px}body .bt.ghost:hover{border-color:var(--gold);filter:none}
-.rbar .bt{display:inline-flex;align-items:center;gap:8px;min-height:44px}.rbar .bt svg{width:21px;height:21px;flex:none;color:var(--gold)}.rbar .bt.on svg{color:inherit}
-body .rbar .bt.lnkw{color:#f0a99f}
 /* i fogli: lastre di pietra con la cornice delle finestre della cattedrale */
 body .pan,body .ss,body #regset,body .fi,body .cxe,body #bib .br,body #bib .bsrc,body .ivp,body .ivc{border:1px solid transparent;border-radius:4px;border-image:url(arte/dorea-cornice.webp?h=465d5aeb) 114/38px/4px round;background:linear-gradient(rgba(22,20,29,.6),rgba(22,20,29,.6)),url(arte/dorea-fondo.webp?h=e9b33597) 0 0/256px;box-shadow:0 14px 30px -14px rgba(0,0,0,.9)}
 body .pan{padding:20px 20px 18px;margin-top:18px}body #regset{padding:22px}body .cxe{padding:20px 22px 22px}body .ivp{padding:22px}body .ivc{padding:17px 17px 16px}body .ss{padding:7px;margin-bottom:20px}
@@ -193,7 +190,10 @@ body .ck.on{background:rgba(227,199,122,.1)}
 [data-pg="coco"]{--a-cornice:url(arte/coco-cornice.webp?h=1bf9d52f);--a-fondo:url(arte/coco-fondo.webp?h=761503f3);--a-tasto:url(arte/coco-tasto.webp?h=83344470);--a-acceso:url(arte/coco-acceso.webp?h=916395cb);--a-tubo:url(arte/coco-tubo.webp?h=cc95593f);--a-gettone:url(arte/coco-gettone.webp?h=075466b0);--a-ritratto:url(arte/coco-ritratto.webp?h=3d309e44);--a-velo:rgba(9,12,24,.3);--a-inchiostro:#06211d}
 [data-pg="nerian"]{--a-cornice:url(arte/nerian-cornice.webp?h=6655dc82);--a-fondo:url(arte/nerian-fondo.webp?h=adb5af3f);--a-tasto:url(arte/nerian-tasto.webp?h=2e8e5931);--a-acceso:url(arte/nerian-acceso.webp?h=2f7a37f3);--a-tubo:url(arte/nerian-tubo.webp?h=60060d09);--a-gettone:url(arte/nerian-gettone.webp?h=6deb4237);--a-ritratto:url(arte/nerian-ritratto.webp?h=b94df5a0);--a-velo:rgba(11,15,19,.30);--a-inchiostro:#0e0302;--a-clip:polygon(10.6% 0.9%,0.6% 9.0%,0.6% 90.5%,10.6% 98.6%,89.4% 98.6%,99.4% 90.5%,99.4% 9.0%,98.9% 8.1%,89.4% 0.9%)}
 .grid{gap:20px;padding-top:10px}
-@media (min-width:1100px) and (max-width:1720px){body.sbopen .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* a sinistra la colonna dei comandi e il loro cassetto (regia.js): il posto è già pronto, così la pagina non salta */
+body{--sx:104px;padding-left:var(--sx)}body>.top{margin-left:calc(-1*var(--sx))}@media(max-width:760px){body{--sx:0px;padding-bottom:78px}}
+/* quante carte per riga lo decide lo spazio che resta tra i comandi e il banco dei suoni */
+#p-tavolo{container-type:inline-size}@container (min-width:1120px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@container (max-width:1119.9px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@container (max-width:680px){.vit{gap:4px}.vit dd{font-size:17px;white-space:nowrap}.dot{font-size:0}.pool{font-size:14px}}@container (max-width:539.9px){.grid{grid-template-columns:minmax(0,1fr)}}
 .pg{border:1px solid transparent;border-radius:5px;overflow:visible;padding:19px 18px 16px;border-image:var(--a-cornice) 114/38px/5px round;background:linear-gradient(var(--a-velo),var(--a-velo)),var(--a-fondo) 0 0/256px;box-shadow:0 18px 34px -16px rgba(0,0,0,.95)}
 .pg.down{border-color:transparent;box-shadow:0 0 0 3px var(--danger),0 0 34px rgba(226,120,107,.4)}
 .pg.idle{opacity:.72}
@@ -215,27 +215,30 @@ body .ck.on{background:rgba(227,199,122,.1)}
 body aside#banco{border-left:1px solid rgba(227,199,122,.28);box-shadow:-24px 0 48px -24px rgba(0,0,0,.9)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="modulepreload" href="sync.js?v=db14bb9187">
-<link rel="modulepreload" href="invito.js?v=db14bb9187">
-<link rel="modulepreload" href="regia.js?v=db14bb9187">
-<link rel="modulepreload" href="inventario.js?v=db14bb9187">
-<link rel="modulepreload" href="scena.js?v=db14bb9187">
-<link rel="modulepreload" href="registro.js?v=db14bb9187">
-<link rel="modulepreload" href="codex.js?v=db14bb9187">
-<link rel="modulepreload" href="moduli.js?v=db14bb9187">
-<link rel="modulepreload" href="banco.js?v=db14bb9187">
-<link rel="modulepreload" href="mappa.js?v=db14bb9187">
-<link rel="modulepreload" href="config.js?v=db14bb9187">
-<link rel="modulepreload" href="tavolo.js?v=db14bb9187">
-<link rel="modulepreload" href="qrcode.js?v=db14bb9187">
-<link rel="modulepreload" href="icone.js?v=db14bb9187">
-<link rel="modulepreload" href="cripta.js?v=db14bb9187">
-<link rel="modulepreload" href="condizioni.js?v=db14bb9187">
-<link rel="modulepreload" href="serata.js?v=db14bb9187">
-<link rel="modulepreload" href="documenti.js?v=db14bb9187">
-<link rel="modulepreload" href="clessidra.js?v=db14bb9187">
-<link rel="modulepreload" href="suonilib.js?v=db14bb9187">
-<link rel="modulepreload" href="suoni.js?v=db14bb9187">
+<link rel="modulepreload" href="sync.js?v=d7597d0cc9">
+<link rel="modulepreload" href="invito.js?v=d7597d0cc9">
+<link rel="modulepreload" href="regia.js?v=d7597d0cc9">
+<link rel="modulepreload" href="nemici.js?v=d7597d0cc9">
+<link rel="modulepreload" href="inventario.js?v=d7597d0cc9">
+<link rel="modulepreload" href="scena.js?v=d7597d0cc9">
+<link rel="modulepreload" href="registro.js?v=d7597d0cc9">
+<link rel="modulepreload" href="codex.js?v=d7597d0cc9">
+<link rel="modulepreload" href="moduli.js?v=d7597d0cc9">
+<link rel="modulepreload" href="banco.js?v=d7597d0cc9">
+<link rel="modulepreload" href="mappa.js?v=d7597d0cc9">
+<link rel="modulepreload" href="config.js?v=d7597d0cc9">
+<link rel="modulepreload" href="tavolo.js?v=d7597d0cc9">
+<link rel="modulepreload" href="qrcode.js?v=d7597d0cc9">
+<link rel="modulepreload" href="icone.js?v=d7597d0cc9">
+<link rel="modulepreload" href="cripta.js?v=d7597d0cc9">
+<link rel="modulepreload" href="condizioni.js?v=d7597d0cc9">
+<link rel="modulepreload" href="serata.js?v=d7597d0cc9">
+<link rel="modulepreload" href="documenti.js?v=d7597d0cc9">
+<link rel="modulepreload" href="clessidra.js?v=d7597d0cc9">
+<link rel="modulepreload" href="bestie.js?v=d7597d0cc9">
+<link rel="modulepreload" href="prova.js?v=d7597d0cc9">
+<link rel="modulepreload" href="suonilib.js?v=d7597d0cc9">
+<link rel="modulepreload" href="suoni.js?v=d7597d0cc9">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 </head>
@@ -270,15 +273,15 @@ if(im.complete)go();else{im.onload=go;im.onerror=go;setTimeout(go,1200)}})();</s
 <div class="pane" id="p-biblioteca" hidden></div>
 <script>window.PG=[{"id": "johan", "name": "Johan Carrol", "short": "Johan", "line": "#2a3950", "font": "'Cinzel'", "accent": "#e3c77a", "surface": "#172131", "s2": "#1f2c40", "muted": "#93a0b4", "thumb": "volti/johan.webp?h=8acb0152", "role": "Paladino · Giuramento della Fedeltà · Umano"}, {"id": "shamat", "name": "Shamat Darsen Tetralana", "short": "Shamat", "line": "#3d2f23", "font": "'IM Fell English'", "accent": "#e0a458", "surface": "#221a14", "s2": "#2e231a", "muted": "#a89782", "thumb": "volti/shamat.webp?h=66c11354", "role": "Chierico · Dominio del Padre · Mezzo-tiefling"}, {"id": "coco", "name": "Costantin Louvren", "short": "Coco", "line": "#28304c", "font": "'Caveat'", "accent": "#8fe0cf", "surface": "#131829", "s2": "#1b2238", "muted": "#8c95b3", "thumb": "volti/coco.webp?h=f371de90", "role": "Posseduto · L’Altrove · Patto del Tomo · Umano"}, {"id": "nerian", "name": "Nerian Crogn", "short": "Nerian", "line": "#2a343e", "font": "'Grenze'", "accent": "#e55c48", "surface": "#141a20", "s2": "#1b232b", "muted": "#8f9ca8", "thumb": "volti/nerian.webp?h=6c443a7c", "role": "Guerriero · Via del Lupo · Umano"}];</script>
 <script type="module">
-import {ready,table,sendCmd,waiting} from './sync.js?v=db14bb9187';
-import {showInvite} from './invito.js?v=db14bb9187';
+import {ready,table,sendCmd,waiting} from './sync.js?v=d7597d0cc9';
+import {showInvite} from './invito.js?v=d7597d0cc9';
 // il menu degli strumenti che servono di rado
 const MEN=document.getElementById('menu'),MNP=document.getElementById('menp'),menSet=on=>{MNP.hidden=!on;MEN.setAttribute('aria-expanded',on)};
 MEN.addEventListener('click',()=>{menSet(MNP.hidden);if(!MNP.hidden){const b=MNP.querySelector('button:not([hidden]),a');if(b)b.focus({preventScroll:true})}});
 document.addEventListener('click',e=>{if(!MNP.hidden&&!e.target.closest('#menu'))menSet(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!MNP.hidden){menSet(false);MEN.focus()}});
 document.getElementById('invita').addEventListener('click',()=>showInvite(table));
-document.getElementById('copia').addEventListener('click',()=>{if(!F)return;import('./archivio.js?v=db14bb9187').then(m=>m.showArchive({F,db,table,getKey:()=>qkey})).catch(e=>console.warn('copia',e))});
+document.getElementById('copia').addEventListener('click',()=>{if(!F)return;import('./archivio.js?v=d7597d0cc9').then(m=>m.showArchive({F,db,table,getKey:()=>qkey})).catch(e=>console.warn('copia',e))});
 const PG=window.PG,$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const docs={},cmds={},MH={},HPV={};let F=null,db=null,live=false;
@@ -456,18 +459,18 @@ addEventListener('hashchange',route);route();
 lockUI();
 render();setInterval(render,30000);
 ready.then(x=>{if(!x)return;F=x.F;db=x.db;
-  import('./archivio.js?v=db14bb9187').then(m=>m.autoDaily({F,db,table,getKey:()=>qkey})).catch(()=>{});
-  import('./penna.js?v=db14bb9187').then(m=>m.start()).catch(e=>console.warn('penna',e));
-  import('./moduli.js?v=db14bb9187').then(m=>{m.start({F,db,table,getKey:()=>qkey,PREP});renderS()}).catch(e=>console.warn('moduli',e));
-  import('./regia.js?v=db14bb9187').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regia',e));
-  import('./inventario.js?v=db14bb9187').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('inventario',e));
-  import('./scena.js?v=db14bb9187').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('scena',e));
-  import('./registro.js?v=db14bb9187').then(m=>{m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES});renderS()}).catch(e=>console.warn('registro',e));
-  import('./codex.js?v=db14bb9187').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-codex')});route()}).catch(e=>console.warn('codex',e));
-  import('./scriba.js?v=db14bb9187').then(m=>m.start({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES})).catch(e=>console.warn('scriba',e));
-  import('./banco.js?v=db14bb9187').then(m=>m.master({F,db,table})).catch(e=>console.warn('banco',e));
-  import('./mappa.js?v=db14bb9187').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-mappa')});route()}).catch(e=>console.warn('mappa',e));
-  import('./biblioteca.js?v=db14bb9187').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-biblioteca'),SES});route()}).catch(e=>console.warn('biblioteca',e));
+  import('./archivio.js?v=d7597d0cc9').then(m=>m.autoDaily({F,db,table,getKey:()=>qkey})).catch(()=>{});
+  import('./penna.js?v=d7597d0cc9').then(m=>m.start()).catch(e=>console.warn('penna',e));
+  import('./moduli.js?v=d7597d0cc9').then(m=>{m.start({F,db,table,getKey:()=>qkey,PREP});renderS()}).catch(e=>console.warn('moduli',e));
+  import('./regia.js?v=d7597d0cc9').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regia',e));
+  import('./inventario.js?v=d7597d0cc9').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('inventario',e));
+  import('./scena.js?v=d7597d0cc9').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('scena',e));
+  import('./registro.js?v=d7597d0cc9').then(m=>{m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES});renderS()}).catch(e=>console.warn('registro',e));
+  import('./codex.js?v=d7597d0cc9').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-codex')});route()}).catch(e=>console.warn('codex',e));
+  import('./scriba.js?v=d7597d0cc9').then(m=>m.start({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES})).catch(e=>console.warn('scriba',e));
+  import('./banco.js?v=d7597d0cc9').then(m=>m.master({F,db,table})).catch(e=>console.warn('banco',e));
+  import('./mappa.js?v=d7597d0cc9').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-mappa')});route()}).catch(e=>console.warn('mappa',e));
+  import('./biblioteca.js?v=d7597d0cc9').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-biblioteca'),SES});route()}).catch(e=>console.warn('biblioteca',e));
   F.onSnapshot(F.collection(db,'tavoli',table,'pg'),q=>{live=!q.metadata.fromCache;q.docs.forEach(d=>{docs[d.id]=d.data()});render()},()=>{live=false;render()});
   F.onSnapshot(F.collection(db,'tavoli',table,'cmd'),q=>{q.docs.forEach(d=>{cmds[d.id]=d.data()});render()},()=>{});
   F.onSnapshot(F.collection(db,'tavoli',table,'sessioni'),q=>{const seen=new Set();q.docs.forEach(d=>{seen.add(d.id);SES[d.id]=Object.assign({id:d.id},d.data())});for(const k in SES)if(!seen.has(k)&&!dirty[k+':s'])delete SES[k];renderS()},()=>{});

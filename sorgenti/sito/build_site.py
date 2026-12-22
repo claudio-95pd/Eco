@@ -63,13 +63,13 @@ for page in ['index.html','master.html','schermo.html']:
     t=open(f'{SRC}/{page}').read()
     t=t.replace('/*__VESTE__*/',VESTE)
     t=t.replace('</head>',{'index.html':'<link rel="preload" as="image" href="arte/dorea-titolo.webp">\n<link rel="preload" as="image" href="dorea.webp">\n',
-        'master.html':subito(['sync.js','invito.js','regia.js','inventario.js','scena.js','registro.js','codex.js','moduli.js','banco.js','mappa.js']),
+        'master.html':subito(['sync.js','invito.js','regia.js','nemici.js','inventario.js','scena.js','registro.js','codex.js','moduli.js','banco.js','mappa.js']),
         'schermo.html':subito(['schermo.js'])}[page]+'</head>',1)
     if page!='schermo.html':t=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,t,1)
     t=t.replace('__FONTS__','&'.join(fonts)).replace('__PG__',json.dumps(pj if page=='master.html' else [{k:v for k,v in q.items() if k!='thumb'} for q in pj],ensure_ascii=False).replace('<','\\u003c'))
     t=re.sub(r'__I_(\w+?)__',lambda m:gi(m[1]),t)
     open(f'{DST}/{page}','w').write(t)
-for f in ['qrcode.js','invito.js','documenti.js','clessidra.js','dadi3d.js','dadipg.js','icone.js','archivio.js','sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','suoni.js','suonilib.js','banco.js','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
+for f in ['qrcode.js','invito.js','documenti.js','clessidra.js','dadi3d.js','dadipg.js','icone.js','archivio.js','sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','suoni.js','suonilib.js','banco.js','nemici.js','bestie.js','prova.js','bestiario.json','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
 # la versione dell'app: un'impronta dei sorgenti. Le pagine la confrontano con versione.json e, se è cambiata, propongono «Aggiorna»
 _h=hashlib.sha1()
 for _f in sorted(os.listdir(SRC)):
@@ -82,7 +82,8 @@ for _f in sorted(os.listdir(os.path.join(SRC,'arte'))):_h.update(open(os.path.jo
 APPV=_h.hexdigest()[:10]
 # ogni pezzo della veste porta la sua impronta nell'indirizzo: quando cambia, si riscarica
 _art={f:hashlib.sha1(open(os.path.join(SRC,'arte',f),'rb').read()).hexdigest()[:8] for f in os.listdir(os.path.join(SRC,'arte')) if f.endswith('.webp')}
-_arte=lambda t:re.sub(r'arte/([\w-]+\.webp)(?!\?)',lambda m:f'arte/{m[1]}?h={_art[m[1]]}' if m[1] in _art else m[0],t)
+_bst='bestiario.json?h='+hashlib.sha1(open(os.path.join(SRC,'bestiario.json'),'rb').read()).hexdigest()[:8]
+_arte=lambda t:re.sub(r'arte/([\w-]+\.webp)(?!\?)',lambda m:f'arte/{m[1]}?h={_art[m[1]]}' if m[1] in _art else m[0],t).replace("'bestiario.json'",f"'{_bst}'")
 # ogni file di codice è chiamato con la sua versione (sync.js?v=…): così una pagina non mescola mai file vecchi e nuovi
 _js=sorted(f for f in os.listdir(SRC) if f.endswith('.js') and f!='sw.js');_names='|'.join(re.escape(f) for f in _js)
 def _ver(t):
@@ -91,7 +92,7 @@ def _ver(t):
 for _f in _js+[p+'.html' for p in ORDER]+['index.html','master.html','schermo.html']:
     _s=open(f'{DST}/{_f}').read();_t=_arte(_ver(_s)).replace("'__APPV__'",f"'{APPV}'")
     if _t!=_s:open(f'{DST}/{_f}','w').write(_t)
-_s=open(f'{DST}/sw.js').read().replace('__APPV__',APPV).replace('__MODS__',json.dumps(_js)).replace('__ARTE__',json.dumps([f'arte/{k}?h={v}' for k,v in sorted(_art.items())]+[v for v in VOLTI.values() if v!='none'])).replace('__FOTO__',json.dumps(sorted(set(re.findall(r'img/[\w-]+\.webp\?h=\w+',''.join(SHEETS.values()))))));open(f'{DST}/sw.js','w').write(_s)
+_s=open(f'{DST}/sw.js').read().replace('__APPV__',APPV).replace('__MODS__',json.dumps(_js)).replace('__ARTE__',json.dumps([f'arte/{k}?h={v}' for k,v in sorted(_art.items())]+[v for v in VOLTI.values() if v!='none'])).replace('__FOTO__',json.dumps(sorted(set(re.findall(r'img/[\w-]+\.webp\?h=\w+',''.join(SHEETS.values())))|{_bst})));open(f'{DST}/sw.js','w').write(_s)
 json.dump({'v':APPV},open(f'{DST}/versione.json','w'))
 for d in ['scene','suoni','arte']:shutil.copytree(f'{SRC}/{d}',f'{DST}/{d}',dirs_exist_ok=True)
 # ritratti e scene in WebP; le scene .jpg restano nel sito perché una scena già aperta può ancora chiamarle

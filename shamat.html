@@ -839,16 +839,16 @@ body.fear #vig{opacity:1;box-shadow:inset 0 0 120px 50px rgba(0,0,0,.75)}
 <link rel="preload" as="image" href="arte/shamat-fondo.webp?h=0af9f63e">
 <link rel="preload" as="image" href="arte/shamat-tasto.webp?h=23a88f37">
 <link rel="preload" as="image" href="arte/shamat-listello.webp?h=fe855b51">
-<link rel="modulepreload" href="sync.js?v=db14bb9187">
-<link rel="modulepreload" href="diario.js?v=db14bb9187">
-<link rel="modulepreload" href="inventario.js?v=db14bb9187">
-<link rel="modulepreload" href="scena.js?v=db14bb9187">
-<link rel="modulepreload" href="tavolo.js?v=db14bb9187">
-<link rel="modulepreload" href="config.js?v=db14bb9187">
-<link rel="modulepreload" href="codex.js?v=db14bb9187">
-<link rel="modulepreload" href="documenti.js?v=db14bb9187">
-<link rel="modulepreload" href="icone.js?v=db14bb9187">
-<link rel="modulepreload" href="cripta.js?v=db14bb9187">
+<link rel="modulepreload" href="sync.js?v=d7597d0cc9">
+<link rel="modulepreload" href="diario.js?v=d7597d0cc9">
+<link rel="modulepreload" href="inventario.js?v=d7597d0cc9">
+<link rel="modulepreload" href="scena.js?v=d7597d0cc9">
+<link rel="modulepreload" href="tavolo.js?v=d7597d0cc9">
+<link rel="modulepreload" href="config.js?v=d7597d0cc9">
+<link rel="modulepreload" href="codex.js?v=d7597d0cc9">
+<link rel="modulepreload" href="documenti.js?v=d7597d0cc9">
+<link rel="modulepreload" href="icone.js?v=d7597d0cc9">
+<link rel="modulepreload" href="cripta.js?v=d7597d0cc9">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
@@ -944,6 +944,8 @@ resources:(L,m,pb,D)=>[
   {n:'Stabilizza',say:'Azione. La creatura morente torna a 1 punto ferita.'},
   {n:'Cura',roll:'1d6+4',say:'Azione. Aggiungi i Dadi Vita massimi del bersaglio. Una volta per creatura tra un riposo e l’altro.'}]}
 ].concat(D.hasF('cuoco')?[{id:'boc',n:'Bocconcini',note:`azione bonus · ${pb} punti ferita temporanei · durano 8 ore`,max:pb,rest:'long',acts:[{n:'Mangiane uno',thp:pb}]}]:[]),
+// per la stima degli scontri del master: cosa fa in un turno e che cosa gli resta da spendere (vedi sito/prova.js)
+prova:(D,k)=>{const n=D.L>=5?2:1;return {f:0,a:{ab:'sag',dc:D.dc,d:n+'d12',d0:n+'d8',n:1},b:k.on('sw')||k.s('2')?{h:D.sa,d:`1d8+${D.m.sag}`,cast:k.on('sw')?0:1}:null,cu:[`1d4+${2*D.m.sag}`,k.s('1')],big:D.hasS('Guardiani Spirituali')&&k.s('3')?{ab:'sag',dc:D.dc,d:'3d8',half:1,t:2,n:1,r:1}:null}},
 attacks:D=>{const m=D.m,pb=D.pb,L=D.L,k=L>=5?2:1,swl=(D.fx.sw&&D.fx.sw.lv)||2,sgl=(D.fx.sg&&D.fx.sg.lv)||3;return [
  {ic:`<svg viewBox="0 0 512 512" style="fill:currentColor;stroke:none" aria-hidden="true"><path d="M254.1 26.1c-17.3-.003-31.6 14.2-31.6 31.6c0 7.6 2.7 14.6 7.2 20.1c-10.7 3.8-19.0 10.9-26.9 22.0c-13.0 18.4-23.6 49.0-35.4 92.7c-10.2 38.2-24.3 57.0-34.6 70.5c-10.3 13.5-16.2 20.3-16.2 42.6c.002 3.5 1.9 7.3 8.4 12.0c6.4 4.7 16.8 9.3 29.9 13.1c26.0 7.6 62.4 11.9 100.2 11.9c19.3.0 38.3-1.1 55.7-3.2v.124c12.1-1.0 33.3-3.8 51.3-10.2c5.7-2.0 11.2-4.4 16.1-7.5c2.6-1.3 4.9-2.7 6.8-4.1c6.4-4.7 8.4-8.5 8.4-12.0c-.004-22.3-5.9-29.1-16.2-42.6c-10.3-13.5-24.4-32.2-34.6-70.5c-11.7-43.7-22.3-74.3-35.4-92.7c-8.2-11.6-16.8-18.8-28.4-22.5c4.3-5.4 6.9-12.2 6.9-19.6c-.002-17.3-14.3-31.6-31.6-31.6zm0 18.6c7.2 0 13 5.6 13 12.9c0 7.2-5.7 12.9-13 12.9s-12.9-5.6-12.9-12.9c0-7.2 5.6-12.9 12.9-12.9m9.2 43.2c34.6 10.1 49.5 64.6 58.1 101.5c14.9 64.5 45.6 82.9 53.0 111.2c-.327.6-1.0 1.2-2.0 2.4c-2.6 2.7-8.8 6.2-16.4 8.9c-7.3 2.6-16 4.6-24.1 6.1c-1.7-38.0-33.7-53.5-33.2-107.4c.603-63.0-17.1-103.3-39.5-121.7a31 31 0 0 0 4.2-1zm-206.8 91.2C23.5 223.9 11.1 289.2 28.8 355.2c18.2 67.9 63.5 118.9 116.3 140.0c-38.5-30.4-72.2-83.2-89.7-148.5c-16.6-62.2-14.9-122.3 1.0-167.4zm399.4 0c15.9 45.0 17.7 105.1 1.0 167.4c-17.4 65.2-51.1 118.0-89.7 148.5c52.7-21.0 98.1-72.0 116.3-140.0c17.6-65.9 5.2-131.3-27.6-175.8zM105.6 210.2c-29.7 34.4-42.4 83.7-29.3 132.5c13.4 50.3 50.8 87.0 95.5 101.1c-32.1-21.5-59.4-60.0-72.4-108.3c-12.3-46.0-8.8-91.1 6.2-125.4zm301.0 0c15.1 34.2 18.5 79.3 6.2 125.4c-12.9 48.3-40.1 86.7-72.3 108.3c44.6-14.0 81.9-50.8 95.4-101.1c13.0-48.8.3-98.1-29.3-132.5zM146.5 348.2c1.2 12.7 11.9 22.6 25 22.6a25.1 25.1 0 0 0 21.9-12.8c-15.9-2.1-30.8-5.0-43.8-8.8c-1.0-.31-2.0-.65-3.1-.97z"/></svg>`,n:'Rintocco dei Morti',note:'18 m · TS Saggezza · necrotici',save:1,saveAb:'Saggezza',dmgs:[['illeso',k+'d8'],['ferito',k+'d12']]},
  {ic:`<svg viewBox="0 0 512 512" style="fill:currentColor;stroke:none" aria-hidden="true"><path d="M256.4 19.3c-47.7 0-95.4 14.4-136.0 43.2c13.0 15.0 26.3 30.1 39.1 44.4c16.0-11.6 32.4-18.8 48.6-22.2l9.8-9.8l6.6-6.6l6.5 6.6l7.7 7.7c78.7 5.6 140.5 95.1 101.4 175.5l118.5 118.5c54.4-90.6 42.5-209.8-35.6-288.0C377.1 42.4 316.8 19.3 256.4 19.3zM66.5 27.0L29.5 64.0c37.9 29.8 80.1 65.9 115 96.8l7.4 6.5l-7 7l-47.3 47.3L117.2 241.5l34.5-34.5l268.1 268.1l77.3 19.2l-21.8-74.7l-26.9-26.9l.04-.053l-117.7-117.7l-.032.0L207.2 151.5l37.0-37.0l-19.6-19.6l-46.4 46.4l-6.9 6.9l-6.5-7.2C133.5 106.3 96.6 64.8 66.5 27.0zm-1.2 90.0C-1.7 209.4 6.3 339.0 89.5 422.2c52.9 52.9 124.6 75.4 193.5 67.6c-131.5.9-246.8-128.5-207.1-263.1l-4.8-4.8l6.5-6.6l3.2-3.2c7.0-18.5 17.0-37.0 30.5-55.2a3037 3037 0 0 0-46.2-39.6zm120.3 46.0c12.2 0 22.2 9.9 22.2 22.2c0 2.2-.332 4.3-.94 6.3l236.9 236.9l-13.1 13.1L194.4 205.8a22.2 22.2 0 0 1-8.8 1.8c-12.2 0-22.2-9.9-22.2-22.2s9.9-22.2 22.2-22.2z"/></svg>`,n:'Arma Spirituale',note:'azione bonus · forza · resta 1 minuto',cast:'Arma Spirituale',live:'sw',hit:D.sa,dmg:`${1+Math.floor((swl-2)/2)}d8+${m.sag}`,type:'forza'},
@@ -2824,11 +2826,15 @@ if(T.draw){
 /* ================= tavolo condiviso ================= */
 function syncState(){const o=Object.assign({},S);delete o.tab;return o}
 function syncApply(st){if(!st||typeof st!=='object')return;const t=S.tab;S=Object.assign(DEF(),st);S.tab=t;fix();U.length=0;derive();head();R[S.tab]();show();persist();try{sxSync()}catch(e){}}
+// quello che serve al master per stimare uno scontro: tiri salvezza, iniziativa e cosa fa il personaggio in un turno
+function syncProva(){if(!C.prova)return '';try{const sv={};AB.forEach(x=>{sv[x[0]]=D.m[x[0]]+(D.saves.indexOf(x[0])>=0?D.pb:0)});
+ const k={r:id=>{const r=D.res.find(x=>x.id===id);return r?r.max-usedRes(r):0},s:id=>{const x=D.slots.find(y=>y.id===id);return x?x.max-usedSlot(x):0},on:f=>!!D.fx[f]};
+ return JSON.stringify(Object.assign({sv,in:D.ini},C.prova(D,k)))}catch(e){return ''}}
 function syncSum(){derive();const ini=S.log.find(e=>/^Iniziativa/.test(e.l));
  return {n:C.name,L:D.L,hp:S.hp,hpM:D.hpMax,thp:S.thp||0,ac:D.ac,pp:D.pp,dc:D.dc||0,spd:D.speed,cond:Object.keys(S.cond).filter(c=>S.cond[c]),exh:S.exh||0,conc:S.conc||'',st:S.stress||0,
   fear:!!(S.fear&&C.fear),fearN:C.fear?C.fear.n:'',insp:!!S.insp,ds:S.ds,stable:!!S.stable,round:S.round||0,fx:act().filter(f=>!(f.own&&f.conc)).map(f=>f.n),
   sl:D.slots.map(sl=>({n:sl.n,l:sl.max-usedSlot(sl),m:sl.max})),res:D.res.map(r=>({n:r.n,l:r.max-usedRes(r),m:r.max})),hd:D.L-Math.min(S.hd,D.L),
-  last:S.log[0]||null,rb:C.restBonus?C.restBonus(D).map(x=>({n:x[0],e:String(x[1])})):[],ini:ini?{v:ini.v,t:ini.t}:null}}
+  last:S.log[0]||null,rb:C.restBonus?C.restBonus(D).map(x=>({n:x[0],e:String(x[1])})):[],ini:ini?{v:ini.v,t:ini.t}:null,pv:syncProva()}}
 function specOf(o){let s=null;
  if(o.t==='save'&&ABN[o.ab]){const p=D.saves.indexOf(o.ab)>=0;s={k:'save',ab:o.ab,b:D.m[o.ab]+(p?D.pb:0),l:'Tiro salvezza su '+ABN[o.ab]}}
  else if(o.t==='skill'){const r=SK.find(x=>x[0]===o.sk);if(r){const p=D.skills.indexOf(o.sk)>=0,e=p&&D.exp.indexOf(o.sk)>=0;s={k:'check',ab:r[1],sk:o.sk,b:D.m[r[1]]+(p?D.pb*(e?2:1):0),l:o.sk}}}
@@ -2845,6 +2851,6 @@ window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='hea
 })();
 
 </script>
-<script type="module" src="sync.js?v=db14bb9187"></script>
+<script type="module" src="sync.js?v=d7597d0cc9"></script>
 </body>
 </html>

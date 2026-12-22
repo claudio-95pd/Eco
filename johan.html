@@ -833,16 +833,16 @@ body.fear #vig{opacity:1;box-shadow:inset 0 0 90px 34px rgba(160,24,24,.6);anima
 <link rel="preload" as="image" href="arte/johan-fondo.webp?h=1b7f7e81">
 <link rel="preload" as="image" href="arte/johan-tasto.webp?h=7dd96d25">
 <link rel="preload" as="image" href="arte/johan-listello.webp?h=77897af3">
-<link rel="modulepreload" href="sync.js?v=db14bb9187">
-<link rel="modulepreload" href="diario.js?v=db14bb9187">
-<link rel="modulepreload" href="inventario.js?v=db14bb9187">
-<link rel="modulepreload" href="scena.js?v=db14bb9187">
-<link rel="modulepreload" href="tavolo.js?v=db14bb9187">
-<link rel="modulepreload" href="config.js?v=db14bb9187">
-<link rel="modulepreload" href="codex.js?v=db14bb9187">
-<link rel="modulepreload" href="documenti.js?v=db14bb9187">
-<link rel="modulepreload" href="icone.js?v=db14bb9187">
-<link rel="modulepreload" href="cripta.js?v=db14bb9187">
+<link rel="modulepreload" href="sync.js?v=d7597d0cc9">
+<link rel="modulepreload" href="diario.js?v=d7597d0cc9">
+<link rel="modulepreload" href="inventario.js?v=d7597d0cc9">
+<link rel="modulepreload" href="scena.js?v=d7597d0cc9">
+<link rel="modulepreload" href="tavolo.js?v=d7597d0cc9">
+<link rel="modulepreload" href="config.js?v=d7597d0cc9">
+<link rel="modulepreload" href="codex.js?v=d7597d0cc9">
+<link rel="modulepreload" href="documenti.js?v=d7597d0cc9">
+<link rel="modulepreload" href="icone.js?v=d7597d0cc9">
+<link rel="modulepreload" href="cripta.js?v=d7597d0cc9">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
@@ -936,6 +936,8 @@ resources:(L,m,pb,D)=>[
   {n:'Grido di Fedeltà',thp:L,calm:1,clear:['Affascinato','Spaventato'],say:`Tu e chi scegli entro 9 m che ti sente: ${L} punti ferita temporanei; chi è affascinato o spaventato smette di esserlo.`}]},
  {id:'ds',n:'Percezione del Divino',note:'azione · 18 m',max:1+m.car,rest:'long',acts:[{n:'Percepisci',say:'Fino alla fine del tuo prossimo turno conosci la posizione e il tipo di celestiali, immondi e non morti entro 18 m, e senti i luoghi consacrati o profanati.'}]}
 ],
+// per la stima degli scontri del master: cosa fa in un turno e che cosa gli resta da spendere (vedi sito/prova.js)
+prova:(D,k)=>({f:1,a:{h:D.m.for+D.pb,d:`1d6+${D.m.for+2}`,n:D.L>=5?2:1},b:{h:D.m.for+D.pb,d:`1d4+${D.m.for+2}`},sm:Array(k.s('2')).fill('3d8').concat(Array(k.s('1')).fill('2d8')),adv:k.r('cd')}),
 attacks:D=>{const m=D.m,pb=D.pb,L=D.L;return [
  {ic:`<svg viewBox="0 0 512 512" style="fill:currentColor;stroke:none" aria-hidden="true"><path d="M20.5 20.8v44.5l73.1 72.9c4.8-7.9 10.9-15.6 18.1-22.8c7.1-7.1 14.8-13.1 22.7-18.0L58.1 20.8zm159.8 81.0c-.566-.005-1.1.0-1.7.0c-3.0.0-6.4.5-9.9 1.2c-13.9 3.0-29.9 11.7-43.7 25.5s-22.4 29.8-25.5 43.7c-2.9 13.2-.81 23.9 5.2 30.7c5.4-20.3 17.5-41.1 35.5-59.1c18.0-18.0 38.8-30.2 59.2-35.5c-4.7-4.2-11.2-6.5-19.2-6.5zm40.4 22.1c-3.9.0-8.1.6-12.5 1.5c-17.6 3.7-37.6 14.5-54.7 31.6c-17.1 17.1-27.9 37.0-31.6 54.6s-.633 32.0 8.4 41.1c.905.9 1.8 1.7 2.9 2.5c4.6-31.4 18.5-59.0 39.4-80c20.6-20.6 47.8-34.4 78.9-39.2a31 31 0 0 0-2.1-2.4c-6.8-6.8-16.6-10.2-28.5-10zm55.3 28.6c-36.5.1-68.0 13.9-90.3 36.2c-2.2 2.2-4.3 4.5-6.4 7c22.4 11.6 37.3 26.5 46.3 43.0c10.5 19.3 12.9 40.3 12.1 60.0l-18.6-.78c.736-17.5-1.4-34.8-9.8-50.3c-7.4-13.6-19.8-26.3-41.0-36.6c-18.1 29.6-24.4 68.6-12.6 111.8c36.4 3.1 72.8 24.2 86.3 66.2c45.0-6.3 119.3 26.5 127.2 64.2c39.9 18.4 84.5 33.3 125.7 45.0c-11.3-35.8-24.3-81.0-40.7-116.9c-34.5-21.5-49.7-62.8-46.6-106.3c-40.3-30.1-70.1-69.5-74.7-112.6c-19.7-6.9-38.8-10.1-56.6-10.0zm-9.5 45.5c10.2 52.5 58.6 86.1 100.6 93.7l-3.3 18.3c-11.0-1.9-22.4-5.5-33.5-10.4c-6.9 19.6 1.3 41.2 19.7 60c19.6 19.9 50.4 34.9 81.0 35.9l-.658 18.6c-36.1-1.2-70.6-18.0-93.7-41.5c-.98-1-1.9-2.0-2.8-3.0c-15.4-12.3-27.6-16.1-38.4-15.5c-10.9.6-21.5 6.0-33.0 15.0l-11.5-14.6c13.0-10.3 27.2-18.1 43.5-19.0c6.3-.363 12.9.3 19.5 2.2c-5.6-15.1-6.4-31.3-.25-46.8c-31.0-18.5-57.3-48.8-65.3-89.4l18.3-3.5z"/></svg>`,n:'Lancia',note:'mischia 1,5 m · perforanti · Duellare'+(L>=5?' · due attacchi per azione':''),hit:m.for+pb,dmg:`1d6+${m.for+2}`,type:'perforanti',smite:1},
  {ic:`<svg viewBox="0 0 512 512" style="fill:currentColor;stroke:none" aria-hidden="true"><path d="M473.7 38.2a36.7 36.7 0 0 0-6.0-4.8l-5.7 10.3l2.4-12.1c-5.2-2.5-10.9-3.4-16.1-1.7l-.79.7c.696 7.7 4.9 16.0 11.3 22.5s14.8 10.7 22.5 11.3l.79-.79c2.8-8.4-1.4-18.3-8.4-25.4zm-41.0 7.1L277.9 200.1l6.7 6.7l40.3-40.3l-31.4 49.1l18.4 18.4L466.6 79.2a54 54 0 0 1-5.5-2.4l-26.5 13.6l18.6-18.6a63 63 0 0 1-7.0-6.0c-5.8-5.8-10.5-12.7-13.5-20.4m-167.5 167.5l-16.2 16.2l48.6 16.2l-32.4-32.4zm20.4 47.4l-50.9-16.9l-11.2 11.2l50.9 16.9zM260.2 285.7l-17.8-5.9l-10.9 34.7zM225.2 274.1l-15.9-5.3l-11.8 11.8l19.6 19.6zm-6.5 53.1l-7.8-7.5l-26.2-26.2L29.7 448.3c-3.3 10.1 3.4 22.4 13.0 29.3l61.0-61.0l-53.1 65.1c4.3 1.5 8.8 1.8 13.0.4l155.0-155.0z"/></svg>`,n:'Calcio della lancia',note:'azione bonus dopo l’Attacco · contundenti',hit:m.for+pb,dmg:`1d4+${m.for+2}`,type:'contundenti',smite:1},
@@ -2806,11 +2808,15 @@ if(T.draw){
 /* ================= tavolo condiviso ================= */
 function syncState(){const o=Object.assign({},S);delete o.tab;return o}
 function syncApply(st){if(!st||typeof st!=='object')return;const t=S.tab;S=Object.assign(DEF(),st);S.tab=t;fix();U.length=0;derive();head();R[S.tab]();show();persist();try{sxSync()}catch(e){}}
+// quello che serve al master per stimare uno scontro: tiri salvezza, iniziativa e cosa fa il personaggio in un turno
+function syncProva(){if(!C.prova)return '';try{const sv={};AB.forEach(x=>{sv[x[0]]=D.m[x[0]]+(D.saves.indexOf(x[0])>=0?D.pb:0)});
+ const k={r:id=>{const r=D.res.find(x=>x.id===id);return r?r.max-usedRes(r):0},s:id=>{const x=D.slots.find(y=>y.id===id);return x?x.max-usedSlot(x):0},on:f=>!!D.fx[f]};
+ return JSON.stringify(Object.assign({sv,in:D.ini},C.prova(D,k)))}catch(e){return ''}}
 function syncSum(){derive();const ini=S.log.find(e=>/^Iniziativa/.test(e.l));
  return {n:C.name,L:D.L,hp:S.hp,hpM:D.hpMax,thp:S.thp||0,ac:D.ac,pp:D.pp,dc:D.dc||0,spd:D.speed,cond:Object.keys(S.cond).filter(c=>S.cond[c]),exh:S.exh||0,conc:S.conc||'',st:S.stress||0,
   fear:!!(S.fear&&C.fear),fearN:C.fear?C.fear.n:'',insp:!!S.insp,ds:S.ds,stable:!!S.stable,round:S.round||0,fx:act().filter(f=>!(f.own&&f.conc)).map(f=>f.n),
   sl:D.slots.map(sl=>({n:sl.n,l:sl.max-usedSlot(sl),m:sl.max})),res:D.res.map(r=>({n:r.n,l:r.max-usedRes(r),m:r.max})),hd:D.L-Math.min(S.hd,D.L),
-  last:S.log[0]||null,rb:C.restBonus?C.restBonus(D).map(x=>({n:x[0],e:String(x[1])})):[],ini:ini?{v:ini.v,t:ini.t}:null}}
+  last:S.log[0]||null,rb:C.restBonus?C.restBonus(D).map(x=>({n:x[0],e:String(x[1])})):[],ini:ini?{v:ini.v,t:ini.t}:null,pv:syncProva()}}
 function specOf(o){let s=null;
  if(o.t==='save'&&ABN[o.ab]){const p=D.saves.indexOf(o.ab)>=0;s={k:'save',ab:o.ab,b:D.m[o.ab]+(p?D.pb:0),l:'Tiro salvezza su '+ABN[o.ab]}}
  else if(o.t==='skill'){const r=SK.find(x=>x[0]===o.sk);if(r){const p=D.skills.indexOf(o.sk)>=0,e=p&&D.exp.indexOf(o.sk)>=0;s={k:'check',ab:r[1],sk:o.sk,b:D.m[r[1]]+(p?D.pb*(e?2:1):0),l:o.sk}}}
@@ -2827,6 +2833,6 @@ window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='hea
 })();
 
 </script>
-<script type="module" src="sync.js?v=db14bb9187"></script>
+<script type="module" src="sync.js?v=d7597d0cc9"></script>
 </body>
 </html>

@@ -30,6 +30,8 @@ resources:(L,m,pb,D)=>[
   {n:'Grido di Fedeltà',thp:L,calm:1,clear:['Affascinato','Spaventato'],say:`Tu e chi scegli entro 9 m che ti sente: ${L} punti ferita temporanei; chi è affascinato o spaventato smette di esserlo.`}]},
  {id:'ds',n:'Percezione del Divino',note:'azione · 18 m',max:1+m.car,rest:'long',acts:[{n:'Percepisci',say:'Fino alla fine del tuo prossimo turno conosci la posizione e il tipo di celestiali, immondi e non morti entro 18 m, e senti i luoghi consacrati o profanati.'}]}
 ],
+// per la stima degli scontri del master: cosa fa in un turno e che cosa gli resta da spendere (vedi sito/prova.js)
+prova:(D,k)=>({f:1,a:{h:D.m.for+D.pb,d:`1d6+${D.m.for+2}`,n:D.L>=5?2:1},b:{h:D.m.for+D.pb,d:`1d4+${D.m.for+2}`},sm:Array(k.s('2')).fill('3d8').concat(Array(k.s('1')).fill('2d8')),adv:k.r('cd')}),
 attacks:D=>{const m=D.m,pb=D.pb,L=D.L;return [
  {ic:`__I_a_lancia__`,n:'Lancia',note:'mischia 1,5 m · perforanti · Duellare'+(L>=5?' · due attacchi per azione':''),hit:m.for+pb,dmg:`1d6+${m.for+2}`,type:'perforanti',smite:1},
  {ic:`__I_a_calcio__`,n:'Calcio della lancia',note:'azione bonus dopo l’Attacco · contundenti',hit:m.for+pb,dmg:`1d4+${m.for+2}`,type:'contundenti',smite:1},

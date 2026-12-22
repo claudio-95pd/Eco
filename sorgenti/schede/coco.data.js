@@ -29,6 +29,8 @@ resources:(L,m,pb,D)=>[
  {id:'ms',free:'Passo Velato',n:'Passo Velato',note:'senza slot · Toccato dall’Altrove',max:1,rest:'long'},
  {id:'hex',free:'Sortilegio',n:'Sortilegio',note:'senza slot · Toccato dall’Altrove',max:1,rest:'long'}
 ],
+// per la stima degli scontri del master: cosa fa in un turno e che cosa gli resta da spendere (vedi sito/prova.js)
+prova:(D,k)=>({f:0,a:{h:D.sa,d:'1d10'+(D.hasI('agonizzante')?'+'+D.m.car:''),n:D.L>=5?2:1},x:k.on('hex')||k.r('hex')||k.s('p')?'1d6':'',o:D.pb,big:{ab:'sag',dc:D.dc,d:(D.L>=5?5:4)+'d6',half:1,t:1,n:k.s('p')}}),
 attacks:D=>{const m=D.m,pb=D.pb,L=D.L;return [
  {ic:`__I_a_raggio__`,n:'Deflagrazione Occulta',note:(D.hasI('lancia')?'90 m':'36 m')+' · forza'+(L>=5?' · due raggi':'')+(D.hasI('respingente')?' · ogni raggio spinge di 3 m':''),hit:D.sa,dmg:'1d10'+(D.hasI('agonizzante')?'+'+m.car:''),type:'forza',beams:L>=5?2:1,hex:1,mark:1},
  {ic:`__I_a_pugnale__`,n:'Pugnale',note:'mischia o lancio 6/18 m · perforanti',hit:m.des+pb,dmg:`1d4+${m.des}`,type:'perforanti',hex:1,mark:1},

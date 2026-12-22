@@ -858,16 +858,16 @@ header,nav{z-index:58}
 <link rel="preload" as="image" href="arte/nerian-fondo.webp?h=adb5af3f">
 <link rel="preload" as="image" href="arte/nerian-tasto.webp?h=2e8e5931">
 <link rel="preload" as="image" href="arte/nerian-listello.webp?h=a0e57387">
-<link rel="modulepreload" href="sync.js?v=db14bb9187">
-<link rel="modulepreload" href="diario.js?v=db14bb9187">
-<link rel="modulepreload" href="inventario.js?v=db14bb9187">
-<link rel="modulepreload" href="scena.js?v=db14bb9187">
-<link rel="modulepreload" href="tavolo.js?v=db14bb9187">
-<link rel="modulepreload" href="config.js?v=db14bb9187">
-<link rel="modulepreload" href="codex.js?v=db14bb9187">
-<link rel="modulepreload" href="documenti.js?v=db14bb9187">
-<link rel="modulepreload" href="icone.js?v=db14bb9187">
-<link rel="modulepreload" href="cripta.js?v=db14bb9187">
+<link rel="modulepreload" href="sync.js?v=d7597d0cc9">
+<link rel="modulepreload" href="diario.js?v=d7597d0cc9">
+<link rel="modulepreload" href="inventario.js?v=d7597d0cc9">
+<link rel="modulepreload" href="scena.js?v=d7597d0cc9">
+<link rel="modulepreload" href="tavolo.js?v=d7597d0cc9">
+<link rel="modulepreload" href="config.js?v=d7597d0cc9">
+<link rel="modulepreload" href="codex.js?v=d7597d0cc9">
+<link rel="modulepreload" href="documenti.js?v=d7597d0cc9">
+<link rel="modulepreload" href="icone.js?v=d7597d0cc9">
+<link rel="modulepreload" href="cripta.js?v=d7597d0cc9">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
@@ -961,6 +961,8 @@ resources:(L,m,pb,D)=>[
  {id:'sw',n:'Recuperare Energie',note:'azione bonus · torna con un riposo breve',max:1,rest:'short',acts:[{n:'Recupera',heal:`1d10+${L}`}]},
  {id:'as',n:'Azione Impetuosa',note:'un’azione in più nel tuo turno · torna con un riposo breve',max:1,rest:'short',acts:[{n:'Usa',say:'Un’azione in più in questo turno.'}]}
 ],
+// per la stima degli scontri del master: cosa fa in un turno e che cosa gli resta da spendere (vedi sito/prova.js)
+prova:(D,k)=>({f:1,a:{h:D.m.for+D.pb,d:`2d6+${D.m.for}`,n:D.L>=5?2:1,gwf:1,gwm:1},kb:1,adv:k.r('prey'),ap:k.r('as'),sc:[`1d10+${D.L}`,k.r('sw')]}),
 attacks:D=>{const m=D.m,pb=D.pb,L=D.L;return [
  {ic:`<svg viewBox="0 0 512 512" style="fill:currentColor;stroke:none" aria-hidden="true"><path d="m491.8 22.5l-83.4 14.8L196.5 249.2c3.2 4.8 5.3 10.7 5.3 16.9c0 5.8-1.7 11.3-4.6 15.9a53 53 0 0 0-16.0-2.4c-15.7 0-29.9 6.8-39.6 17.7l-9.1-9.1l17.2-17.2a546 546 0 0 1-13.1-17.6l-19.4 19.4l-13.2-13.2l21.8-21.8a548 548 0 0 1-12.7-20.0L72.0 258.6l58.3 58.3a53 53 0 0 0-2.4 16.0a52.9 52.9 0 0 0 4.5 21.5l-72.1 72.1l-14.5-14.5L21.0 437l14.5 14.5l-8.6 8.6l27.2 27.2l8.6-8.6l14.5 14.5l24.7-24.8l-14.5-14.5l72.1-72.1a52.9 52.9 0 0 0 21.4 4.5a53 53 0 0 0 16.0-2.4l58.3 58.3L296.5 401.4a549 549 0 0 1-20.0-12.7l-21.8 21.8L241.3 397.3l19.4-19.4a550 550 0 0 1-17.6-13.1l-17.2 17.2l-9.1-9.1c10.9-9.7 17.7-23.9 17.7-39.6c0-5.3-.806-10.5-2.2-15.3c4.7-3.0 10.2-4.8 16.2-4.8c6.2 0 11.7 1.7 16.5 4.9L476.9 105.9zm-66.2 53.0l13.2 13.2l-191.6 191.6l-13.2-13.2zM181.2 298.3c19.2 0 34.6 15.4 34.6 34.6c0 19.2-15.4 34.6-34.6 34.6s-34.6-15.4-34.6-34.6s15.4-34.6 34.6-34.6"/></svg>`,n:'Spadone',note:'mischia 1,5 m · tagliente · Armi Possenti'+(L>=5?' · due attacchi per azione':''),hit:m.for+pb,dmg:`2d6+${m.for}`,type:'taglienti',heavy:1,gwf:1,multi:L>=5?2:1},
  {ic:`<svg viewBox="0 0 512 512" style="fill:currentColor;stroke:none" aria-hidden="true"><path d="M410.1 19.2c-30.2 24.2-54.0 38.3-64.1 48.5c-3.2 3.2-6.3 9.0-6.9 13.7c-.635 4.6 0 7.3 3.6 9.8l.03.0l26.2 18.2c3.3 2.2 5.4 1.7 9.2-.753s7.7-7.8 9.0-11.8c4.9-15.0 10.2-40.7 22.8-77.9M223.7 80.4l22.5 49.9l12.2-3.6l26.2 18.3l20.5-29.5l-26.2-18.3l-.818-12.7zm213.6 10.0c-8.5 27.0-19.1 42.7-30.4 51.6c9.5 86.1-6.9 139.5-36.2 176.0c-29.4 36.6-70.5 55.6-107.8 76.7l-.33-.585c-25.0 65.2-80.1 86.4-90.4 96.1c22.7-4.8 59.3-12.8 99.3-27.0l13.9-25.7l14.7 11.9l19.3-24.1l18.9 8.6c45.3-24.2 87.7-58.0 112.5-105.4l-29.8-31.1s23.1 9.6 37.2 15.2c15.9-38.7 20.5-85.6 7.1-142.6l-19.7-8.4l14.7-10.4c-5.6-19.2-13.3-39.5-23.1-60.9M333.2 106.8l-7.9 11.4l24.6 17.1l7.9-11.4zm-18.2 26.2L206.4 289.0l24.6 17.1l108.5-155.9zm74.7 17.9c-10.1 2.9-20.4 2.4-29.9 1.6l-9.6 13.8c4.5.0 9.5.0 17.0.4l7.0.3l1.4 6.8c3.1 15.4 2.3 23.1.1 33.4l-1.3 6.4l-41.2 4.2l-8.7-14.9l-39.8 57.2c7.4 6.9 12.3 17.0 16.8 27.7c5.5 12.8 9.9 26.9 13.2 37.6l-17.2 5.2c-3.2-10.6-7.5-24.1-12.5-35.8c-3.4-8.0-7.5-15.1-11.0-19.4l-14.7 21.1c11.1-5.1 14.5-1.9 15.2 11.3c1.2 23.6-.71 44.2-4.7 62.0c32.6-18.0 64.3-35.4 86.9-63.5c25.3-31.5 40.7-77.0 33.1-155.8M153.7 180.9l22.7 49.5l12.2-3.6l26.2 18.3l19.4-27.9l-26.0-18.6l-.716-12.8zm184.0 3.3l-1.9 2.8l7.0 12.1l16.5-1.7c.637-3.8.6-7.2-.237-12.7c-7.8-.175-13.7-.142-21.4-.523m10.2 46.4c4.9-.05 9.9.1 14.7.5l9.5.7l-1.3 9.5c-3.1 22.2-9.2 40.6-34.4 56.9l-6.1 4l-5.1-5.2c-7.0-7.1-12.9-15.5-16.5-24.2c-3.6-8.6-5.5-18.5-.008-27.0c5.6-8.7 15.2-12.3 24.7-13.9c4.7-.812 9.6-1.1 14.6-1.2m-.572 18.1c-3.9.0-7.7.2-11.0.8c-6.9 1.1-11.0 3.5-12.6 5.9c-.48.7-.973 4.5 1.4 10.4c1.6 4.0 4.4 8.5 7.8 12.8c12.5-9.4 16.0-17.6 18.3-30.0a161 161 0 0 0-4.0-.016m-151.3 55.0l-7.9 11.4l24.6 17.1l7.9-11.4zm-18.2 26.2L63.7 494h36.5l102.1-146.7z"/></svg>`,n:'Ascia da lancio',note:'lancio 6/18 m · tagliente',hit:m.for+pb,dmg:`1d6+${m.for}`,type:'taglienti'}
@@ -2877,11 +2879,15 @@ if(T.draw){
 /* ================= tavolo condiviso ================= */
 function syncState(){const o=Object.assign({},S);delete o.tab;return o}
 function syncApply(st){if(!st||typeof st!=='object')return;const t=S.tab;S=Object.assign(DEF(),st);S.tab=t;fix();U.length=0;derive();head();R[S.tab]();show();persist();try{sxSync()}catch(e){}}
+// quello che serve al master per stimare uno scontro: tiri salvezza, iniziativa e cosa fa il personaggio in un turno
+function syncProva(){if(!C.prova)return '';try{const sv={};AB.forEach(x=>{sv[x[0]]=D.m[x[0]]+(D.saves.indexOf(x[0])>=0?D.pb:0)});
+ const k={r:id=>{const r=D.res.find(x=>x.id===id);return r?r.max-usedRes(r):0},s:id=>{const x=D.slots.find(y=>y.id===id);return x?x.max-usedSlot(x):0},on:f=>!!D.fx[f]};
+ return JSON.stringify(Object.assign({sv,in:D.ini},C.prova(D,k)))}catch(e){return ''}}
 function syncSum(){derive();const ini=S.log.find(e=>/^Iniziativa/.test(e.l));
  return {n:C.name,L:D.L,hp:S.hp,hpM:D.hpMax,thp:S.thp||0,ac:D.ac,pp:D.pp,dc:D.dc||0,spd:D.speed,cond:Object.keys(S.cond).filter(c=>S.cond[c]),exh:S.exh||0,conc:S.conc||'',st:S.stress||0,
   fear:!!(S.fear&&C.fear),fearN:C.fear?C.fear.n:'',insp:!!S.insp,ds:S.ds,stable:!!S.stable,round:S.round||0,fx:act().filter(f=>!(f.own&&f.conc)).map(f=>f.n),
   sl:D.slots.map(sl=>({n:sl.n,l:sl.max-usedSlot(sl),m:sl.max})),res:D.res.map(r=>({n:r.n,l:r.max-usedRes(r),m:r.max})),hd:D.L-Math.min(S.hd,D.L),
-  last:S.log[0]||null,rb:C.restBonus?C.restBonus(D).map(x=>({n:x[0],e:String(x[1])})):[],ini:ini?{v:ini.v,t:ini.t}:null}}
+  last:S.log[0]||null,rb:C.restBonus?C.restBonus(D).map(x=>({n:x[0],e:String(x[1])})):[],ini:ini?{v:ini.v,t:ini.t}:null,pv:syncProva()}}
 function specOf(o){let s=null;
  if(o.t==='save'&&ABN[o.ab]){const p=D.saves.indexOf(o.ab)>=0;s={k:'save',ab:o.ab,b:D.m[o.ab]+(p?D.pb:0),l:'Tiro salvezza su '+ABN[o.ab]}}
  else if(o.t==='skill'){const r=SK.find(x=>x[0]===o.sk);if(r){const p=D.skills.indexOf(o.sk)>=0,e=p&&D.exp.indexOf(o.sk)>=0;s={k:'check',ab:r[1],sk:o.sk,b:D.m[r[1]]+(p?D.pb*(e?2:1):0),l:o.sk}}}
@@ -2898,6 +2904,6 @@ window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='hea
 })();
 
 </script>
-<script type="module" src="sync.js?v=db14bb9187"></script>
+<script type="module" src="sync.js?v=d7597d0cc9"></script>
 </body>
 </html>

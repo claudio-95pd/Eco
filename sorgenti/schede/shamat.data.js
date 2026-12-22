@@ -32,6 +32,8 @@ resources:(L,m,pb,D)=>[
   {n:'Stabilizza',say:'Azione. La creatura morente torna a 1 punto ferita.'},
   {n:'Cura',roll:'1d6+4',say:'Azione. Aggiungi i Dadi Vita massimi del bersaglio. Una volta per creatura tra un riposo e l’altro.'}]}
 ].concat(D.hasF('cuoco')?[{id:'boc',n:'Bocconcini',note:`azione bonus · ${pb} punti ferita temporanei · durano 8 ore`,max:pb,rest:'long',acts:[{n:'Mangiane uno',thp:pb}]}]:[]),
+// per la stima degli scontri del master: cosa fa in un turno e che cosa gli resta da spendere (vedi sito/prova.js)
+prova:(D,k)=>{const n=D.L>=5?2:1;return {f:0,a:{ab:'sag',dc:D.dc,d:n+'d12',d0:n+'d8',n:1},b:k.on('sw')||k.s('2')?{h:D.sa,d:`1d8+${D.m.sag}`,cast:k.on('sw')?0:1}:null,cu:[`1d4+${2*D.m.sag}`,k.s('1')],big:D.hasS('Guardiani Spirituali')&&k.s('3')?{ab:'sag',dc:D.dc,d:'3d8',half:1,t:2,n:1,r:1}:null}},
 attacks:D=>{const m=D.m,pb=D.pb,L=D.L,k=L>=5?2:1,swl=(D.fx.sw&&D.fx.sw.lv)||2,sgl=(D.fx.sg&&D.fx.sg.lv)||3;return [
  {ic:`__I_a_campana__`,n:'Rintocco dei Morti',note:'18 m · TS Saggezza · necrotici',save:1,saveAb:'Saggezza',dmgs:[['illeso',k+'d8'],['ferito',k+'d12']]},
  {ic:`__I_a_armasp__`,n:'Arma Spirituale',note:'azione bonus · forza · resta 1 minuto',cast:'Arma Spirituale',live:'sw',hit:D.sa,dmg:`${1+Math.floor((swl-2)/2)}d8+${m.sag}`,type:'forza'},
