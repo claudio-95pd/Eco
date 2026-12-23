@@ -1,12 +1,13 @@
 // sulla scheda di un giocatore: tiri chiesti dal master, turni di combattimento, messaggi dal master (si leggono nel diario)
-import {deviceKey,open,can} from './cripta.js?v=f51d063ceb';
-import {sendCmd} from './sync.js?v=f51d063ceb';
+import {deviceKey,open,can} from './cripta.js?v=d30c56856c';
+import {sendCmd} from './sync.js?v=d30c56856c';
+import {classi} from './volti.js?v=d30c56856c';
 export function start({F,db,code,dev,E,LS}){
   const esc=E.esc,me=E.id,AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
   const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
   // i suoni, se il giocatore li ha accesi (sync.js): sintetizzati al momento, niente da scaricare
-  let SM=null;const snd=k=>{if(LS.g('eco-suoni')!=='1')return;(SM||(SM=import('./suoni.js?v=f51d063ceb'))).then(m=>{m.ac();m.sfx(k)}).catch(()=>{})};
-  window.__sfx=snd;if(LS.g('eco-suoni')==='1')(SM=import('./suoni.js?v=f51d063ceb')).then(m=>m.unlockOnTouch()).catch(()=>{});
+  let SM=null;const snd=k=>{if(LS.g('eco-suoni')!=='1')return;(SM||(SM=import('./suoni.js?v=d30c56856c'))).then(m=>{m.ac();m.sfx(k)}).catch(()=>{})};
+  window.__sfx=snd;if(LS.g('eco-suoni')==='1')(SM=import('./suoni.js?v=d30c56856c')).then(m=>m.unlockOnTouch()).catch(()=>{});
   const ref=F.doc(db,'tavoli',code,'pg',me);
   // la chiave di questo dispositivo, perché il master possa scrivergli in riservato
   if(can)deviceKey().then(kp=>{const K='eco-pk-'+code+'-'+me;if(LS.g(K))return;
@@ -25,7 +26,7 @@ export function start({F,db,code,dev,E,LS}){
 #tv .hitc{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 #tv .hitc button{padding:10px 13px;font-size:14.5px;border-image-source:var(--a-tasto);color:var(--ink)}
 #tv .hitc button.sent{opacity:.45;text-decoration:line-through}
-#tv .hitc button small{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:1px}
+#tv .hitc button:has(.vo){display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left}#tv .hitc button:has(.vo) small{grid-column:2}#tv .hitc .vo{grid-row:1/span 2;width:38px;height:38px;margin:-3px 0 -3px -5px;border-radius:7px;background:center/cover;box-shadow:0 0 0 1px var(--line)}#tv .hitc button small{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:1px}
 #tv .hitc.pts{align-items:center}#tv .hitc.pts span{font-size:13px;color:var(--muted)}#tv .hitc.pts button{padding:8px 13px;color:var(--muted)}#tv .hitc.pts button.on{color:var(--danger);font-weight:700;box-shadow:inset 0 0 0 2px var(--danger)}
 #tv .hitc.bf button{color:var(--ink);padding:9px 13px}#tv .hitc.bf button.on{color:var(--good);box-shadow:inset 0 0 0 2px var(--good)}
 #tv .hitc button.half{color:var(--muted)}#tv .hitc button.half.on{color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
@@ -181,6 +182,7 @@ export function start({F,db,code,dev,E,LS}){
     else{if(b.to.length>=b.n){if(b.n>1&&b.to.indexOf(me)<0){vib(80);return}const out=b.to.indexOf(me)>=0?me:b.to[0];b.to=b.to.filter(x=>x!==out);set(out,false)}b.to.push(v);set(v,true)}
     const al=b.to.filter(x=>x!==me);E.buf(al.length?{id:b.id,name:b.name,conc:b.conc,to:al}:null);b.at=Date.now();vib(25);draw()};
   E.ACT.buffx=()=>{buff=null;draw()};
+  const volto=classi({F,D:(...p)=>F.doc(db,'tavoli',code,...p),cambia:()=>{if(stato&&stato.on)draw()}}),faccina=n=>{const v=volto(n);return v?'<i class="vo '+v+'"></i>':''};
   const foes=()=>stato&&stato.on?(stato.order||[]).filter(e=>e.id.startsWith('np:')&&e.st!=='ko'):[];
   const hitN=h=>{const n=h.p.reduce((t,x)=>t+(x.on?x.n:0),0)+(h.xs?0:h.x);return h.half?Math.floor(n/2):n};
   E.ACT.colpop=v=>{if(!hit)return;const x=hit.p[+v];if(!x)return;x.on=!x.on;if(!hit.p.some(y=>y.on))x.on=true;draw()};
@@ -207,7 +209,7 @@ export function start({F,db,code,dev,E,LS}){
        +[{id:me,short:'Me'}].concat(mates()).map(p=>{const on=buff.to.indexOf(p.id)>=0;return '<button class="'+(on?'on':'')+'" data-a="buff" data-v="'+esc(p.id)+'" aria-pressed="'+on+'">'+esc(p.short||p.name||p.id)+'</button>'}).join('')+'</div></div>'}
     {const fs=foes();if(hit&&Date.now()-hit.at<45000&&fs.length){const n=hitN(hit);
       h+='<div class="tvi hit"><div class="tx"><b>'+n+' danni · '+esc(hit.l)+'</b><small>'+(hit.k==='dmg'?'tocca chi li prende, anche più di uno':'hai colpito? tocca il bersaglio')+'</small></div><button class="gh" data-a="colpox" aria-label="Chiudi">✕</button>'+(hit.p.length>1?'<div class="hitc pts"><span>a segno:</span>'+hit.p.map((x,i)=>'<button class="'+(x.on?'on':'')+'" data-a="colpop" data-v="'+i+'" aria-pressed="'+x.on+'">'+x.n+'<small>'+(hit.bm?'raggio ':'colpo ')+(x.i+1)+'</small></button>').join('')+'</div>':'')+'<div class="hitc">'
-       +fs.slice(0,10).map(e=>'<button data-a="colpo" data-v="'+esc(e.id)+'"'+(hit.sent.indexOf(e.id)>=0?' class="sent"':'')+'>'+esc(e.n)+({fer:'<small>ferito</small>',mal:'<small>malconcio</small>',str:'<small>allo stremo</small>'}[e.st]||'')+'</button>').join('')+(hit.k==='dmg'?'<button class="half'+(hit.half?' on':'')+'" data-a="colpometa">Metà</button>':'')+'</div></div>'}}
+       +fs.slice(0,10).map(e=>'<button data-a="colpo" data-v="'+esc(e.id)+'"'+(hit.sent.indexOf(e.id)>=0?' class="sent"':'')+'>'+faccina(e.n)+esc(e.n)+({fer:'<small>ferito</small>',mal:'<small>malconcio</small>',str:'<small>allo stremo</small>'}[e.st]||'')+'</button>').join('')+(hit.k==='dmg'?'<button class="half'+(hit.half?' on':'')+'" data-a="colpometa">Metà</button>':'')+'</div></div>'}}
     const fresh=msgs.filter(m=>!seenM.has(m.id)&&!hideM.has(m.id)&&Date.now()-m.at<15*60e3);
     if(fresh.length&&!(window.__diaSec&&window.__diaSec()==='msg'))h+='<div class="tvi soft"><div class="tx"><b>Il master ti ha scritto</b><small>'+esc(fresh[0].titolo||'')+'</small></div><button data-a="leggi" data-v="'+esc(fresh[0].id)+'">Leggi</button><button class="gh" data-a="chiudimsg" data-v="'+esc(fresh[0].id)+'" aria-label="Chiudi">✕</button></div>';
     const fd=docs.filter(d=>!seenD.has(d.id)&&!hideD.has(d.id)&&(d.mine||(d.sh&&d.sh.by!==me)));
@@ -229,7 +231,7 @@ export function start({F,db,code,dev,E,LS}){
     if(g&&g.down&&E.lvdown&&E.S().L>g.L&&LS.g(LK+'-d')!==String(g.at)){LS.s(LK+'-d',String(g.at));E.lvdown(g.L)}
     if(lvG&&E.S().L<lvG.L&&LS.g(LK)!==String(lvG.at)){LS.s(LK,String(lvG.at));vib([40,40,40,40,160]);snd('fanfara');setTimeout(()=>{if(E.lvup&&E.S().L<lvG.L)E.lvup(lvG.L)},700)}
     draw()},()=>{});
-  setTimeout(()=>import('./novita.js?v=f51d063ceb').then(m=>{const l=m.daLeggere('pg',!!LS.g('eco-dia-'+code));if(!l.length)return;nov=m.breve(l,'pg');window.__novH=()=>m.testo(l,'pg');
+  setTimeout(()=>import('./novita.js?v=d30c56856c').then(m=>{const l=m.daLeggere('pg',!!LS.g('eco-dia-'+code));if(!l.length)return;nov=m.breve(l,'pg');window.__novH=()=>m.testo(l,'pg');
     E.ACT.novita=v=>{m.letto('pg');nov='';draw();if(v)E.ACT.foglio('novita')};draw()}).catch(()=>{}),2500);
   window.__tvPad=()=>{const mn=document.getElementById('main');if(mn)mn.style.paddingTop=tv.innerHTML?(tv.offsetHeight+18)+'px':''};
   window.__tvDraw=()=>draw();addEventListener('online',draw);addEventListener('offline',draw);
@@ -251,7 +253,7 @@ export function start({F,db,code,dev,E,LS}){
     const k=on?stato.round+':'+stato.turn:'';
     const mine=on&&stato.order&&stato.order[stato.turn]&&stato.order[stato.turn].id==='pg:'+me;
     // l'ordine per la carta del round: chi agisce, e fra quanto tocca a questo personaggio
-    if(E.turni)E.turni(on&&(stato.order||[]).length?{r:stato.round||1,t:stato.turn||0,o:stato.order.map(e=>({n:e.n,st:e.st||'ok',pg:e.id.startsWith('pg:')?e.id.slice(3):'',me:e.id==='pg:'+me}))}:null);
+    if(E.turni)E.turni(on&&(stato.order||[]).length?{r:stato.round||1,t:stato.turn||0,o:stato.order.map(e=>({n:e.n,st:e.st||'ok',pg:e.id.startsWith('pg:')?e.id.slice(3):'',me:e.id==='pg:'+me,v:e.id.startsWith('pg:')?'':volto(e.n)}))}:null);
     if(E.combat){if(inIt&&fightOn!==true){E.combat('start',stato.round);if(fightOn===false||Date.now()-(stato.at||0)<60000)toFight()}
       else if(!on&&(fightOn===true||(fightOn===null&&E.S().table)))E.combat('end')}
     if(mine&&k!==lastTurn){if(E.combat)E.combat('turn',stato.round);vib([90,60,90,60,160]);if(Date.now()-(stato.at||0)<30000){cutin(stato.round);snd('turno');toFight();if(E.mira)setTimeout(E.mira,700)}}
@@ -268,7 +270,7 @@ export function start({F,db,code,dev,E,LS}){
 
   // --- il falò: il master lo accende, la scheda riposa da sola. Un solo riposo per falò, anche con due dispositivi
   const FK='eco-falo-'+code+'-'+me;let S_=null;
-  const lazy=()=>S_||(S_=import('./serata.js?v=f51d063ceb').then(m=>{if(!document.getElementById('fscss')){const c=document.createElement('style');c.id='fscss';c.textContent=m.PHONE_CSS+m.FIRE_CSS+FALO_CSS;document.head.appendChild(c)}return m}));
+  const lazy=()=>S_||(S_=import('./serata.js?v=d30c56856c').then(m=>{if(!document.getElementById('fscss')){const c=document.createElement('style');c.id='fscss';c.textContent=m.PHONE_CSS+m.FIRE_CSS+FALO_CSS;document.head.appendChild(c)}return m}));
   const FALO_CSS=`#falo{position:fixed;inset:0;z-index:97;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 62%,rgba(70,30,8,.88),rgba(5,4,3,.96) 70%);color:#f6e7c6;text-align:center;cursor:pointer;animation:fsin .5s ease both}
 #falo b{margin-top:22px;font:700 clamp(34px,10vw,46px)/1 "Alegreya SC",Georgia,serif;color:#ffd58a;text-shadow:0 0 22px rgba(255,150,50,.55)}#falo small{font-size:16px;color:#d9c29a}
 #falo.out{animation:fsout .5s ease both}@keyframes fsout{to{opacity:0}}`;

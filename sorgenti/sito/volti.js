@@ -27,3 +27,6 @@ export function banditore({F,D,volto}){let M=null,coda=Promise.resolve(),era='';
 // ---- lo schermo del tavolo: il ritratto di un nemico, se c'è. La prima volta arriva dopo un attimo e si ridisegna
 export function galleria({F,D,cambia}){let M={};const V={},S={};F.onSnapshot(D('stato','volti'),d=>{M=d.exists()&&d.data().m||{};cambia()},()=>{});
   return n=>{const k=chiave(n),s=M[k];if(!s)return '';if(S[k]!==s){S[k]=s;F.getDoc(D('stato','volto-'+k)).then(d=>{const u=d.exists()&&d.data().img;if(okI(u)){V[k]=u;cambia()}}).catch(()=>{setTimeout(()=>{delete S[k];cambia()},8000)})}return V[k]||''}}
+// ---- i telefoni: lo stesso ritratto come classe CSS, così la scheda si ridisegna senza portarsi dietro l'immagine
+export function classi({F,D,cambia}){const di=galleria({F,D,cambia}),st=document.createElement('style'),V={};document.head.appendChild(st);
+  return n=>{const u=di(n);if(!u)return '';const k='vo-'+chiave(n);if(V[k]!==u){V[k]=u;st.textContent=Object.entries(V).map(([c,x])=>'.'+c+'{background-image:url('+x+')!important}').join('')}return k}}

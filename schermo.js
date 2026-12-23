@@ -1,18 +1,18 @@
 // lo schermo del tavolo: il tablet al centro registra la serata e mostra a tutti la scena, il volto del PNG che parla,
 // l'ordine dei turni, i tiri appena fatti e lo stato del gruppo. Mostra solo quello che possono vedere tutti:
 // la parola del master qui serve soltanto per registrare, e la pagina del master su questo tablet la chiede comunque.
-import {ready,table,devInfo,reloadOnce} from './sync.js?v=f51d063ceb';
-import {plain,paras,rich,index} from './codex.js?v=f51d063ceb';
-import {left,leggera} from './scena.js?v=f51d063ceb';
-import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js?v=f51d063ceb';
-import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js?v=f51d063ceb';
-import {MAP_CSS,ONMAP,pinOf,pinsOn,watchMap,MAIN,grpPos,stage,mount} from './mappa.js?v=f51d063ceb';
-import * as SND from './suoni.js?v=f51d063ceb';
-import {qrSVG,joinURL,showInvite} from './invito.js?v=f51d063ceb';
-import {docHTML,DOC_CSS} from './documenti.js?v=f51d063ceb';
-import {screen as clScreen} from './clessidra.js?v=f51d063ceb';
-import * as D3 from './dadi3d.js?v=f51d063ceb';
-import {galleria} from './volti.js?v=f51d063ceb';
+import {ready,table,devInfo,reloadOnce} from './sync.js?v=d30c56856c';
+import {plain,paras,rich,index} from './codex.js?v=d30c56856c';
+import {left,leggera} from './scena.js?v=d30c56856c';
+import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js?v=d30c56856c';
+import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js?v=d30c56856c';
+import {MAP_CSS,ONMAP,pinOf,pinsOn,watchMap,MAIN,grpPos,stage,mount} from './mappa.js?v=d30c56856c';
+import * as SND from './suoni.js?v=d30c56856c';
+import {qrSVG,joinURL,showInvite} from './invito.js?v=d30c56856c';
+import {docHTML,DOC_CSS} from './documenti.js?v=d30c56856c';
+import {screen as clScreen} from './clessidra.js?v=d30c56856c';
+import * as D3 from './dadi3d.js?v=d30c56856c';
+import {galleria} from './volti.js?v=d30c56856c';
 {const c=document.createElement('style');c.textContent=DOC_CSS+`
 #sdoc{position:fixed;inset:0;z-index:32;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:4vh 4vw;background:radial-gradient(ellipse at 50% 40%,rgba(30,22,12,.78),rgba(4,4,6,.94));cursor:pointer;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 #sdoc.on{opacity:1;visibility:visible;transition:opacity .6s}
@@ -398,5 +398,5 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(C('tentativi'),q=>{TEN=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(EN&&EN.on)drawEn()},()=>{});
   window.__ecoNewSes=()=>{const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:ymd(new Date()),at:Date.now()};
     SES[id]=Object.assign({id},o);F.setDoc(D('sessioni',id),o).catch(()=>{});return id};
-  if(!VISTA)import('./registro.js?v=f51d063ceb').then(m=>{m.start({F,db,table,PG,getKey:()=>qk,onKey:cb=>kcbs.push(cb),SES,headless:true});
+  if(!VISTA)import('./registro.js?v=d30c56856c').then(m=>{m.start({F,db,table,PG,getKey:()=>qk,onKey:cb=>kcbs.push(cb),SES,headless:true});
     recUI()}).catch(e=>console.warn('registro',e))});

@@ -179,7 +179,7 @@ button.die:active{border-color:var(--accent);color:var(--accent)}
 .turnl div:first-child{padding-top:0}.turnl div:last-child{border-bottom:0;padding-bottom:0}
 .ord{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px 4px;-webkit-overflow-scrolling:touch}.ord::-webkit-scrollbar{display:none}
 .ord span{flex:none;display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.15;padding:5px 11px;min-height:34px;border-radius:20px;border:1px solid var(--line);background:var(--s2);color:var(--muted);white-space:nowrap}
-.ord i{width:24px;height:24px;margin-left:-6px;border-radius:50%;background:var(--s2) center 18%/cover;box-shadow:0 0 0 1px var(--line)}.ord small{font-size:13px;opacity:.85}
+.ord i{width:24px;height:24px;margin-left:-6px;border-radius:50%;background:var(--s2) center 18%/cover;box-shadow:0 0 0 1px var(--line)}.ord i.vo{border-radius:6px;background-position:center}.ord small{font-size:13px;opacity:.85}
 .ord .me{color:var(--accent)}.ord .on{border-color:var(--accent);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--accent)}.ord .ko{opacity:.42;text-decoration:line-through}
 .note.ordn{margin:6px 0 0}
 .tnk{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.card.turn>.tnk:first-of-type{margin-top:0}

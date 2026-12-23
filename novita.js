@@ -2,6 +2,7 @@
 // In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
 export const NOVITA=[
 {id:'2026-12-24',
+ pg:[['Il volto dei nemici','Durante uno scontro, i nemici che hanno un’immagine si riconoscono nell’ordine dei turni e quando scegli chi hai colpito.']],
  master:[['Salvataggi al sicuro','«In linea», in alto, adesso dice la verità: tocca lì per vedere che cosa sta aspettando. Se la rete cade e chiudi la pagina, alla riapertura ritrovi quello che non era ancora arrivato.'],
   ['Prova tutto','In Collegati: prima di giocare prova tablet, telefoni, salvataggi, Scriba e trascrizione. Se qualcosa non va, «Copia il resoconto».'],
   ['Il volto dei nemici','Dai un’immagine a un mostro tuo e sul tablet compare il suo volto, nell’ordine dei turni e quando tocca a lui.'],

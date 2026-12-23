@@ -13,7 +13,7 @@ export function cassetto(pre,{F,db,table,getKey}){const IMG={},rif=id=>{const k=
 // le carte mettono <img data-oim="id" data-cas="oi-">: l'immagine arriva quando è pronta
 export function vesti(){document.querySelectorAll('img[data-oim]:not([src])').forEach(im=>{const c=CAS[im.dataset.cas||'oi-'];if(c)c.leggi(im.dataset.oim).then(u=>{if(u)im.src=u})})}
 // i disegni ritagliati prendono un fondo di pergamena: a inchiostro nero sul nero non si vedrebbero
-export const illustra=async f=>{try{return await (await import('./inventario.js?v=f51d063ceb')).shrink(f,900,200000,'#e6d8ba')}catch(e){return ''}};
+export const illustra=async f=>{try{return await (await import('./inventario.js?v=d30c56856c')).shrink(f,900,200000,'#e6d8ba')}catch(e){return ''}};
 export const blobDi=u=>{const m=/^data:([^;]+);base64,(.+)$/.exec(u);return m?new Blob([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],{type:m[1]}):null};
 
 // il ritratto: un quadrato in alto se l'immagine è alta (lì di solito c'è il viso), al centro se è larga
@@ -27,3 +27,6 @@ export function banditore({F,D,volto}){let M=null,coda=Promise.resolve(),era='';
 // ---- lo schermo del tavolo: il ritratto di un nemico, se c'è. La prima volta arriva dopo un attimo e si ridisegna
 export function galleria({F,D,cambia}){let M={};const V={},S={};F.onSnapshot(D('stato','volti'),d=>{M=d.exists()&&d.data().m||{};cambia()},()=>{});
   return n=>{const k=chiave(n),s=M[k];if(!s)return '';if(S[k]!==s){S[k]=s;F.getDoc(D('stato','volto-'+k)).then(d=>{const u=d.exists()&&d.data().img;if(okI(u)){V[k]=u;cambia()}}).catch(()=>{setTimeout(()=>{delete S[k];cambia()},8000)})}return V[k]||''}}
+// ---- i telefoni: lo stesso ritratto come classe CSS, così la scheda si ridisegna senza portarsi dietro l'immagine
+export function classi({F,D,cambia}){const di=galleria({F,D,cambia}),st=document.createElement('style'),V={};document.head.appendChild(st);
+  return n=>{const u=di(n);if(!u)return '';const k='vo-'+chiave(n);if(V[k]!==u){V[k]=u;st.textContent=Object.entries(V).map(([c,x])=>'.'+c+'{background-image:url('+x+')!important}').join('')}return k}}

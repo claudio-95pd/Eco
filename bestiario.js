@@ -1,12 +1,12 @@
 // il bestiario del master: leggere la scheda di un mostro, ritoccarla, inventarne una (a mano, con lo Scriba, da un testo o da una foto) e tenerla.
 // Quelli del master stanno nel suo quaderno (quaderni/{k}/meta/bestie, li conserva nemici.js) e si trovano anche nello scontro, nella ricerca e nel Codex.
-import * as B from './bestie.js?v=f51d063ceb';
-import * as MG from './incanti.js?v=f51d063ceb';
-import * as MS from './mostro.js?v=f51d063ceb';
-import {gsDaPf} from './prova.js?v=f51d063ceb';
-import {CSS as FORMA,campo as F,scelta as Sl,spunta,leggiFile,ricevi} from './forma.js?v=f51d063ceb';
-import {vesti,illustra,okI,nuovoId} from './volti.js?v=f51d063ceb';
-import {ABN} from './condizioni.js?v=f51d063ceb';
+import * as B from './bestie.js?v=d30c56856c';
+import * as MG from './incanti.js?v=d30c56856c';
+import * as MS from './mostro.js?v=d30c56856c';
+import {gsDaPf} from './prova.js?v=d30c56856c';
+import {CSS as FORMA,campo as F,scelta as Sl,spunta,leggiFile,ricevi} from './forma.js?v=d30c56856c';
+import {vesti,illustra,okI,nuovoId} from './volti.js?v=d30c56856c';
+import {ABN} from './condizioni.js?v=d30c56856c';
 const AB=['for','des','cos','int','sag','car'],esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const FASCE=[['','Tutti'],['mio','Tuoi'],['0','GS fino a 1',0,1],['2','2–4',2,4],['5','5–10',5,10],['11','11 e oltre',11,99]];
 const CSS=MS.CSS+FORMA+`

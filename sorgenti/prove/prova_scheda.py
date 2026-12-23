@@ -1,5 +1,6 @@
 """La disposizione della scheda e della pagina del master: quello che serve in combattimento sta nella prima schermata,
 i fogli dal basso si aprono da ovunque e si chiudono col tasto Indietro, niente esce dai bordi su nessuna misura."""
+import re
 from base import *
 PGS = ('nerian', 'johan', 'shamat', 'coco')
 
@@ -90,6 +91,9 @@ async def leggerezza(ok):
         ok(not t.errs, 'nessun errore', t.errs[:4])
 
 
+def ULTIMA(chi): return re.search(chi + r":\[\['([^']+)'", open(os.path.join(ROOT, 'sorgenti/sito/novita.js'), encoding='utf8').read()).group(1)
+
+
 async def novita(ok):
     """Le novità compaiono una volta sola, a chi usava già l'app, e mai durante uno scontro."""
     GIA = "try{if(!sessionStorage.nv){sessionStorage.nv=1;localStorage.setItem('eco-dia-%s','cron')}}catch(e){}" % CODE
@@ -98,9 +102,9 @@ async def novita(ok):
     async with Tavolo() as t:
         n = await t.scheda('nerian', init=GIA); await n.bring_to_front(); await n.wait_for_selector('[data-a=novita]', timeout=6000); ok('Novità' in await n.inner_text('#tv'), 'chi c’era già vede una riga')
         await scrivi(n, 'scontro/stato', {'on': True, 'round': 1, 'turn': 1, 'at': 1, 'order': [{'id': 'pg:nerian', 'n': 'Nerian', 'ini': 5, 'st': 'ok'}, {'id': 'np:a', 'n': 'Lupo', 'ini': 3, 'st': 'ok'}, {'id': 'np:b', 'n': 'Orso', 'ini': 2, 'st': 'ok'}]}); await n.wait_for_timeout(500); ok(not await n.query_selector('[data-a=novita]'), 'durante uno scontro aspetta')
-        await scrivi(n, 'scontro/stato', {'on': False, 'at': 2}); await n.wait_for_timeout(500); await n.click('#tv [data-a=novita][data-v="1"]'); await n.wait_for_timeout(600); ok('Il tuo turno' in await n.inner_text('#fg') and not await n.query_selector('#tv [data-a=novita]'), 'si legge in un foglio'); await n.click('#fg .fgc'); await n.wait_for_timeout(400)
+        await scrivi(n, 'scontro/stato', {'on': False, 'at': 2}); await n.wait_for_timeout(500); await n.click('#tv [data-a=novita][data-v="1"]'); await n.wait_for_timeout(600); ok(ULTIMA('pg') in await n.inner_text('#fg') and not await n.query_selector('#tv [data-a=novita]'), 'si legge in un foglio'); await n.click('#fg .fgc'); await n.wait_for_timeout(400)
         await n.reload(); await n.wait_for_timeout(4200); ok(not await n.query_selector('[data-a=novita]'), 'e non torna più')
-        m = await t.master(init="try{if(!sessionStorage.nm){sessionStorage.nm=1;localStorage.removeItem('eco-novita-master')}}catch(e){}"); await m.bring_to_front(); await m.wait_for_selector('#nvm', timeout=6000); await m.click('#nvm [data-nv="1"]'); import re; ult = re.search(r"master:\[\['([^']+)'", open(os.path.join(ROOT, 'sorgenti/sito/novita.js'), encoding='utf8').read()).group(1); ok(ult in await m.inner_text('#nvm .nvl'), 'il master ha le sue, a partire dall’ultima', ult); await m.click('#nvm [data-nv="0"]'); ok(not await m.query_selector('#nvm'), 'e le chiude'); await m.reload(); await m.wait_for_timeout(3500); ok(not await m.query_selector('#nvm'), 'una volta sola')
+        m = await t.master(init="try{if(!sessionStorage.nm){sessionStorage.nm=1;localStorage.removeItem('eco-novita-master')}}catch(e){}"); await m.bring_to_front(); await m.wait_for_selector('#nvm', timeout=6000); await m.click('#nvm [data-nv="1"]'); ok(ULTIMA('master') in await m.inner_text('#nvm .nvl'), 'il master ha le sue, a partire dall’ultima'); await m.click('#nvm [data-nv="0"]'); ok(not await m.query_selector('#nvm'), 'e le chiude'); await m.reload(); await m.wait_for_timeout(3500); ok(not await m.query_selector('#nvm'), 'una volta sola')
     ok(not t.errs, 'nessun errore', t.errs)
 
 

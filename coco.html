@@ -205,7 +205,7 @@ button.die:active{border-color:var(--accent);color:var(--accent)}
 .turnl div:first-child{padding-top:0}.turnl div:last-child{border-bottom:0;padding-bottom:0}
 .ord{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px 4px;-webkit-overflow-scrolling:touch}.ord::-webkit-scrollbar{display:none}
 .ord span{flex:none;display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.15;padding:5px 11px;min-height:34px;border-radius:20px;border:1px solid var(--line);background:var(--s2);color:var(--muted);white-space:nowrap}
-.ord i{width:24px;height:24px;margin-left:-6px;border-radius:50%;background:var(--s2) center 18%/cover;box-shadow:0 0 0 1px var(--line)}.ord small{font-size:13px;opacity:.85}
+.ord i{width:24px;height:24px;margin-left:-6px;border-radius:50%;background:var(--s2) center 18%/cover;box-shadow:0 0 0 1px var(--line)}.ord i.vo{border-radius:6px;background-position:center}.ord small{font-size:13px;opacity:.85}
 .ord .me{color:var(--accent)}.ord .on{border-color:var(--accent);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--accent)}.ord .ko{opacity:.42;text-decoration:line-through}
 .note.ordn{margin:6px 0 0}
 .tnk{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.card.turn>.tnk:first-of-type{margin-top:0}
@@ -874,17 +874,18 @@ header.slim .who h1{font-size:24px!important}
 <link rel="preload" as="image" href="arte/coco-fondo.webp?h=761503f3">
 <link rel="preload" as="image" href="arte/coco-tasto.webp?h=83344470">
 <link rel="preload" as="image" href="arte/coco-listello.webp?h=1c3cfc6d">
-<link rel="modulepreload" href="sync.js?v=f51d063ceb">
-<link rel="modulepreload" href="guardia.js?v=f51d063ceb">
-<link rel="modulepreload" href="diario.js?v=f51d063ceb">
-<link rel="modulepreload" href="inventario.js?v=f51d063ceb">
-<link rel="modulepreload" href="scena.js?v=f51d063ceb">
-<link rel="modulepreload" href="tavolo.js?v=f51d063ceb">
-<link rel="modulepreload" href="config.js?v=f51d063ceb">
-<link rel="modulepreload" href="codex.js?v=f51d063ceb">
-<link rel="modulepreload" href="documenti.js?v=f51d063ceb">
-<link rel="modulepreload" href="icone.js?v=f51d063ceb">
-<link rel="modulepreload" href="cripta.js?v=f51d063ceb">
+<link rel="modulepreload" href="sync.js?v=d30c56856c">
+<link rel="modulepreload" href="guardia.js?v=d30c56856c">
+<link rel="modulepreload" href="diario.js?v=d30c56856c">
+<link rel="modulepreload" href="inventario.js?v=d30c56856c">
+<link rel="modulepreload" href="scena.js?v=d30c56856c">
+<link rel="modulepreload" href="tavolo.js?v=d30c56856c">
+<link rel="modulepreload" href="config.js?v=d30c56856c">
+<link rel="modulepreload" href="codex.js?v=d30c56856c">
+<link rel="modulepreload" href="documenti.js?v=d30c56856c">
+<link rel="modulepreload" href="icone.js?v=d30c56856c">
+<link rel="modulepreload" href="cripta.js?v=d30c56856c">
+<link rel="modulepreload" href="volti.js?v=d30c56856c">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1935,7 +1936,7 @@ function resta(){const n=S.tn||{};if(!S.round||!(n.a||n.b))return '';return n.a&
 function mira(){const m=$('#main'),c=$('#s-scontro .turn');if(!m||!c||S.tab!=='scontro'||!S.round||S.hp<=0||sliding)return;const tv=$('#tv'),y=m.scrollTop+c.getBoundingClientRect().top-m.getBoundingClientRect().top-(tv&&tv.innerHTML?tv.offsetHeight+14:10);if(m.scrollTop<y-4)m.scrollTo({top:y,behavior:still?'auto':'smooth'})}
 function turnoH(){const n=S.tn||{};let h='';
  if(S.table&&TV&&TV.o.length>1){const o=TV.o,k=o.findIndex(e=>e.me),vivi=e=>e.st!=='ko'||e.me;let d=0;if(k>=0)for(let i=TV.t;i!==k&&d<99;i=(i+1)%o.length)if(vivi(o[i]))d++;
-  h+='<div class="ord" aria-label="Ordine del turno">'+o.map((e,i)=>'<span class="'+(i===TV.t?'on ':'')+(e.me?'me ':'')+(e.st==='ko'?'ko':'')+'"'+(i===TV.t?' aria-current="true"':'')+'>'+(e.pg?'<i style="background-image:url(ritratti/'+esc(e.pg)+'.webp)"></i>':'')+esc(e.n)+({fer:'<small>ferito</small>',mal:'<small>malconcio</small>',str:'<small>allo stremo</small>'}[e.pg?'':e.st]||'')+'</span>').join('')+'</div>';
+  h+='<div class="ord" aria-label="Ordine del turno">'+o.map((e,i)=>'<span class="'+(i===TV.t?'on ':'')+(e.me?'me ':'')+(e.st==='ko'?'ko':'')+'"'+(i===TV.t?' aria-current="true"':'')+'>'+(e.pg?'<i style="background-image:url(ritratti/'+esc(e.pg)+'.webp)"></i>':e.v?'<i class="vo '+esc(e.v)+'"></i>':'')+esc(e.n)+({fer:'<small>ferito</small>',mal:'<small>malconcio</small>',str:'<small>allo stremo</small>'}[e.pg?'':e.st]||'')+'</span>').join('')+'</div>';
   if(d||k<0)h+='<p class="note ordn">'+('Agisce '+esc((o[TV.t]||{}).n||'')+'.'+(k<0?'':d===1?' Dopo tocca a te.':' Tocca a te fra '+d+'.'))+'</p>'}
  // tre gettoni, uno per cosa: pieno se c'è ancora. L'elenco di quello che ci si può fare resta in fondo, in «Nel turno»
  h+='<div class="tnk">'+['a','b','r'].map(t=>'<button class="tnb'+(n[t]?' usa':'')+'" data-a="turno" data-v="'+t+'" aria-pressed="'+!n[t]+'" aria-label="'+TNN[t]+(n[t]?', usata':', ancora da usare')+'"><span class="pp'+(n[t]?'':' f')+'"></span>'+(t==='b'?'Bonus':TNN[t])+'</button>').join('')+'</div>';
@@ -2649,7 +2650,7 @@ const TABN={scheda:'Scheda',scontro:'Scontro',magia:'Magia',doti:'Privilegi',sto
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 let FIX=null,RGM=null,RGL=null;
 // le regole in breve, le stesse dello schermo del master: arrivano la prima volta che si apre la ricerca
-const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=f51d063ceb').then(m=>RGM=m).catch(()=>null);
+const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=d30c56856c').then(m=>RGM=m).catch(()=>null);
 const REGSU=['Azioni in combattimento','Copertura','A 0 punti ferita','Lottare e afferrare','Riposo breve e riposo lungo','Quale abilità'];
 // il testo di un blocco con gli spazi tra un pezzo e l'altro
 const txtOf=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const a=[];let n;while((n=w.nextNode())){const s=n.textContent.trim();if(s)a.push(s)}return a.join(' ').replace(/\s+/g,' ').replace(/ ([·,.;:])/g,'$1')};
@@ -2957,6 +2958,6 @@ window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='hea
 })();
 
 </script>
-<script type="module" src="sync.js?v=f51d063ceb"></script>
+<script type="module" src="sync.js?v=d30c56856c"></script>
 </body>
 </html>
