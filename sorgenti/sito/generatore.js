@@ -11,7 +11,9 @@ const tira=(n,f,k)=>{let t=k||0;for(;n-->0;)t+=1+R(f);return t};
 export const genere=(t,f)=>{const x=String(t).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>f?b:a).split('|');return (f&&x[1]!=null?x[1]:x[0]).trim()};
 const alto=s=>s?s[0].toUpperCase()+s.slice(1):s;
 // il nome con cui un oggetto entra nell'inventario: la descrizione senza l'articolo, fino alla prima pausa
-export function nome(t){const s=String(t).replace(/^(Un’|Una |Uno |Un |Il |La |Lo |L’|Gli |Le |I )/,'').split(/[.:;,«(]/)[0].trim();return alto(s.length>46?s.slice(0,s.lastIndexOf(' ',46)):s)||'Oggetto'}
+export function nome(t){const s=String(t).replace(/^(Un’|Una |Uno |Un |Il |La |Lo |L’|Gli |Le |I )/,'').split(/[.:;,«(]/)[0].trim();if(s.length<=46)return alto(s)||'Oggetto';
+  // troppo lungo: si ferma prima dell'ultimo «con», «che», «su»…, non a metà di una frase
+  const c=s.slice(0,s.lastIndexOf(' ',46)),i=[...c.matchAll(/ (?:con|che|su|sul|sulla|sui|sulle|in|per|da|dal|dalla|dai|e|senza|dove) /g)].map(m=>m.index).filter(n=>n>10).pop();return alto(i?c.slice(0,i):c)}
 export const CSS=`
 .gns{display:grid;grid-template-columns:repeat(6,auto);gap:0;border:1px solid rgba(227,199,122,.35);border-radius:8px;overflow:hidden}
 .gns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 15px "Alegreya Sans",sans-serif;color:var(--ink);background:rgba(17,14,22,.6);border:0;border-left:1px solid rgba(227,199,122,.2);padding:8px 6px 7px;cursor:pointer}.gns button:first-child{border-left:0}.gns svg{width:22px;height:22px;color:var(--gold);flex:none}
@@ -115,7 +117,7 @@ export function master({PG,getKey}){
   const MON=['rame','argento','oro'],monete=(t,L)=>t==='tasche'?[tira(3,8),tira(1,6,L-1),forse(.45)?tira(1,Math.max(2,L)):0]:t==='forziere'?[tira(6,10),tira(3,8)*L,tira(2,6)*L]:[tira(10,10),tira(6,10)*L,tira(6,6)*L*2];
   // «su misura»: qualcosa che almeno uno del gruppo può usare davvero
   const perChi=x=>PG.filter(p=>x[2]!=='T'&&(G.ADATTI[p.id]||'').includes(x[2])).map(p=>p.id);
-  function magico(L,r){const mie=window.__oggetti&&window.__oggetti.miei?window.__oggetti.miei(r):[];if(mie.length&&forse(.25)){const o=uno(mie);return {k:'mag',x:[o.n,r,'T',o.b,o.i.s?1:0,o.v]}}
+  function magico(L,r){const mie=window.__oggetti&&window.__oggetti.miei?window.__oggetti.miei(r):[];if(mie.length&&forse(.25)){const o=uno(mie);return {k:'mag',x:[o.n,r,'T',o.b,o.i.s?1:0,o.v,o.i.im?o.i.id:'']}}
     const l=G.MAGICI.filter(x=>x[1]===r&&!/^Pozione di guarigione/.test(x[0]));
     let m=l;if(bm){const a=l.filter(x=>perChi(x).length);m=a.length&&forse(.75)?a:l.filter(x=>x[2]==='T'||perChi(x).length)}const x=m[pesca('magici-'+r+(bm?'-m'+m.length:''),m,1)[0]];return {k:'mag',x}}
   const FA={pra:()=>({k:'pra',t:pq('pratici',G.PRATICI)}),cia:()=>({k:'cia',t:G.CIANFRUSAGLIE[pesca('cianf',G.CIANFRUSAGLIE,1)[0]]}),
@@ -142,7 +144,7 @@ export function master({PG,getKey}){
     if(k[0]==='c'||i.k==='cia'){o.n=nome(i.t);o.d=i.t}
     else if(i.k==='pra')o.n=i.t.replace(/\b1d(\d)\b/g,(m,d)=>tira(1,+d));else if(i.k==='val'){o.n=i.t}
     else if(i.k==='eli'){o.n=i.x[0];o.d=i.x[1]}else if(i.k==='poz'){o.n=i.x[0];o.d=i.x[3]}
-    else{const x=i.x;if(getKey()){o.n=visto(x);o.d=x[5]+'.';o.ms=true;o.seg=x[0]+' ('+G.RARITA[x[1]]+(x[4]?', richiede sintonia':'')+'). '+x[3]}else{o.n=x[0];o.d=x[3]}}
+    else{const x=i.x;if(x[6])o.oid=x[6];if(getKey()){o.n=visto(x);o.d=x[5]+'.';o.ms=true;o.seg=x[0]+' ('+G.RARITA[x[1]]+(x[4]?', richiede sintonia':'')+'). '+x[3]}else{o.n=x[0];o.d=x[3]}}
     i.a=to;window.__dai(o);draw()}
 
   // ---- i negozi (negozi.js): si caricano la prima volta che servono, con l'elenco degli oggetti e degli incantesimi

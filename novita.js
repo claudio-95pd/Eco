@@ -1,6 +1,8 @@
 // le novità dell'app, una volta sola per dispositivo: una riga discreta, mai durante uno scontro. Chi apre l'app per la prima volta non le vede.
 // In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
 export const NOVITA=[
+{id:'2026-12-23d',
+ master:[['Oggetti da un’immagine','In «Nuovo oggetto», voce «Da un’immagine o un testo». Da un disegno o da una foto lo Scriba inventa che cosa fa; da una pagina trascrive tutti gli oggetti che trova. Il disegno può restare come illustrazione: chi riceve l’oggetto lo vede.']]},
 {id:'2026-12-23c',
  pg:[['Regole della casa','Quando il master ne condivide una, la trovi con la lente e nel Diario, alla voce Manuale.']],
  master:[['Bestiario','Comando nuovo, tasto B: le schede intere dei mostri. Con «Nuovo mostro» ne crei uno con lo Scriba, da un testo, da una foto o a mano. Anche partendo da una voce del Codex.'],

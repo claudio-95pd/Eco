@@ -1,13 +1,13 @@
 // una ricerca sola per il master: regole, incantesimi, oggetti, mostri, Codex, manuale, quaderno, cronache, inventario e comandi. Ctrl K o / da qualunque pagina.
 // La risposta si legge lì; Invio porta al suo posto. Ogni fonte cerca con la sua funzione, qui si decide solo l'ordine: prima chi si chiama così, poi chi ne parla.
-import {gi} from './icone.js?v=876ad6e1b0';
-import * as MG from './incanti.js?v=876ad6e1b0';
-import * as OG from './oggetti.js?v=876ad6e1b0';
-import * as RG from './regole.js?v=876ad6e1b0';
-import * as B from './bestie.js?v=876ad6e1b0';
-import * as MS from './mostro.js?v=876ad6e1b0';
-import {CATS,entryHTML,kindIcon} from './codex.js?v=876ad6e1b0';
-import {md,snippet} from './biblioteca.js?v=876ad6e1b0';
+import {gi} from './icone.js?v=eb37df149c';
+import * as MG from './incanti.js?v=eb37df149c';
+import * as OG from './oggetti.js?v=eb37df149c';
+import * as RG from './regole.js?v=eb37df149c';
+import * as B from './bestie.js?v=eb37df149c';
+import * as MS from './mostro.js?v=eb37df149c';
+import {CATS,entryHTML,kindIcon} from './codex.js?v=eb37df149c';
+import {md,snippet} from './biblioteca.js?v=eb37df149c';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ap=s=>esc(String(s||'').replace(/'/g,'’'));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+]+/g,' ').trim();
 // 0 si chiama così · 1 comincia così · 2 una parola del nome · 3 un altro nome · 6 ne parla il testo
@@ -70,10 +70,10 @@ export function start({PG}){
     T=trova(q);sel=0;const n=T.findIndex(x=>x.g>=4);L.innerHTML=T.length?T.map((x,i)=>(i===n&&n>0?'<h3 class="crh">Ne parlano</h3>':'')+riga(x,i)).join(''):'<p class="crv">Niente con «'+esc(q)+'».</p>';L.scrollTop=0;segna()}
   const riga=(x,i)=>'<button type="button" class="crr" role="option" id="crr'+i+'" data-i="'+i+'" tabindex="-1">'+gi(x.ic)+'<b>'+ap(x.n)+'</b><small><i>'+esc(x.s)+'</i>'+(x.d?' · '+ap(x.d):'')+'</small></button>';
   function segna(){L.querySelectorAll('.crr').forEach((b,i)=>b.setAttribute('aria-selected',i===sel));const x=T[sel],e=L.querySelector('[data-i="'+sel+'"]');I.setAttribute('aria-activedescendant',x?'crr'+sel:'');if(e)e.scrollIntoView({block:'nearest'});
-    A.innerHTML=x?(x.a?x.a():'<div class="mgt"><b>'+ap(x.n)+'</b><small>'+esc(x.s)+'</small></div><div class="crm"><p>'+esc(x.d||'')+'</p></div>')+'<div class="cro"><button type="button" class="bt gold" data-vai>'+(x.t||'Apri')+'</button><button type="button" class="bt ghost" data-ind hidden>Torna ai risultati</button></div>':'';A.scrollTop=0;const b=A.querySelector('[data-ind]');if(b)b.hidden=innerWidth>820}
+    A.innerHTML=x?(x.a?x.a():'<div class="mgt"><b>'+ap(x.n)+'</b><small>'+esc(x.s)+'</small></div><div class="crm"><p>'+esc(x.d||'')+'</p></div>')+'<div class="cro"><button type="button" class="bt gold" data-vai>'+(x.t||'Apri')+'</button><button type="button" class="bt ghost" data-ind hidden>Torna ai risultati</button></div>':'';A.scrollTop=0;if(window.__oggetti&&window.__oggetti.vesti)window.__oggetti.vesti();const b=A.querySelector('[data-ind]');if(b)b.hidden=innerWidth>820}
   function porta(x){if(!x)return;ieri=[x.n].concat(ieri.filter(y=>y!==x.n)).slice(0,7);try{localStorage.setItem(LS,JSON.stringify(ieri))}catch(e){}torna=null;chiudi();x.f()}
   function apri(){if(!K.hidden)return;torna=document.activeElement;K.hidden=false;Bx.classList.remove('letto');I.value=q='';lista();I.focus();
-    Promise.all([MG.load(),OG.load(),B.load(),window.__regole?window.__regole.tutte().then(t=>{RT=t}):0,import('./tranelli.js?v=876ad6e1b0').then(m=>{TP=m})].map(p=>Promise.resolve(p).catch(()=>{}))).then(()=>{if(!K.hidden)lista()})}
+    Promise.all([MG.load(),OG.load(),B.load(),window.__regole?window.__regole.tutte().then(t=>{RT=t}):0,import('./tranelli.js?v=eb37df149c').then(m=>{TP=m})].map(p=>Promise.resolve(p).catch(()=>{}))).then(()=>{if(!K.hidden)lista()})}
   function chiudi(){if(K.hidden)return;K.hidden=true;A.innerHTML='';if(torna&&torna.isConnected&&torna.focus)torna.focus({preventScroll:true})}
   btn.addEventListener('click',apri);let tm=0;
   I.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{q=I.value.trim();Bx.classList.remove('letto');lista()},60)});

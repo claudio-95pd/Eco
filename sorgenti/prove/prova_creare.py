@@ -111,6 +111,63 @@ async def oggetti(ok):
         ok(not t.errs, 'nessun errore', t.errs[:4])
 
 
+PNG = """(()=>{const c=document.createElement('canvas');c.width=%d;c.height=%d;const x=c.getContext('2d');x.fillStyle='#a33';x.fillRect(20,20,60,60);return c.toDataURL('image/png').split(',')[1]})()"""
+
+
+async def immagini(ok):
+    """Un oggetto da un disegno (con l'illustrazione che arriva fino al giocatore) e più oggetti da una pagina."""
+    async with Tavolo() as t:
+        m = await t.master(); k = await chiave(m); Q = 'quaderni/%s/meta/' % k; import base64
+        png = base64.b64decode(await m.evaluate(PNG % (2400, 1200)))
+        U = {'nome': 'Occhio di Vetro', 'tipo': 'meraviglie', 'breve': 'vede al buio', 'aspetto': 'Una sfera di vetro rosso', 'testo': 'Una volta al giorno dà scurovisione 18 metri per un’ora.', 'prezzo_oro': 90, 'peso': '', 'segreto': '', 'immagine': 'data:image/png;base64,AAAA'}
+        P = [{'nome': 'Longbow of the Tide', 'tipo': 'armi', 'rarita': 'Molto raro', 'sintonia': 'con un ranger', 'prezzo': '1,200 gp', 'peso': '1 kg', 'breve': 'arco', 'aspetto': 'Un arco umido', 'testo': 'Riga uno.\nRiga due.'},
+             {'nome': 'Torcia', 'tipo': 'boh', 'rarita': None, 'sintonia': 'no', 'prezzo': '1 mr', 'testo': 'Brucia per 1 ora.'}, {'nome': ''}, None]
+        await scriba(t, m, [{'oggetto': U, 'inventato': ['il potere']}, {'errore': 'un gatto che dorme'}, {'oggetti': P}, {'oggetti': [P[1]]}, {'oggetti': []}])
+        await pannello(m, 'ogg'); await m.click('[data-on]'); await m.click('[data-om=img]'); await m.click('[data-og=img]'); ok('immagine' in await m.inner_text('[data-w]') and not t.chieste, 'senza immagine non si chiede niente allo Scriba')
+        ok(not await m.locator('[data-ofi][multiple]').count(), 'un oggetto, un’immagine')
+        await m.set_input_files('[data-ofi]', {'name': 'occhio.png', 'mimeType': 'image/png', 'buffer': png}); await m.wait_for_selector('.bzv img'); await m.fill('[data-u=t]', 'Serve di notte'); await m.select_option('[data-u=rar]', '2'); await m.click('[data-og=img]'); await m.wait_for_selector('[data-ok]', timeout=5000)
+        p = json.loads(t.chieste[0])['contents'][0]['parts']; ok(p[0]['inlineData']['mimeType'] == 'image/jpeg' and 'Serve di notte' in p[1]['text'] and 'raro' in p[1]['text'] and 'scegli' in p[1]['text'], 'allo Scriba arrivano l’immagine e le indicazioni', p[1]['text'][-900:])
+        ok(await m.evaluate("(async d=>{const b=await createImageBitmap(await (await fetch('data:image/jpeg;base64,'+d)).blob());return Math.max(b.width,b.height)})('" + p[0]['inlineData']['data'] + "')") == 1800, 'rimpicciolita quanto basta')
+        ok(await m.input_value('[data-k=cat]') == 'meraviglie' and await m.locator('.bzv img').count() == 1, 'nel modulo c’è già l’illustrazione'); await m.click('[data-ok]'); await m.wait_for_timeout(500)
+        l = (await leggi(m, Q + 'oggetti'))['l']; im = await leggi(m, Q + 'oi-' + l[0]['id']); ok(l[0]['im'] == 1 and 'img' not in l[0] and im['img'].startswith('data:image/jpeg') and len(im['img']) < 200000 and 'AAAA' != im['img'][-4:], 'l’elenco resta leggero: l’illustrazione sta per conto suo', l)
+        ok((await m.get_attribute('.ogim', 'src') or '').startswith('data:image/jpeg'), 'la carta la mostra'); await m.select_option('[data-od]', 'nerian'); await m.wait_for_timeout(500)
+        it = [v for z, v in (await m.evaluate('window.__MOCK.store')).items() if '/inventario/' in z][-1]; ok(it.get('img') == im['img'] and 'scurovisione' not in it['d'] and it['ms'], 'chi lo riceve vede il disegno, non i poteri', {x: str(y)[:60] for x, y in it.items()})
+        await m.keyboard.press('Control+k'); await m.wait_for_timeout(400); await m.keyboard.type('occhio di vetro'); await m.wait_for_timeout(500); ok(await m.evaluate("!!document.querySelector('.crp .ogim[src]')"), 'la mostra anche la ricerca'); await m.keyboard.press('Escape'); await m.keyboard.press('Escape'); await pannello(m, 'ogg')
+        # salvare in fretta non la perde; toglierla la toglie davvero
+        await m.evaluate("()=>{document.querySelector('[data-oe]').click();document.querySelector('[data-ok]').click()}"); await m.wait_for_timeout(300); ok((await leggi(m, Q + 'oggetti'))['l'][0].get('im') == 1 and await leggi(m, Q + 'oi-' + l[0]['id']), 'chi salva prima che sia arrivata non la perde')
+        await m.click('[data-oe]'); await m.wait_for_selector('[data-oix]'); await m.click('[data-oix]'); await m.click('[data-ok]'); await m.wait_for_timeout(300); ok(not (await leggi(m, Q + 'oggetti'))['l'][0].get('im') and not await leggi(m, Q + 'oi-' + l[0]['id']), 'tolta l’illustrazione, sparisce anche il file')
+        # incollata nel modulo con gli appunti, poi eliminando l'oggetto se ne va anche lei
+        INC = "([b,s])=>{const f=new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],'image.png',{type:'image/png'}),d=new DataTransfer();d.items.add(f);const e=document.querySelector(s);%s}"
+        b64 = base64.b64encode(png).decode(); await m.click('[data-oe]'); await m.evaluate(INC % "e.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))", [b64, '[data-k=nome]']); await m.wait_for_selector('[data-oix]'); await m.click('[data-ok]'); await m.wait_for_timeout(300); ok(await leggi(m, Q + 'oi-' + l[0]['id']), 'Ctrl+V nel modulo: diventa l’illustrazione')
+        await m.click('[data-ox]'); await m.click('[data-ox]'); await m.wait_for_timeout(300); ok(not await leggi(m, Q + 'oi-' + l[0]['id']) and (await leggi(m, Q + 'oggetti'))['l'] == [], 'eliminato l’oggetto, non resta niente')
+        # trascinata: anche fuori dal riquadro, e porta da sola nel modo giusto
+        await m.click('[data-on]'); await m.evaluate(INC % "e.dispatchEvent(new DragEvent('drop',{dataTransfer:d,bubbles:true,cancelable:true}))", [b64, 'header,body']); await m.wait_for_selector('.bzv img'); ok(await m.locator('[data-om=img].on').count() == 1, 'trascinata sulla pagina: il modulo passa all’immagine')
+        await m.click('[data-og=img]'); await m.wait_for_timeout(700); ok('gatto' in await m.inner_text('[data-w]'), 'se non è un oggetto lo dice', await m.inner_text('[data-w]'))
+        # una pagina con più oggetti
+        await m.click('[data-oc=testo]'); await m.fill('[data-u=testo]', 'Longbow of the Tide'); await m.click('[data-og=testo]'); await m.wait_for_selector('[data-ols]'); ok(await m.locator('.bzl').count() == 2, 'da una pagina, tutti gli oggetti che ci sono'); p = json.loads(t.chieste[2])['contents'][0]['parts']; ok(len(p) == 2 and 'nelle immagini allegate e nel testo' in p[1]['text'] and 'Longbow of the Tide' in p[1]['text'], 'legge insieme immagine e testo')
+        await m.click('[data-ol="0"]'); await m.wait_for_timeout(200); f = [await m.input_value('[data-k=%s]' % x) for x in ('nome', 'cat', 'rar', 'pz', 'mon', 'sintc')]; ok(f == ['Longbow of the Tide', 'armi', '3', '1200', 'mo', 'con un ranger'] and await m.is_checked('[data-k=sint]'), 'rarità, prezzo e sintonia finiscono al loro posto', f)
+        await m.fill('[data-k=nome]', 'Arco della Marea'); await m.click('[data-ok]'); await m.wait_for_timeout(200); ok(await m.locator('.bzl').count() == 2 and 'Arco della Marea' in await m.inner_text('.oee') and await m.locator('[data-ols]').count() == 1, 'salvato uno si torna agli altri')
+        await m.click('[data-ols]'); await m.wait_for_timeout(200); l = (await leggi(m, Q + 'oggetti'))['l']; ok([x['n'] for x in l] == ['Arco della Marea', 'Torcia'] and l[1]['r'] == [-1] and l[1]['pz'] == '1 mr' and not l[1].get('s') and l[0]['x'] == 'Riga uno.\nRiga due.', 'e salvati tutti e due', l)
+        await m.click('[data-oz]'); await m.wait_for_timeout(200); ok(await m.locator('#ogg .mgr').count() == 2 or await m.locator('#ogg [data-or=mio]').count() == 1, 'si torna all’elenco')
+        await m.click('[data-on]'); await m.click('[data-om=img]'); await m.click('[data-oc=testo]'); await m.fill('[data-u=testo]', 'una torcia'); await m.click('[data-og=testo]'); await m.wait_for_selector('[data-ok]'); ok(await m.input_value('[data-k=nome]') == 'Torcia', 'se è uno solo si apre subito il modulo'); await m.click('[data-oz]'); await m.click('[data-oz]')
+        await m.click('[data-on]'); await m.click('[data-om=img]'); await m.click('[data-oc=testo]'); await m.fill('[data-u=testo]', 'niente'); await m.click('[data-og=testo]'); await m.wait_for_timeout(600); ok('nessun oggetto' in await m.inner_text('[data-w]'), 'se non ce ne sono lo dice')
+        # da una voce del Codex che ha già il suo disegno, e dal bottino del Generatore
+        t.chieste.clear(); u = 'data:image/png;base64,' + b64; await m.evaluate("u=>window.__oggetti.daCodex({id:'voce-x',t:'Chiave di sale',x:'Apre una porta.',img:u})", u); await m.wait_for_timeout(300); await m.click('[data-og=mano]'); await m.wait_for_selector('[data-oix]'); ok('Chiave di sale' in await m.input_value('[data-k=testo]'), 'dal Codex arrivano testo e disegno'); await m.fill('[data-k=nome]', 'Chiave di sale'); await m.click('[data-ok]'); await m.wait_for_timeout(300)
+        x = [x for x in (await leggi(m, Q + 'oggetti'))['l'] if x['n'] == 'Chiave di sale'][0]; ok(x['cx'] == 'voce-x' and x['im'] == 1 and await leggi(m, Q + 'oi-' + x['id']), 'e restano legati alla voce', x)
+        await m.evaluate("id=>window.__dai({o:'comune',n:'Una chiave',d:'',oid:id})", x['id']); await m.wait_for_timeout(300); it = [v for z, v in (await m.evaluate('window.__MOCK.store')).items() if '/inventario/' in z][-1]; ok(it['n'] == 'Una chiave' and it['img'].startswith('data:image/jpeg'), 'chiunque la consegni, il disegno la segue')
+        ok(not t.errs, 'nessun errore', t.errs[:4])
+
+
+async def trovati(ok):
+    """Due mostri nella stessa pagina: rivisto il primo si torna all’elenco, dove aspetta il secondo."""
+    async with Tavolo() as t:
+        m = await t.master(); await scriba(t, m, [{'mostri': [BOZZA, dict(BOZZA, nome='La Guardiana muta')]}])
+        await pannello(m, 'bes'); await m.locator('#bes button', has_text='Nuovo mostro').first.click(); await m.click('[data-bm2=testo]'); await m.fill('[data-u=testo]', 'due schede'); await m.click('[data-bg=testo]'); await m.wait_for_selector('[data-bls]'); await m.click('[data-bl="0"]'); await m.wait_for_timeout(300)
+        await m.fill('[data-k=nome]', 'Il Guardiano sommerso'); await m.locator('#bes button', has_text='Salva').first.click(); await m.wait_for_timeout(400); ok('Il Guardiano sommerso' in await m.inner_text('#bes') and await m.locator('[data-bls]').count() == 1, 'salvato uno si torna agli altri', (await m.inner_text('#bes'))[-400:])
+        await m.click('[data-bls]'); await m.wait_for_timeout(300); await m.locator('#bes [data-bz]').first.click(); await m.wait_for_timeout(300); await m.fill('#bes .mgq', 'guardian'); await m.wait_for_timeout(300); x = await m.inner_text('#bes'); ok('Il Guardiano sommerso' in x and 'La Guardiana muta' in x, 'e ci sono tutti e due', x[:400])
+        ok(not t.errs, 'nessun errore', t.errs[:4])
+
+
 async def regole(ok):
     """Una regola della casa: prima solo del master, poi di tutti, poi di nuovo sua."""
     async with Tavolo() as t:
@@ -153,4 +210,4 @@ async def anteprima(ok):
         b = await m.locator('#vst .vsh b').bounding_box(); await m.mouse.move(b['x'] + 5, b['y'] + 8); await m.mouse.down(); await m.mouse.move(400, 200, steps=4); await m.mouse.up(); x = await m.evaluate("document.querySelector('#vst').getBoundingClientRect().left"); ok(x < 480, 'si sposta trascinandola', x); await m.click('#vst [data-x]'); ok(not [f for f in m.frames if 'vista=1' in f.url], 'chiusa non resta niente acceso'); ok(not t.errs, 'nessun errore', t.errs[:4])
 
 
-PROVE = [formato, mostro, capo, oggetti, regole, mercanti, anteprima]
+PROVE = [formato, mostro, capo, oggetti, immagini, trovati, regole, mercanti, anteprima]

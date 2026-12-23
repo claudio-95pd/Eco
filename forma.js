@@ -3,7 +3,24 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 export const campo=(k,l,v,c,o)=>{o=o||{};const at=' data-k="'+k+'"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.max?' maxlength="'+o.max+'"':'');return '<label style="--c:'+(c||12)+'"'+(o.num?' class="num"':'')+'>'+l+(o.area?'<textarea'+at+' rows="'+(o.righe||2)+'">'+esc(v)+'</textarea>':'<input'+at+' value="'+esc(v)+'"'+(o.num?' type="number"':'')+'>')+'</label>'};
 export const scelta=(k,l,v,c,op)=>'<label style="--c:'+c+'">'+l+'<select data-k="'+k+'"'+(/tipo$|\.ts$/.test(k)?' data-re':'')+'>'+op.map(([a,b])=>'<option value="'+esc(a)+'"'+(String(a)===String(v)?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select></label>';
 export const spunta=(k,v,t,c)=>'<label class="bzk" style="--c:'+(c||6)+'"><input type="checkbox" data-k="'+k+'"'+(v?' checked':'')+'>'+t+'</label>';
+// le immagini diventano JPEG grandi quanto basta per leggerci dentro (su fondo bianco: un ritaglio trasparente diventerebbe nero su nero), i PDF restano com'erano
+const intero=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+export async function leggiFile(l,o){o=o||{};const ok=[];let ko='';for(const f of [...l].slice(0,o.max||6)){const n=f.name&&!/^image\.\w+$/.test(f.name)?f.name:'immagine incollata',pdf=f.type==='application/pdf';
+    try{if(pdf){if(o.solo)ko='Qui serve un’immagine, non un PDF.';else if(f.size>12e6)ko='Il PDF è troppo grande: ritaglia solo le pagine che servono.';else ok.push({n,m:f.type,d:await intero(f)});continue}
+      const b=await createImageBitmap(f),s=Math.min(1,1800/Math.max(b.width,b.height)),c=document.createElement('canvas'),x=c.getContext('2d');c.width=Math.max(1,Math.round(b.width*s));c.height=Math.max(1,Math.round(b.height*s));x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);ok.push({n,m:'image/jpeg',d:c.toDataURL('image/jpeg',.86).split(',')[1],f})}
+    catch(e){if(/hei[cf]/i.test(f.type+' '+f.name)&&f.size<12e6)try{ok.push({n,m:'image/heic',d:await intero(f)});continue}catch(x){}ko='«'+n+'» non si apre: prova con un JPG o un PNG.'}}
+  return {ok,ko}}
+// Ctrl+V e trascinamento, finché il modulo è aperto. Se negli appunti c'è anche del testo vince il testo
+export function ricevi(S,aperto,cb){const buoni=l=>[...(l||[])].filter(f=>/^image\/|^application\/pdf$/.test(f.type)||/\.hei[cf]$/i.test(f.name||''));
+  document.addEventListener('paste',e=>{if(!aperto()||!(S.contains(e.target)||e.target===document.body))return;const d=e.clipboardData,l=d?buoni(d.files):[];if(!l.length||d.getData('text/plain').trim())return;e.preventDefault();cb(l)});
+  // si può lasciare il file ovunque: un centimetro fuori dal riquadro il browser aprirebbe l'immagine al posto della pagina
+  const su=e=>aperto()&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files'),via=()=>S.classList.remove('bzover');
+  document.addEventListener('dragover',e=>{if(su(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';S.classList.add('bzover')}});document.addEventListener('dragleave',e=>{if(!e.relatedTarget)via()});
+  document.addEventListener('drop',e=>{via();if(!su(e))return;e.preventDefault();const l=buoni(e.dataTransfer.files);if(l.length)cb(l)})}
 export const CSS=`
+.bzd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px;border:1px dashed rgba(227,199,122,.45);border-radius:9px;background:rgba(227,199,122,.04);font-size:14.5px;color:var(--muted)}.bzover .bzd{border-color:var(--gold-hi);background:rgba(227,199,122,.14)}
+.bz .bzd label{display:inline-block;grid-column:auto;color:var(--ink);font-size:15px;cursor:pointer;flex:none}.bzd p{margin:0;flex:1;min-width:190px;line-height:1.4}.bzv{position:relative;flex:none}.bzv img{display:block;height:112px;max-width:210px;object-fit:contain;border-radius:7px;border:1px solid rgba(var(--m-lr),.2);background:#0b0a10}
+.bzv span{display:flex;align-items:center;height:112px;max-width:150px;padding:0 14px;border-radius:7px;border:1px solid rgba(var(--m-lr),.2);background:var(--m-in);color:var(--ink);overflow-wrap:anywhere;font-size:14px}.bzv button{position:absolute;top:-9px;right:-9px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(227,199,122,.5);background:#1a1721;color:var(--ink);font-size:14px;cursor:pointer}.bzv button:hover{color:var(--gold-hi)}
 .bz{display:flex;flex-direction:column;gap:12px}.bz h3{margin:0;font:700 22px "Alegreya SC",Georgia,serif;padding-right:50px}
 .bz fieldset{margin:0;padding:12px 14px 14px;border:1px solid rgba(var(--m-lr),.13);border-radius:9px;background:rgba(17,14,22,.42);min-width:0}.bz legend{padding:0 7px;margin-left:-7px;font:700 17px "Alegreya SC",Georgia,serif;color:var(--gold)}
 .bzr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:9px}.bzr+.bzr,.bz .bzc+.bzr{margin-top:9px}

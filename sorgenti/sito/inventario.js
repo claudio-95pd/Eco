@@ -7,8 +7,8 @@ export const COINS=[['Rame','M.R.'],['Argento','M.A.'],['Oro','M.O.'],['Imperio'
 export const purseTxt=p=>{p=p||[];const t=COINS.map((c,i)=>(+p[i]||0)?(+p[i])+' '+c[1]:'').filter(Boolean);return t.join(' · ')};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // le illustrazioni degli oggetti: rimpicciolite prima di salvarle, così l'inventario resta leggero
-export async function shrink(f,max=900,lim=220000){const b=await createImageBitmap(f);let m=max,q=.74,out='';
-  for(let i=0;i<6;i++){const s=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<lim)break;m*=.82;q-=.05}
+export async function shrink(f,max=900,lim=220000,fondo){const b=await createImageBitmap(f);let m=max,q=.74,out='';
+  for(let i=0;i<6;i++){const s=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);const x=c.getContext('2d');if(fondo){x.fillStyle=fondo;x.fillRect(0,0,c.width,c.height)}x.drawImage(b,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<lim)break;m*=.82;q-=.05}
   return out}
 const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
 function zoom(src){const v=document.createElement('div');v.className='ivzoom';v.innerHTML='<img alt="">';v.querySelector('img').src=src;v.addEventListener('click',()=>v.remove());document.body.appendChild(v)}
@@ -323,7 +323,9 @@ body #inv .ivc.com{grid-column:1/-1;border-color:rgba(227,199,122,.38);backgroun
 
   // dal generatore: un oggetto a qualcuno (con le proprietà ancora da scoprire, se ne ha) e le monete nella cassa comune
   window.__dai=x=>{const at=Date.now(),id='m-'+at.toString(36)+Math.random().toString(36).slice(2,5),k=getKey();put(id,{o:x.o,n:String(x.n||'Oggetto').slice(0,80),q:x.q||1,d:x.d||'',vis:'g',ev:false,ms:!!x.ms,qs:false,by:'m',at,c:at});
-    if(x.seg&&k){SEC[id]={seg:x.seg};F.setDoc(D('quaderni',k,'oggetti',id),{seg:x.seg,at}).catch(()=>{})}draw();return id};
+    if(x.seg&&k){SEC[id]={seg:x.seg};F.setDoc(D('quaderni',k,'oggetti',id),{seg:x.seg,at}).catch(()=>{})}
+    // un oggetto creato dal master porta con sé la sua illustrazione
+    if(x.oid&&window.__oggetti&&window.__oggetti.img)window.__oggetti.img(x.oid).then(img=>{if(okImg(img)&&IT[id])put(id,{img,at:Date.now()})});draw();return id};
   // dalla ricerca: che cosa c'è e chi ce l'ha
   window.__inv={tutti:()=>Object.values(IT),cassa:()=>casOk?cassa.slice():null,apri:id=>{if(window.__regia)window.__regia.apri('inv');sel=id;dirty=0;$('#ive').dataset.id='';draw();const e=$('#ive');if(e)e.scrollIntoView({block:'nearest'})}};
   window.__cassa=p=>{if(!casOk)return false;cassa=cassa.map((x,i)=>(+x||0)+(p[i]||0));F.setDoc(D('cassa','comune'),{p:cassa,at:Date.now()}).catch(()=>{});draw();return true};
