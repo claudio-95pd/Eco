@@ -52,8 +52,7 @@ fxShow:(L,D)=>['bless','sof','sw'].concat(D.hasS('Guardiani Spirituali')?['sg']:
 turn:(L,D)=>[
  ['Azione',['Rintocco dei Morti','Dardo Tracciante','Cura Ferite','Perdono del Padre','Guaritore'].concat(D.hasS('Guardiani Spirituali')?['Guardiani Spirituali']:[])],
  ['Azione bonus',['Parola Guaritrice','Arma Spirituale','Santuario'].concat(D.hasF('cuoco')?['Cuoco']:[]).concat(L>=5?['Parola Guaritrice di Massa']:[])],
- ['Reazione',['Attacco di opportunità con la mazza']],
- ['Regola',['Se lanci un incantesimo con l’azione bonus, con l’azione puoi lanciare solo un trucchetto']]
+ ['Reazione',['Attacco di opportunità con la mazza']]
 ],
 spells:[
  {n:'Guida',lv:0,conc:1,r:10,fx:'guide',comp:'V, S',time:'1 azione',range:'Contatto',dur:'1 minuto',d:'La creatura toccata aggiunge 1d4 a una prova di caratteristica a sua scelta, prima o dopo aver tirato il dado.'},

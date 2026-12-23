@@ -119,6 +119,8 @@ if(E&&E.id){
     if(el){if(html)el.outerHTML=html;else el.remove();return}
     if(!html||!sec)return;
     if(where[0]==='.'){const f=sec.querySelector(where)||sec.querySelector('.card');if(f){f.insertAdjacentHTML('afterend',html);return}}
+    // «Azzera la scheda» resta l'ultima cosa della pagina
+    const u=where==='end'&&sec.querySelector(':scope>[data-a=reset]');if(u){u.insertAdjacentHTML('beforebegin',html);return}
     sec.insertAdjacentHTML(where==='top'?'afterbegin':'beforeend',html)}
   E.ACT.ricollega=()=>NET.retry();
   E.ACT.entra=()=>join();

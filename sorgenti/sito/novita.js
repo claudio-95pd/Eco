@@ -1,6 +1,9 @@
 // le novità dell'app, una volta sola per dispositivo: una riga discreta, mai durante uno scontro. Chi apre l'app per la prima volta non le vede.
 // In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
 export const NOVITA=[
+{id:'2026-12-23b',
+ pg:[['Incantesimi senza aprirli','Per chi ha la pagina Magia: ogni riga dice che cosa fa l’incantesimo e ha il suo «Lancia». Gli slot stanno accanto al titolo del livello. Per il testo intero tocca il nome.'],
+  ['Appunti in cima','In Storia i tuoi appunti sono la prima cosa. Li leggi solo tu.']]},
 {id:'2026-12-23',
  pg:[['Il tuo turno','Durante uno scontro, in Scontro vedi chi agisce e fra quanto tocca a te. Sotto ci sono azione, bonus e reazione: si spengono quando le usi. Con i dadi veri tocchi tu il gettone.'],
   ['La lente cerca ovunque','In alto, accanto al dado. Oltre alla scheda trova nomi, luoghi, cronache, messaggi, regole e pagine del manuale.'],
@@ -13,7 +16,7 @@ export const NOVITA=[
 const K='eco-novita-',g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 export const letto=chi=>s(K+chi,NOVITA[0].id);
 // gia: questo dispositivo usava già l'app
-export function daLeggere(chi,gia){const v=g(K+chi),l=NOVITA.filter(n=>(n[chi]||[]).length);if(!l.length)return [];if(!v){if(!gia){letto(chi);return []}return l.slice(0,1)}return l.filter(n=>n.id>v)}
+export function daLeggere(chi,gia){const v=g(K+chi),l=NOVITA.filter(n=>(n[chi]||[]).length);if(!l.length)return [];if(!v){if(!gia){letto(chi);return []}return l.filter(n=>n.id.slice(0,10)===l[0].id.slice(0,10))}return l.filter(n=>n.id>v)}
 export const voci=(l,chi)=>[].concat(...l.map(n=>n[chi]));
 export const breve=(l,chi)=>{const t=voci(l,chi).map(x=>x[0].toLowerCase());return t.length>1?t.slice(0,-1).join(', ')+' e '+t[t.length-1]:t[0]||''};
 export const testo=(l,chi)=>'<div class="nvl">'+voci(l,chi).map(x=>'<p><b>'+x[0]+'</b>'+x[1]+'</p>').join('')+'</div>';

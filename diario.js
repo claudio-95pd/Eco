@@ -1,7 +1,7 @@
 // il diario della campagna, sulla scheda di ogni giocatore: cronache, Codex e messaggi del master in uno spazio a sé
-import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS,entryHTML,hasBody,fieldText,summary,kindIcon} from './codex.js?v=de4639566c';
-import {docHTML,DOC_CSS,KN} from './documenti.js?v=de4639566c';
-import {gi} from './icone.js?v=de4639566c';
+import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS,entryHTML,hasBody,fieldText,summary,kindIcon} from './codex.js?v=7b94089d3d';
+import {docHTML,DOC_CSS,KN} from './documenti.js?v=7b94089d3d';
+import {gi} from './icone.js?v=7b94089d3d';
 const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi',inv:'Inventario',bib:'Manuale'};
 const SI={cron:'cronache',codex:'codex',msg:'posta',inv:'zaino',bib:'manuale'};
 const secOf=v=>v==='bib'||/^b:/.test(v||'')?'bib':v==='inv'?'inv':v==='codex'||/^(e|cat|map):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^[md]:/.test(v||'')?'msg':null;
@@ -51,11 +51,11 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:21px;height:21px}
 #dia .dw{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #dia .dwi{max-width:660px;margin:0 auto;padding:16px 16px calc(44px + var(--tvh,0px))}
 #dia .dn{grid-template-columns:repeat(5,1fr);padding:5px 0 env(safe-area-inset-bottom,0px);box-shadow:0 -8px 18px rgba(0,0,0,.45)}
-#dia .dn button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 9px;font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:color-mix(in srgb,var(--muted) 86%,transparent);font-weight:700;text-align:center;transition:color .15s}
+#dia .dn button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 1px 9px;font-size:13.5px;color:color-mix(in srgb,var(--muted) 86%,transparent);font-weight:700;text-align:center;transition:color .15s}
 #dia .dn svg{width:25px;height:25px}
 #dia .dn button.on{color:var(--accent)}
 #dia .dn button.on svg{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 55%,transparent))}
-@media (min-width:760px) and (min-height:640px){#dia .dwi{max-width:720px;font-size:17px}#dia .dn{padding-left:max(0px,calc((100% - 720px)/2));padding-right:max(0px,calc((100% - 720px)/2))}#dia .dn button{font-size:12px;padding:10px 2px 11px}#dia .dh h2{font-size:25px}}
+@media (min-width:760px) and (min-height:640px){#dia .dwi{max-width:720px;font-size:17px}#dia .dn{padding-left:max(0px,calc((100% - 720px)/2));padding-right:max(0px,calc((100% - 720px)/2))}#dia .dn button{font-size:15px;padding:10px 2px 11px}#dia .dh h2{font-size:25px}}
 #dia .dn button i{position:absolute;top:7px;left:50%;margin-left:12px;width:8px;height:8px;box-shadow:0 0 0 2px rgba(0,0,0,.5);border-radius:50%;background:var(--accent);display:none}
 #dia .dn button.un i{display:block}
 #dia .ci{width:22px;height:22px;flex:none}
@@ -64,7 +64,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:21px;height:21px}
 #dia .d0{color:var(--muted);padding:30px 8px;text-align:center;line-height:1.5}
 #dia .dg{font-size:15px;color:var(--muted);margin:22px 0 4px;font-weight:400}
 #dia .dj{display:flex;flex-wrap:wrap;gap:7px}
-#dia .dj button{display:inline-flex;align-items:center;gap:7px;font-size:15px;padding:7px 13px;border-radius:20px;border:1px solid var(--line);background:var(--s2);text-align:left}
+#dia .dj button{display:inline-flex;align-items:center;gap:7px;font-size:15px;padding:9px 13px;border-radius:21px;border:1px solid var(--line);background:var(--s2);text-align:left}
 #dia .dj .ci{width:17px;height:17px;color:var(--accent)}
 #dia .dcats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 #dia .dcat{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:14px 14px 12px 18px;text-align:left;min-height:104px;margin:0}
@@ -103,7 +103,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:21px;height:21px}
 #dia .dms{margin-bottom:10px}
 #dia .dms .mh{display:flex;align-items:baseline;gap:10px}#dia .dms .mh b{flex:1;font-size:17px}
 #dia .dms .mh small{color:var(--muted);font-size:13px;white-space:nowrap}
-#dia .dms em{display:inline-block;font-style:normal;font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:1px 8px;margin-top:6px}
+#dia .dms em{display:inline-block;font-style:normal;font-size:13px;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:1px 8px;margin-top:6px}
 #dia .dms .mx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:15px;line-height:1.45;margin-top:6px}
 #dia .dms .mx i{font-style:normal;color:var(--accent)}
 #dia .dms.nw .mh b{color:var(--accent)}#dia .dms.nw .mh b::after{content:none}
@@ -131,9 +131,9 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:21px;height:21px}
 #dia .tlh b,#dia .tlh button{font-family:var(--display);font-weight:400;font-size:19px;line-height:1.2;color:var(--ink);text-align:left}
 #dia .tlh button{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 #dia .tlh span{flex-basis:100%;font-size:13.5px;color:var(--muted)}
-#dia .tlh em{font-style:normal;font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:0 7px}
+#dia .tlh em{font-style:normal;font-size:13px;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:0 7px}
 #dia .tln p{font-size:16.5px;line-height:1.6;margin:0 0 10px;max-width:62ch}
-#dia .tlq small{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+#dia .tlq small{display:block;font-size:13.5px;color:var(--muted);margin-bottom:6px}
 #dia .tlq blockquote{font-size:15px;color:var(--muted)}
 #dia .dchs{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 #dia .dch{padding:13px 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
@@ -160,7 +160,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:21px;height:21px}
 #dia .dcard.k-avviso{background:radial-gradient(ellipse at 50% 30%,#efe3c3,#cdb47c)}#dia .dcard.k-disegno{background:#f1e8d0}
 #dia .dcard b{font:600 16.5px/1.2 "Alegreya SC","IM Fell English",Georgia,serif;color:#3a2614}
 #dia .dcard small{font-size:12.5px;color:#6b5236;font-family:system-ui,sans-serif}
-#dia .dcard em{margin-top:auto;font-style:normal;font-size:12px;font-family:system-ui,sans-serif;color:#7d4f0c}
+#dia .dcard em{margin-top:auto;font-style:normal;font-size:13px;font-family:system-ui,sans-serif;color:#7d4f0c}
 #dia .dcard.nw::after{content:'';position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#a3261a;box-shadow:0 0 0 2px #f6ead0}
 #dia .dcard.lk{background:repeating-linear-gradient(135deg,#2a2622 0 8px,#24201c 8px 16px);color:var(--muted)}#dia .dcard.lk b{color:var(--ink)}#dia .dcard.lk small,#dia .dcard.lk em{color:var(--muted)}
 #dia .ddoc{padding-top:6px}#dia .ddoc .dpap{margin-top:14px}

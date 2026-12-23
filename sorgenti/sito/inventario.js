@@ -35,7 +35,7 @@ export function giocatore({E,LS,code,ready}){
 .zaino .zq{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
 .zaino .zi.zev .zn{color:var(--accent);font-weight:700}
 .zaino .zm{display:flex;flex-wrap:wrap;gap:5px;margin:-5px 0 9px}
-.zaino .zb{font-style:normal;font-size:11.5px;line-height:1.5;padding:0 8px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+.zaino .zb{font-style:normal;font-size:13px;line-height:1.5;padding:0 8px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
 .zaino .zb.ms{border-color:var(--accent);color:var(--accent)}
 .zaino .zx{padding:0 0 12px}
 .zaino .zx p{font-size:15px;line-height:1.5;margin:0 0 8px}
@@ -68,7 +68,7 @@ export function giocatore({E,LS,code,ready}){
 #dia .ivk h3 small{font-family:var(--body);font-size:13px;color:var(--muted)}
 #dia .ivk.ivke{border:1px solid transparent;border-image:var(--a-tasto) 42 fill/14px round;padding:14px 18px;margin-top:0}
 #dia .ivcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 6px}
-#dia .ivcs label{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#dia .ivcs label{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13.5px;color:var(--muted)}
 #dia .ivcs input{width:100%;text-align:center;font-size:17px;padding:8px 2px;border-radius:var(--r);border:1px solid var(--line);background:var(--s2)}
 #dia .ivw{display:flex;flex-direction:column;gap:4px}
 #dia .ivw div{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:4px 0}#dia .ivw div span{color:var(--muted);font-size:13.5px;white-space:nowrap}`;

@@ -25,7 +25,7 @@ export function start({F,db,code,dev,E,LS}){
 #tv .hitc{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 #tv .hitc button{padding:10px 13px;font-size:14.5px;border-image-source:var(--a-tasto);color:var(--ink)}
 #tv .hitc button.sent{opacity:.45;text-decoration:line-through}
-#tv .hitc button small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:1px}
+#tv .hitc button small{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:1px}
 #tv .hitc.pts{align-items:center}#tv .hitc.pts span{font-size:13px;color:var(--muted)}#tv .hitc.pts button{padding:8px 13px;color:var(--muted)}#tv .hitc.pts button.on{color:var(--danger);font-weight:700;box-shadow:inset 0 0 0 2px var(--danger)}
 #tv .hitc.bf button{color:var(--ink);padding:9px 13px}#tv .hitc.bf button.on{color:var(--good);box-shadow:inset 0 0 0 2px var(--good)}
 #tv .hitc button.half{color:var(--muted)}#tv .hitc button.half.on{color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}

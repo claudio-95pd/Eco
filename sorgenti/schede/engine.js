@@ -971,7 +971,7 @@ function rScheda(){
   +'<button class="sv'+(p?' p':'')+'" data-a="test" data-k="save" data-ab="'+x[0]+'" data-b="'+b+'" data-l="Tiro salvezza su '+x[1]+'" aria-label="Tiro salvezza su '+x[1]+' '+sg(b)+'"><i class="pip'+(p?' p':'')+'"></i><span>TS</span><b>'+sg(b)+'</b></button></div>'}).join('')+'</div>'+(C.saveNote?'<p class="note">'+C.saveNote+'</p>':''));
  h+=card('Abilità','<div class="two sk">'+SK.map(x=>{const n=x[0],k=x[1],p=D.skills.indexOf(n)>=0,e=p&&D.exp.indexOf(n)>=0,b=D.m[k]+(p?D.pb*(e?2:1):0),dz=C.skillDis&&C.skillDis[n];return '<button class="row" data-a="test" data-k="check" data-ab="'+k+'" data-sk="'+n+'" data-b="'+b+'" data-l="'+n+'"><i class="pip'+(p?' p':'')+(e?' e':'')+'"></i><span class="nm">'+n+'<small>'+k.toUpperCase()+(dz?' · svantaggio':'')+(C.skillNote&&C.skillNote[n]?' · '+C.skillNote[n]:'')+'</small></span><span class="v">'+sg(b)+'</span></button>'}).join('')+'</div>');
  const c=ctx('check');let pp=D.pp;const ppd=c.dis.length&&!c.adv.length;if(ppd)pp-=5;
- h+=card('Sensi e competenze','<div class="kv"><div><b>Percezione passiva</b>'+pp+(ppd?' (svantaggio)':'')+(C.senses?' · '+C.senses:'')+'</div><div><b>Velocità</b>'+fmtM(D.spB)+'</div><div><b>Linguaggi</b>'+C.langs+'</div><div><b>Armature e armi</b>'+C.profs+'</div><div><b>Strumenti</b>'+fn(C.tools,D.L,D)+'</div></div>');
+ h+=card('Sensi e competenze','<div class="kv"><div><b>Percezione passiva</b>'+pp+(ppd?' (svantaggio)':'')+(C.senses?' · '+C.senses:'')+'</div><div><b>Linguaggi</b>'+C.langs+'</div><div><b>Armature e armi</b>'+C.profs+'</div><div><b>Strumenti</b>'+fn(C.tools,D.L,D)+'</div></div>');
  h+=card('Equipaggiamento','<div class="prose"><p>'+fn(C.gear,D.L,D)+'</p></div><div class="purse">'+COINS.map((x,i)=>'<label class="coin"><span>'+x[0]+'</span><input type="number" inputmode="numeric" min="0" data-coin="'+i+'" value="'+(S.purse[i]||0)+'" aria-label="Monete di '+x[0]+'"><small>'+x[1]+'</small></label>').join('')+'</div>');
  $('#s-scheda').innerHTML=h;
 }
@@ -993,10 +993,10 @@ function calcHtml(){
  return '<div class="berS"><div class="trk"><div class="nm">Contro Classe Armatura<small>'+why+(n.c.dice.length?' · '+n.c.dice.map(x=>x[1]).join(', '):'')+' · danni attesi '+(k>1?'per azione':'per attacco')+'</small></div><div class="pool"><button class="btn" data-a="tac" data-v="-1" aria-label="Meno">−</button><b>'+ac+'</b><button class="btn" data-a="tac" data-v="1" aria-label="Più">+</button></div></div><div class="evs">'+t(n,'colpo normale','0',!on('gwm'),!best)+t(p,'colpo potente','1',on('gwm'),best)+'</div></div>';
 }
 function atkRow(a,i){
- const ic='<span class="ai" aria-hidden="true">'+(a.ic||'')+'</span>',note=a.save?String(a.note||'').replace(/TS [^·]+/,m=>m.trim()+' CD '+D.dc+' '):a.note||'',hd=ic+'<div class="nm"><b>'+a.n+'</b><small>'+note+'</small></div>';
+ const ic='<span class="ai" aria-hidden="true">'+(a.ic||'')+'</span>',note=a.save?String(a.note||'').replace(/TS [^·]+/,m=>m.trim()+' CD '+D.dc+' '):a.note||'',hd=ic+'<div class="nm"><b>'+a.n+'</b><small>'+String(note).replace(/ · /g,'\u00a0· ')+'</small></div>';
  if(a.kind==='smite')return '<div class="atk">'+ic+'<div class="nm"><b>'+a.n+'</b><small>'+a.note+(on('undead')?' · +1d8 a non morti e immondi':'')+'</small></div>'+D.slots.map(sl=>'<button class="die" data-a="smiterow" data-v="'+sl.lv+'"'+(usedSlot(sl)>=sl.max?' disabled':'')+'><small>'+sl.lv+'° livello</small>'+smiteE(sl.lv)+'</button>').join('')+'</div>';
  if(a.flat!=null)return '<div class="atk">'+hd+'<div class="die st"><small>danni</small>+'+a.flat+'</div></div>';
- if(a.cast&&!(a.live&&on(a.live)))return '<div class="atk">'+hd+'<button class="die cast" data-a="cast" data-v="'+esc(a.cast)+'"><small>incantesimo</small>Lancia</button></div>';
+ if(a.cast&&!(a.live&&on(a.live)))return '<div class="atk">'+hd+'<button class="die cast" data-a="cast" data-v="'+esc(a.cast)+'"><small>'+((spell(a.cast)||{}).lv||1)+'° livello</small>Lancia</button></div>';
  if(a.save)return '<div class="atk'+(a.live&&on(a.live)?' live':'')+'">'+hd+a.dmgs.map((x,j)=>'<button class="die" data-a="sdmg" data-v="'+i+'" data-j="'+j+'"><small>'+x[0]+'</small>'+ex(x[1])+'</button>').join('')+'</div>';
  if(a.only)return '<div class="atk">'+hd+'<button class="die" data-a="roll" data-e="'+a.dmg+'" data-l="'+esc(a.n)+'"><small>danni</small>'+ex(a.dmg)+'</button></div>';
  const pw=a.heavy&&on('gwm'),eh=pw?a.hit-5:a.hit,ed=pw?a.dmg+'+10':a.dmg;
@@ -1006,6 +1006,8 @@ function resRow(r){
  const left=r.max-usedRes(r);
  const acts=r.acts?'<div class="acts">'+r.acts.map((x,j)=>'<button class="mini" data-a="resact" data-id="'+r.id+'" data-i="'+j+'"'+(left<=0&&!x.nospend?' disabled':'')+'>'+x.n+'</button>').join('')+'</div>':'';
  if(r.loh)return '<div class="trk col"><div class="nm">'+r.n+'<small>'+r.note+'</small></div><div class="pool"><b>'+left+'<span> / '+r.max+'</span></b></div><div class="lohctl"><input id="loh-n" type="number" inputmode="numeric" min="1" value="'+lohN+'" aria-label="Punti da usare"><button class="btn" data-a="loh" data-v="self"'+(left?'':' disabled')+'>Su di me</button><button class="btn" data-a="loh" data-v="ally"'+(left?'':' disabled')+'>Su altri</button><button class="btn" data-a="loh" data-v="cure"'+(left<5?' disabled':'')+'>Malattia · 5</button></div></div>';
+ // una sola cosa da fare: il tasto sta sulla riga, accanto ai gettoni
+ if(!r.pool&&r.acts&&r.acts.length===1&&r.max<4)return '<div class="trk"><div class="nm">'+r.n+'<small>'+r.note+'</small></div>'+acts.replace('"acts"','"acts uno"')+pips('res',r.id,r.max,left,{lab:r.n})+'</div>';
  if(r.pool)return '<div class="trk"><div class="nm">'+r.n+'<small>'+r.note+'</small>'+acts+'</div><div class="pool"><button class="btn" data-a="pool" data-id="'+r.id+'" data-v="1" aria-label="Usa">−</button><b>'+left+'<span> / '+r.max+'</span></b><button class="btn" data-a="pool" data-id="'+r.id+'" data-v="-1" aria-label="Recupera">+</button></div></div>';
  return '<div class="trk"><div class="nm">'+r.n+'<small>'+r.note+'</small>'+acts+'</div>'+pips('res',r.id,r.max,left,{lab:r.n})+'</div>';
 }
@@ -1064,36 +1066,54 @@ function rScontro(){
  const all=C.fxShow(D.L,D).filter(id=>FX[id]),mine=C.fxMine||[],ids=all.filter(id=>S.fx[id]||mine.indexOf(id)>=0);act().forEach(f=>{if(ids.indexOf(f.id)<0)ids.push(f.id)});
  const cn=CONDS.map(c=>c[0]).filter(c=>S.cond[c]),lines=condTxt();
  const concL=S.conc?'<div class="conc"><span>Concentrazione<b>'+S.conc+(S.round&&S.concR!=null&&S.concR<=100?' · '+S.concR+' round':'')+'</b></span><button class="btn sm" data-a="conc" data-v="">Interrompi</button></div>':'';
- const ctl=S.round&&S.table?turnoH():S.round?turnoH()+'<div class="duo" style="margin-top:12px"><button class="btn acc" data-a="round" data-v="next">Nuovo turno</button><button class="btn" data-a="round" data-v="end">Fine scontro</button></div>':'<button class="btn acc wide" data-a="round" data-v="start">Inizia lo scontro · iniziativa '+sg(D.ini)+'</button>';
+ const ctl=S.round&&S.table?turnoH():S.round?turnoH()+'<div class="duo" style="margin-top:12px"><button class="btn acc" data-a="round" data-v="next">Nuovo turno</button><button class="btn" data-a="round" data-v="end">Fine scontro</button></div>':'<button class="btn wide" data-a="round" data-v="start">Inizia lo scontro · iniziativa '+sg(D.ini)+'</button>';
  h+=card(S.round?'Round '+S.round:'Scontro',ctl+concL+'<div class="chips">'+cn.map(condChip).join('')+ids.map(fxChip).join('')+'</div>'+(lines?'<div class="cfx">'+lines+'</div>':'')+(S.exh||S.stress||S.fear?'<div class="fgr">'+(S.exh?exhRow():'')+(S.stress?stressRow():'')+(S.fear?fearRow():'')+'</div>':''),{cls:'turn',x:'<button class="mini" data-a="foglio" data-v="stato">Effetti e condizioni</button>'});
  h+=card('Attacchi',D.atk.map(atkRow).join('')+(C.calc?calcHtml():''),{cls:'atks'});
  const rip=(v,t)=>'<button class="btn'+(armed===v?' arm':'')+'" data-a="rest" data-v="'+v+'">'+(armed===v?'Conferma '+t.toLowerCase():t)+'</button>';
  h+=card('Risorse',D.res.map(resRow).join('')+(()=>{const left=D.L-Math.min(S.hd,D.L);return '<div class="trk"><div class="nm">Dadi Vita<small>d'+C.hd+' '+sg(D.m.cos)+'</small></div><button class="die" data-a="hd"'+(left?'':' disabled')+'><small>spendi</small>d'+C.hd+'</button>'+pips('hd','',D.L,left,{sq:1,lab:'Dado Vita'})+'</div>'})()+'<div class="trk"><div class="nm">Ispirazione</div>'+pips('insp','',1,S.insp?1:0,{sq:1,lab:'Ispirazione'})+'</div><div class="duo rest">'+rip('short','Riposo breve')+rip('long','Riposo lungo')+'</div>');
- if(C.turn)h+=card('Nel turno','<div class="turnl">'+C.turn(D.L,D).map(x=>[x[0],x[1].filter(n=>!(lookSp(n)&&!spell(n)))]).filter(x=>x[1].length).map(x=>'<div'+(S.round&&(S.tn||{})[{Azione:'a','Azione bonus':'b',Reazione:'r'}[x[0]]]?' class="usa"':'')+'><b>'+x[0]+'</b>'+x[1].map(lk).join(' · ')+(x[0]==='Azione'?' · <button class="lk" data-a="rego" data-v="Azioni in combattimento">Altre azioni</button>':'')+'</div>').join('')+'</div>');
+ if(C.turn)h+=card('Nel turno','<div class="turnl">'+C.turn(D.L,D).map(x=>[x[0],x[1].filter(n=>!(lookSp(n)&&!spell(n)))]).filter(x=>x[1].length).map(x=>'<div'+(S.round&&(S.tn||{})[{Azione:'a','Azione bonus':'b',Reazione:'r'}[x[0]]]?' class="usa"':'')+'><b>'+x[0]+'</b>'+x[1].map(lk).join('\u00a0· ')+(x[0]==='Azione'?'\u00a0· <button class="lk" data-a="rego" data-v="Azioni in combattimento">Altre azioni</button>':'')+'</div>').join('')+'</div>');
  const sc=$('#s-scontro'),ox=sc.querySelector('.ord'),x0=ox?ox.scrollLeft:0;sc.innerHTML=h;
  // l'ordine tiene in vista chi agisce adesso
  const or=sc.querySelector('.ord'),oa=or&&or.querySelector('.on');if(oa){or.scrollLeft=x0;const k=TV.r+':'+TV.t;if(rScontro.k!==k||!ox){rScontro.k=k;or.scrollLeft=Math.max(0,oa.offsetLeft-or.offsetLeft-(or.clientWidth>560?or.clientWidth/3:26))}}
 }
+// che cosa fa, in poche parole: si legge sotto il nome, senza aprire. Dove manca, si ricava dai tiri o dal tiro salvezza
+const BREVE={'Guida':'+1d4 a una prova','Taumaturgia':'piccoli prodigi','Prestidigitazione':'piccoli trucchi','Luce':'luce per 6 metri','Mano Magica':'una mano che apre e porta','Illusione Minore':'un suono o un’immagine ferma',
+ 'Deflagrazione Occulta':D=>{const a=D.atk.find(x=>x.n==='Deflagrazione Occulta');return a?ex(a.dmg)+' da forza':''},
+ 'Santuario':'chi lo attacca deve prima superare un TS','Benedizione':'+1d4 a colpire e ai TS, in tre','Comando':'un ordine di una parola, TS Saggezza','Dardo Tracciante':'4d6 radiosi, poi vantaggio','Allarme':'avvisa se entra qualcuno',
+ 'Scudo della Fede':'+2 alla CA','Eroismo':D=>'niente paura, '+D.m.car+' PF temporanei a turno','Punizione Collerica':'+1d6 psichici al prossimo colpo, e spaventa','Sussurri Dissonanti':D=>(D.slots[0].lv+2)+'d6 psichici e fuga, TS Saggezza',
+ 'Sortilegio':'+1d6 necrotici a ogni tuo colpo','Armatura di Agathys':D=>5*D.slots[0].lv+' PF temporanei, gelo a chi colpisce','Trova Famiglio':'uno spirito animale','Individuazione del Magico':'vedi la magia entro 9 metri',
+ 'Aiuto':'+5 PF massimi, in tre','Calmare Emozioni':'spegne paura e rabbia, TS Carisma','Arma Spirituale':D=>'1d8'+sg(D.m[C.cast])+' da forza, ogni turno','Ristorare Inferiore':'toglie una malattia o una condizione','Blocca Persone':'paralizza, TS Saggezza',
+ 'Passo Velato':'ti sposti di 9 metri','Invisibilità':'finché non si attacca','Suggestione':'un consiglio da seguire, TS Saggezza','Individuazione dei Pensieri':'leggi i pensieri vicini','Zona di Verità':'dentro non si mente, TS Carisma','Trova Cavalcatura':'una cavalcatura leale',
+ 'Creare Cibo e Acqua':'cibo e acqua per quindici','Guardiani Spirituali':'3d8 a chi si avvicina, TS Saggezza','Rinascita':'riporta in vita entro 1 minuto','Trama Ipnotica':'affascina in un cubo di 9 metri, TS Saggezza'};
+function breve(sp){const x=BREVE[sp.n];if(x)return fn(x,D);const r=(sp.rolls?sp.rolls(D,baseLv(sp)):[])[0];
+ if(r&&r.k==='heal')return 'cura '+ex(r.e);const m=/tiro salvezza su (\w+)/i.exec(String(fn(sp.d,D))),ts=m?'TS '+m[1]:'';
+ return [r&&r.k==='dmg'&&sp.lv?ex(r.e)+' '+r.t:'',ts].filter(Boolean).join(', ')}
+// «1 azione» è la regola e non si scrive; quello che non lo è si vede
+const inBreve=sp=>{const t=/bonus/.test(sp.time)?'<i>bonus</i>':/reazione/.test(sp.time)?'<i>reazione</i>':/^1 azione/.test(sp.time)?'':'<i>'+esc(sp.time)+'</i>',g=String(sp.range).replace(/^Incantatore \((.+)\)$/,'intorno a te, $1').replace(/^Incantatore$/,'su di te').replace(/^Contatto$/,'contatto').replace(/ /g,'\u00a0').replace(',\u00a0',', ');
+ return [esc(breve(sp)),t,esc(g),sp.conc?'<u>concentrazione</u>':''].filter(Boolean).join('\u00a0· ')};
 function spellHtml(sp){
- const lv=sp.lv?sp.lv+'° livello':'Trucchetto';
- const tags=(sp.conc?'<span class="tg c">Conc.</span>':'')+(sp.rit?'<span class="tg c">Rituale</span>':'')+(sp.tag?'<span class="tg">'+sp.tag+'</span>':'');
- const b=[];
- if(sp.lv)b.push('<button class="btn acc sm" data-a="cast" data-v="'+esc(sp.n)+'">'+(sp.g?'Rituale':'Lancia')+'</button>');
- else if(sp.conc)b.push('<button class="btn sm" data-a="conc" data-v="'+esc(sp.n)+'">Concentrati</button>');
- const blv=baseLv(sp);
- (sp.rolls?sp.rolls(D,blv):[]).forEach((r,i)=>b.push('<button class="die in" data-a="sproll2" data-sp="'+esc(sp.n)+'" data-i="'+i+'"><small>'+(r.k==='atk'||r.k==='atkref'?'colpire':r.t)+'</small>'+(r.k==='atk'?sg(r.atk.hit):r.k==='atkref'?sg((D.atk.find(a=>a.n===r.ref)||{}).hit||0):ex(r.e))+'</button>'));
- return '<details'+(S.conc===sp.n?' class="active"':'')+'><summary><span class="nm">'+sp.n+'</span>'+tags+'</summary><div class="body"><div class="meta">'+lv+' · '+sp.time+' · '+sp.range+' · '+sp.dur+'</div><div class="meta comp">'+sp.comp+'</div><p>'+fn(sp.d,D)+'</p>'+(b.length?'<div class="rollrow">'+b.join('')+'</div>':'')+'</div></details>';
+ const lv=sp.lv?sp.lv+'° livello':'Trucchetto',att=S.conc===sp.n;
+ const die=(r,i)=>'<button class="die'+(sp.lv?' in':'')+'" data-a="sproll2" data-sp="'+esc(sp.n)+'" data-i="'+i+'"><small>'+(r.k==='atk'||r.k==='atkref'?'colpire':r.t)+'</small>'+(r.k==='atk'?sg(r.atk.hit):r.k==='atkref'?sg((D.atk.find(a=>a.n===r.ref)||{}).hit||0):ex(r.e))+'</button>';
+ const dd=(sp.rolls?sp.rolls(D,baseLv(sp)):[]).map(die),b=[];
+ // sulla riga: lanciare, o tirare se è un trucchetto. I dadi degli altri restano dentro, per chi ha già segnato lo slot
+ if(sp.lv)b.push('<button class="btn acc sm spl'+(sp.g||castOpts(sp).length?'':' off')+'" data-a="cast" data-v="'+esc(sp.n)+'" aria-label="'+(sp.g?'Rituale':'Lancia')+' '+esc(sp.n)+'">'+(sp.g?'Rituale':'Lancia')+'</button>');
+ else if(sp.conc)b.push('<button class="btn sm spl" data-a="conc" data-v="'+(att?'':esc(sp.n))+'" aria-label="'+(att?'Termina ':'Lancia ')+esc(sp.n)+'">'+(att?'Termina':'Lancia')+'</button>');
+ else if(dd.length)b.push(dd.slice(0,2).join(''));
+ return '<div class="spr'+(!b.length?' n0':!sp.lv&&!sp.conc&&dd.length>1?' n2':'')+'"><details'+(att?' class="active"':'')+'><summary><span class="spn"><span class="nm">'+sp.n+'</span><small>'+inBreve(sp)+'</small></span></summary><div class="body"><div class="meta">'+[lv,sp.tag,sp.rit?'rituale':'',sp.time,sp.range,sp.dur].filter(Boolean).join(' · ')+'</div><div class="meta comp">'+sp.comp+'</div><p>'+fn(sp.d,D)+'</p>'+(sp.lv&&dd.length?'<div class="rollrow">'+dd.join('')+'</div>':'')+'</div></details>'+(b.length?'<div class="spb">'+b.join('')+'</div>':'')+'</div>';
 }
+const patto=sl=>/slot/i.test(sl.n);
 function rMagia(){
  let h='';
  const pr=B.prep?prepNow(D.L):null,N=B.prep?B.prep.n(D):0;
  h+=card(C.castTitle,'<div class="castline"><div class="vital"><b>'+D.dc+'</b><span>CD</span></div><button class="vital" data-a="spatk"><b>'+sg(D.sa)+'</b><span>Attacco</span></button><div class="vital"><b>'+C.cast.toUpperCase()+'</b><span>Caratt.</span></div></div>'
-  +'<div class="slots">'+D.slots.map(sl=>'<div class="trk"><div class="nm">'+(/slot/i.test(sl.n)?sl.n:'Slot di '+sl.n)+'<small>'+(sl.rest==='short'?'tornano con un riposo breve':'tornano con un riposo lungo')+'</small></div>'+pips('slot',sl.id,sl.max,sl.max-usedSlot(sl),{lab:sl.n})+'</div>').join('')
+  +'<div class="slots">'+D.slots.filter(sl=>patto(sl)).map(sl=>'<div class="trk"><div class="nm">'+(/slot/i.test(sl.n)?sl.n:'Slot di '+sl.n)+'<small>'+(sl.rest==='short'?'tornano con un riposo breve':'tornano con un riposo lungo')+'</small></div>'+pips('slot',sl.id,sl.max,sl.max-usedSlot(sl),{lab:sl.n})+'</div>').join('')
   +(S.conc?'<div class="trk"><div class="nm">Concentrazione<small><b class="cc">'+S.conc+'</b></small></div><button class="btn sm" data-a="conc" data-v="">Interrompi</button></div>':'')
   +(pr?'<div class="trk"><div class="nm">Preparati<small>'+pr.length+' di '+N+(pr.length<N?' · puoi aggiungerne '+(N-pr.length):'')+'</small></div><button class="btn sm" data-a="prepOpen">Cambia</button></div>':'')+'</div>');
  const G={},NM={'0':'Trucchetti','1':'1° livello','2':'2° livello','3':'3° livello'};
  SPL().forEach(x=>{const g=x.g||String(x.lv);(G[g]=G[g]||[]).push(x)});
- Object.keys(G).sort((a,b)=>(isNaN(a)?9:+a)-(isNaN(b)?9:+b)).forEach(g=>{h+=card(NM[g]||g,G[g].map(spellHtml).join(''))});
+ Object.keys(G).sort((a,b)=>(isNaN(a)?9:+a)-(isNaN(b)?9:+b)).forEach(g=>{const sl=D.slots.find(x=>!patto(x)&&String(x.lv)===g);h+=card(NM[g]||g+(isNaN(g)?'':'° livello'),G[g].map(spellHtml).join(''),{cls:sl?'mag':'',x:sl?pips('slot',sl.id,sl.max,sl.max-usedSlot(sl),{lab:'Slot di '+sl.n}):''})});
+ // slot di un livello senza incantesimi: servono comunque per lanciare più forte
+ const soli=D.slots.filter(sl=>!patto(sl)&&!G[sl.lv]);if(soli.length)h+=card('Altri slot',soli.map(sl=>'<div class="trk"><div class="nm">'+sl.n+'</div>'+pips('slot',sl.id,sl.max,sl.max-usedSlot(sl),{lab:'Slot di '+sl.n})+'</div>').join(''));
  h+='<p class="note fondo">'+C.castNote(D)+'</p>';
  $('#s-magia').innerHTML=h;
 }
@@ -1110,14 +1130,15 @@ function rDoti(){
  f.map(x=>x.cat).filter((c,i,a)=>a.indexOf(c)===i).forEach(c=>{h+=card(c,f.filter(x=>x.cat===c).map(x=>'<details class="feat"><summary><div class="nm"><h3>'+x.n+'</h3><small>'+x.src+'</small></div></summary><div class="body">'+fn(x.d,D).split('\n').map(p=>'<p>'+p+'</p>').join('')+'</div></details>').join(''))});
  const nx=C.path.filter(p=>p.lv>D.L);
  if(nx.length)h+=card('Il percorso previsto',nx.map(p=>'<details class="feat"><summary><div class="nm"><h3>'+p.lv+'° livello</h3></div></summary><div class="body">'+p.d.split('\n').map(x=>'<p>'+x+'</p>').join('')+'</div></details>').join('')+'<p class="note">È una proposta: quando sali di livello puoi scegliere altro.</p>');
- h+='<button class="btn wide ghost'+(armed==='reset'?' arm':'')+'" data-a="reset">'+(armed==='reset'?'Conferma: azzera la scheda':'Azzera la scheda')+'</button>';
  $('#s-doti').innerHTML=h;
 }
 function rStoria(){
  let h=C.scene?'<button class="hero scene" data-a="view" data-v="2" aria-label="Immagine della storia"></button>':'';
+ // in sessione qui si viene per scrivere: gli appunti stanno prima della storia
+ h+=card('Appunti','<textarea id="notes" aria-label="Appunti" rows="4" placeholder="Li leggi solo tu">'+esc(S.notes||'')+'</textarea>');
  h+=card('Identità',(C.identTop||'')+'<div class="kv g2">'+C.ident.map(x=>'<div'+(String(x[1]).length>26?' class="l"':'')+'><b>'+x[0]+'</b>'+x[1]+'</div>').join('')+'</div>');
  C.story.forEach(b=>{h+=card(b.t,'<div class="prose">'+b.p.map(x=>'<p>'+x+'</p>').join('')+'</div>')});
- h+=card('Appunti','<textarea id="notes" aria-label="Appunti" rows="7">'+esc(S.notes||'')+'</textarea>');
+ h+='<button class="btn wide ghost'+(armed==='reset'?' arm':'')+'" data-a="reset">'+(armed==='reset'?'Conferma: azzera la scheda':'Azzera la scheda')+'</button>';
  $('#s-storia').innerHTML=h;
 }
 const R={scheda:rScheda,scontro:rScontro,magia:rMagia,doti:rDoti,storia:rStoria};
@@ -1230,7 +1251,7 @@ document.addEventListener('click',e=>{
  if(t){if(t.disabled)return;const f=ACT[t.dataset.a];if(f){e.preventDefault();if(t.closest('#toast')){clearTimeout(tT);tT=setTimeout(hideToast,9000)}
   try{f(t.dataset.v,t)}catch(x){oops(x,t.dataset.a)}}return}
  // i pallini sono piccoli: un tocco vicino vale come tocco sul pallino più vicino
- const zone=e.target.closest('.trk');if(zone){let best=null,bd=1e9;zone.querySelectorAll('.pp').forEach(p=>{const r=p.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<bd){bd=d;best=p}});if(best&&bd<30&&!best.disabled){ACT.pip(best.dataset.v,best);return}}
+ const zone=e.target.closest('.trk,.mag>.ch');if(zone){let best=null,bd=1e9;zone.querySelectorAll('.pp').forEach(p=>{const r=p.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<bd){bd=d;best=p}});if(best&&bd<30&&!best.disabled){ACT.pip(best.dataset.v,best);return}}
  if(e.target.closest('#toast')){hideToast();return}
  const v=e.target.closest('.veil');if(v)v.classList.toggle('show');
 });

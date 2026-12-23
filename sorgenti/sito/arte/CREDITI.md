@@ -17,3 +17,5 @@ Gli oggetti magici (`oggetti.json`) e le dotazioni con i prezzi vengono dallo st
 Le regole in breve (`regole.js`) sono riassunte dallo stesso documento, edizione 2014; i numeri sono i suoi. Insegne, clienti e prezzi degli oggetti magici nei negozi (`negozi.js`) sono scritti per quest’app.
 
 Le trappole (`tranelli.js`) segnate con la «u» vengono dallo stesso documento, riassunte; le altre sono scritte per quest’app. CD, bonus e danni seguono le sue tabelle.
+
+Le cifre della scheda di Shamat vengono da EB Garamond (Georg Duffner, Octavio Pardo; SIL Open Font License 1.1).

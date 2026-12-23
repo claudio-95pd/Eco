@@ -1,12 +1,12 @@
 // sulla scheda di un giocatore: tiri chiesti dal master, turni di combattimento, messaggi dal master (si leggono nel diario)
-import {deviceKey,open,can} from './cripta.js?v=de4639566c';
-import {sendCmd} from './sync.js?v=de4639566c';
+import {deviceKey,open,can} from './cripta.js?v=7b94089d3d';
+import {sendCmd} from './sync.js?v=7b94089d3d';
 export function start({F,db,code,dev,E,LS}){
   const esc=E.esc,me=E.id,AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
   const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
   // i suoni, se il giocatore li ha accesi (sync.js): sintetizzati al momento, niente da scaricare
-  let SM=null;const snd=k=>{if(LS.g('eco-suoni')!=='1')return;(SM||(SM=import('./suoni.js?v=de4639566c'))).then(m=>{m.ac();m.sfx(k)}).catch(()=>{})};
-  window.__sfx=snd;if(LS.g('eco-suoni')==='1')(SM=import('./suoni.js?v=de4639566c')).then(m=>m.unlockOnTouch()).catch(()=>{});
+  let SM=null;const snd=k=>{if(LS.g('eco-suoni')!=='1')return;(SM||(SM=import('./suoni.js?v=7b94089d3d'))).then(m=>{m.ac();m.sfx(k)}).catch(()=>{})};
+  window.__sfx=snd;if(LS.g('eco-suoni')==='1')(SM=import('./suoni.js?v=7b94089d3d')).then(m=>m.unlockOnTouch()).catch(()=>{});
   const ref=F.doc(db,'tavoli',code,'pg',me);
   // la chiave di questo dispositivo, perché il master possa scrivergli in riservato
   if(can)deviceKey().then(kp=>{const K='eco-pk-'+code+'-'+me;if(LS.g(K))return;
@@ -25,7 +25,7 @@ export function start({F,db,code,dev,E,LS}){
 #tv .hitc{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 #tv .hitc button{padding:10px 13px;font-size:14.5px;border-image-source:var(--a-tasto);color:var(--ink)}
 #tv .hitc button.sent{opacity:.45;text-decoration:line-through}
-#tv .hitc button small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:1px}
+#tv .hitc button small{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:1px}
 #tv .hitc.pts{align-items:center}#tv .hitc.pts span{font-size:13px;color:var(--muted)}#tv .hitc.pts button{padding:8px 13px;color:var(--muted)}#tv .hitc.pts button.on{color:var(--danger);font-weight:700;box-shadow:inset 0 0 0 2px var(--danger)}
 #tv .hitc.bf button{color:var(--ink);padding:9px 13px}#tv .hitc.bf button.on{color:var(--good);box-shadow:inset 0 0 0 2px var(--good)}
 #tv .hitc button.half{color:var(--muted)}#tv .hitc button.half.on{color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
@@ -229,7 +229,7 @@ export function start({F,db,code,dev,E,LS}){
     if(g&&g.down&&E.lvdown&&E.S().L>g.L&&LS.g(LK+'-d')!==String(g.at)){LS.s(LK+'-d',String(g.at));E.lvdown(g.L)}
     if(lvG&&E.S().L<lvG.L&&LS.g(LK)!==String(lvG.at)){LS.s(LK,String(lvG.at));vib([40,40,40,40,160]);snd('fanfara');setTimeout(()=>{if(E.lvup&&E.S().L<lvG.L)E.lvup(lvG.L)},700)}
     draw()},()=>{});
-  setTimeout(()=>import('./novita.js?v=de4639566c').then(m=>{const l=m.daLeggere('pg',!!LS.g('eco-dia-'+code));if(!l.length)return;nov=m.breve(l,'pg');window.__novH=()=>m.testo(l,'pg');
+  setTimeout(()=>import('./novita.js?v=7b94089d3d').then(m=>{const l=m.daLeggere('pg',!!LS.g('eco-dia-'+code));if(!l.length)return;nov=m.breve(l,'pg');window.__novH=()=>m.testo(l,'pg');
     E.ACT.novita=v=>{m.letto('pg');nov='';draw();if(v)E.ACT.foglio('novita')};draw()}).catch(()=>{}),2500);
   window.__tvPad=()=>{const mn=document.getElementById('main');if(mn)mn.style.paddingTop=tv.innerHTML?(tv.offsetHeight+18)+'px':''};
   window.__tvDraw=()=>draw();addEventListener('online',draw);addEventListener('offline',draw);
@@ -268,7 +268,7 @@ export function start({F,db,code,dev,E,LS}){
 
   // --- il falò: il master lo accende, la scheda riposa da sola. Un solo riposo per falò, anche con due dispositivi
   const FK='eco-falo-'+code+'-'+me;let S_=null;
-  const lazy=()=>S_||(S_=import('./serata.js?v=de4639566c').then(m=>{if(!document.getElementById('fscss')){const c=document.createElement('style');c.id='fscss';c.textContent=m.PHONE_CSS+m.FIRE_CSS+FALO_CSS;document.head.appendChild(c)}return m}));
+  const lazy=()=>S_||(S_=import('./serata.js?v=7b94089d3d').then(m=>{if(!document.getElementById('fscss')){const c=document.createElement('style');c.id='fscss';c.textContent=m.PHONE_CSS+m.FIRE_CSS+FALO_CSS;document.head.appendChild(c)}return m}));
   const FALO_CSS=`#falo{position:fixed;inset:0;z-index:97;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 62%,rgba(70,30,8,.88),rgba(5,4,3,.96) 70%);color:#f6e7c6;text-align:center;cursor:pointer;animation:fsin .5s ease both}
 #falo b{margin-top:22px;font:700 clamp(34px,10vw,46px)/1 "Alegreya SC",Georgia,serif;color:#ffd58a;text-shadow:0 0 22px rgba(255,150,50,.55)}#falo small{font-size:16px;color:#d9c29a}
 #falo.out{animation:fsout .5s ease both}@keyframes fsout{to{opacity:0}}`;

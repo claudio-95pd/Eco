@@ -104,4 +104,31 @@ async def novita(ok):
     ok(not t.errs, 'nessun errore', t.errs)
 
 
-PROVE = [misure, fogli, gruppo, menu_master, leggerezza, novita]
+async def leggibile(ok):
+    """Niente scritte minuscole, tasti da centrare con il pollice, e gli incantesimi si capiscono e si lanciano senza aprirli."""
+    MINI = "()=>{const o=new Set,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement,t=n.nodeValue.trim();if(!t||!e.checkVisibility({opacityProperty:true,visibilityProperty:true})||e.closest('.sro,svg'))continue;const z=parseFloat(getComputedStyle(e).fontSize);if(z<12)o.add(z+' '+(e.className||e.parentElement.className||e.tagName)+' '+t.slice(0,16))}return [...o].slice(0,12)}"
+    BASSI = "()=>[...document.querySelectorAll('#main button,#main input:not([type=hidden]),nav button')].filter(e=>e.checkVisibility({opacityProperty:true,visibilityProperty:true})&&!e.matches('.pp')).map(e=>[Math.round(e.getBoundingClientRect().height),(e.dataset.a||e.tagName)+' '+(e.innerText||'').trim().slice(0,16)]).filter(x=>x[0]>0&&x[0]<38).slice(0,12)"
+    COPERTI = "()=>[...document.querySelectorAll('#s-magia .spr')].filter(r=>{const b=r.querySelector('.spb');if(!b)return false;const q=b.getBoundingClientRect();return [...r.querySelectorAll('.nm,.spn small')].some(x=>{const g=document.createRange();g.selectNodeContents(x);return [...g.getClientRects()].some(k=>k.right>q.left&&k.top<q.bottom&&k.bottom>q.top)})}).map(r=>r.innerText.slice(0,24))"
+    async with Tavolo() as t:
+        for pg in ('nerian', 'johan', 'shamat', 'coco'):
+            n = await t.scheda(pg, w=360, h=740); await n.bring_to_front(); m, b = [], []
+            for v in await n.evaluate("[...document.querySelectorAll('nav [data-v]')].filter(b=>b.offsetParent).map(b=>b.dataset.v)"):
+                await n.click('nav [data-v=%s]' % v); await n.wait_for_timeout(600); m += [v + ' ' + x for x in await n.evaluate(MINI)]; b += [(v, x) for x in await n.evaluate(BASSI)]
+                if v == 'magia': ok(not await n.evaluate(COPERTI), pg + ': i tasti non coprono gli incantesimi'); ok(await n.evaluate("[...document.querySelectorAll('#s-magia .spn small')].every(x=>x.innerText.trim().length>3)"), pg + ': ogni incantesimo dice che cosa fa')
+            ok(not m, pg + ': nessuna scritta sotto i 12 punti', m); ok(not b, pg + ': nessun tasto più basso di 38', b)
+            ok(await n.evaluate("(()=>{const c=[...document.querySelectorAll('#s-storia>*')];return c.findIndex(x=>x.querySelector('#notes'))<=1&&c.at(-1).matches('[data-a=reset]')})()"), pg + ': gli appunti in cima, «Azzera» in fondo')
+            for a, v in (('foglio', 'stato'), ('foglio', 'dadi'), ('find', None), ('diario', None)):
+                await n.evaluate("([a,v])=>window.__eco.ACT[a](v)", [a, v]); await n.wait_for_timeout(900); x = await n.evaluate(MINI); ok(not x, '%s: leggibile anche «%s»' % (pg, v or a), x); await n.keyboard.press('Escape'); await n.wait_for_timeout(500)
+            if pg != 'shamat': await n.close(); t.pages.remove(n); continue
+            await n.click('nav [data-v=magia]'); RIGA = "#s-magia .spr:has(.nm:text-is('%s')) .spb button"; PIENI = "[...document.querySelectorAll('#s-magia .mag>.ch')].map(c=>c.querySelectorAll('.pp.f').length)"
+            ok(await n.evaluate(PIENI) == [4, 2], 'gli slot stanno nel titolo del loro livello', await n.evaluate(PIENI))
+            for i in range(4): await n.click(RIGA % 'Cura Ferite'); await n.click('#toast button >> nth=0'); await n.wait_for_timeout(350)
+            ok(await n.evaluate(PIENI) == [0, 2], 'quattro lanci dalla riga, quattro slot in meno', await n.evaluate(PIENI)); ok(not await n.evaluate("document.querySelector('#s-magia details[open]')"), 'e nessuna riga si è aperta')
+            for i in range(2): await n.click(RIGA % 'Aiuto'); await n.wait_for_timeout(350)
+            ok(await n.evaluate(PIENI) == [0, 0] and await n.evaluate("[...document.querySelectorAll('#s-magia .spl.off')].length") == 10, 'finiti gli slot i tasti si spengono', await n.evaluate("[...document.querySelectorAll('#s-magia .spl.off')].length"))
+            await n.click(RIGA % 'Guida'); await n.wait_for_timeout(350); ok('Termina' in await n.inner_text(RIGA % 'Guida') and 'Guida' in await n.inner_text('#s-magia .cc'), 'un trucchetto a concentrazione si lancia e si termina dalla riga')
+            await n.click(RIGA % 'Guida'); await n.wait_for_timeout(350); ok('Lancia' in await n.inner_text(RIGA % 'Guida'), 'e si termina'); await n.close(); t.pages.remove(n)
+        ok(not t.errs, 'nessun errore', t.errs[:4])
+
+
+PROVE = [misure, fogli, gruppo, menu_master, leggerezza, novita, leggibile]

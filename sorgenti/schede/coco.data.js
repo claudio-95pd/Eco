@@ -47,8 +47,7 @@ fxShow:L=>['hex','aoa','invis','bless','sof','hero','aid','guide','sanct'],
 turn:(L,D)=>[
  ['Azione',['Deflagrazione Occulta','Sussurri Dissonanti','Blocca Persone','Invisibilità'].concat(['Suggestione','Trama Ipnotica'].filter(n=>D.hasS(n)))],
  ['Azione bonus',['Sortilegio','Passo Velato','Sussurro del Patrono']],
- ['Reazione',['Attacco di opportunità con il pugnale']],
- ['Regola',['Se lanci un incantesimo con l’azione bonus, con l’azione puoi lanciare solo un trucchetto']]
+ ['Reazione',['Attacco di opportunità con il pugnale']]
 ],
 spells:[
  {n:'Deflagrazione Occulta',lv:0,harm:1,comp:'V, S',time:'1 azione',range:'36 m',dur:'Istantanea',d:D=>(D.L>=5?'Due raggi, sullo stesso bersaglio o su bersagli diversi, ognuno con il suo tiro per colpire: ':'Un raggio di energia crepitante: ')+(D.hasI('agonizzante')?`1d10+${D.m.car} danni da forza, Deflagrazione Agonizzante inclusa`:'1d10 danni da forza')+(D.hasI('respingente')?'. Ogni raggio che colpisce può spingere il bersaglio di 3 metri lontano da te.':'.'),rolls:D=>[{t:'colpire',k:'atkref',ref:'Deflagrazione Occulta'}]},
