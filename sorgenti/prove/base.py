@@ -56,6 +56,8 @@ class Tavolo:
         await p.set_viewport_size({'width': w, 'height': h})
         # i dadi 3D sulle schede fanno aspettare il risultato: qui sono spenti, tranne nelle prove che li chiedono (__dadiAnche) o con DADI3D=1
         if not os.environ.get('DADI3D'): await p.add_init_script("if(!window.__dadiAnche&&localStorage.getItem('eco-dadi3d')==null)localStorage.setItem('eco-dadi3d','0')")
+        # l'avviso delle novità sposta le carte del master: qui è già letto, tranne nella prova che lo chiede
+        if nome == 'master': await p.add_init_script("try{if(!localStorage.getItem('eco-novita-master'))localStorage.setItem('eco-novita-master','9')}catch(e){}")
         if init: await p.add_init_script(init)
         await p.goto(self.U + url + ('&' if '?' in url else '?') + 't=' + CODE); await p.wait_for_timeout(attesa)
         self.pages.append(p); return p

@@ -408,6 +408,7 @@ addEventListener('hashchange',route);route();
 lockUI();
 render();setInterval(render,30000);
 ready.then(x=>{if(!x)return;F=x.F;db=x.db;
+  import('./novita.js').then(m=>m.master({getKey:()=>qkey})).catch(()=>{});
   import('./archivio.js').then(m=>m.autoDaily({F,db,table,getKey:()=>qkey})).catch(()=>{});
   import('./penna.js').then(m=>m.start()).catch(e=>console.warn('penna',e));
   import('./moduli.js').then(m=>{m.start({F,db,table,getKey:()=>qkey,PREP});renderS()}).catch(e=>console.warn('moduli',e));

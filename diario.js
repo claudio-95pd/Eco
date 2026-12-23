@@ -1,7 +1,7 @@
 // il diario della campagna, sulla scheda di ogni giocatore: cronache, Codex e messaggi del master in uno spazio a sé
-import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS,entryHTML,hasBody,fieldText,summary,kindIcon} from './codex.js?v=32128f1337';
-import {docHTML,DOC_CSS,KN} from './documenti.js?v=32128f1337';
-import {gi} from './icone.js?v=32128f1337';
+import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS,entryHTML,hasBody,fieldText,summary,kindIcon} from './codex.js?v=de4639566c';
+import {docHTML,DOC_CSS,KN} from './documenti.js?v=de4639566c';
+import {gi} from './icone.js?v=de4639566c';
 const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi',inv:'Inventario',bib:'Manuale'};
 const SI={cron:'cronache',codex:'codex',msg:'posta',inv:'zaino',bib:'manuale'};
 const secOf=v=>v==='bib'||/^b:/.test(v||'')?'bib':v==='inv'?'inv':v==='codex'||/^(e|cat|map):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^[md]:/.test(v||'')?'msg':null;
@@ -374,6 +374,13 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:21px;height:21px}
     E.say({rows:[{big:'✦',cls:'acc',l:one?esc(f[0].t):f.length+(k==='u'?' voci aggiornate':' nuove voci'),s:k==='u'&&one?'nuovo appunto nel Codex':'nel Codex'}],btns:[{t:'Leggi',a:'dv',v:one?'e:'+f[0].id:'codex'}],ms:7000})}
   const live=()=>{dots();if(!ov.hidden&&window.__diaSec()!=='inv')render(false)};
   window.__diaInv=()=>dots();
+  // per la lente della scheda: tutto quello che il diario sa, con il posto dove si apre. Il manuale è lungo e si cerca a parte (biblioteca.js)
+  window.__diaCerca=()=>{const piano=t=>plain(t).replace(/(^|\s)(?:#{1,3}|[-•>|])(?=\s)/g,'$1').replace(/\s+/g,' ').trim(),f=e=>Object.values(e.f||{}).filter(x=>typeof x==='string').join(' ');
+    return L.map(e=>({dia:'e:'+e.id,ti:e.t,ctx:'Codex · '+(CN[catOf(e)]||''),tx:piano(e.x||f(e)),al:(e.al||[]).join(' ')+' '+piano(f(e))}))
+      .concat(ses.filter(s=>(s.riassunto||'').trim()).map(s=>({dia:'s:'+s.id,ti:sesTitle(s),ctx:'Cronache · sessione '+(s.n||''),tx:piano(s.riassunto)})))
+      .concat(msgs().map(m=>({dia:'m:'+m.id,ti:m.titolo||'Messaggio',ctx:'Messaggi',tx:piano(m.testo||'')})))
+      .concat(docs().filter(d=>!d.locked).map(d=>({dia:'d:'+d.id,ti:d.tit||'Documento',ctx:'Documenti',tx:d.se&&broken.indexOf(d.id)<0?'chiuso col sigillo':piano(d.tx||'')})))
+      .concat(window.__inv&&window.__inv.cose?window.__inv.cose().map(i=>({dia:'inv',ti:i.n,ctx:'Inventario · '+i.di,tx:i.d||(i.q>1?'ce ne sono '+i.q:'')})):[])};
   ready.then(x=>{if(!x)return;const {F,db}=x;
     F.onSnapshot(F.collection(db,'tavoli',code,'codex'),qs=>{const had=new Set(L.map(e=>e.id)),cnt={};L.forEach(e=>{cnt[e.id]=liveNotes(e).length});
       L=qs.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(e=>e.t&&String(e.t).trim()).sort(byTitle);

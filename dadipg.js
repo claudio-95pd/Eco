@@ -1,6 +1,6 @@
 // i dadi 3D sulla scheda di chi tira: partono da dove hai toccato e si fermano a metà schermo, poi compare il risultato.
 // Un tocco mentre rotolano li salta. Lo stesso tiro parte subito anche per lo schermo del tavolo, che ha i suoi.
-import * as D3 from './dadi3d.js?v=32128f1337';
+import * as D3 from './dadi3d.js?v=de4639566c';
 let LS_=null,pronto=false,via=null,px=null,velo=null,vT=0,SM=null,cur=null;
 export async function start({E,LS,K,cambia}){
   LS_=LS;const vai=()=>{window.__ecoDadi=rolla;window.__ecoD3no=false};
@@ -9,7 +9,7 @@ export async function start({E,LS,K,cambia}){
   if(!document.getElementById('d3f')){const l=document.createElement('link');l.id='d3f';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&text=0123456789&display=swap';
     await new Promise(r=>{l.onload=l.onerror=r;setTimeout(r,2500);document.head.appendChild(l)})}
   try{await Promise.race([document.fonts.load('700 98px "Alegreya SC"','20'),new Promise(r=>setTimeout(r,2500))])}catch(e){}
-  const knock=(v,k)=>{if(LS.g('eco-suoni')!=='1')return;(SM||(SM=import('./suoni.js?v=32128f1337'))).then(m=>m.knock(v*.8,k)).catch(()=>{})};
+  const knock=(v,k)=>{if(LS.g('eco-suoni')!=='1')return;(SM||(SM=import('./suoni.js?v=de4639566c'))).then(m=>m.knock(v*.8,k)).catch(()=>{})};
   // uno schermo piccolo ha pochi punti da disegnare e regge il doppio della finezza; uno grande si ferma prima
   const ok=D3.init({z:79,ms:26,prove:2,vel:1.25,vuota:true,num:1.24,zoom:innerWidth<600?1.28:1.12,pr:Math.min(2,Math.sqrt(2.1e6/(innerWidth*innerHeight))),knock,forza:LS.g(K)==='2',anche:!!window.__dadiAnche,
     lento:()=>{LS.s(K,'l');window.__ecoDadi=null;cambia()}});

@@ -48,4 +48,30 @@ async def scheda(ok):
     ok(not t.errs, 'nessun errore', t.errs)
 
 
-PROVE = [regole, dappertutto, scheda]
+async def diario(ok):
+    """La lente della scheda trova anche quello che sta nel diario, e il tasto Indietro torna alla scheda."""
+    now = 1766400000000
+    ST = {'codex/v1': {'t': 'Molo delle Lanterne', 'c': 'luoghi', 'al': ['Pontile vecchio'], 'g': '', 'x': 'Di notte ci si ferma solo chi non ha paura della [[Nebbia]].', 'rv': now, 'f': {}},
+        'sessioni/s1': {'n': 1, 'titolo': 'La notte del faro', 'riassunto': 'Un tamburo suona sotto il lago.', 'at': now}, 'sessioni/s2': {'n': 2, 'titolo': 'Bozza segreta', 'riassunto': '', 'at': now},
+        'inventario/a': {'o': 'comune', 'n': 'Bussola del lago', 'q': 1, 'd': 'Indica sempre la riva.', 'vis': 'g', 'by': 'm', 'at': now, 'c': now}, 'inventario/b': {'o': 'johan', 'n': 'Lettera nascosta', 'q': 1, 'd': '', 'vis': 'p', 'by': 'johan', 'at': now, 'c': now},
+        'messaggi/m1': {'to': 'tutti', 'titolo': 'La Pentola di Rame', 'testo': 'Merce | Prezzo\nZuppa di trota | 6 rame', 'at': now}}
+    ST['biblioteca/manuale'] = {'v': 1, 'n': 1}; ST['biblioteca/manuale-0'] = {'v': 1, 's': json.dumps([{'id': 'a1', 't': 'Il Consiglio dei Maghi', 'h': ['Luminaris'], 'x': 'Sette seggi, uno sempre vuoto.'}, {'id': 'a2', 't': 'Arkanite', 'h': ['Magia'], 'x': 'Un minerale azzurro.'}])}
+    async with Tavolo(store=ST) as t:
+        n = await t.scheda('nerian'); await n.bring_to_front(); await n.wait_for_timeout(900)
+        async def q(x):
+            if not await n.is_visible('#find'): await n.click('[data-a=find] >> visible=true'); await n.wait_for_timeout(250)
+            await n.fill('#find input', x); await n.wait_for_timeout(180); return await n.evaluate("[...document.querySelectorAll('.fi')].map(b=>[b.querySelector('b').textContent,(b.querySelector('small')||{}).textContent||''])")
+        for x, w in (('molo', ['Molo delle Lanterne', 'Codex · Luoghi']), ('pontile', ['Molo delle Lanterne', 'Codex · Luoghi']), ('tamburo', ['La notte del faro', 'Cronache · sessione 1']), ('trota', ['La Pentola di Rame', 'Messaggi']), ('bussola', ['Bussola del lago', 'Inventario · in comune'])):
+            r = await q(x); ok(r[:1] == [w], '«%s» → %s' % (x, w[0]), r[:3])
+        ok(not await q('bozza segreta') and not await q('lettera nascosta'), 'quello che il giocatore non può vedere non si trova')
+        await q('pontile'); await n.click('.fi >> nth=0'); await n.wait_for_timeout(900); ok(await n.is_visible('#dia') and 'Molo delle Lanterne' in await n.inner_text('#dia h1') and not await n.is_visible('#find'), 'si apre la voce nel diario')
+        for _ in range(4):
+            if not await n.is_visible('#dia'): break
+            await n.go_back(); await n.wait_for_timeout(300)
+        ok(not await n.is_visible('#dia') and await n.is_visible('#main') and 'nerian' in n.url, 'Indietro torna alla scheda', n.url)
+        r = await q('arkanite'); ok(r[-1:] == [['Arkanite', 'Magia']] and 'Nel manuale' in await n.inner_text('#find'), 'le pagine del manuale stanno in fondo', r); await n.click('.fi >> nth=-1'); await n.wait_for_timeout(900); ok('minerale azzurro' in await n.inner_text('#dia'), 'e si leggono'); await n.evaluate('window.__eco.ACT.dclose()'); await n.wait_for_timeout(500)
+        await q('zzqx'); ok('Niente con' in await n.inner_text('#find'), 'se non c’è lo dice')
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+PROVE = [regole, dappertutto, scheda, diario]

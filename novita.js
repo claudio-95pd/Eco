@@ -1,0 +1,30 @@
+// le novità dell'app, una volta sola per dispositivo: una riga discreta, mai durante uno scontro. Chi apre l'app per la prima volta non le vede.
+// In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
+export const NOVITA=[
+{id:'2026-12-23',
+ pg:[['Il tuo turno','Durante uno scontro, in Scontro vedi chi agisce e fra quanto tocca a te. Sotto ci sono azione, bonus e reazione: si spengono quando le usi. Con i dadi veri tocchi tu il gettone.'],
+  ['La lente cerca ovunque','In alto, accanto al dado. Oltre alla scheda trova nomi, luoghi, cronache, messaggi, regole e pagine del manuale.'],
+  ['Regole in breve','Nella lente scrivi «copertura», «lottare» o «riposo»: due righe, e il resto se serve.']],
+ master:[['Trappole','Nel Generatore, voce «Trappola»: scegli ambiente, luogo ed effetto. Quando scatta, tiro e danni arrivano ai telefoni.'],
+  ['Negozi','Nel Generatore, voce «Negozio»: insegna, chi vende e merce con i prezzi, da mostrare e vendere.'],
+  ['Regole in breve','Tasto R: lo schermo del master, con condizioni e tabelle.'],
+  ['Ricerca dappertutto','La lente in alto, Ctrl+K o il tasto /.'],
+  ['Il turno sui telefoni','I giocatori vedono l’ordine e che cosa resta loro da fare. Tu non devi toccare niente.']]}];
+const K='eco-novita-',g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+export const letto=chi=>s(K+chi,NOVITA[0].id);
+// gia: questo dispositivo usava già l'app
+export function daLeggere(chi,gia){const v=g(K+chi),l=NOVITA.filter(n=>(n[chi]||[]).length);if(!l.length)return [];if(!v){if(!gia){letto(chi);return []}return l.slice(0,1)}return l.filter(n=>n.id>v)}
+export const voci=(l,chi)=>[].concat(...l.map(n=>n[chi]));
+export const breve=(l,chi)=>{const t=voci(l,chi).map(x=>x[0].toLowerCase());return t.length>1?t.slice(0,-1).join(', ')+' e '+t[t.length-1]:t[0]||''};
+export const testo=(l,chi)=>'<div class="nvl">'+voci(l,chi).map(x=>'<p><b>'+x[0]+'</b>'+x[1]+'</p>').join('')+'</div>';
+export async function master({getKey}){
+  // subito, insieme alle carte: se arrivasse dopo le sposterebbe sotto le dita. Si aspetta solo di sapere se c'è uno scontro
+  for(let i=0;i<30&&!window.__regia;i++)await new Promise(r=>setTimeout(r,60));
+  const l=daLeggere('master',!!getKey()),p=document.getElementById('p-tavolo');if(!l.length||!p||window.__regia&&window.__regia.on&&window.__regia.on())return;
+  const st=document.createElement('style');st.textContent=`
+#nvm{margin:0 clamp(12px,2.1vw,32px) 12px;padding:10px 12px 10px 16px;border-radius:8px;border:1px solid rgba(227,199,122,.34);background:linear-gradient(100deg,rgba(227,199,122,.12),rgba(227,199,122,.03));font-size:15.5px}
+#nvm .nvr{display:flex;align-items:center;gap:10px}#nvm .nvr span{flex:1;min-width:0}#nvm .nvr b{color:var(--gold-hi)}#nvm .bt{flex:none;padding:8px 14px}
+#nvm .nvl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px 24px;padding:12px 0 6px}#nvm .nvl p{margin:0;line-height:1.45;color:var(--muted)}#nvm .nvl b{display:block;color:var(--ink)}`;document.head.appendChild(st);
+  const a=document.createElement('aside');a.id='nvm';a.innerHTML='<div class="nvr"><span><b>Novità:</b> '+breve(l,'master')+'.</span><button type="button" class="bt" data-nv="1">Leggi</button><button type="button" class="bt" data-nv="0">Chiudi</button></div>';p.prepend(a);
+  a.addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!b)return;letto('master');if(b.dataset.nv==='1'){b.remove();a.insertAdjacentHTML('beforeend',testo(l,'master'))}else a.remove()});
+}

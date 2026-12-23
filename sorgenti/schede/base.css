@@ -55,6 +55,8 @@ body[data-hp="low"] #v-hp b,body[data-hp="down"] #v-hp b{color:var(--danger)}
 .st.ok{color:var(--good);border-color:var(--goodL)}
 .st.bad{color:var(--danger);border-color:var(--dangerL)}
 header.slim{padding-top:6px;padding-bottom:6px}
+/* con uno stato in vista il motto lascia il posto: lo scontro ha bisogno di spazio */
+header.con #motto{max-height:0;min-height:0;opacity:0;margin-top:0}
 header.slim .sub,header.slim #motto{max-height:0;min-height:0;opacity:0;margin-top:0}
 header.slim #thumb{width:34px;height:42px}
 #thumb.ph{display:flex;align-items:center;justify-content:center;color:var(--accent);background:var(--s2)}
@@ -175,6 +177,15 @@ button.die:active{border-color:var(--accent);color:var(--accent)}
 .lohctl .btn{padding:9px 4px;font-size:13.5px}
 .turnl div{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
 .turnl div:first-child{padding-top:0}.turnl div:last-child{border-bottom:0;padding-bottom:0}
+.ord{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px 4px;-webkit-overflow-scrolling:touch}.ord::-webkit-scrollbar{display:none}
+.ord span{flex:none;display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.15;padding:5px 11px;min-height:34px;border-radius:20px;border:1px solid var(--line);background:var(--s2);color:var(--muted);white-space:nowrap}
+.ord i{width:24px;height:24px;margin-left:-6px;border-radius:50%;background:var(--s2) center 18%/cover;box-shadow:0 0 0 1px var(--line)}.ord small{font-size:12px;opacity:.85}
+.ord .me{color:var(--accent)}.ord .on{border-color:var(--accent);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--accent)}.ord .ko{opacity:.42;text-decoration:line-through}
+.note.ordn{margin:6px 0 0}
+.tnk{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.card.turn>.tnk:first-of-type{margin-top:0}
+.tnb{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;margin:0;padding:4px 6px;background:none;border:1px solid var(--line);border-radius:var(--r);color:var(--ink);font:inherit;font-size:15px;font-weight:700;transition:opacity .2s,transform .12s ease}.tnb:active{transform:scale(.97)}.tnb .pp{display:block;flex:none}
+.tnb.usa{color:var(--muted);font-weight:400;opacity:.62;text-decoration:line-through}
+.note.tnv{margin:9px 0 0;color:var(--accent)}.turnl .usa{opacity:.5}
 .turnl b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
 .lk{color:var(--ink);border-bottom:1px dotted var(--accent)}
 .lk:active{color:var(--accent)}
@@ -456,6 +467,8 @@ header.slim .hb{height:32px}
 #find .fi small{display:block;font-size:11.5px;letter-spacing:.06em;color:var(--accent);margin:2px 0 3px}
 #find .fi span{display:block;font-size:13.5px;line-height:1.4;color:var(--muted)}
 #find mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+#find .fm{font-size:15px;color:var(--muted);font-weight:400;margin:20px 2px 2px}
+.nvl p{margin:0 0 14px;font-size:15.5px;line-height:1.5;color:var(--muted)}.nvl b{display:block;font-family:var(--display);font-weight:400;font-size:18px;color:var(--ink);margin-bottom:2px}
 #find .fi:active{background:var(--s2)}
 .fq{display:flex;flex-wrap:wrap;gap:8px;padding:2px}
 .rgo{font-size:16px;line-height:1.5}.rgo p{margin:0 0 10px}.rgo .rgb{font-size:17.5px;color:var(--accent)}.rgo ul{margin:0 0 10px;padding-left:19px}.rgo li{margin:4px 0}.rgo .rgf{font-size:12.5px;color:var(--muted);margin-top:14px}

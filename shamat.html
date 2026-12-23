@@ -81,6 +81,8 @@ body[data-hp="low"] #v-hp b,body[data-hp="down"] #v-hp b{color:var(--danger)}
 .st.ok{color:var(--good);border-color:var(--goodL)}
 .st.bad{color:var(--danger);border-color:var(--dangerL)}
 header.slim{padding-top:6px;padding-bottom:6px}
+/* con uno stato in vista il motto lascia il posto: lo scontro ha bisogno di spazio */
+header.con #motto{max-height:0;min-height:0;opacity:0;margin-top:0}
 header.slim .sub,header.slim #motto{max-height:0;min-height:0;opacity:0;margin-top:0}
 header.slim #thumb{width:34px;height:42px}
 #thumb.ph{display:flex;align-items:center;justify-content:center;color:var(--accent);background:var(--s2)}
@@ -201,6 +203,15 @@ button.die:active{border-color:var(--accent);color:var(--accent)}
 .lohctl .btn{padding:9px 4px;font-size:13.5px}
 .turnl div{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
 .turnl div:first-child{padding-top:0}.turnl div:last-child{border-bottom:0;padding-bottom:0}
+.ord{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px 4px;-webkit-overflow-scrolling:touch}.ord::-webkit-scrollbar{display:none}
+.ord span{flex:none;display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.15;padding:5px 11px;min-height:34px;border-radius:20px;border:1px solid var(--line);background:var(--s2);color:var(--muted);white-space:nowrap}
+.ord i{width:24px;height:24px;margin-left:-6px;border-radius:50%;background:var(--s2) center 18%/cover;box-shadow:0 0 0 1px var(--line)}.ord small{font-size:12px;opacity:.85}
+.ord .me{color:var(--accent)}.ord .on{border-color:var(--accent);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--accent)}.ord .ko{opacity:.42;text-decoration:line-through}
+.note.ordn{margin:6px 0 0}
+.tnk{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.card.turn>.tnk:first-of-type{margin-top:0}
+.tnb{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;margin:0;padding:4px 6px;background:none;border:1px solid var(--line);border-radius:var(--r);color:var(--ink);font:inherit;font-size:15px;font-weight:700;transition:opacity .2s,transform .12s ease}.tnb:active{transform:scale(.97)}.tnb .pp{display:block;flex:none}
+.tnb.usa{color:var(--muted);font-weight:400;opacity:.62;text-decoration:line-through}
+.note.tnv{margin:9px 0 0;color:var(--accent)}.turnl .usa{opacity:.5}
 .turnl b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
 .lk{color:var(--ink);border-bottom:1px dotted var(--accent)}
 .lk:active{color:var(--accent)}
@@ -482,6 +493,8 @@ header.slim .hb{height:32px}
 #find .fi small{display:block;font-size:11.5px;letter-spacing:.06em;color:var(--accent);margin:2px 0 3px}
 #find .fi span{display:block;font-size:13.5px;line-height:1.4;color:var(--muted)}
 #find mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+#find .fm{font-size:15px;color:var(--muted);font-weight:400;margin:20px 2px 2px}
+.nvl p{margin:0 0 14px;font-size:15.5px;line-height:1.5;color:var(--muted)}.nvl b{display:block;font-family:var(--display);font-weight:400;font-size:18px;color:var(--ink);margin-bottom:2px}
 #find .fi:active{background:var(--s2)}
 .fq{display:flex;flex-wrap:wrap;gap:8px;padding:2px}
 .rgo{font-size:16px;line-height:1.5}.rgo p{margin:0 0 10px}.rgo .rgb{font-size:17.5px;color:var(--accent)}.rgo ul{margin:0 0 10px;padding-left:19px}.rgo li{margin:4px 0}.rgo .rgf{font-size:12.5px;color:var(--muted);margin-top:14px}
@@ -842,16 +855,16 @@ body.fear #vig{opacity:1;box-shadow:inset 0 0 120px 50px rgba(0,0,0,.75)}
 <link rel="preload" as="image" href="arte/shamat-fondo.webp?h=0af9f63e">
 <link rel="preload" as="image" href="arte/shamat-tasto.webp?h=23a88f37">
 <link rel="preload" as="image" href="arte/shamat-listello.webp?h=fe855b51">
-<link rel="modulepreload" href="sync.js?v=32128f1337">
-<link rel="modulepreload" href="diario.js?v=32128f1337">
-<link rel="modulepreload" href="inventario.js?v=32128f1337">
-<link rel="modulepreload" href="scena.js?v=32128f1337">
-<link rel="modulepreload" href="tavolo.js?v=32128f1337">
-<link rel="modulepreload" href="config.js?v=32128f1337">
-<link rel="modulepreload" href="codex.js?v=32128f1337">
-<link rel="modulepreload" href="documenti.js?v=32128f1337">
-<link rel="modulepreload" href="icone.js?v=32128f1337">
-<link rel="modulepreload" href="cripta.js?v=32128f1337">
+<link rel="modulepreload" href="sync.js?v=de4639566c">
+<link rel="modulepreload" href="diario.js?v=de4639566c">
+<link rel="modulepreload" href="inventario.js?v=de4639566c">
+<link rel="modulepreload" href="scena.js?v=de4639566c">
+<link rel="modulepreload" href="tavolo.js?v=de4639566c">
+<link rel="modulepreload" href="config.js?v=de4639566c">
+<link rel="modulepreload" href="codex.js?v=de4639566c">
+<link rel="modulepreload" href="documenti.js?v=de4639566c">
+<link rel="modulepreload" href="icone.js?v=de4639566c">
+<link rel="modulepreload" href="cripta.js?v=de4639566c">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1516,7 +1529,7 @@ function ago(t){const s=(Date.now()-t)/1000;if(s<50)return 'ora';if(s<3600)retur
 
 /* ================= stato ================= */
 const KEY='eco-scheda-'+C.id;
-const DEF=()=>({v:2,L:3,hp:null,thp:0,res:{},slots:{},hd:0,ds:[0,0],stable:false,ko:false,conc:'',concR:null,fx:{},cond:{},exh:0,stress:0,round:0,mark:-1,tab:'scheda',fear:false,insp:false,notes:'',purse:[0,0,0,0],log:[],restAt:0,restBonus:false});
+const DEF=()=>({v:2,L:3,hp:null,thp:0,res:{},slots:{},hd:0,ds:[0,0],stable:false,ko:false,conc:'',concR:null,fx:{},cond:{},exh:0,stress:0,round:0,mark:-1,tn:{},tk:'',tab:'scheda',fear:false,insp:false,notes:'',purse:[0,0,0,0],log:[],restAt:0,restBonus:false});
 let S=DEF();
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')S=Object.assign(S,j)}catch(e){}
 function fix(){const d=DEF();
@@ -1848,6 +1861,7 @@ function castDo(sp,o){
  if(sp.conc&&S.buf&&S.buf.conc){const b=S.buf;S.buf=null;emit('bufend',b)}
  const notes=[o.k==='free'?'senza slot':o.k==='rit'?'come rituale, 10 minuti in più':'slot di '+o.lv+'° livello'];
  breakOn(sp.harm?'harm':'cast').forEach(x=>notes.push(x+' termina'));
+ if(o.k!=='rit')usa(tempo(sp.time),sp);
  if(o.k==='free')S.res[o.id]=(S.res[o.id]||0)+1;else if(o.k==='slot')S.slots[o.id]=(S.slots[o.id]||0)+1;
  if(sp.conc){if(S.conc&&S.conc!==sp.n)notes.push(S.conc+' termina');endConc();S.conc=sp.n;S.concR=sp.r||null;notes.push('concentrazione')}
  if(sp.fx){S.fx[sp.fx]={r:sp.r||FX[sp.fx].r||null,lv:o.lv,own:1,conc:sp.conc?1:0}}
@@ -1884,8 +1898,36 @@ function spellRoll(sp,r){
  breakOn('harm');rawRoll(r.e,sp.n+' · '+r.t);
 }
 
+/* ================= che cosa resta nel turno =================
+   S.tn: a azione, b azione bonus, r reazione già usate; as e bs: un incantesimo vero con l'azione, uno qualsiasi con l'azione bonus.
+   Si segna da sola con attacchi, incantesimi e risorse; chi usa i dadi veri tocca il gettone. TV è l'ordine del tavolo, da tavolo.js */
+let TV=null;
+const mio=()=>!S.table||!TV||!TV.o[TV.t]||!!TV.o[TV.t].me;
+function usa(t,sp){if(!S.round||!t)return;const n=S.tn=S.tn||{};
+ if(t==='+'){delete n.a;delete n.as;return}
+ // un attacco fuori dal proprio turno è una reazione
+ if(t==='a'&&!sp&&!mio())t='r';
+ n[t]=1;if(sp&&t==='a'&&sp.lv>0)n.as=1;if(sp&&t==='b')n.bs=1}
+const tempo=t=>/azione in pi/i.test(t)?'+':/azione bonus/i.test(t)?'b':/reazione/i.test(t)?'r':/azione/i.test(t)?'a':'';
+const nuovoTurno=k=>{if(S.tk===k)return;S.tk=k;S.tn={}};
+const TNN={a:'Azione',b:'Azione bonus',r:'Reazione'};
+// una riga per la fascia «Tocca a te»: quello che non si è ancora usato
+function resta(){const n=S.tn||{};if(!S.round||!(n.a||n.b))return '';return n.a&&n.b?'azione e bonus usate':n.a?'resta l’azione bonus':'resta l’azione'+(n.bs?', per un trucchetto':'')}
+// quando tocca a te la carta del round sale in cima: i punti ferita sono già nell'intestazione, e gli attacchi si vedono senza scorrere
+function mira(){const m=$('#main'),c=$('#s-scontro .turn');if(!m||!c||S.tab!=='scontro'||!S.round||S.hp<=0||sliding)return;const tv=$('#tv'),y=m.scrollTop+c.getBoundingClientRect().top-m.getBoundingClientRect().top-(tv&&tv.innerHTML?tv.offsetHeight+14:10);if(m.scrollTop<y-4)m.scrollTo({top:y,behavior:still?'auto':'smooth'})}
+function turnoH(){const n=S.tn||{};let h='';
+ if(S.table&&TV&&TV.o.length>1){const o=TV.o,k=o.findIndex(e=>e.me),vivi=e=>e.st!=='ko'||e.me;let d=0;if(k>=0)for(let i=TV.t;i!==k&&d<99;i=(i+1)%o.length)if(vivi(o[i]))d++;
+  h+='<div class="ord" aria-label="Ordine del turno">'+o.map((e,i)=>'<span class="'+(i===TV.t?'on ':'')+(e.me?'me ':'')+(e.st==='ko'?'ko':'')+'"'+(i===TV.t?' aria-current="true"':'')+'>'+(e.pg?'<i style="background-image:url(ritratti/'+esc(e.pg)+'.webp)"></i>':'')+esc(e.n)+({fer:'<small>ferito</small>',mal:'<small>malconcio</small>',str:'<small>allo stremo</small>'}[e.pg?'':e.st]||'')+'</span>').join('')+'</div>';
+  if(d||k<0)h+='<p class="note ordn">'+('Agisce '+esc((o[TV.t]||{}).n||'')+'.'+(k<0?'':d===1?' Dopo tocca a te.':' Tocca a te fra '+d+'.'))+'</p>'}
+ // tre gettoni, uno per cosa: pieno se c'è ancora. L'elenco di quello che ci si può fare resta in fondo, in «Nel turno»
+ h+='<div class="tnk">'+['a','b','r'].map(t=>'<button class="tnb'+(n[t]?' usa':'')+'" data-a="turno" data-v="'+t+'" aria-pressed="'+!n[t]+'" aria-label="'+TNN[t]+(n[t]?', usata':', ancora da usare')+'"><span class="pp'+(n[t]?'':' f')+'"></span>'+(t==='b'?'Bonus':TNN[t])+'</button>').join('')+'</div>';
+ const av=n.bs&&!n.a?'Hai lanciato con l’azione bonus: ora con l’azione solo un trucchetto.':n.as&&!n.b?'Hai lanciato con l’azione: con l’azione bonus niente incantesimi.':'';
+ if(av)h+='<p class="note tnv">'+av+' <button class="lk" data-a="rego" data-v="Due incantesimi in un turno">Perché</button></p>';
+ return h}
+
 /* ================= azioni ================= */
 const ACT={};
+ACT.turno=v=>{if(!TNN[v])return;const n=S.tn=S.tn||{};if(n[v]){delete n[v];if(v==='a')delete n.as;if(v==='b')delete n.bs}else n[v]=1;soft()};
 let tabNext=null;
 ACT.tab=v=>{if(sliding){tabNext=v;return}const i=TABS.indexOf(v),j=TABS.indexOf(S.tab);if(i<0||i===j)return;if(still){tab(v,'');return}slideTo(v,i>j?1:-1)};
 ACT.motto=()=>{emit('motto',{});head()};
@@ -1902,13 +1944,15 @@ ACT.vital=v=>{
 ACT.mode=v=>{if(!last)return;if(last.kind==='test')test(Object.assign({},last.spec,{force:v,kp:last.kp}));else if(last.kind==='atk'&&!last.extra.length)attack(last.a0,v,last.n)};
 ACT.crit=()=>{const L=last;if(!L||L.kind!=='atk')return;L.beams.forEach(b=>{b.crit=true;const mk=b.mark;b.mark=false;beamDmg(L.a,b,L.hexOn,mk)});L.w=[L.w,'danni da critico'].filter(Boolean).join(' · ');rolla(atkDs().filter(Boolean).join(','));sayAtk(true);atkUp()};
 ACT.rawcrit=()=>{if(last&&last.kind==='raw')rawRoll(last.e,last.l,{crit:true,gwf:last.gwf})};
-ACT.atk=v=>{const a=D.atk[+v];if(a)attack(a)};
-ACT.atk2=v=>{const a=D.atk[+v];if(a)attack(a,undefined,a.multi)};
-ACT.atkb=()=>{if(last&&last.kind==='atk')attack(last.a0)};
+// l'attacco non passa da soft(): se il turno cambia, si ridisegna dopo
+const segna=(t,sp)=>{const k=JSON.stringify(S.tn||{});usa(t,sp);if(JSON.stringify(S.tn||{})!==k)soft()},perA=a=>/azione bonus/.test(String(a.note||''))?'b':'a';
+ACT.atk=v=>{const a=D.atk[+v];if(a){attack(a);segna(perA(a))}};
+ACT.atk2=v=>{const a=D.atk[+v];if(a){attack(a,undefined,a.multi);segna(perA(a))}};
+ACT.atkb=()=>{if(last&&last.kind==='atk'){attack(last.a0);segna('b')}};
 ACT.tac=v=>{S.tac=Math.max(5,Math.min(30,(S.tac||14)+(+v)));S.tacSet=true;soft()};
 ACT.gwmset=v=>{const want=v==='1';if(want!==on('gwm'))ACT.fx('gwm')};
 ACT.roll=(v,el)=>rawRoll(el.dataset.e,el.dataset.l,{gwf:el.dataset.g==='1'});
-ACT.sdmg=(v,el)=>{const a=D.atk[+v];if(!a)return;const x=a.dmgs[+el.dataset.j];dmgSave(a.n,x[0],x[1],a.saveAb||'Saggezza',a.half)};
+ACT.sdmg=(v,el)=>{const a=D.atk[+v];if(!a)return;const x=a.dmgs[+el.dataset.j];dmgSave(a.n,x[0],x[1],a.saveAb||'Saggezza',a.half);segna(perA(a))};
 ACT.smite=v=>{
  const L=last;if(!L||L.kind!=='atk'||L.smited)return;const sl=D.slots.find(s=>s.lv===+v);if(!sl||usedSlot(sl)>=sl.max)return;
  commit();S.slots[sl.id]=usedSlot(sl)+1;L.smited=true;
@@ -1933,7 +1977,7 @@ ACT.smiterow=v=>{
 ACT.cast=v=>castStart(v);
 ACT.castopt=v=>{if(last&&last.kind==='pick'){const sp=spell(last.sp),o=last.opts[+v];if(sp&&o)castDo(sp,o)}};
 ACT.sproll=v=>{if(last&&last.kind==='cast'){const sp=spell(last.sp);if(sp&&sp.rolls)spellRoll(sp,sp.rolls(D,last.lv)[+v])}};
-ACT.sproll2=(v,el)=>{const sp=spell(el.dataset.sp);if(sp&&sp.rolls)spellRoll(sp,sp.rolls(D,baseLv(sp))[+el.dataset.i])};
+ACT.sproll2=(v,el)=>{const sp=spell(el.dataset.sp);if(sp&&sp.rolls){spellRoll(sp,sp.rolls(D,baseLv(sp))[+el.dataset.i]);if(!sp.lv)segna(tempo(sp.time),sp)}};
 ACT.selfheal=()=>{if(!last||last.kind!=='heal'||last.applied)return;commit();last.applied=1;healSelf(last.v);soft();say({rows:[{big:'+'+last.v,cls:'ok',l:last.l+' su di te',s:'PF '+S.hp+' / '+D.hpMax}],btns:[{t:'Annulla',a:'undo'}]});emit('hp',{kind:'heal',n:last.v,hp:S.hp,max:D.hpMax})};
 ACT.undo=()=>{if(!U.length)return;const keep={tab:S.tab,log:S.log,notes:S.notes,purse:S.purse},b=S.buf;S=Object.assign(JSON.parse(U.pop()),keep);if(b&&!S.buf)emit('bufend',b);soft();say({rows:[{big:'↺',l:'Annullato',s:'PF '+S.hp+' / '+D.hpMax}],ms:1800});last=null};
 ACT.conc=v=>{
@@ -2033,7 +2077,7 @@ ACT.pool=(v,el)=>{const r=D.res.find(x=>x.id===el.dataset.id);if(!r)return;S.res
 ACT.resact=(v,el)=>{
  const r=D.res.find(x=>x.id===el.dataset.id),a=r&&r.acts&&r.acts[+el.dataset.i];if(!r||!a)return;
  if(!a.nospend&&usedRes(r)>=r.max){say({rows:[{big:'—',l:r.n,s:'nessun uso rimasto'}]});return}
- commit();if(!a.nospend)S.res[r.id]=usedRes(r)+1;const notes=[];
+ commit();if(!a.nospend)S.res[r.id]=usedRes(r)+1;const notes=[];usa(tempo(String(r.note||'').split('·')[0]));
  if(a.fx){S.fx[a.fx]={r:FX[a.fx].r||null,lv:1,own:1,conc:0};notes.push(FX[a.fx].n+' attivo per 1 minuto')}
  if(a.thp){if(a.thp>S.thp)S.thp=a.thp;notes.push(a.thp+' punti ferita temporanei')}
  if(a.clear)a.clear.forEach(c=>{if(S.cond[c]){delete S.cond[c];notes.push(c+' termina')}});
@@ -2047,7 +2091,7 @@ ACT.loh=v=>{
  const r=D.res.find(x=>x.id==='loh');if(!r)return;const left=r.max-usedRes(r);const inp=$('#loh-n');
  const n=v==='cure'?5:Math.max(1,parseInt(inp&&inp.value,10)||0);if(v!=='cure')lohN=n;
  if(n>left){say({rows:[{big:left,l:'Imposizione delle Mani',s:'restano solo '+left+' punti'}]});return}
- commit();S.res.loh=usedRes(r)+n;
+ commit();S.res.loh=usedRes(r)+n;usa('a');
  if(v==='self')healSelf(n);
  soft();
  say({rows:[{big:v==='cure'?'5':'+'+n,cls:'ok',l:v==='self'?'Imposizione delle Mani su di te':v==='ally'?'Imposizione delle Mani':'Malattia o veleno curati',s:'restano '+(left-n)+' punti'+(v==='self'?' · PF '+S.hp+' / '+D.hpMax:'')}],btns:[{t:'Annulla',a:'undo'}]});
@@ -2099,10 +2143,10 @@ function fightEnd(notes){S.round=0;S.mark=-1;S.table=0;
  for(const id in S.fx){const f=S.fx[id],d=FX[id];if(d.toggle||(f.r!=null&&f.r<=10)){notes.push(d.n);if(f.own&&f.conc&&S.conc){S.conc='';S.concR=null}delete S.fx[id]}}
  if(S.conc&&S.concR!=null&&S.concR<=10){notes.push(S.conc);S.conc='';S.concR=null}}
 ACT.round=v=>{
- if(v==='start'){commit();S.round=1;S.mark=-1;soft();test({k:'init',ab:'des',b:D.ini,l:'Iniziativa · round 1'});emit('round',{n:1});return}
+ if(v==='start'){commit();S.round=1;S.mark=-1;S.tn={};S.tk='';soft();test({k:'init',ab:'des',b:D.ini,l:'Iniziativa · round 1'});emit('round',{n:1});return}
  commit();const notes=[];
  if(v==='next'){
-  S.round++;roundTick(1,notes);
+  S.round++;S.tn={};roundTick(1,notes);
   soft();say({rows:[{big:S.round,cls:'acc',l:'Round '+S.round,s:notes.join(' · ')||'tocca a te'}],btns:[{t:'Annulla',a:'undo'}],ms:3200});emit('round',{n:S.round});
  }else{
   fightEnd(notes);
@@ -2112,9 +2156,10 @@ ACT.round=v=>{
 // lo scontro del tavolo (tavolo.js): la scheda segue i round del master senza tirare di nuovo l'iniziativa.
 // 'start' quando lo scontro comincia, 'turn' all'inizio di ogni turno del personaggio, 'end' quando il master lo chiude
 function tableCombat(v,n){n=Math.max(1,n|0);
+ if(v==='turn'&&S.round)nuovoTurno(String(n));
  if(v==='turn'&&S.round&&S.table&&n<=S.round&&S.hp<=0&&!S.stable&&S.ds[1]<3)return say({rows:[{big:'☠',cls:'lo',l:'A terra',s:'tocca a te: tiro salvezza contro la morte'}],btns:[{t:'Tira contro la morte',a:'death',cls:'acc'}],ms:20000});
- if(v==='start'){if(S.round&&S.table)return;S.round=n;S.mark=-1;S.table=1;soft();return}
- if(v==='turn'){if(!S.round||!S.table){S.round=n;S.mark=-1;S.table=1;soft();return}if(n<=S.round)return;
+ if(v==='start'){if(S.round&&S.table)return;S.round=n;S.mark=-1;S.table=1;S.tn={};S.tk='';soft();return}
+ if(v==='turn'){if(!S.round||!S.table){S.round=n;S.mark=-1;S.table=1;S.tn={};S.tk=String(n);soft();return}if(n<=S.round){soft();return}
   commit();const notes=[];roundTick(n-S.round,notes);S.round=n;soft();emit('round',{n:n});
   if(S.hp<=0&&!S.stable&&S.ds[1]<3)return say({rows:[{big:n,cls:'lo',l:'A terra · round '+n,s:(notes.length?notes.join(' · ')+'<br>':'')+'tocca a te: tiro salvezza contro la morte'}],btns:[{t:'Tira contro la morte',a:'death',cls:'acc'}],ms:20000});
   if(notes.length)say({rows:[{big:n,cls:'acc',l:'Round '+n,s:notes.join(' · ')}],btns:[{t:'Annulla',a:'undo'}],ms:4200});return}
@@ -2356,7 +2401,7 @@ function head(){
  if(C.cast){$('#v-dc b').textContent=D.dc}else{$('#v-dc b').textContent=D.pp;$('#v-dc span').textContent='Perc.';$('#v-dc').dataset.v='pp'}
  document.body.setAttribute('data-hp',S.hp<=0?'down':S.hp<=D.hpMax/4?'low':'');
  document.body.classList.toggle('fear',!!S.fear);
- const stH=status(),stE=$('#status');if(stH!==head.st){head.st=stH;stE.innerHTML=stH;const l=stE.firstChild;if(l)requestAnimationFrame(()=>l.classList.toggle('ov',l.scrollWidth>l.clientWidth+2))}
+ const stH=status(),stE=$('#status');if(stH!==head.st){head.st=stH;stE.innerHTML=stH;stE.closest('header').classList.toggle('con',!!stH);const l=stE.firstChild;if(l)requestAnimationFrame(()=>l.classList.toggle('ov',l.scrollWidth>l.clientWidth+2))}
  const nb=$('nav [data-v="scontro"]');if(nb)nb.classList.toggle('dot',!!S.round||S.hp<=0);
 }
 /* il nome sta sempre su una riga: se non ci entra, si stringe quanto basta */
@@ -2467,6 +2512,7 @@ const condTxt=()=>CONDS.filter(c=>S.cond[c[0]]).map(c=>'<p><b>'+c[0]+'.</b> '+c[
 /* i fogli che salgono dal basso, da qualunque sezione: dadi liberi con gli ultimi tiri, effetti e condizioni */
 const FOGLI={
  regola:{get t(){return RGL?RGL.n:'Regola'},h:()=>RGL?'<div class="rgo"><p class="rgb">'+esc(RGL.b)+'</p>'+RGM.testo(RGL)+'<p class="rgf">Regole 2014, riassunte dal System Reference Document 5.1 di Wizards of the Coast (CC BY 4.0).</p></div>':''},
+ novita:{t:'Novità',h:()=>window.__novH?window.__novH():''},
  dadi:{t:'Dadi',h:()=>trayCard()+'<h3>Ultimi tiri</h3><div id="logc">'+logHtml()+'</div>'},
  stato:{t:'Effetti e condizioni',h:()=>{const l=condTxt();return '<h3>Effetti su di te</h3><div class="chips">'+C.fxShow(D.L,D).filter(id=>FX[id]).map(fxChip).join('')+'</div><h3>Condizioni</h3><div class="chips">'+CONDS.map(c=>condChip(c[0])).join('')+'</div>'+(l?'<div class="cfx">'+l+'</div>':'')+'<div class="fgr">'+exhRow()+stressRow()+fearRow()+'</div>'}}};
 let FG=null;
@@ -2493,13 +2539,15 @@ function rScontro(){
  const all=C.fxShow(D.L,D).filter(id=>FX[id]),mine=C.fxMine||[],ids=all.filter(id=>S.fx[id]||mine.indexOf(id)>=0);act().forEach(f=>{if(ids.indexOf(f.id)<0)ids.push(f.id)});
  const cn=CONDS.map(c=>c[0]).filter(c=>S.cond[c]),lines=condTxt();
  const concL=S.conc?'<div class="conc"><span>Concentrazione<b>'+S.conc+(S.round&&S.concR!=null&&S.concR<=100?' · '+S.concR+' round':'')+'</b></span><button class="btn sm" data-a="conc" data-v="">Interrompi</button></div>':'';
- const ctl=S.round&&S.table?'<p class="note" style="margin-top:0">I round li segna il master: gli effetti scalano da soli all’inizio di ogni tuo turno.</p>':S.round?'<div class="duo"><button class="btn acc" data-a="round" data-v="next">Nuovo turno</button><button class="btn" data-a="round" data-v="end">Fine scontro</button></div>':'<button class="btn acc wide" data-a="round" data-v="start">Inizia lo scontro · iniziativa '+sg(D.ini)+'</button>';
+ const ctl=S.round&&S.table?turnoH():S.round?turnoH()+'<div class="duo" style="margin-top:12px"><button class="btn acc" data-a="round" data-v="next">Nuovo turno</button><button class="btn" data-a="round" data-v="end">Fine scontro</button></div>':'<button class="btn acc wide" data-a="round" data-v="start">Inizia lo scontro · iniziativa '+sg(D.ini)+'</button>';
  h+=card(S.round?'Round '+S.round:'Scontro',ctl+concL+'<div class="chips">'+cn.map(condChip).join('')+ids.map(fxChip).join('')+'</div>'+(lines?'<div class="cfx">'+lines+'</div>':'')+(S.exh||S.stress||S.fear?'<div class="fgr">'+(S.exh?exhRow():'')+(S.stress?stressRow():'')+(S.fear?fearRow():'')+'</div>':''),{cls:'turn',x:'<button class="mini" data-a="foglio" data-v="stato">Effetti e condizioni</button>'});
  h+=card('Attacchi',D.atk.map(atkRow).join('')+(C.calc?calcHtml():''),{cls:'atks'});
  const rip=(v,t)=>'<button class="btn'+(armed===v?' arm':'')+'" data-a="rest" data-v="'+v+'">'+(armed===v?'Conferma '+t.toLowerCase():t)+'</button>';
  h+=card('Risorse',D.res.map(resRow).join('')+(()=>{const left=D.L-Math.min(S.hd,D.L);return '<div class="trk"><div class="nm">Dadi Vita<small>d'+C.hd+' '+sg(D.m.cos)+'</small></div><button class="die" data-a="hd"'+(left?'':' disabled')+'><small>spendi</small>d'+C.hd+'</button>'+pips('hd','',D.L,left,{sq:1,lab:'Dado Vita'})+'</div>'})()+'<div class="trk"><div class="nm">Ispirazione</div>'+pips('insp','',1,S.insp?1:0,{sq:1,lab:'Ispirazione'})+'</div><div class="duo rest">'+rip('short','Riposo breve')+rip('long','Riposo lungo')+'</div>');
- if(C.turn)h+=card('Nel turno','<div class="turnl">'+C.turn(D.L,D).map(x=>[x[0],x[1].filter(n=>!(lookSp(n)&&!spell(n)))]).filter(x=>x[1].length).map(x=>'<div><b>'+x[0]+'</b>'+x[1].map(lk).join(' · ')+'</div>').join('')+'</div>');
- $('#s-scontro').innerHTML=h;
+ if(C.turn)h+=card('Nel turno','<div class="turnl">'+C.turn(D.L,D).map(x=>[x[0],x[1].filter(n=>!(lookSp(n)&&!spell(n)))]).filter(x=>x[1].length).map(x=>'<div'+(S.round&&(S.tn||{})[{Azione:'a','Azione bonus':'b',Reazione:'r'}[x[0]]]?' class="usa"':'')+'><b>'+x[0]+'</b>'+x[1].map(lk).join(' · ')+(x[0]==='Azione'?' · <button class="lk" data-a="rego" data-v="Azioni in combattimento">Altre azioni</button>':'')+'</div>').join('')+'</div>');
+ const sc=$('#s-scontro'),ox=sc.querySelector('.ord'),x0=ox?ox.scrollLeft:0;sc.innerHTML=h;
+ // l'ordine tiene in vista chi agisce adesso
+ const or=sc.querySelector('.ord'),oa=or&&or.querySelector('.on');if(oa){or.scrollLeft=x0;const k=TV.r+':'+TV.t;if(rScontro.k!==k||!ox){rScontro.k=k;or.scrollLeft=Math.max(0,oa.offsetLeft-or.offsetLeft-(or.clientWidth>560?or.clientWidth/3:26))}}
 }
 function spellHtml(sp){
  const lv=sp.lv?sp.lv+'° livello':'Trucchetto';
@@ -2562,7 +2610,7 @@ const TABN={scheda:'Scheda',scontro:'Scontro',magia:'Magia',doti:'Privilegi',sto
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 let FIX=null,RGM=null,RGL=null;
 // le regole in breve, le stesse dello schermo del master: arrivano la prima volta che si apre la ricerca
-const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=32128f1337').then(m=>RGM=m).catch(()=>null);
+const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=de4639566c').then(m=>RGM=m).catch(()=>null);
 const REGSU=['Azioni in combattimento','Copertura','A 0 punti ferita','Lottare e afferrare','Riposo breve e riposo lungo','Quale abilità'];
 // il testo di un blocco con gli spazi tra un pezzo e l'altro
 const txtOf=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const a=[];let n;while((n=w.nextNode())){const s=n.textContent.trim();if(s)a.push(s)}return a.join(' ').replace(/\s+/g,' ').replace(/ ([·,.;:])/g,'$1')};
@@ -2577,29 +2625,37 @@ function findIndex(){const out=[],cur=S.tab;
  out.push({go:'dadi',ti:'Dadi liberi',ctx:'Dadi',tx:'Tira d4, d6, d8, d10, d12, d20 e d100 e rivedi gli ultimi tiri'},{go:'stato',ti:'Effetti e condizioni',ctx:'Scontro',tx:'Effetti su di te, condizioni, indebolimento, punti stress, paura: '+C.fxShow(D.L,D).filter(id=>FX[id]).map(id=>FX[id].n).join(', ')});
  AB.forEach((x,i)=>out.push({t:'scheda',q:'.sv',i:i,ti:'Tiro salvezza su '+x[1],ctx:'Caratteristiche',tx:x[1]+' '+sg(D.m[x[0]]+(D.saves.indexOf(x[0])>=0?D.pb:0))}));
  CONDS.forEach(c=>out.push({cond:1,ti:c[0],ctx:'Condizione',tx:c[1]}));
+ // quello che il master ha svelato, raccontato e mandato: sta nel diario (diario.js)
+ try{if(window.__diaCerca)window.__diaCerca().forEach(x=>out.push(x))}catch(x){}
  if(RGM)RGM.REGOLE.forEach(r=>out.push({reg:r,ti:r.n,ctx:'Regola',tx:r.b,al:r.a}));
  R[cur]();return out}
 function findDraw(){const box=$('#find');if(!box)return;const q=fold(box.querySelector('input').value.trim()),L=box.querySelector('.fr');
- if(q.length<2){L.innerHTML='<p class="fh">Un incantesimo, un privilegio, un oggetto, una condizione, una regola: scrivi due lettere.</p>'+(RGM?'<div class="fq">'+REGSU.map(n=>'<button class="btn sm" data-a="rego" data-v="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'');return}
+ if(q.length<2){L.innerHTML='<p class="fh">Un incantesimo, un oggetto, una regola, un nome sentito al tavolo: scrivi due lettere.</p>'+(RGM?'<div class="fq">'+REGSU.map(n=>'<button class="btn sm" data-a="rego" data-v="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'');return}
  // prima i titoli che iniziano così, poi le parole dei titoli, poi il resto; i blocchi generici contano meno
  const wd=(f,q)=>f.startsWith(q)||f.indexOf(' '+q)>=0||f.indexOf('\'' +q)>=0||f.indexOf('’'+q)>=0;
- const sc=[];FIX.forEach(x=>{const ft=fold(x.ti),fx=fold(x.tx);let s=0;if(ft.startsWith(q))s=4;else if(wd(ft,q))s=3;else if(ft.indexOf(q)>=0)s=1.6;else if(wd(fx,q))s=1.2;else if(fx.indexOf(q)>=0)s=.5;if(x.card)s*=.6;if(x.reg){if(s<1.5&&wd(fold(x.al),q))s=1.5;s*=.95}if(s)sc.push([s,x])});
+ const sc=[];FIX.forEach(x=>{const ft=fold(x.ti),fx=fold(x.tx);let s=0;if(ft.startsWith(q))s=4;else if(wd(ft,q))s=3;else if(ft.indexOf(q)>=0)s=1.6;else if(wd(fx,q))s=1.2;else if(fx.indexOf(q)>=0)s=.5;if(x.card)s*=.6;if(x.reg||x.dia){if(s<1.5&&x.al&&wd(fold(x.al),q))s=1.5;s*=.95}if(s)sc.push([s,x])});
  sc.sort((a,b)=>b[0]-a[0]);
  // un risultato per elemento: se un privilegio corrisponde, la scheda che lo contiene non si ripete
- const keep=[],titles=new Set();sc.forEach(([s,x])=>{const k=(x.t||'c')+'|'+x.ti;if(titles.has(k))return;if(x.card&&s<2&&keep.some(([,y])=>y.ctx===x.ti&&y.t===x.t))return;titles.add(k);keep.push([s,x])});
- if(!keep.length){L.innerHTML='<p class="fh">Niente con «'+esc(box.querySelector('input').value.trim())+'».</p>';return}
+ const keep=[],titles=new Set();sc.forEach(([s,x])=>{const k=(x.t||x.dia||'c')+'|'+x.ti;if(titles.has(k))return;if(x.card&&s<2&&keep.some(([,y])=>y.ctx===x.ti&&y.t===x.t))return;titles.add(k);keep.push([s,x])});
+ // dal manuale solo le pagine migliori, sotto a tutto il resto
+ let man=[];try{if(q.length>2&&window.__bib&&window.__bib.trova)man=window.__bib.trova(box.querySelector('input').value.trim(),6)}catch(x){}
+ if(!keep.length&&!man.length){L.innerHTML='<p class="fh">Niente con «'+esc(box.querySelector('input').value.trim())+'».</p>';return}
  const hl=(s,raw)=>{const f=fold(s),i=f.indexOf(q);if(i<0)return esc(s);return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))};
  const snip=x=>{const f=fold(x.tx),i=f.indexOf(q);let s=x.tx;if(x.cond||x.reg)return esc(s);if(i<0||fold(x.ti).indexOf(q)>=0){s=x.tx.indexOf(x.ti)===0?x.tx.slice(x.ti.length).replace(/^[\s·,.:]+/,''):x.tx;return esc(s.length>110?s.slice(0,110)+'…':s)}
   const a=Math.max(0,i-45);const part=(a?'…':'')+x.tx.slice(a,i+q.length+65)+(i+q.length+65<x.tx.length?'…':'');return hl(part)};
- L.innerHTML=keep.slice(0,40).map(([s,x],n)=>'<button class="fi'+(x.cond?' fc':'')+'" data-a="findgo" data-v="'+FIX.indexOf(x)+'"><b>'+hl(x.ti)+'</b><small>'+(x.cond?'Condizione':x.go||x.reg?esc(x.ctx):esc(TABN[x.t]+(x.ctx&&x.ctx!==x.ti?' · '+x.ctx:'')))+'</small><span>'+snip(x)+'</span></button>').join('')}
+ L.innerHTML=keep.slice(0,40).map(([s,x],n)=>'<button class="fi'+(x.cond?' fc':'')+'" data-a="findgo" data-v="'+FIX.indexOf(x)+'"><b>'+hl(x.ti)+'</b><small>'+(x.cond?'Condizione':x.go||x.reg||x.dia?esc(x.ctx):esc(TABN[x.t]+(x.ctx&&x.ctx!==x.ti?' · '+x.ctx:'')))+'</small><span>'+snip(x)+'</span></button>').join('')
+  +(man.length?'<h3 class="fm">Nel manuale</h3>'+man.map(x=>'<button class="fi" data-a="finddia" data-v="'+esc(x.dia)+'"><b>'+hl(x.ti)+'</b>'+(x.su?'<small>'+esc(x.su)+'</small>':'')+'<span>'+x.h+'</span></button>').join(''):'')}
+// la ricerca si chiude, e solo quando il suo passo nella cronologia è tornato indietro si apre il diario: così il tasto Indietro torna alla scheda
+ACT.finddia=v=>{let ok=0;const go=()=>{if(ok)return;ok=1;if(ACT.dv)ACT.dv(v)};addEventListener('popstate',()=>setTimeout(go,0),{once:true});setTimeout(go,350);findClose()};
 ACT.find=()=>{hideToast();if(!RGM)regole().then(()=>{const b=$('#find');if(RGM&&b&&!b.hidden){FIX=findIndex();findDraw()}});FIX=findIndex();let box=$('#find');if(!box){box=document.createElement('div');box.id='find';box.setAttribute('role','dialog');box.setAttribute('aria-label','Cerca nella scheda');
-  box.innerHTML='<div class="fb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca nella scheda e nelle regole" aria-label="Cerca"><button class="btn sm" data-a="findx">Chiudi</button></div><div class="fr"></div>';
+  box.innerHTML='<div class="fb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca nella scheda, nel diario, nelle regole" aria-label="Cerca"><button class="btn sm" data-a="findx">Chiudi</button></div><div class="fr"></div>';
   document.body.appendChild(box);box.querySelector('input').addEventListener('input',findDraw);box.addEventListener('keydown',e=>{if(e.key==='Escape')ACT.findx();if(e.key==='Enter'){const f=box.querySelector('.fi');if(f)f.click()}})}
  if(box.hidden!==false||!box.classList.contains('on'))ovPush(p=>findClose(p));box.hidden=false;const inp=box.querySelector('input');inp.value='';findDraw();requestAnimationFrame(()=>{box.classList.add('on');inp.focus()})};
 function findClose(pop){const box=$('#find');if(!box||box.hidden)return;if(pop!==true)ovDone();box.classList.remove('on');box.hidden=true;FIX=null}
 ACT.findx=()=>findClose();
-ACT.rego=n=>{const r=RGM&&RGM.REGOLE.find(y=>y.n===n);if(!r)return;RGL=r;findClose(true);OV.pop();ACT.foglio('regola',null,true)};
-ACT.findgo=v=>{const x=FIX&&FIX[+v];if(!x)return;if(x.reg){ACT.rego(x.ti);return}if(x.go){findClose(true);OV.pop();ACT.foglio(x.go,null,true);return}/* il foglio prende il posto della ricerca, anche per il tasto Indietro */if(x.cond){findClose();say({rows:[{big:'◆',cls:'acc',l:x.ti,s:x.tx}],ms:9000});return}
+// dalla ricerca prende il suo posto; dalla scheda (carta del round, «Nel turno») si apre da sola, caricando le regole la prima volta
+ACT.rego=n=>{if(!RGM){regole().then(m=>{if(m)ACT.rego(n);else say({rows:[{big:'—',l:n,s:'serve la rete, la prima volta'}]})});return}const r=RGM.REGOLE.find(y=>y.n===n);if(!r)return;RGL=r;const f=$('#find');if(f&&!f.hidden){findClose(true);OV.pop();ACT.foglio('regola',null,true)}else ACT.foglio('regola')};
+ACT.findgo=v=>{const x=FIX&&FIX[+v];if(!x)return;if(x.dia){ACT.finddia(x.dia);return}if(x.reg){ACT.rego(x.ti);return}if(x.go){findClose(true);OV.pop();ACT.foglio(x.go,null,true);return}/* il foglio prende il posto della ricerca, anche per il tasto Indietro */if(x.cond){findClose();say({rows:[{big:'◆',cls:'acc',l:x.ti,s:x.tx}],ms:9000});return}
  findClose();if(S.tab!==x.t)tab(x.t);
  requestAnimationFrame(()=>{const sec=$('#s-'+x.t),el=sec&&sec.querySelectorAll(x.q)[x.i];if(!el)return;
   if(el.tagName==='DETAILS')el.open=true;const det=el.closest('details');if(det)det.open=true;
@@ -2615,6 +2671,7 @@ function soft(){
  if(typing(sec))soft.late=1;
  else if(sec){const m=$('#main'),y=m.scrollTop;const open=Array.prototype.map.call(sec.querySelectorAll('details[open] .nm'),x=>x.textContent);R[S.tab]();if(open.length)sec.querySelectorAll('details').forEach(d=>{const n=d.querySelector('.nm');if(n&&open.indexOf(n.textContent)>=0)d.open=true});m.scrollTop=y}
  bufCheck();save();
+ const tr=$('#tv .turn small');if(tr){const r=resta(),t='Round '+S.round+(r?' · '+r:'');if(tr.textContent!==t){tr.textContent=t;if(window.__tvPad)window.__tvPad()}}
  try{sxSync()}catch(e){}
 }
 
@@ -2856,10 +2913,10 @@ function rollInfo(o){derive();const s=specOf(o);if(!s)return null;const c=ctx(s.
  return {l:s.l,b:s.b,md:md,why:whyTxt(s.force,md,c),dice:c.dice.map(x=>x[1])}}
 function askReal(o,nat){nat=Math.round(+nat);if(!(nat>=1&&nat<=20))return false;derive();const s=specOf(o);if(!s)return false;s.nat=nat;s.rq=o;test(s);return true}
 function syncStress(n){n=Math.max(0,Math.floor(+n||0));if(n===(S.stress||0))return;commit();S.stress=n;soft();say({rows:[{big:n,cls:n?'lo':'',l:'Punti Stress'}],ms:3200})}
-window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='heal';n=1}if(o.hd)n=(n|0)+D.L;if(!(n>0)||['dmg','heal','thp'].indexOf(t)<0)return;try{navigator.vibrate&&navigator.vibrate(t==='dmg'?[60,40,60]:30)}catch(x){}ACT.hp(t,null,Math.min(999,n|0),why||'master')},id:C.id,cast:C.cast||'',S:()=>S,D:()=>D,ACT:ACT,rest:(v,xb)=>restNow(v==='long'?'long':'short',xb),fxCmd:fxCmd,selfFx:selfFx,buf:setBuf,combat:tableCombat,typing:()=>!!typing($('#s-'+S.tab)),tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,info:rollInfo,real:askReal,lvup:L=>levelUp(+L),lvdown:L=>{L=+L;if(LVS.indexOf(L)>=0&&L<S.L)setLevel(L)},AB:AB,SK:SK,sg:sg};
+window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='heal';n=1}if(o.hd)n=(n|0)+D.L;if(!(n>0)||['dmg','heal','thp'].indexOf(t)<0)return;try{navigator.vibrate&&navigator.vibrate(t==='dmg'?[60,40,60]:30)}catch(x){}ACT.hp(t,null,Math.min(999,n|0),why||'master')},id:C.id,cast:C.cast||'',S:()=>S,D:()=>D,ACT:ACT,rest:(v,xb)=>restNow(v==='long'?'long':'short',xb),fxCmd:fxCmd,selfFx:selfFx,buf:setBuf,combat:tableCombat,resta:resta,mira:mira,turni:o=>{const k=JSON.stringify(o);if(k===turnoH.k)return;turnoH.k=k;TV=o;if(S.round&&S.tab==='scontro')soft()},typing:()=>!!typing($('#s-'+S.tab)),tab:v=>ACT.tab(v),sx:{fire:k=>sxFire(k),tier:()=>sxTier()},state:syncState,apply:syncApply,sum:syncSum,setStress:syncStress,say:say,card:card,esc:esc,refresh:soft,ask:askRoll,info:rollInfo,real:askReal,lvup:L=>levelUp(+L),lvdown:L=>{L=+L;if(LVS.indexOf(L)>=0&&L<S.L)setLevel(L)},AB:AB,SK:SK,sg:sg};
 })();
 
 </script>
-<script type="module" src="sync.js?v=32128f1337"></script>
+<script type="module" src="sync.js?v=de4639566c"></script>
 </body>
 </html>

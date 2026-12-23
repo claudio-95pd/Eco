@@ -329,6 +329,7 @@ export async function giocatore({E,LS,code,ready}){
   window.__bib={
     home:()=>'<input class="bq" id="bq" type="search" autocomplete="off" placeholder="Cerca nel manuale" aria-label="Cerca nel manuale" value="'+esc(q)+'"><div class="bres" id="bres">'+res()+'</div>',
     results:v=>{q=v;return res()},
+    trova:(v,n)=>{if(!ix)ix=buildIndex(all());return search(ix,v,n).map(r=>({dia:'b:'+r.s.id,ti:r.s.t,su:crumb(r.s).join(' › '),h:snippet(r.s,v,120)}))},
     read:id=>{const s=byId(id);if(!s)return '<p class="d0">Questa pagina non c’è più.</p>';const L=s.src==='svl'?SVL:MAN,i=L.findIndex(z=>z.id===id),pv=L[i-1],nx=L[i+1];
       return '<article class="dread"><p class="dk"><span>'+(s.src==='svl'?'Dal quaderno del master':'Il manuale')+'</span>'+(crumb(s).length?'<span>'+esc(crumb(s).join(' › '))+'</span>':'')+'</p><h1>'+esc(s.t)+'</h1><div class="dtx btx">'+md(s.x)+'</div>'+
         ((pv||nx)?'<div class="bnv">'+(pv?'<button data-a="dgo" data-v="b:'+esc(pv.id)+'">‹ '+esc(pv.t)+'</button>':'')+(nx?'<button class="nx" data-a="dgo" data-v="b:'+esc(nx.id)+'">'+esc(nx.t)+' ›</button>':'')+'</div>':'')+'</article>'},

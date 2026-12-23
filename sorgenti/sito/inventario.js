@@ -124,7 +124,9 @@ export function giocatore({E,LS,code,ready}){
     const ot=document.querySelector('#dia .ivot');if(ot)ot.innerHTML=others();
     document.querySelectorAll('[data-cassa]').forEach(inp=>{if(document.activeElement!==inp)inp.value=+cassa[+inp.dataset.cassa]||0});
     if(window.__diaInv)window.__diaInv()}
-  window.__inv={section,unread,redraw};
+  // le cose che questo personaggio può vedere e che non sono già nel suo zaino, sulla scheda
+  const cose=()=>live().filter(i=>i.o!==me&&visible(i)&&i.k!=='monete').map(i=>({n:i.n,d:i.d||'',q:i.q||1,di:i.o==='comune'?'in comune':'di '+nameOf(i.o)}));
+  window.__inv={section,unread,redraw,cose};
 
   // sulla scheda: lo zaino prende il posto dell'elenco dell'equipaggiamento
   const prev=window.__ecoExtra;

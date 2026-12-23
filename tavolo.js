@@ -1,12 +1,12 @@
 // sulla scheda di un giocatore: tiri chiesti dal master, turni di combattimento, messaggi dal master (si leggono nel diario)
-import {deviceKey,open,can} from './cripta.js?v=32128f1337';
-import {sendCmd} from './sync.js?v=32128f1337';
+import {deviceKey,open,can} from './cripta.js?v=de4639566c';
+import {sendCmd} from './sync.js?v=de4639566c';
 export function start({F,db,code,dev,E,LS}){
   const esc=E.esc,me=E.id,AGO=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
   const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
   // i suoni, se il giocatore li ha accesi (sync.js): sintetizzati al momento, niente da scaricare
-  let SM=null;const snd=k=>{if(LS.g('eco-suoni')!=='1')return;(SM||(SM=import('./suoni.js?v=32128f1337'))).then(m=>{m.ac();m.sfx(k)}).catch(()=>{})};
-  window.__sfx=snd;if(LS.g('eco-suoni')==='1')(SM=import('./suoni.js?v=32128f1337')).then(m=>m.unlockOnTouch()).catch(()=>{});
+  let SM=null;const snd=k=>{if(LS.g('eco-suoni')!=='1')return;(SM||(SM=import('./suoni.js?v=de4639566c'))).then(m=>{m.ac();m.sfx(k)}).catch(()=>{})};
+  window.__sfx=snd;if(LS.g('eco-suoni')==='1')(SM=import('./suoni.js?v=de4639566c')).then(m=>m.unlockOnTouch()).catch(()=>{});
   const ref=F.doc(db,'tavoli',code,'pg',me);
   // la chiave di questo dispositivo, perché il master possa scrivergli in riservato
   if(can)deviceKey().then(kp=>{const K='eco-pk-'+code+'-'+me;if(LS.g(K))return;
@@ -100,7 +100,7 @@ export function start({F,db,code,dev,E,LS}){
     else if(ev==='rest')logEv({e:'r',lg:d.long?1:0})}
 
   // --- tiri chiesti dal master
-  let reqs=[],done=new Set(),pend=null,stato=null,msgs=[],seenM=new Set(),hideM=new Set(),lvG=null,docs=[],seenD=new Set(),hideD=new Set();
+  let reqs=[],done=new Set(),pend=null,stato=null,nov='',msgs=[],seenM=new Set(),hideM=new Set(),lvG=null,docs=[],seenD=new Set(),hideD=new Set();
   try{JSON.parse(LS.g('eco-doc-'+code+'-'+me)||'[]').forEach(x=>seenD.add(x))}catch(e){}
   try{JSON.parse(LS.g('eco-ans-'+code)||'[]').forEach(x=>done.add(x))}catch(e){}
   try{JSON.parse(LS.g('eco-msg-'+code+'-'+me)||'[]').forEach(x=>seenM.add(x))}catch(e){}
@@ -197,7 +197,7 @@ export function start({F,db,code,dev,E,LS}){
       return stato.on?((stato.round||1)>1||!!(e&&e.ini!=null)):(stato.at||0)>(r.at||0)};
     reqs.filter(r=>!done.has(r.id)&&!stale(r)).slice(0,2).forEach(r=>{h+='<div class="tvi"><div class="tx"><b>'+esc(what(r))+'</b><small>lo chiede il master</small></div>'+(realPref()?'<button data-a="dadi" data-v="'+esc(r.id)+'">Dadi veri</button><button class="gh" data-a="tira" data-v="'+esc(r.id)+'">App</button>':'<button data-a="tira" data-v="'+esc(r.id)+'">Tira</button><button class="gh" data-a="dadi" data-v="'+esc(r.id)+'">Dadi veri</button>')+'</div>'});
     if(stato&&stato.on&&stato.order&&stato.order.length){const o=stato.order,c=o[stato.turn],n=o[(stato.turn+1)%o.length];
-      if(c&&c.id==='pg:'+me&&!stato._sent)h+='<div class="tvi turn"><div class="tx"><b>Tocca a te</b><small>Round '+(stato.round||1)+'</small></div><button class="gh" data-a="finturno">Fine del turno</button></div>';
+      if(c&&c.id==='pg:'+me&&!stato._sent)h+='<div class="tvi turn"><div class="tx"><b>Tocca a te</b><small>Round '+(stato.round||1)+(E.resta&&E.resta()?' · '+esc(E.resta()):'')+'</small></div><button class="gh" data-a="finturno">Fine del turno</button></div>';
       else if(n&&n.id==='pg:'+me&&o.length>1)h+='<div class="tvi soft"><div class="tx"><b>Dopo tocca a te</b><small>ora agisce '+esc(c?c.n:'')+'</small></div></div>'}
     if(cure&&Date.now()-cure.at<60000){
       h+='<div class="tvi hit cure"><div class="tx"><b>'+(cure.t==='stab'?'Stabilizza':'Cura '+cure.n+(cure.hd?' + Dadi Vita':''))+' · '+esc(cure.l)+'</b><small>'+(cure.multi?'tocca chi la riceve, anche più di uno':'su un compagno? tocca chi la riceve')+'</small></div><button class="gh" data-a="curax" aria-label="Chiudi">✕</button><div class="hitc">'
@@ -216,7 +216,9 @@ export function start({F,db,code,dev,E,LS}){
     if(lvG&&E.S().L<lvG.L&&!document.getElementById('lvup'))h+='<div class="tvi"><div class="tx"><b>Livello '+lvG.L+'</b><small>il master te lo concede: fai le tue scelte e conferma</small></div><button data-a="lvapri" data-v="'+lvG.L+'">Sali</button></div>';
     if(!navigator.onLine)h+='<div class="tvi soft"><div class="tx"><b>Senza rete</b><small>la scheda funziona: il tavolo si aggiorna appena torna la connessione</small></div></div>';
     if(window.__tvExtra)h+=window.__tvExtra();
-    tv.innerHTML=h;pos();const mn=document.getElementById('main');if(mn)mn.style.paddingTop=h?(tv.offsetHeight+18)+'px':'';
+    // le novità aspettano che non ci sia altro da leggere, e che non si stia combattendo
+    if(!h&&nov&&!E.S().round&&!(stato&&stato.on)&&(document.getElementById('dia')||{hidden:true}).hidden)h+='<div class="tvi soft"><div class="tx"><b>Novità nella scheda</b><small>'+esc(nov)+'</small></div><button data-a="novita" data-v="1">Leggi</button><button class="gh" data-a="novita" data-v="" aria-label="Chiudi">✕</button></div>';
+    tv.innerHTML=h;pos();window.__tvPad();
 }
 
   // --- il passaggio di livello concesso dal master: la scheda mostra cosa cambia, il giocatore conferma
@@ -227,6 +229,9 @@ export function start({F,db,code,dev,E,LS}){
     if(g&&g.down&&E.lvdown&&E.S().L>g.L&&LS.g(LK+'-d')!==String(g.at)){LS.s(LK+'-d',String(g.at));E.lvdown(g.L)}
     if(lvG&&E.S().L<lvG.L&&LS.g(LK)!==String(lvG.at)){LS.s(LK,String(lvG.at));vib([40,40,40,40,160]);snd('fanfara');setTimeout(()=>{if(E.lvup&&E.S().L<lvG.L)E.lvup(lvG.L)},700)}
     draw()},()=>{});
+  setTimeout(()=>import('./novita.js?v=de4639566c').then(m=>{const l=m.daLeggere('pg',!!LS.g('eco-dia-'+code));if(!l.length)return;nov=m.breve(l,'pg');window.__novH=()=>m.testo(l,'pg');
+    E.ACT.novita=v=>{m.letto('pg');nov='';draw();if(v)E.ACT.foglio('novita')};draw()}).catch(()=>{}),2500);
+  window.__tvPad=()=>{const mn=document.getElementById('main');if(mn)mn.style.paddingTop=tv.innerHTML?(tv.offsetHeight+18)+'px':''};
   window.__tvDraw=()=>draw();addEventListener('online',draw);addEventListener('offline',draw);
   // il proprio turno entra in scena come in un JRPG: fascia del colore del personaggio, ritratto e «Tocca a te»
   function cutin(r){const o=document.getElementById('cutin');if(o)o.remove();const c=document.createElement('div');c.id='cutin';c.setAttribute('role','alert');
@@ -245,9 +250,11 @@ export function start({F,db,code,dev,E,LS}){
     const on=!!(stato&&stato.on),inIt=on&&(stato.order||[]).some(x=>x.id==='pg:'+me);
     const k=on?stato.round+':'+stato.turn:'';
     const mine=on&&stato.order&&stato.order[stato.turn]&&stato.order[stato.turn].id==='pg:'+me;
+    // l'ordine per la carta del round: chi agisce, e fra quanto tocca a questo personaggio
+    if(E.turni)E.turni(on&&(stato.order||[]).length?{r:stato.round||1,t:stato.turn||0,o:stato.order.map(e=>({n:e.n,st:e.st||'ok',pg:e.id.startsWith('pg:')?e.id.slice(3):'',me:e.id==='pg:'+me}))}:null);
     if(E.combat){if(inIt&&fightOn!==true){E.combat('start',stato.round);if(fightOn===false||Date.now()-(stato.at||0)<60000)toFight()}
       else if(!on&&(fightOn===true||(fightOn===null&&E.S().table)))E.combat('end')}
-    if(mine&&k!==lastTurn){if(E.combat)E.combat('turn',stato.round);vib([90,60,90,60,160]);if(Date.now()-(stato.at||0)<30000){cutin(stato.round);snd('turno');toFight()}}
+    if(mine&&k!==lastTurn){if(E.combat)E.combat('turn',stato.round);vib([90,60,90,60,160]);if(Date.now()-(stato.at||0)<30000){cutin(stato.round);snd('turno');toFight();if(E.mira)setTimeout(E.mira,700)}}
     fightOn=inIt?true:on?fightOn:false;lastTurn=mine?k:'';draw()},()=>{});
 
   // --- condizioni messe o tolte dal master: si accendono e si spengono sulla scheda, con i loro effetti
@@ -261,7 +268,7 @@ export function start({F,db,code,dev,E,LS}){
 
   // --- il falò: il master lo accende, la scheda riposa da sola. Un solo riposo per falò, anche con due dispositivi
   const FK='eco-falo-'+code+'-'+me;let S_=null;
-  const lazy=()=>S_||(S_=import('./serata.js?v=32128f1337').then(m=>{if(!document.getElementById('fscss')){const c=document.createElement('style');c.id='fscss';c.textContent=m.PHONE_CSS+m.FIRE_CSS+FALO_CSS;document.head.appendChild(c)}return m}));
+  const lazy=()=>S_||(S_=import('./serata.js?v=de4639566c').then(m=>{if(!document.getElementById('fscss')){const c=document.createElement('style');c.id='fscss';c.textContent=m.PHONE_CSS+m.FIRE_CSS+FALO_CSS;document.head.appendChild(c)}return m}));
   const FALO_CSS=`#falo{position:fixed;inset:0;z-index:97;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 62%,rgba(70,30,8,.88),rgba(5,4,3,.96) 70%);color:#f6e7c6;text-align:center;cursor:pointer;animation:fsin .5s ease both}
 #falo b{margin-top:22px;font:700 clamp(34px,10vw,46px)/1 "Alegreya SC",Georgia,serif;color:#ffd58a;text-shadow:0 0 22px rgba(255,150,50,.55)}#falo small{font-size:16px;color:#d9c29a}
 #falo.out{animation:fsout .5s ease both}@keyframes fsout{to{opacity:0}}`;

@@ -2,7 +2,7 @@
 // tavoli/{t}/inventario/{id}: {o:'comune'|pg, n, q, d, vis:'g'|'m', ev, ms, qs, by:'m'|pg, via, k:'monete', p:[r,a,o,i], at, c}
 // tavoli/{t}/cassa/comune: {p:[r,a,o,i]} · tavoli/{t}/semi/{pg}: lo zaino iniziale è già stato creato
 // tavoli/{t}/quaderni/{chiave}/oggetti/{id}: {seg} le proprietà nascoste, solo per il master
-import {esc} from './codex.js?v=32128f1337';
+import {esc} from './codex.js?v=de4639566c';
 export const COINS=[['Rame','M.R.'],['Argento','M.A.'],['Oro','M.O.'],['Imperio','M.I.']];
 export const purseTxt=p=>{p=p||[];const t=COINS.map((c,i)=>(+p[i]||0)?(+p[i])+' '+c[1]:'').filter(Boolean);return t.join(' · ')};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -124,7 +124,9 @@ export function giocatore({E,LS,code,ready}){
     const ot=document.querySelector('#dia .ivot');if(ot)ot.innerHTML=others();
     document.querySelectorAll('[data-cassa]').forEach(inp=>{if(document.activeElement!==inp)inp.value=+cassa[+inp.dataset.cassa]||0});
     if(window.__diaInv)window.__diaInv()}
-  window.__inv={section,unread,redraw};
+  // le cose che questo personaggio può vedere e che non sono già nel suo zaino, sulla scheda
+  const cose=()=>live().filter(i=>i.o!==me&&visible(i)&&i.k!=='monete').map(i=>({n:i.n,d:i.d||'',q:i.q||1,di:i.o==='comune'?'in comune':'di '+nameOf(i.o)}));
+  window.__inv={section,unread,redraw,cose};
 
   // sulla scheda: lo zaino prende il posto dell'elenco dell'equipaggiamento
   const prev=window.__ecoExtra;

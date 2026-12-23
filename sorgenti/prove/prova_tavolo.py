@@ -183,4 +183,50 @@ async def appunti(ok):
     ok(not t.errs, 'nessun errore', t.errs)
 
 
-PROVE = [danni_in_fila, cure_da_due, ts_con_danni, scontro_ordine, colpi, raggi, scollegato, orologi, livello_ritirato, appunti]
+async def turno(ok):
+    """Che cosa resta nel turno: si segna da sé con attacchi, incantesimi e risorse, si corregge a mano, torna piena al turno dopo."""
+    O = [{'id': 'np:a', 'n': 'Lupo', 'ini': 20, 'st': 'ko'}, {'id': 'pg:nerian', 'n': 'Nerian', 'ini': 15, 'st': 'ok'}, {'id': 'np:b', 'n': 'Orso', 'ini': 12, 'st': 'fer'}, {'id': 'pg:shamat', 'n': 'Shamat', 'ini': 5, 'st': 'ok'}]
+    T0 = lambda r, k, **x: dict({'on': True, 'round': r, 'turn': k, 'at': 1, 'order': O}, **x)
+    uso = lambda p: p.evaluate("['a','b','r'].map(v=>document.querySelector('.tnb[data-v='+v+']').getAttribute('aria-pressed')==='false'?1:0).join('')")
+    fascia = lambda p: p.evaluate("(document.querySelector('#tv .turn small')||{}).textContent||''")
+    async with Tavolo(store={'scontro/stato': T0(1, 1)}) as t:
+        n = await t.scheda('nerian', init=DADI); await n.evaluate("window.__eco.ACT.tab('scontro')"); await n.wait_for_timeout(500)
+        ok(await uso(n) == '000' and await n.evaluate("document.querySelector('.ord .on').textContent") == 'Nerian' and await n.evaluate("document.querySelectorAll('.ord .ko').length") == 1, 'primo turno: tutto da usare, e l’ordine mostra chi agisce')
+        await n.evaluate("window.__eco.ACT.atk('0')"); await n.wait_for_timeout(900); ok(await uso(n) == '100' and 'resta l’azione bonus' in await fascia(n), 'un attacco usa l’azione, e la fascia dice che cosa resta', await uso(n), await fascia(n))
+        await n.evaluate("window.__eco.ACT.atkb()"); await n.wait_for_timeout(900); ok(await uso(n) == '110' and 'azione e bonus usate' in await fascia(n), 'l’attacco bonus usa l’azione bonus', await fascia(n))
+        await n.click('[data-a=resact][data-id=as]'); await n.wait_for_timeout(500); ok(await uso(n) == '010', 'Azione Impetuosa ridà l’azione'); await n.evaluate("window.__eco.ACT.undo()"); await n.wait_for_timeout(300); ok(await uso(n) == '110', '«Annulla» rimette com’era')
+        await n.click('.tnb[data-v=r]'); ok(await uso(n) == '111', 'la reazione si segna a mano'); await n.click('.tnb[data-v=a]'); ok(await uso(n) == '011', 'e un segno di troppo si toglie')
+        await n.reload(); await n.wait_for_timeout(1500); await n.evaluate("window.__eco.ACT.tab('scontro')"); await n.wait_for_timeout(500); ok(await uso(n) == '011', 'ricaricando nello stesso turno non si ricomincia', await uso(n))
+        await scrivi(n, 'scontro/stato', T0(1, 2)); await n.wait_for_timeout(500); x = await n.inner_text('#s-scontro .turn'); ok('Agisce Orso. Tocca a te fra 2.' in x, 'fra quanto tocca a te, senza contare chi è a terra', x)
+        await n.click('.tnb[data-v=r]'); await n.evaluate("window.__eco.ACT.atk('0')"); await n.wait_for_timeout(900); ok(await uso(n) == '011', 'un attacco fuori dal proprio turno è una reazione', await uso(n))
+        await scrivi(n, 'scontro/stato', T0(2, 1)); await n.wait_for_timeout(700); ok(await uso(n) == '000', 'al turno dopo torna tutto', await uso(n))
+        await scrivi(n, 'scontro/stato', {'on': False, 'at': 2}); await n.wait_for_timeout(600); ok(not await n.query_selector('.tnb') and not await n.query_selector('.ord') and await n.query_selector('.turnl'), 'finito lo scontro, spariscono')
+        await n.click('[data-a=round][data-v=start]'); await n.wait_for_timeout(900); ok(await uso(n) == '000' and not await n.query_selector('.ord'), 'anche in uno scontro tenuto da soli'); await n.evaluate("window.__eco.ACT.atk('0')"); await n.wait_for_timeout(900); a = await uso(n); await n.click('[data-a=round][data-v=next]'); await n.wait_for_timeout(500); ok(a == '100' and await uso(n) == '000', '«Nuovo turno» ricomincia', a)
+    ok(not t.errs, 'nessun errore', t.errs)
+    async with Tavolo(store={'scontro/stato': T0(1, 3)}) as t:
+        s = await t.scheda('shamat', init=DADI); await s.evaluate("window.__eco.ACT.tab('scontro')"); await s.wait_for_timeout(500)
+        await s.evaluate("window.__eco.ACT.cast('Arma Spirituale')"); await s.wait_for_timeout(500); x = await s.inner_text('#s-scontro .turn'); ok(await uso(s) == '010' and 'con l’azione solo un trucchetto' in x, 'un incantesimo con l’azione bonus lascia solo un trucchetto', x)
+        await s.click('.tnv [data-a=rego]'); await s.wait_for_timeout(700); ok('Due incantesimi in un turno' in await s.inner_text('#fg'), '«Perché» apre la regola'); await s.evaluate("window.__eco.ACT.fgx()"); await s.wait_for_timeout(400)
+        await s.evaluate("window.__eco.ACT.undo()"); await s.wait_for_timeout(300); ok(await uso(s) == '000' and not await s.query_selector('.tnv'), 'annullato il lancio, torna tutto')
+        i = await s.evaluate("window.__eco.D().atk.findIndex(a=>a.dmgs)"); await s.evaluate("i=>window.__eco.ACT.sdmg(String(i),{dataset:{j:'0'}})", i); await s.wait_for_timeout(800); ok(await uso(s) == '100', 'un trucchetto con tiro salvezza usa l’azione', await uso(s))
+        await s.evaluate("window.__eco.ACT.turno('a')"); await s.evaluate("window.__eco.ACT.cast('Cura Ferite')"); await s.wait_for_timeout(300)
+        if await s.query_selector('#toast [data-a=castopt]'): await s.click('#toast [data-a=castopt]')
+        await s.wait_for_timeout(400); x = await s.inner_text('#s-scontro .turn'); ok(await uso(s) == '100' and 'niente incantesimi' in x, 'un incantesimo con l’azione esclude quelli con l’azione bonus', x)
+        ok(await s.evaluate("getComputedStyle(document.querySelector('#motto')).maxHeight") == '0px', 'nello scontro il motto lascia il posto')
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+async def in_vista(ok):
+    """Quando tocca a te gli attacchi si vedono senza scorrere, anche su un telefono piccolo."""
+    async with Tavolo() as t:
+        for pg in ('nerian', 'johan', 'shamat', 'coco'):
+            for w, h in ((390, 844), (360, 740)):
+                O = [{'id': 'np:a', 'n': 'Ratto gigante 1', 'ini': 20, 'st': 'ok'}, {'id': 'pg:' + pg, 'n': pg.title(), 'ini': 15, 'st': 'ok'}, {'id': 'np:b', 'n': 'Ratto gigante 2', 'ini': 12, 'st': 'fer'}]
+                p = await t.scheda(pg, w=w, h=h); await p.bring_to_front(); now = await p.evaluate('Date.now()'); await scrivi(p, 'scontro/stato', {'on': True, 'round': 1, 'turn': 0, 'at': now, 'order': O}); await p.wait_for_timeout(700)
+                await scrivi(p, 'scontro/stato', {'on': True, 'round': 1, 'turn': 1, 'at': now + 5, 'order': O}); await p.wait_for_timeout(2900)
+                y = await p.evaluate("(()=>{const q=(s,k)=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect()[k]):null};return {att:q('.atks .die','bottom'),nav:q('nav','top'),gett:q('.tnk','top'),tv:q('#tv .turn','bottom')}})()")
+                ok(y['att'] < y['nav'] and y['gett'] > y['tv'], '%s a %d×%d: gettoni e primo attacco in vista' % (pg, w, h), y); await p.close(); t.pages.remove(p)
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+PROVE = [danni_in_fila, cure_da_due, ts_con_danni, scontro_ordine, colpi, turno, in_vista, raggi, scollegato, orologi, livello_ritirato, appunti]
