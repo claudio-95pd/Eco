@@ -4,6 +4,7 @@ import {seal,can} from './cripta.js';
 import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js';
 import {calc,empty,dayTxt} from './serata.js';
 import {latestV,devTxt,APPV,sendCmd} from './sync.js';
+import {crea as creaControllo,CSS as CTR_CSS} from './controllo.js';
 import {master as docMaster,DOC_CSS,docHTML} from './documenti.js';
 import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js';
 import {master as nemMaster,CSS as NEM_CSS} from './nemici.js';
@@ -22,7 +23,7 @@ export function start({F,db,table,PG,getKey,onKey}){
   let pg={},reqs=[],ans={},stato=null,nem={},msgs=[],letti={},copie={},panel='',unNem=null,unCop=null,side='np',comp=null,clog=[];
   // nello scontro: pg: i personaggi, np: i nemici, al: gli alleati del gruppo mossi dal master
 
-  const css=document.createElement('style');css.textContent=`
+  const css=document.createElement('style');css.textContent=CTR_CSS+`
 /* i comandi stanno a sinistra, in una colonna sempre in vista; il cassetto si apre accanto e le carte dei personaggi restano dove sono */
 #rail{position:fixed;left:0;top:var(--testa,80px);bottom:0;width:104px;z-index:28;display:flex;flex-direction:column;gap:2px;padding:14px 8px 10px;overflow-y:auto;scrollbar-width:none;background:linear-gradient(90deg,rgba(17,14,22,.72),rgba(17,14,22,.55)),url(arte/dorea-fondo.webp) 0 0/256px;border-right:1px solid rgba(227,199,122,.22);box-shadow:12px 0 26px -18px #000}
 #rail::-webkit-scrollbar{display:none}
@@ -363,6 +364,8 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   function lvWrite(m){LVG=Object.assign({},LVG||{},{pg:m,at:Date.now()});draw();F.setDoc(D('stato','livello'),{pg:m,at:Date.now()}).catch(()=>{})}
   F.onSnapshot(D('stato','livello'),d=>{LVG=d.exists()?d.data():null;if(panel==='lv')draw()},()=>{});
   // ---- i collegamenti: chi c'è, da cosa, con quale versione; ricaricare a distanza; la prova del tavolo
+  const chiama=()=>{AP={id:rid(),at:Date.now()};const p=F.setDoc(D('stato','appello'),AP);p.catch(()=>{});return {id:AP.id,p}};
+  const CT=creaControllo({F,D,PG,table,getKey,pg:()=>pg,SCR:()=>SCR,appello:chiama,draw:()=>{if(panel==='lnk')draw()}});
   const LIVE=150e3,live=d=>!!(d&&d.seen&&Date.now()-d.seen<LIVE),liveN=()=>PG.filter(p=>live(pg[p.id])).length;
   function lrow(id,name,d,rl){const c=d&&d.cli,ok=live(d),mid=!ok&&d&&d.seen&&Date.now()-d.seen<10*60e3;
     const st=ok?'collegato':d&&d.seen?(mid?'visto '+ago(d.seen):'non collegato · ultimo contatto '+ago(d.seen)):'mai collegato';
@@ -371,7 +374,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     return '<div class="lnr"><i class="ld '+(ok?'ok':mid?'mid':'off')+'"></i><div class="lnn"><b>'+esc(name)+'</b><small>'+esc(st)+'</small></div><div class="lnd">'+esc(devTxt(c)||'—')+(ver?'<br>'+ver:'')+(d&&d.err&&Date.now()-(d.err.at||0)<12*3600e3?'<br><span class="lko" title="'+esc(d.err.m||'')+'">'+(d.err.n>1?d.err.n+' errori':'un errore')+' '+ago(d.err.at)+': '+esc(String(d.err.m||'').slice(0,70))+'</span>':'')+'</div><div class="lna">'+ap+'</div><button class="bt ghost" type="button" data-rl="'+esc(rl)+'">Ricarica</button></div>'}
   function colleg(){const fresh=AP&&Date.now()-(AP.at||0)<3*60e3,n=fresh?PG.filter(p=>pg[p.id]&&pg[p.id].app&&pg[p.id].app.id===AP.id).length:0,t=fresh?PG.filter(p=>pg[p.id]&&pg[p.id].app&&pg[p.id].app.id===AP.id&&pg[p.id].app.t).length:0;
     let h='<div class="pan lnk"><h3>Collegamenti</h3><p class="lnh">Un giocatore è collegato se il suo telefono si è fatto sentire negli ultimi due minuti e mezzo. «Ricarica» fa ricaricare la sua pagina a distanza: serve quando è bloccato o ha una versione vecchia.</p>'+
-      '<div class="fz"><button class="bt gold" type="button" id="ping">Prova del tavolo</button><button class="bt" type="button" id="rlall">Ricarica tutti</button>'+(fresh?'<span class="lmu">Prova inviata '+ago(AP.at)+': '+n+' su '+PG.length+' l’hanno ricevuta, '+t+(t===1?' ha':' hanno')+' risposto «Ci sono»</span>':'<span class="lmu">La prova manda a tutti «Ci sei?»: chi la riceve si segna da solo, chi è al telefono risponde.</span>')+'</div>';
+      '<div class="fz"><button class="bt gold" type="button" id="ping">Prova tutto</button><button class="bt" type="button" id="rlall">Ricarica tutti</button>'+(fresh?'<span class="lmu">Prova inviata '+ago(AP.at)+': '+n+' su '+PG.length+' l’hanno ricevuta, '+t+(t===1?' ha':' hanno')+' risposto «Ci sono»</span>':'<span class="lmu">Prima di giocare: prova tablet, telefoni, salvataggi, Scriba e trascrizione. Ai giocatori compare «Ci sei?».</span>')+'</div>'+CT.html();
     h+=PG.map(p=>lrow(p.id,p.short||p.name||p.id,pg[p.id],p.id)).join('');
     h+=lrow('schermo','Schermo del tavolo',SCR,'schermo');
     return h+'</div>'}
@@ -424,7 +427,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   function logFight(){if(!stato)return;const foes=(stato.order||[]).filter(x=>x.id.startsWith('np:')),ko=foes.filter(x=>x.st==='ko').map(x=>x.n).concat(gone.splice(0));
     if(!foes.length&&!ko.length)return;F.setDoc(D('eventi','_m'),{ev:F.arrayUnion({t:Date.now(),e:'f',r:stato.round||1,k:ko.length,nn:ko.slice(0,20)}),at:Date.now()},{merge:true}).catch(()=>{})}
 
-  const NEM=nemMaster({F,D,R,PG,esc,rid,short,getKey,onKey,draw:()=>draw(),stato:()=>stato,nem:()=>nem,pg:()=>pg,side:()=>side,known,forget:k=>{const o=known();Object.keys(o).forEach(x=>{if(x===k||nkey(o[x].n||x)===k)delete o[x]});try{localStorage.setItem(NK,JSON.stringify(o))}catch(e){}},
+  const NEM=nemMaster({F,db,table,D,R,PG,esc,rid,short,getKey,onKey,draw:()=>draw(),stato:()=>stato,nem:()=>nem,pg:()=>pg,side:()=>side,known,forget:k=>{const o=known();Object.keys(o).forEach(x=>{if(x===k||nkey(o[x].n||x)===k)delete o[x]});try{localStorage.setItem(NK,JSON.stringify(o))}catch(e){}},
     saveNem:(i,v)=>saveNem(i,v),quiet:(id,v)=>{nem[id]=v;keepNem(id,v)},dropNem:i=>dropNem(i),afterDamage:(i,v,h)=>afterDamage(i,v,h),setOrder:(o,x)=>setOrder(o,x),log:l=>{clog.unshift(l);clog=clog.slice(0,8)},send:(id,c)=>sendCmd(F,db,id,c)[1].catch(()=>note('Non è arrivato: riprova.',1)),reqs:()=>reqs,reqHTML:(r,s)=>reqHTML(r,s),
     ask:r=>{const id=rid();reqs.unshift(Object.assign({id},r));F.setDoc(D('richieste',id),r).catch(()=>{});return id}});
 
@@ -461,7 +464,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   R.addEventListener('click',async e=>{const t=e.target.closest('button,.ck');if(!t)return;
     if(t.dataset.p){openP(t.dataset.p);return}
     if(CLM.click(t))return;
-    if(t.id==='ping'){AP={id:rid(),at:Date.now()};F.setDoc(D('stato','appello'),AP).catch(()=>{});draw();return}
+    if(t.id==='ping'){CT.prova();draw();return}if(t.closest('[data-ctc]')){CT.copia();return}
     if(t.dataset.rl){const id=t.dataset.rl;F.setDoc(D('cmd',id),{reload:Date.now()},{merge:true}).catch(()=>{});t.textContent='Ricarico…';t.disabled=true;lastH=null;return}
     if(t.id==='rlall'){if(!confirmed(t,'Conferma: ricarica tutti','Ricarica tutti'))return;const at=Date.now();PG.concat([{id:'schermo'}]).forEach(p=>F.setDoc(D('cmd',p.id),{reload:at},{merge:true}).catch(()=>{}));draw();return}
     if(t.dataset.sb!==undefined){if(window.__banco)window.__banco.open();return}

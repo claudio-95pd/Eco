@@ -168,6 +168,24 @@ async def trovati(ok):
         ok(not t.errs, 'nessun errore', t.errs[:4])
 
 
+async def volti(ok):
+    """Un mostro da un disegno: il suo volto nel bestiario, nello scontro sul tablet, e a richiesta al tavolo."""
+    async with Tavolo() as t:
+        s = await t.schermo(); m = await t.master(); k = await chiave(m); import base64; png = base64.b64decode(await m.evaluate(PNG % (900, 1300))); F = lambda n: {'name': n, 'mimeType': 'image/png', 'buffer': png}
+        await scriba(t, m, [{'errore': 'una sedia'}, {'mostro': dict(BOZZA, nome='Rospo del Molo'), 'tattica': 'Aspetta.', 'inventato': []}])
+        await pannello(m, 'bes'); await m.click('[data-bn]'); await m.click('[data-bm2=testo]'); await m.click('[data-bco=disegno]'); await m.click('[data-bg=ia]'); ok('immagine' in await m.inner_text('#bes [data-w]') and not t.chieste, 'senza immagine non parte')
+        await m.set_input_files('#bes [data-file]', F('r.png')); await m.wait_for_selector('#bes .bzv'); await m.click('[data-bg=ia]'); await m.wait_for_timeout(700); ok('sedia' in await m.inner_text('#bes [data-w]'), 'se non è una creatura lo dice'); await m.click('[data-bg=ia]'); await m.wait_for_selector('[data-bs2]', timeout=5000)
+        p = json.loads(t.chieste[1])['contents'][0]['parts']; ok('inlineData' in p[0] and 'quello dell’immagine' in p[1]['text'] and 'undefined' not in p[1]['text'], 'l’immagine arriva allo Scriba', p[1]['text'][:300]); ok(await m.locator('#bes .bzv img').count() == 1 and await m.is_checked('[data-k=vedi]'), 'ed è già il suo volto'); await m.click('[data-bs2="1"]'); await m.wait_for_timeout(500)
+        b = (await leggi(m, 'quaderni/%s/meta/bestie' % k))['m']; x = [v for v in b.values() if v['n'] == 'Rospo del Molo'][0]; ok(x.get('im') and 'base64' not in json.dumps(b) and await leggi(m, 'quaderni/%s/meta/bi-%s' % (k, x['im'])), 'salvato a parte, l’elenco resta leggero'); ok(await m.evaluate("!!document.querySelector('#bes .ogim[src]')"), 'si vede nella sua scheda')
+        ok(not await leggi(m, 'stato/volti'), 'finché non è in campo, al tavolo non c’è traccia'); await m.click('[data-bvt]'); await m.wait_for_timeout(400); o = await leggi(m, 'stato/png'); ok(o['on'] and o['t'] == 'Rospo del Molo' and o['img'].startswith('data:image/jpeg'), '«Mostra al tavolo»'); await m.click('[data-bvt]'); await m.wait_for_timeout(300); ok(not (await leggi(m, 'stato/png'))['on'], 'e si toglie')
+        await m.click('[data-bc]'); await m.evaluate("window.__regia.campo('Bandito','np',11,12,1,null)"); await pannello(m, 'scontro'); await m.click('#via'); await m.wait_for_timeout(1200); v = await leggi(m, 'stato/volti'); ok(list(v['m']) == ['rospo-del-molo'] and len((await leggi(m, 'stato/volto-rospo-del-molo'))['img']) < 60000, 'in campo se ne pubblica uno piccolo', v)
+        ok(await s.locator('#tl .vi').count() == 1 and await s.locator('#tl li.en').count() == 2, 'sul tablet il rospo ha il suo volto, il bandito la lettera')
+        # nascosto: sparisce dal tablet; eliminato: sparisce anche dal quaderno
+        await pannello(m, 'bes'); await m.evaluate("()=>{if(!document.querySelector('#bes [data-be]'))document.querySelector('#bes [data-bo^=mio]').click()}"); await m.click('[data-be]'); await m.wait_for_selector('[data-k=vedi]'); await m.uncheck('[data-k=vedi]'); await m.click('[data-bs2="1"]'); await m.wait_for_timeout(300); await pannello(m, 'scontro'); await m.wait_for_timeout(500); ok(await s.locator('#tl .vi').count() == 0 and (await leggi(m, 'quaderni/%s/meta/bi-%s' % (k, x['im']))), 'se non vuoi, sul tablet non si vede')
+        await pannello(m, 'bes'); await m.evaluate("()=>{if(!document.querySelector('#bes [data-bd]'))document.querySelector('#bes [data-bo^=mio]').click()}"); await m.click('[data-bd]'); await m.click('[data-bd]'); await m.wait_for_timeout(300); ok(not await leggi(m, 'quaderni/%s/meta/bi-%s' % (k, x['im'])), 'eliminato il mostro, non resta niente')
+        ok(not t.errs, 'nessun errore', t.errs[:4])
+
+
 async def regole(ok):
     """Una regola della casa: prima solo del master, poi di tutti, poi di nuovo sua."""
     async with Tavolo() as t:
@@ -210,4 +228,4 @@ async def anteprima(ok):
         b = await m.locator('#vst .vsh b').bounding_box(); await m.mouse.move(b['x'] + 5, b['y'] + 8); await m.mouse.down(); await m.mouse.move(400, 200, steps=4); await m.mouse.up(); x = await m.evaluate("document.querySelector('#vst').getBoundingClientRect().left"); ok(x < 480, 'si sposta trascinandola', x); await m.click('#vst [data-x]'); ok(not [f for f in m.frames if 'vista=1' in f.url], 'chiusa non resta niente acceso'); ok(not t.errs, 'nessun errore', t.errs[:4])
 
 
-PROVE = [formato, mostro, capo, oggetti, immagini, trovati, regole, mercanti, anteprima]
+PROVE = [formato, mostro, capo, oggetti, immagini, trovati, volti, regole, mercanti, anteprima]

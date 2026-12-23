@@ -49,7 +49,7 @@ for k,h in SHEETS.items():
     h=re.sub(r'<link rel="icon" href="data:[^"]+">','<link rel="icon" href="icon-192.png">',h,1)
     h=re.sub(r'<link rel="apple-touch-icon" href="data:[^"]+">','<link rel="apple-touch-icon" href="apple-touch-icon.png">',h,1)
     # i pezzi che si vedono per primi si chiedono subito, così la scheda nasce già vestita
-    h=h.replace('</head>',''.join(f'<link rel="preload" as="image" href="arte/{k}-{x}.webp">\n' for x in ('cornice','fondo','tasto','listello'))+subito(['sync.js','diario.js','inventario.js','scena.js','tavolo.js'])+'</head>',1)
+    h=h.replace('</head>',''.join(f'<link rel="preload" as="image" href="arte/{k}-{x}.webp">\n' for x in ('cornice','fondo','tasto','listello'))+subito(['sync.js','guardia.js','diario.js','inventario.js','scena.js','tavolo.js'])+'</head>',1)
     h=re.sub(r'(fonts\.googleapis\.com/css2\?[^"]*?)&display=swap',r'\1&family=Alegreya+SC:wght@700&display=swap',h,1)
     h=h.replace('</head>','<link rel="manifest" href="manifest.webmanifest">\n<script>window.ECO_PG='+mini+';</script>\n</head>',1).replace('</body>','<script type="module" src="sync.js"></script>\n</body>',1)
     h=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,h,1)
@@ -63,13 +63,13 @@ for page in ['index.html','master.html','schermo.html']:
     t=open(f'{SRC}/{page}').read()
     t=t.replace('/*__VESTE__*/',VESTE)
     t=t.replace('</head>',{'index.html':'<link rel="preload" as="image" href="arte/dorea-titolo.webp">\n<link rel="preload" as="image" href="dorea.webp">\n',
-        'master.html':subito(['sync.js','invito.js','regia.js','nemici.js','bestiario.js','inventario.js','incanti.js','oggetti.js','regole.js','cerca.js','generatore.js','scena.js','registro.js','codex.js','moduli.js','banco.js','mappa.js']),
+        'master.html':subito(['sync.js','guardia.js','invito.js','regia.js','controllo.js','nemici.js','bestiario.js','inventario.js','incanti.js','oggetti.js','regole.js','cerca.js','generatore.js','scena.js','registro.js','codex.js','moduli.js','banco.js','mappa.js']),
         'schermo.html':subito(['schermo.js'])}[page]+'</head>',1)
     if page!='schermo.html':t=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,t,1)
     t=t.replace('__FONTS__','&'.join(fonts)).replace('__PG__',json.dumps(pj if page=='master.html' else [{k:v for k,v in q.items() if k!='thumb'} for q in pj],ensure_ascii=False).replace('<','\\u003c'))
     t=re.sub(r'__I_(\w+?)__',lambda m:gi(m[1]),t)
     open(f'{DST}/{page}','w').write(t)
-for f in ['qrcode.js','invito.js','documenti.js','clessidra.js','dadi3d.js','dadipg.js','icone.js','archivio.js','novita.js','sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','suoni.js','suonilib.js','banco.js','nemici.js','bestie.js','mostro.js','bestiario.js','forma.js','vista.js','prova.js','bilancia.js','incanti.js','oggetti.js','regole.js','cerca.js','negozi.js','tranelli.js','trappole.js','generatore.js','generi.js','bestiario.json','incantesimi.json','oggetti.json','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
+for f in ['qrcode.js','invito.js','documenti.js','clessidra.js','dadi3d.js','dadipg.js','icone.js','archivio.js','novita.js','guardia.js','controllo.js','volti.js','sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','suoni.js','suonilib.js','banco.js','nemici.js','bestie.js','mostro.js','bestiario.js','forma.js','vista.js','prova.js','bilancia.js','incanti.js','oggetti.js','regole.js','cerca.js','negozi.js','tranelli.js','trappole.js','generatore.js','generi.js','bestiario.json','incantesimi.json','oggetti.json','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
 # la versione dell'app: un'impronta dei sorgenti. Le pagine la confrontano con versione.json e, se è cambiata, propongono «Aggiorna»
 _h=hashlib.sha1()
 for _f in sorted(os.listdir(SRC)):

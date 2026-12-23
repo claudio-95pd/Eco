@@ -1,6 +1,12 @@
 // le novità dell'app, una volta sola per dispositivo: una riga discreta, mai durante uno scontro. Chi apre l'app per la prima volta non le vede.
 // In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
 export const NOVITA=[
+{id:'2026-12-24',
+ master:[['Salvataggi al sicuro','«In linea», in alto, adesso dice la verità: tocca lì per vedere che cosa sta aspettando. Se la rete cade e chiudi la pagina, alla riapertura ritrovi quello che non era ancora arrivato.'],
+  ['Prova tutto','In Collegati: prima di giocare prova tablet, telefoni, salvataggi, Scriba e trascrizione. Se qualcosa non va, «Copia il resoconto».'],
+  ['Il volto dei nemici','Dai un’immagine a un mostro tuo e sul tablet compare il suo volto, nell’ordine dei turni e quando tocca a lui.'],
+  ['Mostri da un disegno','In «Nuovo mostro», voce «Da un’immagine o un testo»: lo Scriba inventa la scheda da quello che vede.'],
+  ['Mostra al tavolo','Nelle schede di mostri e oggetti con un’immagine: la porta a schermo intero sul tablet.']]},
 {id:'2026-12-23d',
  master:[['Oggetti da un’immagine','In «Nuovo oggetto», voce «Da un’immagine o un testo». Da un disegno o da una foto lo Scriba inventa che cosa fa; da una pagina trascrive tutti gli oggetti che trova. Il disegno può restare come illustrazione: chi riceve l’oggetto lo vede.']]},
 {id:'2026-12-23c',

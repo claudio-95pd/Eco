@@ -1,5 +1,6 @@
 // tavolo condiviso: le schede scrivono il proprio stato, il master le legge tutte
-import cfg from './config.js?v=eb37df149c';
+import cfg from './config.js?v=f51d063ceb';
+import {sorveglia,ascoltaErrori,guasto} from './guardia.js?v=f51d063ceb';
 const V='10.12.2';
 const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const q=new URLSearchParams(location.search);
@@ -22,20 +23,21 @@ export const waiting=(c,op)=>Object.values(c&&c.q||{}).filter(x=>x&&x.op===op&&D
 // una ricarica chiesta dal master vale una volta sola, anche se l'orologio di questo dispositivo non va d'accordo col suo
 export function reloadOnce(at){if(!at)return false;const K='eco-rl';if(LS.g(K)===String(at))return false;const fresh=Math.abs(Date.now()-at)<10*60e3;LS.s(K,String(at));if(!fresh||LS.g(K)!==String(at))return false;location.reload();return true}
 // ---- la versione: le pagine sanno quale stanno usando e propongono l'aggiornamento quando ne esce una nuova
-export const APPV='eb37df149c';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
+export const APPV='f51d063ceb';export const BOOT=Date.now();let LATEST=APPV;export const latestV=()=>LATEST;
 const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 export function devInfo(){const u=navigator.userAgent,b=navigator.brave?'Brave':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox|FxiOS/.test(u)?'Firefox':/EdgA?\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Browser';
   const os=/iPad/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':/Linux/.test(u)?'Linux':'';
   return {b,os,app:STANDALONE(),v:APPV,at:Date.now()}}
 export const devTxt=c=>c?[c.b,c.os].filter(Boolean).join(' · ')+(c.app?' · app installata':''):'';
-export function update(){const go=()=>location.reload();try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(go):go()}catch(e){go()}}
+// prima di ricaricare si aspetta che le ultime modifiche siano arrivate, al massimo quattro secondi
+export async function update(){const go=()=>location.reload();for(let i=0;i<20&&window.__ecoPend&&window.__ecoPend();i++)await new Promise(r=>setTimeout(r,200));try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(go):go()}catch(e){go()}}
 let updEl=null;
 function updBar(){if(updEl)return;const st=document.createElement('style');st.textContent='#updbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:96;display:flex;align-items:center;gap:12px;max-width:calc(100% - 20px);padding:10px 10px 10px 20px;border:1px solid transparent;border-image:url(arte/dorea-tasto.webp?h=51b4959f) 42 fill/16px round;color:#efe5d1;font:600 14px/1.25 system-ui,sans-serif;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}#updbar button{flex:none;font:700 14px system-ui,sans-serif;color:#231806;background:none;border:1px solid transparent;border-image:url(arte/dorea-acceso.webp?h=333eb383) 42 fill/12px round;padding:10px 16px;cursor:pointer}';document.head.appendChild(st);
   updEl=document.createElement('div');updEl.id='updbar';updEl.setAttribute('role','status');updEl.innerHTML='<span>C’è una versione nuova dell’app</span><button type="button">Aggiorna</button>';updEl.querySelector('button').addEventListener('click',update);document.body.appendChild(updEl)}
 // quando si può, l'app si aggiorna da sola: appena aperta, o quando si riprende in mano dopo averla lasciata. Mai mentre si scrive, si sale di livello
 // o si gioca sul tablet (lì decide la pagina, con __ecoAgg), e una volta sola per versione; negli altri casi compare «Aggiorna»
 let hidAt=0,back=0;
-function canAuto(){const a=document.activeElement;if(a&&a.matches&&a.matches('textarea,select,input:not([type=button])')&&a.value)return false;if(document.querySelector('#lvup,#dv,#dia:not([hidden]) textarea'))return false;
+function canAuto(){if(window.__ecoPend&&window.__ecoPend())return false;const a=document.activeElement;if(a&&a.matches&&a.matches('textarea,select,input:not([type=button])')&&a.value)return false;if(document.querySelector('#lvup,#dv,#dia:not([hidden]) textarea'))return false;
   if(Date.now()-BOOT<15000)return true;return typeof window.__ecoAgg==='function'?!!window.__ecoAgg():!!back&&Date.now()-back<15000}
 function newVer(){const K='eco-auto';let was='';try{was=sessionStorage.getItem(K)}catch(e){}if(was!==LATEST&&canAuto()){try{sessionStorage.setItem(K,LATEST)}catch(e){updBar();return}update();return}updBar()}
 async function checkVer(){if(!/^[0-9a-f]{10}$/.test(APPV))return;try{const r=await fetch('versione.json?x='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v){LATEST=j.v;if(j.v!==APPV)newVer()}}catch(e){}}
@@ -69,9 +71,12 @@ export const ready=(async()=>{
   // tutto in memoria: la copia nel database del browser si inceppa su Safari, su Brave e quando l'app installata e il browser sono aperti insieme.
   // Il collegamento prova da solo la strada lenta (long polling) se la rete o il browser bloccano quella veloce
   try{db=F.initializeFirestore(app,{localCache:F.memoryLocalCache(),experimentalAutoDetectLongPolling:true})}catch(e){db=F.getFirestore(app)}
-  NET.F=F;NET.db=db;return {F,db,code,dev};
+  NET.F=F;NET.db=db;
+  // sulla pagina del master le modifiche in sospeso si conservano sul dispositivo e «in linea» dice la verità; altrove si annotano solo gli errori
+  const M=!!window.ECO_MASTER;return {F:sorveglia(F,{db,table:code,net:M?NET:null,tieni:M}),db,code,dev};
 })().catch(e=>{console.warn('tavolo',e);return null});
 
+if(!window.__eco)ascoltaErrori();
 // una scheda: invia il proprio stato, ascolta il master, mostra il gruppo; cronache, Codex e messaggi stanno nel diario
 const E=window.__eco;
 if(E&&E.id){
@@ -109,12 +114,12 @@ if(E&&E.id){
   // i dadi 3D sulla scheda: accesi, spenti a mano ('0') o spenti da soli perché il dispositivo non ce la fa ('l'); '2' li accende comunque
   const D3K='eco-dadi3d',d3P=()=>LS.g(D3K),d3Deb=()=>(navigator.deviceMemory||8)<=2||matchMedia('(prefers-reduced-motion:reduce)').matches,d3Si=()=>d3P()==='2'||(!d3P()&&!d3Deb());
   const d3Txt=()=>d3Si()?(window.__ecoD3no?'no, manca la grafica 3D':'sì'):d3P()==='l'?'no, qui vanno a scatti':'no';
-  const d3Su=()=>d3Si()&&fxM()==='all'?import('./dadipg.js?v=eb37df149c').then(m=>m.start({E,LS,K:D3K,cambia:()=>place('posto',postoHTML(),sec('storia'),'end')})).catch(e=>console.warn('dadi',e)):Promise.resolve();
+  const d3Su=()=>d3Si()&&fxM()==='all'?import('./dadipg.js?v=f51d063ceb').then(m=>m.start({E,LS,K:D3K,cambia:()=>place('posto',postoHTML(),sec('storia'),'end')})).catch(e=>console.warn('dadi',e)):Promise.resolve();
   E.ACT.dadi3d=()=>{const on=!d3Si();LS.s(D3K,on?'2':'0');if(!on)window.__ecoDadi=null;d3Su().then(()=>{place('posto',postoHTML(),sec('storia'),'end');if(on&&window.__ecoDadi)window.__ecoDadi('20:20',E.id)})};
   // si preparano quando la scheda è già ferma e usabile: non rallentano l'apertura
   setTimeout(()=>(window.requestIdleCallback||(f=>setTimeout(f,300)))(d3Su,{timeout:4000}),window.__dadiAnche?300:2600);
   E.ACT.suoni=()=>{const on=!sOn();LS.s('eco-suoni',on?'1':'0');place('posto',postoHTML(),sec('storia'),'end');
-    if(on)import('./suoni.js?v=eb37df149c').then(m=>{m.ac();setTimeout(()=>m.sfx('dado'),60)}).catch(()=>{})};
+    if(on)import('./suoni.js?v=f51d063ceb').then(m=>{m.ac();setTimeout(()=>m.sfx('dado'),60)}).catch(()=>{})};
   function place(id,html,sec,where){const el=document.getElementById(id);
     if(el){if(html)el.outerHTML=html;else el.remove();return}
     if(!html||!sec)return;
@@ -143,11 +148,11 @@ if(E&&E.id){
     if(t==='scontro')place('grp',grpHTML(),sec,'.atks');
     if(t==='storia')place('posto',postoHTML(),sec,'end')};
   // il diario (cronache, Codex, messaggi) è pronto subito, i contenuti arrivano quando il tavolo è collegato
-  if(code)import('./diario.js?v=eb37df149c').then(m=>m.start({E,LS,code,ready})).catch(e=>console.warn('diario',e));
-  if(code)import('./inventario.js?v=eb37df149c').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('inventario',e));
-  if(code)import('./scena.js?v=eb37df149c').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('scena',e));
-  if(code)import('./biblioteca.js?v=eb37df149c').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('biblioteca',e));
-  if(code)import('./mappa.js?v=eb37df149c').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>console.warn('mappa',e));
+  if(code)import('./diario.js?v=f51d063ceb').then(m=>m.start({E,LS,code,ready})).catch(e=>guasto('Non si è caricato: diario ('+String(e&&e.message||e).slice(0,100)+')','diario'));
+  if(code)import('./inventario.js?v=f51d063ceb').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>guasto('Non si è caricato: inventario ('+String(e&&e.message||e).slice(0,100)+')','inventario'));
+  if(code)import('./scena.js?v=f51d063ceb').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>guasto('Non si è caricato: scena ('+String(e&&e.message||e).slice(0,100)+')','scena'));
+  if(code)import('./biblioteca.js?v=f51d063ceb').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>guasto('Non si è caricato: biblioteca ('+String(e&&e.message||e).slice(0,100)+')','biblioteca'));
+  if(code)import('./mappa.js?v=f51d063ceb').then(m=>m.giocatore({E,LS,code,ready})).catch(e=>guasto('Non si è caricato: mappa ('+String(e&&e.message||e).slice(0,100)+')','mappa'));
   E.refresh();
   try{if(sessionStorage.getItem('eco-scelto')===E.id){sessionStorage.removeItem('eco-scelto');
     setTimeout(()=>E.say({rows:[{big:'',l:esc(metaOf(E.id).name||E.id),s:'il tuo posto al tavolo'}],btns:[{t:'Cambia posto',a:'posto'}],ms:7000}),500)}}catch(e){}
@@ -210,7 +215,7 @@ if(E&&E.id){
           E.say({rows:[{big:'',l:'Il master chiede: ci sei?',s:'tocca per rispondere'}],btns:[{t:'Ci sono',a:'cisono',cls:'acc'}],ms:60000})},()=>{});
       }
     },e=>console.warn('tavolo',e));
-    import('./tavolo.js?v=eb37df149c').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
+    import('./tavolo.js?v=f51d063ceb').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
     F.onSnapshot(F.collection(db,'tavoli',code,'pg'),q=>{q.docs.forEach(d=>{if(d.id!==E.id)grp[d.id]=d.data()});place('grp',grpHTML(),sec('scontro'),'.atks')},()=>{});
     // quando il master registra la sessione, tutti lo vedono
     let rg=null;const pill=()=>{let p=document.getElementById('recpill');const on=!!(rg&&rg.on&&Date.now()-(rg.at||0)<10*60e3);

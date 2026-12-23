@@ -17,6 +17,7 @@ export const GROUPS=[
 ];
 const SKIP=new Set(['~/meta/reg']);// le chiavi di Groq e Gemini restano fuori
 const fnv=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(36)};
+export const impronta=fnv;
 const plainOf=v=>JSON.parse(JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&typeof x.toMillis==='function'?x.toMillis():x));
 const size=n=>n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const when=t=>{const d=new Date(t),o=new Date(),y=new Date(Date.now()-864e5),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');

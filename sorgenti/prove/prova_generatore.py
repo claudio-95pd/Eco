@@ -286,7 +286,7 @@ async def trappole(ok):
         male = []; V = set()
         for _ in range(90):
             await m.click('[data-rn]'); x = await m.inner_text('#gen .gnx'); V.add(await m.inner_text('.gnp h3'))
-            if re.search(r'undefined|NaN|[{}]|null|\bc’è (macerie|ossa)', x): male.append(x[:300])
+            if re.search(r'undefined|NaN|[{}]|\bnull\b|\bc’è (macerie|ossa)', x): male.append(x[:300])
         ok(not male and len(V) > 45, 'novanta pescate, senza buchi nel testo e quasi mai uguali', male[:1], len(V)); ok(len(await m.query_selector_all('[data-rr]')) == 6, 'le ultime sei restano sotto')
         await m.select_option('[data-rf=m]', 'g'); await m.select_option('[data-rf=chi]', 'n'); await m.select_option('[data-rf=g]', '3'); await m.click('[data-rn]'); ok(await m.inner_text('.gnp h3') in ('Sacca di Kaos', 'Lumini nella nebbia'), 'magica e senza autore: esce una delle due')
         await m.select_option('[data-rf=lu]', 'a'); await m.select_option('[data-rf=chi]', 'u'); await m.select_option('[data-rf=pu]', 'c'); await m.select_option('[data-rf=m]', 'n'); await m.select_option('[data-rf=am]', 'd'); await m.click('[data-rn]'); ok('non ce n’è una: questa è la più vicina. Cambia' in await m.inner_text('#gen .gnx'), 'se una condizione non si può accontentare, lo dice', (await m.inner_text('#gen .gnx'))[-900:])

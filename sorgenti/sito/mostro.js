@@ -68,13 +68,14 @@ const tipCd=g=>cdTipica(g).cd;
 function dannoPieno(b){let t=B.dpr(b);const L=mosse(b,'le'),A=x=>x.az>=0?(b.az[x.az].d||[]).reduce((s,y)=>s+B.avg(y[0]),0)*.65:(x.d||[]).reduce((s,y)=>s+B.avg(y[0]),0)*.75,S=(b.az||[]).filter(a=>a.k==='s'&&a.dc&&a.d).map(a=>a.d.reduce((s,y)=>s+B.avg(y[0]),0)*(/ricarica/.test(a.u||'')?.8:.5));if(L.length)t+=Math.max(...L.map(x=>A(x)/x.c))*quante(b);t=Math.max(t,...S);return B.magie(b)?Math.max(t,tipici(b.gs)[4]*.85):t}
 // ---- la scheda da leggere. o.mg: l'incantesimo aperto; gli incantesimi sono tasti data-oi, come negli oggetti
 const mg=v=>B.sg(Math.floor((v-10)/2));
+// o.img: l'illustrazione già pronta, o.im: il suo nome nel cassetto dei mostri
 export function carta(b,o){o=o||{};const p=(n,t)=>'<p><b>'+ap(n)+'.</b> '+ap(t)+'</p>',M=B.magie(b),riga=[['CA',b.ca],['PF',b.pf+(b.dv?' ('+b.dv.replace('+',' + ')+')':'')],['Velocità',b.v]].filter(x=>x[1]),
     det=[['Tiri salvezza',b.ts&&AB.filter(k=>b.ts[k]!=null).map(k=>ABN[k]+' '+B.sg(b.ts[k])).join(', ')],['Abilità',b.ab],['Resistenze ai danni',b.res],['Immunità ai danni',b.imm],['Vulnerabilità',b.vul],['Immunità alle condizioni',b.cim],['Sensi',b.se]].filter(x=>x[1]);
   const tiro=(a)=>(a.k==='s'?'':B.sg(a.b)+' a colpire'+(a.p?', '+a.p:'')+(a.d?': '+daDadi(a.d):'')+'. ')+(a.dc&&!/tiro salvezza/.test(a.t||'')?'TS '+ABN[a.dc[0]]+' CD '+a.dc[1]+(a.d&&a.k==='s'&&a.d.length?': '+daDadi(a.d)+(a.dc[2]?', metà se riesce':''):a.dd?': '+daDadi(a.dd)+(a.dc[2]?', metà se riesce':''):'')+'. ':'');
   const mossa=x=>{const m=x[2]||{};return p(x[0],(m.dc?'TS '+ABN[m.dc[0]]+' CD '+m.dc[1]+(m.d?': '+daDadi(m.d)+(m.dc[2]?', metà se riesce':''):'')+'. ':m.d?daDadi(m.d)+'. ':m.az&&!x[1]?'Fa un attacco: '+m.az.toLowerCase()+'.':'')+(x[1]||''))};
   let h='<div class="mgc msc"><div class="mgt"><b>'+ap(b.n)+'</b><small>'+ap([b.i,b.gs!=null?'GS '+B.gsTxt(b.gs):''].filter(Boolean).join(' · '))+'</small></div><dl>'+riga.map(x=>'<div><dt>'+x[0]+'</dt><dd>'+ap(x[1])+'</dd></div>').join('')+'</dl>';
   if(b.c)h+='<div class="msq">'+b.c.map((x,i)=>'<span><small>'+ABN[AB[i]].slice(0,3)+'</small>'+x+'<i>'+mg(x)+'</i></span>').join('')+'</div>';
-  h+='<div class="mgx">'+(b.tat?'<p class="mst">'+ap(b.tat)+'</p>':'')+det.map(x=>p(x[0],x[1])).join('')+(b.tr||[]).filter(x=>!/^Incantesimi/.test(x[0])).map(x=>p(x[0],x[1])).join('');
+  h+='<div class="mgx">'+(o.im||o.img?'<img class="ogim" data-zoom="1" alt="'+ap(b.n)+'"'+(o.img?' src="'+o.img+'"':' data-cas="bi-" data-oim="'+o.im+'"')+'>':'')+(b.tat?'<p class="mst">'+ap(b.tat)+'</p>':'')+det.map(x=>p(x[0],x[1])).join('')+(b.tr||[]).filter(x=>!/^Incantesimi/.test(x[0])).map(x=>p(x[0],x[1])).join('');
   if(M)h+='<h4>Incantesimi<small>CD '+M.cd+' · '+B.sg(M.at)+' per colpire</small></h4>'+M.g.map(g=>'<p class="msm"><b>'+ap(g.n)+(g.lv!=null&&g.max?' ('+g.max+' slot)':'')+'.</b> '+g.l.map(x=>MG.trova(x)?'<button type="button" class="ogi'+(o.mg===x?' on':'')+'" data-oi="'+esc(x)+'">'+ap(x)+'</button>':ap(x)).join(', ')+'</p>').join('')+(o.mg&&MG.trova(o.mg)?'<div class="ogm">'+MG.carta(MG.trova(o.mg),{stretta:1})+'</div>':'');
   h+='<h4>Azioni</h4>'+(b.mu?p('Multiattacco',b.mu):(b.mm||[]).length?p('Multiattacco','Ogni turno '+b.mm.map(([i,c])=>b.az[i].n.toLowerCase()+(c>1?' ×'+c:'')).join(', ')+'.'):'')+(b.az||[]).map(a=>p(a.n+(a.u?' ('+a.u+')':''),tiro(a)+(a.t||''))).join('');
   if(b.re&&b.re.length)h+='<h4>Reazioni</h4>'+b.re.map(x=>p(x[0],x[1])).join('');
@@ -83,5 +84,5 @@ export function carta(b,o){o=o||{};const p=(n,t)=>'<p><b>'+ap(n)+'.</b> '+ap(t)+
   return h+'</div>'+(o.sotto||'')+'</div>'}
 export const CSS=`
 .msc .msq{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;margin:0 0 10px;padding:0 0 9px;border-bottom:1px solid rgba(var(--m-lr),.1);font-size:16px}.msq small{display:block;color:var(--muted);font-size:13px}.msq i{display:block;font-style:normal;font-size:13.5px;color:var(--gold)}
-.msc h4{margin:14px 0 5px;padding-bottom:3px;border-bottom:1px solid rgba(227,199,122,.3);font:700 17px "Alegreya SC",Georgia,serif;color:var(--gold)}.msc h4 small{font:500 13.5px "Alegreya Sans",sans-serif;color:var(--muted);margin-left:9px}
+.msc h4{display:flow-root;margin:14px 0 5px;padding-bottom:3px;border-bottom:1px solid rgba(227,199,122,.3);font:700 17px "Alegreya SC",Georgia,serif;color:var(--gold)}.msc h4 small{font:500 13.5px "Alegreya Sans",sans-serif;color:var(--muted);margin-left:9px}
 .msc .mgx p{white-space:pre-line}.msc .mst{padding:0 0 9px;color:var(--gold-hi)}.msm button{white-space:nowrap}.msm button.on{color:var(--gold-hi);border-bottom-style:solid}`;

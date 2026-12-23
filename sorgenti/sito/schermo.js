@@ -12,6 +12,7 @@ import {qrSVG,joinURL,showInvite} from './invito.js';
 import {docHTML,DOC_CSS} from './documenti.js';
 import {screen as clScreen} from './clessidra.js';
 import * as D3 from './dadi3d.js';
+import {galleria} from './volti.js';
 {const c=document.createElement('style');c.textContent=DOC_CSS+`
 #sdoc{position:fixed;inset:0;z-index:32;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:4vh 4vw;background:radial-gradient(ellipse at 50% 40%,rgba(30,22,12,.78),rgba(4,4,6,.94));cursor:pointer;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 #sdoc.on{opacity:1;visibility:visible;transition:opacity .6s}
@@ -76,7 +77,7 @@ function condList(e){const out=[],cd=e.cd||[];
   else cd.forEach(x=>out.push({c:x.c,x,l:x.src}));return out}
 const nameOfId=id=>{const e=FT&&(FT.order||[]).find(x=>x.id===id),p=id&&id.startsWith('pg:')&&pgOf(id.slice(3));return p?p.short:e?e.n:'?'};
 function fxTurn(e){const p=e.id.startsWith('pg:')&&pgOf(e.id.slice(3)),al=e.id.startsWith('al:'),cs=condList(e).map(o=>o.c);
-  fx('<div class="band"></div>'+(p?'<div class="face" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"></div>':'<div class="medal"><b>'+esc(ini(e.n))+'</b></div>')+'<div class="tx"><small>'+(p?'Tocca a':al?'Tocca all’alleato':'Tocca al nemico')+'</small><b>'+esc(p?p.short:e.n)+'</b>'+(cs.length?'<i class="cnds">'+cs.map(c=>'<span style="--k:'+colOf(c)+'">'+icon(c,22)+esc(c)+'</span>').join('')+'</i>':'')+'</div>','fx-turn'+(p?'':al?' al':' en'),1900,'--c:'+(p?p.accent:al?'#4f9e6b':'#c4473a'))}
+  fx('<div class="band"></div>'+(p?'<div class="face" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"></div>':'<div class="medal">'+(vo=>vo?'<span class="vi"><i style="background-image:url('+vo+')"></i></span>':'<b>'+esc(ini(e.n))+'</b>')(facciaDi(e.n))+'</div>')+'<div class="tx"><small>'+(p?'Tocca a':al?'Tocca all’alleato':'Tocca al nemico')+'</small><b style="--q:'+Math.max(.5,Math.min(1,12/(p?p.short:e.n).length)).toFixed(2)+'">'+esc(p?p.short:e.n)+'</b>'+(cs.length?'<i class="cnds">'+cs.map(c=>'<span style="--k:'+colOf(c)+'">'+icon(c,22)+esc(c)+'</span>').join('')+'</i>':'')+'</div>','fx-turn'+(p?'':al?' al':' en'),1900,'--c:'+(p?p.accent:al?'#4f9e6b':'#c4473a'))}
 let noteT=0;function note(html){const n=$('#note');n.innerHTML=html;n.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>{n.hidden=true},9000)}
 window.__regNote=note;
 
@@ -196,10 +197,12 @@ function feedHit(o){const p=pgOf(o.by);if(!p)return;const e=FT&&(FT.order||[]).f
   el.innerHTML='<i style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"></i><div><b>'+esc(p.short)+' → '+esc(e?e.n:'un nemico')+'</b><span>'+esc(o.l||'colpo')+'</span></div><em>−'+esc(o.n)+'</em>';
   const show=()=>{box.appendChild(el);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},30000);fxs('colpo')},g=dadi(o.by,o.d);if(g)g.land.then(show);else show()}
 /* ---------------- gli scontri ---------------- */
+// il ritratto di un nemico, quando il master gliene ha dato uno
+let facciaDi=()=>'';
 function drawTl(){const tl=$('#tl'),o=FT&&FT.on&&FT.order||[];if(!o.length){tl.hidden=true;return}tl.hidden=false;
   tl.querySelector('.rd').textContent='Round '+(FT.round||1);const t=Math.min(FT.turn||0,o.length-1),fit=Math.max(4,Math.min(9,Math.floor((innerWidth-240)/84))),rot=o.slice(t).concat(o.slice(0,t)).slice(0,fit);
-  const h=rot.map((e,i)=>{const p=e.id.startsWith('pg:')&&pgOf(e.id.slice(3)),sd=side(e),ko=e.st==='ko';
-    return '<li data-id="'+esc(e.id)+'" class="'+sd+(i===0?' cur':'')+(ko?' ko':'')+'" style="--c:'+SIDE_C[sd]+'"><div class="av"'+(p?' style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"':'')+'>'+(p?'':'<b>'+esc(ini(e.n))+'</b>')+'</div><div class="nm">'+esc(p?p.short:e.n)+'</div>'+(!p&&e.st?'<span class="sv s-'+e.st+'">'+stName(e)+'</span>':'')+ciHTML(e)+'</li>'}).join('');
+  const h=rot.map((e,i)=>{const p=e.id.startsWith('pg:')&&pgOf(e.id.slice(3)),sd=side(e),ko=e.st==='ko',vo=p?'':facciaDi(e.n);
+    return '<li data-id="'+esc(e.id)+'" class="'+sd+(i===0?' cur':'')+(ko?' ko':'')+'" style="--c:'+SIDE_C[sd]+'"><div class="av"'+(p?' style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"':'')+'>'+(p?'':vo?'<span class="vi"><i style="background-image:url('+vo+')"></i></span>':'<b>'+esc(ini(e.n))+'</b>')+'</div><div class="nm">'+esc(p?p.short:e.n)+'</div>'+(!p&&e.st?'<span class="sv s-'+e.st+'">'+stName(e)+'</span>':'')+ciHTML(e)+'</li>'}).join('');
   const ol=tl.querySelector('ol');if(ol.__h!==h){ol.__h=h;ol.innerHTML=h}
   // un nemico che peggiora trema e si arrossa; uno che cade viene tagliato e si spegne
   const RK={ok:0,fer:1,mal:2,str:3,ko:4};o.forEach(e=>{if(e.id.startsWith('pg:'))return;const pv=TLST[e.id];TLST[e.id]=e.st||'';
@@ -347,7 +350,8 @@ setTimeout(d3init,1200);
 window.__ecoAgg=()=>VISTA||!$('#start').hidden&&!(window.__reg&&window.__reg.state().on);
 ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'tavoli',table,...p),C=(...p)=>F.collection(db,'tavoli',table,...p);
   // lo schermo si fa vedere dal master (chi è, che versione ha), si lascia ricaricare a distanza e risponde alla prova del tavolo
-  if(VISTA)vista(D);else{const here=()=>F.setDoc(D('stato','schermo'),{seen:Date.now(),cli:devInfo()},{merge:true}).catch(()=>{});here();setInterval(here,60000);
+  if(VISTA)vista(D);else{let nE=0,uE=0;window.__ecoErr=en=>{nE++;if(Date.now()-uE<30000)return;uE=Date.now();F.setDoc(D('stato','schermo'),{err:{m:en.m,w:en.w||'',n:nE,at:en.at}},{merge:true}).catch(()=>{})};
+  const here=()=>F.setDoc(D('stato','schermo'),{seen:Date.now(),cli:devInfo()},{merge:true}).catch(()=>{});here();setInterval(here,60000);
   // al master arriva anche che cosa c'è aperto e quanto è grande lo schermo: l'anteprima è fatta uguale
   const V=()=>({k:!$('#start').hidden?'inizio':!$('#recap').hidden?'riassunto':!$('#menu').hidden?'menu':'gioco',w:innerWidth,h:innerHeight,z:$('#zoom').classList.contains('on')?1:0,d:$('#sdoc.on')?1:0});let v0='';setInterval(()=>{const v=V(),j=JSON.stringify(v);if(j===v0)return;v0=j;F.setDoc(D('stato','schermo'),{vs:v},{merge:true}).catch(()=>{v0=''})},1200);
   if(!VISTA)F.onSnapshot(D('cmd','schermo'),d=>{const o=d.exists()?d.data():null;if(o&&o.reload)reloadOnce(o.reload)},()=>{});
@@ -358,6 +362,7 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   // quello che c'era già all'accensione non si mostra; da lì in poi conta il cambiamento, non l'ora: gli orologi dei telefoni non vanno sempre d'accordo
   const hitSeen=new Set();let hit0=true,pg0=true;F.onSnapshot(C('colpi'),q=>{q.docs.forEach(d=>{if(hitSeen.has(d.id))return;hitSeen.add(d.id);if(!hit0)feedHit(d.data())});hit0=false},()=>{});
   F.onSnapshot(C('pg'),q=>{q.docs.forEach(d=>{const o=d.data();PGD[d.id]=o;const t=o.tiro;if(t&&rollsSeen[d.id]!==t.at){rollsSeen[d.id]=t.at;if(!pg0)roll(d.id,t)}});pg0=false;drawParty();if(FT&&FT.on){drawTl();condFeed()}},()=>{});
+  facciaDi=galleria({F,D,cambia:()=>{if(FT&&FT.on)drawTl()}});
   F.onSnapshot(D('scontro','stato'),s=>onFight(s.exists()?s.data():null),()=>{});
   F.onSnapshot(D('stato','scena'),d=>{const o=d.exists()?d.data():null,old=SC;SC=o;drawScene();if(MM)drawMap();if(o&&o.nar&&o.narAt&&o.narAt!==narSeen&&Date.now()-o.narAt<120000){narSeen=o.narAt;nar(o.nar)}
     if(seen.sc&&o&&o.t&&(!old||old.at!==o.at)){fxScene(o.t,o.s);fxs('scena')}seen.sc=1},()=>{});

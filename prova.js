@@ -1,8 +1,8 @@
 // la prova di uno scontro: si gioca qualche centinaio di volte con le schede vere del gruppo e i mostri scelti, e si conta come va a finire.
 // È una stima: ognuno fa la cosa più semplice che sa fare, senza terreno, idee e colpi di fortuna raccontati bene.
 // chi: i personaggi [{id,n,hp,hpM,ca,pv}] (pv è il profilo pubblicato dalla scheda) · cont: i mostri [{n,side:0|1,hp,ca,b}] (side 0 = alleati del gruppo)
-import {avg,dpr,turno,misura,svB,mod} from './bestie.js?v=eb37df149c';
-import {mosse,quante,resist} from './mostro.js?v=eb37df149c';
+import {avg,dpr,turno,misura,svB,mod} from './bestie.js?v=f51d063ceb';
+import {mosse,quante,resist} from './mostro.js?v=f51d063ceb';
 const R=Math.random,d=n=>1+Math.floor(R()*n),RX=/^(\d+)d(\d+)([+-]\d+)?$/,memo={};
 const P=e=>memo[e]||(memo[e]=(m=>m?[+m[1],+m[2],+(m[3]||0)]:[0,1,parseInt(e,10)||0])(RX.exec(String(e).replace(/\s/g,''))));
 const tira=(e,c,gwf)=>{const [n,f,k]=P(e);let t=k;for(let i=c?n*2:n;i--;){let x=d(f);if(gwf&&x<3)x=d(f);t+=x}return t>0?t:0};

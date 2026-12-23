@@ -62,6 +62,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #tl .en .av b{transform:rotate(-45deg);font-size:17px}
 #tl .av::after{content:'';position:absolute;inset:-9px;background:url(arte/dorea-anello.webp) 50% 50%/100% 100% no-repeat;pointer-events:none}#tl .cur .av::after{inset:-13px}
 #tl .en .av::after{inset:-6px;background-image:url(arte/dorea-rombo.webp)}#tl .en.cur .av::after{inset:-9px}#tl li .nm{margin-top:4px}
+/* il volto dei nemici riempie il rombo: l'immagine torna dritta e un po' più grande, così copre gli angoli */
+.vi{position:absolute;inset:0;border-radius:inherit;overflow:hidden}.vi i{position:absolute;inset:0;background:center/cover}.en .vi i,.fx-turn.en .vi i{inset:-21%;transform:rotate(-45deg)}#tl li.ko .vi i{filter:grayscale(1) brightness(.6)}
+#tl .en .av:has(.vi){width:46px;height:46px;margin:6px}#tl li.en.cur .av:has(.vi){width:66px;height:66px;margin:9px}
 #tl li.en.cur .av{width:60px;height:60px;margin:12px}#tl li.en.cur .av b{font-size:22px}
 #tl .al .nm,#tl .en .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#tl .al .nm{color:#bfe8cb}#tl .en .nm{color:#f3bdb4}
 #tl .al .sv{background:rgba(79,158,107,.28);color:#c8efd4}#tl .en .sv{background:rgba(196,71,58,.3);color:#f6cbc3}
@@ -183,9 +186,9 @@ body.rest #party .pc{box-shadow:0 0 0 1px rgba(255,170,80,.35),0 0 40px rgba(255
 @keyframes faceD{from{opacity:0;transform:translateX(25%) rotate(45deg) scale(.78)}to{opacity:1;transform:rotate(45deg) scale(.78)}}.fx-turn.en .medal b{transform:rotate(-45deg)}
 .fx-turn.al .medal{background:radial-gradient(circle at 35% 30%,#2f6a45,#0c2014);border-color:#6fbf8a;color:#d4f3dd}
 .fx-turn .medal b{display:block;font:inherit}
-.fx-turn .tx{position:absolute;left:9%;top:41%;animation:txin .55s .12s cubic-bezier(.2,.8,.2,1) both}
+.fx-turn .tx{position:absolute;left:9%;top:41%;width:50%;animation:txin .55s .12s cubic-bezier(.2,.8,.2,1) both}
 .fx-turn .tx small{display:block;font-size:22px;font-weight:700;color:rgba(255,255,255,.85)}
-.fx-turn .tx b{display:block;font:700 clamp(54px,7.5vw,104px)/1 "Alegreya SC",Georgia,serif;text-shadow:0 3px 20px rgba(0,0,0,.6)}
+.fx-turn .tx b{display:block;font:700 calc(clamp(54px,7.5vw,104px)*var(--q,1))/1 "Alegreya SC",Georgia,serif;text-wrap:balance;text-shadow:0 3px 20px rgba(0,0,0,.6)}
 @keyframes sweep{from{transform:skewY(-5deg) translateX(-100%)}to{transform:skewY(-5deg)}}
 @keyframes face{from{opacity:0;transform:translateX(25%)}to{opacity:1;transform:none}}
 @keyframes txin{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}

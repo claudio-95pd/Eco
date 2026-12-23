@@ -1,13 +1,14 @@
 // i nemici del master: cercarli o inventarli, metterli in campo, farli attaccare, provare lo scontro prima di giocarlo e tenerne di pronti.
 // Tutto quello che riguarda numeri e attacchi resta nel quaderno del master: ai giocatori arrivano solo i nomi e i danni che subiscono.
 // quaderni/{k}/nemici/{id}: {hp,hpM,ca,tsb,b:mostro in testo,sp:{azioni già usate}} · quaderni/{k}/meta/bestie: i mostri ritoccati o inventati · quaderni/{k}/meta/scontri: gli scontri pronti
-import * as B from './bestie.js?v=eb37df149c';
-import {prova,giudizio,medio,gsDaPf,GRADI,SCHEDE} from './prova.js?v=eb37df149c';
-import {bilancia,prepara,base} from './bilancia.js?v=eb37df149c';
-import * as MG from './incanti.js?v=eb37df149c';
-import * as MS from './mostro.js?v=eb37df149c';
-import {gi} from './icone.js?v=eb37df149c';
-import {ABN} from './condizioni.js?v=eb37df149c';
+import * as B from './bestie.js?v=f51d063ceb';
+import {prova,giudizio,medio,gsDaPf,GRADI,SCHEDE} from './prova.js?v=f51d063ceb';
+import {bilancia,prepara,base} from './bilancia.js?v=f51d063ceb';
+import * as MG from './incanti.js?v=f51d063ceb';
+import * as MS from './mostro.js?v=f51d063ceb';
+import {gi} from './icone.js?v=f51d063ceb';
+import {ABN} from './condizioni.js?v=f51d063ceb';
+import {cassetto,banditore,okI} from './volti.js?v=f51d063ceb';
 const AB6=['for','des','cos','int','sag','car'],SIG={for:'For',des:'Des',cos:'Cos',int:'Int',sag:'Sag',car:'Car'},sg=B.sg;
 export const CSS=`
 .bform{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}.bform .sidz{display:flex}
@@ -97,8 +98,14 @@ export function master(X){
   const miei=()=>{const o=Object.assign({},MIEI),V=X.known();Object.keys(V).forEach(k=>{const n=nkey(V[k].n||k);if(!o[n])o[n]={n:V[k].n||k,hp:V[k].hp,ca:V[k].ca,mod:V[k].mod,at:1}});return o};
   const deiMiei=q=>{const k=B.norm(q);return Object.values(miei()).filter(x=>!k||(' '+B.norm(x.n)).includes(' '+k)).sort((a,b)=>(b.at||0)-(a.at||0))};
   // quelli scritti o ritoccati nel bestiario: fx vuol dire «tenuto apposta», cx la voce del Codex che ne parla
-  const bestie={tutti:miei,chiave:nkey,salva(b,o){o=o||{};const k=o.k||nkey(b.n),y=Object.assign({},MIEI);if(o.via&&o.via!==k)delete y[o.via];y[k]=b?Object.assign({n:b.n,hp:b.pf,ca:b.ca,mod:B.mod(b,'des'),at:Date.now(),fx:1,b:JSON.stringify(b)},o.cx?{cx:o.cx}:y[k]&&y[k].cx?{cx:y[k].cx}:{}):Object.assign({},miei()[k],o.cx?{cx:o.cx}:{},{at:Date.now()});
+  const bestie={tutti:miei,chiave:nkey,salva(b,o){o=o||{};const k=o.k||nkey(b.n),y=Object.assign({},MIEI),x0=MIEI[o.via]||MIEI[k]||{},vo={};// im: l'illustrazione, nv: non mostrarla sul tablet
+      const im=o.im===undefined?x0.im:o.im,nv=o.nv===undefined?x0.nv:o.nv;if(im)vo.im=im;if(nv)vo.nv=1;if(o.via&&o.via!==k)delete y[o.via];y[k]=b?Object.assign({n:b.n,hp:b.pf,ca:b.ca,mod:B.mod(b,'des'),at:Date.now(),fx:1,b:JSON.stringify(b)},vo,o.cx?{cx:o.cx}:y[k]&&y[k].cx?{cx:y[k].cx}:{}):Object.assign({},miei()[k],o.cx?{cx:o.cx}:{},{at:Date.now()});
       if(JSON.stringify(y).length>880000)return false;MIEI=y;keepB();lista();return true},togli(k){const y=Object.assign({},MIEI);delete y[k];MIEI=y;X.forget(k);keepB();draw();lista()}};
+  // ---- il volto di un nemico: l'illustrazione del bestiario, o quella della sua voce del Codex se i giocatori la vedono già
+  const CB=cassetto('bi-',{F,db:X.db,table:X.table,getKey});bestie.volti=CB;
+  const voceDi=(n,cx)=>{const L=window.__cxAll?window.__cxAll():[],k=nkey(n);return L.find(e=>cx&&e.id===cx)||L.find(e=>(e.c==='mostri'||e.c==='personaggi')&&(nkey(e.t)===k||(e.al||[]).some(a=>nkey(a)===k)))};
+  const volto=n=>{const x=MIEI[nkey(n)]||{};if(x.nv)return null;if(x.im)return {s:'b'+x.im,img:()=>CB.leggi(x.im)};const e=voceDi(n,x.cx);return e&&e.st==='pub'&&okI(e.img)?{s:'c'+e.id+'.'+e.img.length,img:()=>Promise.resolve(e.img)}:null};
+  bestie.voce=voceDi;const annuncia=banditore({F,D,volto});
   let lib=false;const chiama=()=>{if(lib)return;lib=true;B.load().then(()=>{draw();lista()}).catch(()=>{lib=false;const e=R.querySelector('#bst');if(e)e.innerHTML='<p class="blh">Il bestiario non si è caricato: controlla la rete. Intanto puoi scrivere i numeri a mano.</p>'})};
 
   // ---- cercare: la lista si aggiorna mentre si scrive, senza ridisegnare il resto
@@ -173,7 +180,7 @@ export function master(X){
       BAL={o:same&&!BAL?null:da,t:(r.ok?same?'Era già '+nome+' così.':'':'Con questi nemici più '+(GRADI.findIndex(g=>r.i<g[4])>GRADI.findIndex(g=>g[0]===k)?'leggero':'duro')+' di così non viene. '+(GRADI.findIndex(g=>r.i<g[4])>GRADI.findIndex(g=>g[0]===k)?'Togline uno dei più forti.':'Aggiungi qualcuno di più forte.')+(cam?' ':''))+(cam?cam[0].toUpperCase()+cam.slice(1)+'.':'')};
       const t=BAL;rimpiazza(f);BAL=t;calcola()}).catch(e=>{console.warn('bilancia',e);busy=false;PR={err:1};draw()})}
   // ---- prepararne uno da zero: dove, quando, quanto duro
-  const materiali=()=>GN?Promise.resolve(GN):import('./generi.js?v=eb37df149c').then(m=>GN=m);
+  const materiali=()=>GN?Promise.resolve(GN):import('./generi.js?v=f51d063ceb').then(m=>GN=m);
   function preparaH(){if(!PP.open)return '<p class="ppl"><button type="button" class="lnkb" data-ppa>Preparamene uno</button></p>';if(!GN){materiali().then(()=>draw()).catch(()=>{});return '<p class="note">Un momento…</p>'}
     const r=(l,L,f)=>'<div class="crow"><span class="lb">'+l+'</span>'+L.map(([k,n])=>'<button type="button" class="ck'+(PP[f]===k?' on':'')+'" data-pp'+f[0]+'="'+k+'">'+n+'</button>').join('')+'</div>';
     return '<div class="ppr"><h4>Preparamene uno</h4>'+r('Dove',GN.LUOGHI,'dove')+r('Quando',GN.ORE,'ora')+dif(PP.k).replace('Portalo a','Quanto').replace(/data-bil=/g,'data-ppk=')+'<div class="crow" style="margin-top:13px"><button type="button" class="bt gold" data-ppg'+(busy?' disabled':'')+'>'+(busy?'Un momento…':'Prepara')+'</button><button type="button" class="lnkb" data-ppa>Lascia stare</button></div></div>'}
@@ -311,7 +318,7 @@ export function master(X){
   function applica(id,q){const r=res.find(x=>x.id===id);if(!r||r.fatto)return;let g=Math.max(0,parseInt(gF('ndm:'+id),10));if(isNaN(g))g=r.g;if(q===2)g=Math.floor(g/2);const t=EL(r.ti),e=EL(r.e);if(!t)return;
     r.fatto=q===0?'Nessun danno.':g+' danni a '+r.to+(t.id.startsWith('pg:')?': arrivano sulla sua scheda.':'.');if(q!==0){colpisci(t,g,(e?e.n:'Nemico')+', '+r.n.toLowerCase());X.log((e?e.n:'')+' → '+r.to+': −'+g+' PF · '+r.n)}draw()}
   // all'inizio del suo turno: la scheda si apre da sola e le azioni che si ricaricano tirano il d6
-  function turno(){const s=S();if(!s||!s.on||!(s.order||[]).length){turnoDi='';return}const c=s.order[s.turn],k=c?c.id+'|'+s.round:'';if(k===turnoDi)return;const prima=!turnoDi;turnoDi=k;if(!c)return;ned='';mgo=null;agg='';
+  function turno(){const s=S();annuncia(s&&s.order);if(!s||!s.on||!(s.order||[]).length){turnoDi='';return}const c=s.order[s.turn],k=c?c.id+'|'+s.round:'';if(k===turnoDi)return;const prima=!turnoDi;turnoDi=k;if(!c)return;ned='';mgo=null;agg='';
     if(c.id.startsWith('pg:')){if(!prima)open='';return}if(getKey()||nemOf(c.id.slice(3)).hpM)open=c.id;res=[];modo='auto';
     const n=nemOf(c.id.slice(3)),b=testo(n.b);if(prima||!b||!n.sp)return;const sp=Object.assign({},n.sp);let ch=false;if(sp.le){delete sp.le;ch=true}Object.keys(sp).forEach(i=>{const m=/ricarica (\d)/.exec(b.az[i]&&b.az[i].u||'');if(!m)return;const d=B.d6();if(d>=+m[1]){delete sp[i];ch=true}X.log(c.n+' · '+b.az[i].n+': '+(d>=+m[1]?'di nuovo pronto':'non ancora')+' (d6: '+d+')')});
     if(ch)setTimeout(()=>X.saveNem(c.id.slice(3),Object.assign({},nemOf(c.id.slice(3)),{sp})),0)}

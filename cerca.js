@@ -1,13 +1,13 @@
 // una ricerca sola per il master: regole, incantesimi, oggetti, mostri, Codex, manuale, quaderno, cronache, inventario e comandi. Ctrl K o / da qualunque pagina.
 // La risposta si legge lì; Invio porta al suo posto. Ogni fonte cerca con la sua funzione, qui si decide solo l'ordine: prima chi si chiama così, poi chi ne parla.
-import {gi} from './icone.js?v=eb37df149c';
-import * as MG from './incanti.js?v=eb37df149c';
-import * as OG from './oggetti.js?v=eb37df149c';
-import * as RG from './regole.js?v=eb37df149c';
-import * as B from './bestie.js?v=eb37df149c';
-import * as MS from './mostro.js?v=eb37df149c';
-import {CATS,entryHTML,kindIcon} from './codex.js?v=eb37df149c';
-import {md,snippet} from './biblioteca.js?v=eb37df149c';
+import {gi} from './icone.js?v=f51d063ceb';
+import * as MG from './incanti.js?v=f51d063ceb';
+import * as OG from './oggetti.js?v=f51d063ceb';
+import * as RG from './regole.js?v=f51d063ceb';
+import * as B from './bestie.js?v=f51d063ceb';
+import * as MS from './mostro.js?v=f51d063ceb';
+import {CATS,entryHTML,kindIcon} from './codex.js?v=f51d063ceb';
+import {md,snippet} from './biblioteca.js?v=f51d063ceb';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ap=s=>esc(String(s||'').replace(/'/g,'’'));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+]+/g,' ').trim();
 // 0 si chiama così · 1 comincia così · 2 una parola del nome · 3 un altro nome · 6 ne parla il testo
@@ -73,7 +73,7 @@ export function start({PG}){
     A.innerHTML=x?(x.a?x.a():'<div class="mgt"><b>'+ap(x.n)+'</b><small>'+esc(x.s)+'</small></div><div class="crm"><p>'+esc(x.d||'')+'</p></div>')+'<div class="cro"><button type="button" class="bt gold" data-vai>'+(x.t||'Apri')+'</button><button type="button" class="bt ghost" data-ind hidden>Torna ai risultati</button></div>':'';A.scrollTop=0;if(window.__oggetti&&window.__oggetti.vesti)window.__oggetti.vesti();const b=A.querySelector('[data-ind]');if(b)b.hidden=innerWidth>820}
   function porta(x){if(!x)return;ieri=[x.n].concat(ieri.filter(y=>y!==x.n)).slice(0,7);try{localStorage.setItem(LS,JSON.stringify(ieri))}catch(e){}torna=null;chiudi();x.f()}
   function apri(){if(!K.hidden)return;torna=document.activeElement;K.hidden=false;Bx.classList.remove('letto');I.value=q='';lista();I.focus();
-    Promise.all([MG.load(),OG.load(),B.load(),window.__regole?window.__regole.tutte().then(t=>{RT=t}):0,import('./tranelli.js?v=eb37df149c').then(m=>{TP=m})].map(p=>Promise.resolve(p).catch(()=>{}))).then(()=>{if(!K.hidden)lista()})}
+    Promise.all([MG.load(),OG.load(),B.load(),window.__regole?window.__regole.tutte().then(t=>{RT=t}):0,import('./tranelli.js?v=f51d063ceb').then(m=>{TP=m})].map(p=>Promise.resolve(p).catch(()=>{}))).then(()=>{if(!K.hidden)lista()})}
   function chiudi(){if(K.hidden)return;K.hidden=true;A.innerHTML='';if(torna&&torna.isConnected&&torna.focus)torna.focus({preventScroll:true})}
   btn.addEventListener('click',apri);let tm=0;
   I.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{q=I.value.trim();Bx.classList.remove('letto');lista()},60)});

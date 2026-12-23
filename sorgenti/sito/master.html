@@ -134,6 +134,8 @@ body{background:radial-gradient(1100px 560px at 8% -180px,rgba(232,170,88,.17),t
 .menp>:last-child{border-bottom:0}.menp small{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--muted)}
 .menp button:hover,.menp a:hover,.menp button:focus-visible,.menp a:focus-visible{background:rgba(227,199,122,.1);color:var(--gold-hi);outline:none}
 /* schermi più stretti, o parola del master ancora da scrivere: le sezioni scendono su una riga loro, che resta in vista */
+/* su una riga sola, se serve posto (il round, una modifica in sospeso) si stringe il logo invece di andare a capo */
+@media(min-width:1240px){.top:not(:has(#parola)){flex-wrap:nowrap}.top:not(:has(#parola))>*{flex:none}.top:not(:has(#parola))>h1{flex:0 1 auto;min-width:150px}.top>h1 img{max-width:100%;height:auto}}
 @media(max-width:1239px){.top{top:-62px}.top h1{padding:14px 0 12px}.mtabs{order:9;flex-basis:100%;margin-left:-14px}}
 .top:has(#parola){top:-62px}.top:has(#parola) h1{padding:14px 0 12px}.top:has(#parola) .mtabs{order:9;flex-basis:100%;margin-left:-14px}
 #grid .pg{position:relative}
@@ -216,15 +218,17 @@ body aside#banco{border-left:1px solid rgba(227,199,122,.28);box-shadow:-24px 0 
 </style>
 </head>
 <body>
-<div class="top"><h1><img src="arte/dorea-testata.webp" alt="I segreti di Dorea" width="456" height="74"></h1><nav class="mtabs" aria-label="Sezioni"><a href="#tavolo" data-p="tavolo">__I_tavolo__Tavolo</a><a href="#sessioni" data-p="sessioni">__I_cronache__Sessioni</a><a href="#codex" data-p="codex">__I_codex__Codex</a><a href="#mappa" data-p="mappa">__I_mappa__Mappa</a><a href="#biblioteca" data-p="biblioteca">__I_manuale__Biblioteca</a></nav><span class="rd" id="rd" hidden></span><span class="net" id="net"><i></i><span>in attesa</span></span><span id="lock"></span><div class="men"><button type="button" id="menu" aria-haspopup="true" aria-expanded="false" aria-controls="menp" aria-label="Altri strumenti" title="Altri strumenti"><i></i><i></i><i></i></button><div class="menp" id="menp" hidden><button type="button" id="invita">Invita i giocatori<small>il QR e il link del tavolo</small></button><button type="button" id="copia">Backup<small>scarica o ripristina tutto il tavolo</small></button><button type="button" id="blocca" hidden>Blocca le preparazioni<small>toglie la parola del master da questo dispositivo</small></button><a href="index.html#scegli">Cambia posto<small>torna alla scelta dei personaggi</small></a></div></div></div>
+<div class="top"><h1><img src="arte/dorea-testata.webp" alt="I segreti di Dorea" width="456" height="74"></h1><nav class="mtabs" aria-label="Sezioni"><a href="#tavolo" data-p="tavolo">__I_tavolo__Tavolo</a><a href="#sessioni" data-p="sessioni">__I_cronache__Sessioni</a><a href="#codex" data-p="codex">__I_codex__Codex</a><a href="#mappa" data-p="mappa">__I_mappa__Mappa</a><a href="#biblioteca" data-p="biblioteca">__I_manuale__Biblioteca</a></nav><span class="rd" id="rd" hidden></span><button type="button" class="net" id="net" aria-live="polite"><i></i><span>in attesa</span></button><span id="lock"></span><div class="men"><button type="button" id="menu" aria-haspopup="true" aria-expanded="false" aria-controls="menp" aria-label="Altri strumenti" title="Altri strumenti"><i></i><i></i><i></i></button><div class="menp" id="menp" hidden><button type="button" id="invita">Invita i giocatori<small>il QR e il link del tavolo</small></button><button type="button" id="copia">Backup<small>scarica o ripristina tutto il tavolo</small></button><button type="button" id="blocca" hidden>Blocca le preparazioni<small>toglie la parola del master da questo dispositivo</small></button><a href="index.html#scegli">Cambia posto<small>torna alla scelta dei personaggi</small></a></div></div></div>
 <div class="pane" id="p-tavolo"><main class="grid" id="grid"></main></div>
 <div class="pane" id="p-sessioni" hidden><section class="ses" id="ses"><div class="sh"><h2>Sessioni</h2><button class="bt ghost" id="sord" type="button" hidden title="Riordina le sessioni dalla più recente alla più vecchia, secondo la data al tavolo">Metti in ordine di data</button><button class="bt gold" id="nuova" type="button">Nuova sessione</button></div><div id="slist"></div></section></div>
 <div class="pane" id="p-codex" hidden></div>
 <div class="pane" id="p-mappa" hidden></div>
 <div class="pane" id="p-biblioteca" hidden></div>
-<script>window.PG=__PG__;</script>
+<script>window.PG=__PG__;window.ECO_MASTER=1;</script>
 <script type="module">
-import {ready,table,sendCmd,waiting} from './sync.js';
+import {ready,table,sendCmd,waiting,NET} from './sync.js';
+import {spia,manca} from './guardia.js';
+spia({NET,Rg:()=>{location.hash='tavolo';if(window.__regia)window.__regia.apri('lnk')}});
 import {showInvite} from './invito.js';
 // il menu degli strumenti che servono di rado
 const MEN=document.getElementById('menu'),MNP=document.getElementById('menp'),menSet=on=>{MNP.hidden=!on;MEN.setAttribute('aria-expanded',on)};
@@ -232,10 +236,10 @@ MEN.addEventListener('click',()=>{menSet(MNP.hidden);if(!MNP.hidden){const b=MNP
 document.addEventListener('click',e=>{if(!MNP.hidden&&!e.target.closest('#menu'))menSet(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!MNP.hidden){menSet(false);MEN.focus()}});
 document.getElementById('invita').addEventListener('click',()=>showInvite(table));
-document.getElementById('copia').addEventListener('click',()=>{if(!F)return;import('./archivio.js').then(m=>m.showArchive({F,db,table,getKey:()=>qkey})).catch(e=>console.warn('copia',e))});
+document.getElementById('copia').addEventListener('click',()=>{if(!F)return;import('./archivio.js').then(m=>m.showArchive({F,db,table,getKey:()=>qkey})).catch(e=>manca('copia',e))});
 const PG=window.PG,$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const docs={},cmds={},MH={},HPV={};let F=null,db=null,live=false;
+const docs={},cmds={},MH={},HPV={};let F=null,db=null;
 const ago=t=>{if(!t)return '';const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
 const pips=(l,m,sq)=>{let h='';for(let i=0;i<m;i++)h+='<i class="'+(i<l?'f':'')+(sq?' sq':'')+'"></i>';return h};
 function stressOf(p){const d=docs[p.id],w=waiting(cmds[p.id],'stress').pop();return w?{n:w.stress,wait:true}:{n:d&&d.sum?d.sum.st||0:0,wait:false}}
@@ -285,7 +289,6 @@ function render(){
     const r=a.getBoundingClientRect(),f=document.createElement('b');f.className='mhpf '+(tot<pv?'dn':'up');f.textContent=(tot<pv?'−':'+')+Math.abs(tot-pv);
     f.style.left=(r.left+r.width/2)+'px';f.style.top=(r.top+118)+'px';document.body.appendChild(f);a.classList.add(tot<pv?'hit':'heal');setTimeout(()=>f.remove(),1700)});
   if(fid){const i=document.querySelector('[data-mh="'+fid+'"]');if(i){i.focus();try{const v=i.value;i.value='';i.value=v}catch(x){}}}
-  const n=$('#net');n.classList.toggle('ok',live);n.lastChild.textContent=!table?'manca il codice del tavolo':live?'in linea':'in attesa';
 }
 document.addEventListener('input',e=>{const i=e.target.closest('[data-mh]');if(i)MH[i.dataset.mh]=i.value});
 function mhSend(id,t){const n=parseInt(MH[id]||'',10);if(!(n>0)||!F)return;MH[id]='';queue(id,{op:'hp',t:t,n:Math.min(999,n)})}
@@ -412,25 +415,26 @@ render();setInterval(render,30000);
 ready.then(x=>{if(!x)return;F=x.F;db=x.db;
   import('./novita.js').then(m=>m.master({getKey:()=>qkey})).catch(()=>{});
   import('./archivio.js').then(m=>m.autoDaily({F,db,table,getKey:()=>qkey})).catch(()=>{});
-  import('./penna.js').then(m=>m.start()).catch(e=>console.warn('penna',e));
-  import('./moduli.js').then(m=>{m.start({F,db,table,getKey:()=>qkey,PREP});renderS()}).catch(e=>console.warn('moduli',e));
-  import('./regia.js').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regia',e));
-  import('./inventario.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('inventario',e));
-  import('./incanti.js').then(m=>m.master({db,table})).catch(e=>console.warn('incanti',e));
-  import('./bestiario.js').then(m=>m.master({getKey:()=>qkey})).catch(e=>console.warn('bestiario',e));
-  import('./oggetti.js').then(m=>m.master({PG,F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('oggetti',e));
-  import('./regole.js').then(m=>m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regole',e));
-  import('./vista.js').then(m=>m.master({F,D:(...p)=>F.doc(db,'tavoli',table,...p),table})).catch(e=>console.warn('vista',e));
-  import('./cerca.js').then(m=>m.start({PG})).catch(e=>console.warn('cerca',e));
-  import('./generatore.js').then(m=>m.master({PG,getKey:()=>qkey})).catch(e=>console.warn('generatore',e));
-  import('./scena.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('scena',e));
-  import('./registro.js').then(m=>{m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES});renderS()}).catch(e=>console.warn('registro',e));
-  import('./codex.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-codex')});route()}).catch(e=>console.warn('codex',e));
-  import('./scriba.js').then(m=>m.start({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES})).catch(e=>console.warn('scriba',e));
-  import('./banco.js').then(m=>m.master({F,db,table})).catch(e=>console.warn('banco',e));
-  import('./mappa.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-mappa')});route()}).catch(e=>console.warn('mappa',e));
-  import('./biblioteca.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-biblioteca'),SES});route()}).catch(e=>console.warn('biblioteca',e));
-  F.onSnapshot(F.collection(db,'tavoli',table,'pg'),q=>{live=!q.metadata.fromCache;q.docs.forEach(d=>{docs[d.id]=d.data()});render()},()=>{live=false;render()});
+  import('./penna.js').then(m=>m.start()).catch(e=>manca('penna',e));
+  import('./moduli.js').then(m=>{m.start({F,db,table,getKey:()=>qkey,PREP});renderS()}).catch(e=>manca('moduli',e));
+  import('./regia.js').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>manca('regia',e));
+  import('./inventario.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>manca('inventario',e));
+  import('./incanti.js').then(m=>m.master({db,table})).catch(e=>manca('incanti',e));
+  import('./bestiario.js').then(m=>m.master({getKey:()=>qkey})).catch(e=>manca('bestiario',e));
+  import('./oggetti.js').then(m=>m.master({PG,F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>manca('oggetti',e));
+  import('./regole.js').then(m=>m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>manca('regole',e));
+  import('./vista.js').then(m=>m.master({F,D:(...p)=>F.doc(db,'tavoli',table,...p),table})).catch(e=>manca('vista',e));
+  import('./cerca.js').then(m=>m.start({PG})).catch(e=>manca('cerca',e));
+  import('./generatore.js').then(m=>m.master({PG,getKey:()=>qkey})).catch(e=>manca('generatore',e));
+  import('./scena.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>manca('scena',e));
+  import('./registro.js').then(m=>{m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES});renderS()}).catch(e=>manca('registro',e));
+  import('./codex.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-codex')});route()}).catch(e=>manca('codex',e));
+  import('./scriba.js').then(m=>m.start({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES})).catch(e=>manca('scriba',e));
+  import('./banco.js').then(m=>m.master({F,db,table})).catch(e=>manca('banco',e));
+  import('./mappa.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-mappa')});route()}).catch(e=>manca('mappa',e));
+  import('./biblioteca.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-biblioteca'),SES});route()}).catch(e=>manca('biblioteca',e));
+  // i cambi di stato del collegamento arrivano solo a chi li chiede: senza, «in linea» restava acceso anche a rete caduta
+  let eraJ='';F.onSnapshot(F.collection(db,'tavoli',table,'pg'),{includeMetadataChanges:true},q=>{NET.set(q.metadata.fromCache?(NET.st==='ok'?'off':NET.st):'ok');q.docs.forEach(d=>{docs[d.id]=d.data()});const j=JSON.stringify(docs);if(j===eraJ)return;eraJ=j;render()});
   F.onSnapshot(F.collection(db,'tavoli',table,'cmd'),q=>{q.docs.forEach(d=>{cmds[d.id]=d.data()});render()},()=>{});
   F.onSnapshot(F.collection(db,'tavoli',table,'sessioni'),q=>{const seen=new Set();q.docs.forEach(d=>{seen.add(d.id);SES[d.id]=Object.assign({id:d.id},d.data())});for(const k in SES)if(!seen.has(k)&&!dirty[k+':s'])delete SES[k];renderS()},()=>{});
   if(word)openPrep();

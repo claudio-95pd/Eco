@@ -5,4 +5,8 @@
 
 Ordine: `cd sorgenti/schede && python3 build.py && cd ../sito && python3 build_site.py`, poi commit e push: GitHub Pages pubblica da `main`, cartella radice.
 
+Prove: `python3 sorgenti/prove/prove.py [nome]` in Chrome; `python3 sorgenti/prove/safari.py` nel motore di Safari, per l'iPad (serve `apt install webkit2gtk-driver xvfb`).
+
+Tutte le scritture e le letture passano da `sito/guardia.js`: conta quelle in sospeso, conserva sul dispositivo del master quelle che la rete non ha ancora portato via, annota gli errori. Un modulo nuovo usa l'`F` che riceve, mai Firestore direttamente.
+
 Dati di gioco: Firestore, percorso `tavoli/<codice>/pg/<id>` (stato e riepilogo di ogni scheda) e `tavoli/<codice>/cmd/<id>` (stress assegnato dal master). Il codice del tavolo sta solo nel link condiviso, non in questo archivio.

@@ -1,8 +1,8 @@
 // i negozi: chi ci sta dietro, che cosa vende e a quanto. La merce viene dall'elenco degli oggetti (oggetti.js) con i prezzi del documento ufficiale;
 // piatti e misture dal manuale di Eco. Insegne, prezzi di piatti, misture e oggetti magici sono proposte dell'app.
-import * as OG from './oggetti.js?v=eb37df149c';
-import * as MG from './incanti.js?v=eb37df149c';
-import {purseTxt} from './inventario.js?v=eb37df149c';
+import * as OG from './oggetti.js?v=f51d063ceb';
+import * as MG from './incanti.js?v=f51d063ceb';
+import {purseTxt} from './inventario.js?v=f51d063ceb';
 const W=s=>s.trim().split(/\s*\|\s*/);
 // k, nome, icona, chi c'è dietro (m|f), che tipo di voce diventa nel Codex, insegne
 export const TIPI=[

@@ -1,6 +1,6 @@
 // che cosa si vede in questo momento sul tablet: una casellina sulla pagina del master.
 // Dentro c'è la stessa pagina del tavolo (schermo.html?vista=1), muta e intoccabile: riceve gli stessi dati, non ne scrive, e prende dal tablet le misure e quello che ha aperto
-import {gi} from './icone.js?v=eb37df149c';
+import {gi} from './icone.js?v=f51d063ceb';
 const CSS=`
 .mtabs .vtb{position:relative;display:flex;align-items:center;gap:8px;font:700 17px "Alegreya SC",Georgia,serif;letter-spacing:.03em;color:var(--muted);background:none;border:0;padding:0 13px;margin:0 4px 0 -6px;cursor:pointer;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9);transition:color .15s}
 .vtb svg{width:22px;height:22px;flex:none}.vtb:hover{color:var(--ink)}.vtb[aria-pressed=true]{color:var(--gold-hi)}.vtb[aria-pressed=true] svg{filter:drop-shadow(0 0 8px rgba(255,190,90,.7))}.mtabs .vtb:focus-visible{outline:2px solid var(--gold);outline-offset:-6px}

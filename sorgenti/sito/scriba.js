@@ -40,7 +40,7 @@ const REG='Regole del 2014, in italiano: distanze in metri, tipi di danno al plu
 const TIPIOG='armi|armature|pozioni|pergamene|anelli|bacchette|meraviglie|reliquie|dotazioni';
 const listaMg=l=>l&&l.length?'Gli incantesimi sceglili solo da questo elenco, scritti così: '+l.join(', ')+'.\n':'';
 Object.assign(TASKS,{
- mostro:i=>({q:i.t+' '+(i.nome||''),n:6,t:'Crea un mostro da combattere, pronto da giocare.\nCom’è: «'+i.t+'».'+(i.nome?' Si chiama «'+i.nome+'».':'')+'\nGrado di sfida: '+i.gs+'. Numeri tipici di quel grado, da non superare di molto: '+i.num+'.\n'+
+ mostro:i=>({q:i.t+' '+(i.nome||''),n:i.t||i.nome?6:0,img:i.img,t:'Crea un mostro da combattere, pronto da giocare.\n'+(i.img?'È quello dell’immagine. Parti da quello che si vede davvero: corpo, armi, armatura, segni, luogo. Attacchi e poteri devono nascere da lì. Se nell’immagine non c’è nessuna creatura rispondi {"errore":"che cosa si vede, in una frase"}.\n':'')+(i.t?(i.img?'Il master aggiunge':'Com’è')+': «'+i.t+'».':'')+(i.nome?' Si chiama «'+i.nome+'».':'')+'\nGrado di sfida: '+i.gs+'. Numeri tipici di quel grado, da non superare di molto: '+i.num+'.\n'+
    (i.boss?'È un capo da affrontare in tanti: dagli 3 azioni leggendarie diverse (una può costare 2), da 1 a 3 resistenze leggendarie al giorno e, se ha un suo luogo, 2 o 3 azioni di tana.\n':'Non è un capo: niente azioni leggendarie, resistenze leggendarie o azioni di tana.\n')+
    (i.mg?'Lancia incantesimi: dagliene pochi e utili in combattimento, adatti a chi è.\n':'Dagli incantesimi solo se la descrizione lo chiede.\n')+listaMg(i.lista)+
    'Da 2 a 4 azioni e da 1 a 3 tratti, con almeno una cosa che lo renda diverso dagli altri e che i giocatori possano capire e aggirare. Testi brevi, da leggere al volo.\n'+REG+'\nJSON: {"mostro":'+MOSTRO+',"tattica":"come combatte, in due frasi","fonti":["id"],"inventato":[]}'}),
@@ -77,16 +77,20 @@ export function start({F,db,table,getKey,onKey,SES}){
     last.forEach(s=>{if(!L.some(x=>x.id==='cr:'+s.id))L=L.concat([{id:'cr:'+s.id,src:'cr',h:[],t:s.titolo||'Sessione',x:s.riassunto}])});
     return L};
   const fmt=L=>L.map(s=>'['+(TAG[s.src]||'FONTE')+' · '+s.id+'] '+(s.h||[]).concat([s.t]).filter(Boolean).join(' › ')+(s.st&&s.st!=='pub'&&s.src==='cx'?' (bozza)':'')+'\n'+String(s.x||'').slice(0,2600)).join('\n\n---\n\n');
-  async function ask(kind,input){if(!KEY)throw new Error('Serve la chiave Gemini: Sessioni → Registrazione.');const T=TASKS[kind](input),L=T.n?ctxOf(T.q,T.n):[];
+  // la prova del controllo: una richiesta minuscola, per sapere se la chiave va e quale modello risponde
+  const prova=()=>ask('prova',{}).then(o=>o.m);
+  // perché Gemini si è fermato, quando lo dice: riprovare uguale non servirebbe
+  const FERMO={RECITATION:'Gemini non ha voluto ricopiarlo: lo riconosce come testo pubblicato. Prova con un pezzo più piccolo o scrivilo a mano.',SAFETY:'Gemini si è rifiutato di rispondere a questa richiesta: prova a cambiare le parole.',PROHIBITED_CONTENT:'Gemini si è rifiutato di rispondere a questa richiesta: prova a cambiare le parole.',MAX_TOKENS:'È troppo lungo per una volta sola: prova con meno pagine.'};
+  async function ask(kind,input){if(!KEY)throw new Error('Serve la chiave Gemini: Sessioni → Registrazione.');const T=kind==='prova'?{t:'Rispondi con questo JSON: {"ok":true}'}:TASKS[kind](input),L=T.n?ctxOf(T.q,T.n):[],scade=()=>{const c=new AbortController();setTimeout(()=>c.abort(),kind==='prova'?25000:120000);return c.signal};
     const body={systemInstruction:{parts:[{text:BASE}]},contents:[{role:'user',parts:(T.img||[]).map(x=>({inlineData:{mimeType:x.m,data:x.d}})).concat({text:(T.n?'FONTI:\n\n'+(fmt(L)||'(nessuna)')+'\n\n=====\n\n':'')+T.t})}],generationConfig:{responseMimeType:'application/json'}};let last=null;
     // quando Google è sovraccarico (500, 503) si riprova due volte con calma prima di passare al modello dopo
-    for(const m of MODELS){let r;for(let a=0;a<3;a++){try{r=await fetch(GEM+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify(body)})}catch(e){r=null;break}
+    for(const m of MODELS){let r;for(let a=0;a<3;a++){try{r=await fetch(GEM+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify(body),signal:scade()})}catch(e){r=null;break}
         if((r.status===500||r.status===503)&&a<2){await new Promise(ok=>setTimeout(ok,a?5000:2000));continue}break}
       if(!r){last=new Error('Gemini non risponde: controlla la rete.');continue}
       if([404,429,500,503].includes(r.status)){if(r.status!==404||!last)last=new Error(r.status===429?'Lo Scriba ha finito le richieste gratuite: riprova più tardi.':r.status===404?'Gemini non trova il modello: avvisa chi cura l’app.':'Gemini è sovraccarico in questo momento (errore '+r.status+' dai server di Google, non dall’app): riprova tra qualche minuto.');continue}
       if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(/API_KEY|API key/i.test(t)?'La chiave Gemini non è valida.':'Gemini '+r.status)}
       const j=await r.json(),c=j.candidates&&j.candidates[0],t=c&&c.content&&c.content.parts?c.content.parts.filter(p=>!p.thought).map(p=>p.text||'').join(''):'',o=pj(t);
-      if(!o){last=new Error('Lo Scriba ha risposto male: riprova.');continue}
+      if(!o){const f=c&&c.finishReason||j.promptFeedback&&j.promptFeedback.blockReason;last=new Error(FERMO[f]||(f&&f!=='STOP'?'Gemini si è fermato a metà ('+f+'): riprova.':'Lo Scriba ha risposto male: riprova.'));continue}
       const ids=new Set(L.map(s=>s.id));o.fonti=(o.fonti||[]).filter(id=>ids.has(id)).map(id=>L.find(s=>s.id===id));o.inventato=(o.inventato||[]).filter(Boolean);o.dal_quaderno=(o.dal_quaderno||[]).filter(Boolean);o.m=m;return o}
     throw last||new Error('Gemini non risponde.')}
 
@@ -158,5 +162,5 @@ export function start({F,db,table,getKey,onKey,SES}){
       if(k==='edit'){out.querySelector('.scped').hidden=false;out.querySelector('.scpt').focus();return}
       if(k==='redo'){el.__run(out.querySelector('.scpt').value.trim());return}
       const a=(o.actions||[])[+k];if(a){a.fn(el.__img,m);b.textContent='Fatto';b.disabled=true}}))}
-  window.__scriba={ask,box,imgBox,paint,ready:()=>!!KEY,ponte:()=>PONTE};
+  window.__scriba={ask,prova,box,imgBox,paint,ready:()=>!!KEY,ponte:()=>PONTE};
 }
