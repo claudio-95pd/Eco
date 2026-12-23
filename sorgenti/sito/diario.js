@@ -149,6 +149,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:21px;height:21px}
 #dia .dg{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:17px;color:var(--accent);margin:26px 0 6px}
 #dia .dg::after{content:'';flex:1;min-width:24px;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 #dia .dg small{font-family:inherit;color:var(--muted);font-size:13px}
+#dia .dcasa{margin-bottom:22px}#dia .dcasa .dr p{margin:5px 0 0;font-size:16.5px;line-height:1.5}#dia .dcasa ul{margin:7px 0 0;padding-left:20px;font-size:16px;line-height:1.5}
 #dia .dhd h1,#dia .dread h1,#dia .dent h1{letter-spacing:.01em}
 #dia .dcat b{color:var(--ink)}`;
   st.textContent+=FXCSS+DOC_CSS+`
@@ -311,9 +312,11 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:21px;height:21px}
     if(m.img&&/^data:image\//.test(m.img))h+='<img class="dim" alt="" data-img="m:'+esc(m.id)+'">';
     return h+'</article>'}
 
+  // le regole scritte dal master per questo tavolo, in cima al manuale
+  const casaH=()=>{const l=window.__casa||[];return l.length?'<div class="dcasa"><h3 class="dg" style="margin-top:0">Regole della casa</h3>'+l.map(r=>'<div class="dr"><b>'+esc(r.n)+'</b><p>'+esc(r.b)+'</p>'+(r.x.length?'<ul>'+r.x.map(x=>'<li>'+esc(x.replace(/^• /,''))+'</li>').join('')+'</ul>':'')+'</div>').join('')+'</div>':''};
   const gone='<p class="d0">Questa pagina non c’è più.</p>';
   function view(v){if(v==='inv')return window.__inv?window.__inv.section():'<p class="d0">L’inventario arriva appena il tavolo è collegato.</p>';
-    if(v==='bib')return window.__bib?window.__bib.home():'<p class="d0">Il manuale arriva appena il tavolo è collegato.</p>';
+    if(v==='bib')return casaH()+(window.__bib?window.__bib.home():'<p class="d0">Il manuale arriva appena il tavolo è collegato.</p>');
     if(v.startsWith('b:'))return window.__bib?window.__bib.read(v.slice(2)):gone;
     if(v==='codex')return cxHome();if(v==='cron')return crList();if(v==='msg')return msList();
     const id=v.slice(v.indexOf(':')+1);
@@ -329,7 +332,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:21px;height:21px}
     if(lastSec!==s){lastSec=s;LS.s('eco-dia-'+code,s)}
     title.textContent=SN[s];backB.setAttribute('aria-label',stack.length>1?'Indietro':'Torna alla scheda');
     const ae=document.activeElement;
-    if(!reset&&v==='bib'&&ae&&ae.id==='bq'){const r=dwi.querySelector('#bres');if(r&&window.__bib)r.innerHTML=window.__bib.results(ae.value);dots();return}
+    if(!reset&&v==='bib'&&ae&&ae.id==='bq'){const r=dwi.querySelector('#bres');if(r&&window.__bib)r.innerHTML=window.__bib.results(ae.value);const c=dwi.querySelector('.dcasa'),h=casaH();if(c)c.outerHTML=h;else if(h)dwi.insertAdjacentHTML('afterbegin',h);dots();return}
     if(!reset&&v==='codex'&&ae&&ae.id==='dq'){const r=dwi.querySelector('#dres');if(r)r.innerHTML=cxBody();dots();return}
     const y=dw.scrollTop;dwi.innerHTML=view(v);
     dwi.querySelectorAll('img[data-img]').forEach(im=>{const k=im.dataset.img,id=k.slice(2);

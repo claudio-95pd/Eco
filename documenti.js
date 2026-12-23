@@ -3,8 +3,8 @@
 // tavoli/{t}/documenti/{id} {to:[pg]|'tutti', enc, pub:{tit,tx,img,k,fi,se}, sh:{by,at}, op:{pg:at}, at}
 // tavoli/{t}/quaderni/{chiave}/documenti/{id} {tit,tx,img,k,fi,se,to,at}: la copia del master, per i telefoni che arrivano dopo
 // tavoli/{t}/stato/documento {id,by,on,at}: il documento sullo schermo del tavolo
-import {seal,can} from './cripta.js?v=7b94089d3d';
-import {paras,rich,index} from './codex.js?v=7b94089d3d';
+import {seal,can} from './cripta.js?v=876ad6e1b0';
+import {paras,rich,index} from './codex.js?v=876ad6e1b0';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const KINDS=[['lettera','Lettera'],['pergamena','Pergamena'],['appunto','Appunto'],['avviso','Avviso pubblico'],['disegno','Disegno o mappa']];
 export const KN={};KINDS.forEach(k=>{KN[k[0]]=k[1]});

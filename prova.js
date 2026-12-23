@@ -1,7 +1,8 @@
 // la prova di uno scontro: si gioca qualche centinaio di volte con le schede vere del gruppo e i mostri scelti, e si conta come va a finire.
 // È una stima: ognuno fa la cosa più semplice che sa fare, senza terreno, idee e colpi di fortuna raccontati bene.
 // chi: i personaggi [{id,n,hp,hpM,ca,pv}] (pv è il profilo pubblicato dalla scheda) · cont: i mostri [{n,side:0|1,hp,ca,b}] (side 0 = alleati del gruppo)
-import {avg,dpr,turno,misura,svB,mod} from './bestie.js?v=7b94089d3d';
+import {avg,dpr,turno,misura,svB,mod} from './bestie.js?v=876ad6e1b0';
+import {mosse,quante,resist} from './mostro.js?v=876ad6e1b0';
 const R=Math.random,d=n=>1+Math.floor(R()*n),RX=/^(\d+)d(\d+)([+-]\d+)?$/,memo={};
 const P=e=>memo[e]||(memo[e]=(m=>m?[+m[1],+m[2],+(m[3]||0)]:[0,1,parseInt(e,10)||0])(RX.exec(String(e).replace(/\s/g,''))));
 const tira=(e,c,gwf)=>{const [n,f,k]=P(e);let t=k;for(let i=c?n*2:n;i--;){let x=d(f);if(gwf&&x<3)x=d(f);t+=x}return t>0?t:0};
@@ -20,6 +21,9 @@ function fiera(c){const b=c.b,o={n:c.n,s:c.side,hp:c.hp,ca:c.ca,ini:0,f:1,atk:[]
   if(b){turno(b).forEach(([i,n])=>{const a=b.az[i];for(let k=0;k<n;k++)o.atk.push({h:a.b||0,d:(a.d||[]).map(x=>x[0]),dd:(a.dd||[]).map(x=>x[0]),dc:a.dc,r:a.k===2})});
     const B=b.az.filter(a=>a.k==='s'&&a.dc&&a.d&&a.d.length).sort((x,y)=>avg(y.d[0][0])-avg(x.d[0][0]))[0];
     if(B)o.big={dc:B.dc,d:B.d.map(x=>x[0]),re:/ricarica (\d)/.test(B.u||'')?+RegExp.$1:0,n:/(\d)\/giorno/.test(B.u||'')?+RegExp.$1:B.u?1:99,t:/ogni creatura|tutt|cono|linea|raggio/i.test(B.t||'')?2:1}}
+  // un capo agisce anche nei turni degli altri, la sua tana una volta a round, e qualche tiro salvezza lo supera perché vuole
+  if(b&&b.le){o.lq=o.lg=quante(b);o.leg=mosse(b,'le').map(m=>{const a=m.az>=0&&b.az[m.az];return a&&a.k!=='s'?{c:m.c,h:a.b||0,d:(a.d||[]).map(x=>x[0]),dd:(a.dd||[]).map(x=>x[0]),dc:a.dc}:m.dc&&m.d.length?{c:m.c,s:m.dc,d:m.d.map(x=>x[0]),t:/ogni|tutt/i.test(m.t)?2:1}:null}).filter(Boolean)}
+  if(b&&b.ta)o.tan=mosse(b,'ta').filter(m=>m.dc&&m.d.length).map(m=>({s:m.dc,d:m.d.map(x=>x[0]),t:/ogni|tutt|chi /i.test(m.t)?2:1}));o.rl=b?resist(b):0;
   const tr=b&&(b.tr||[]).find(x=>/^Incantesimi/.test(x[0])),cd=tr&&/CD (\d+)/.exec(tr[1]);
   if(cd&&!o.big){const k=Object.keys(MAG).find(x=>tr[1].includes(x));if(k)o.big={dc:[MAG[k][0],+cd[1],1],d:[MAG[k][1]],re:0,n:2,t:MAG[k][2]}}
   // chi vale per gli incantesimi (o non ha numeri) colpisce come un mostro del suo grado; chi non ha proprio attacchi resta lì a prenderle
@@ -28,7 +32,10 @@ function fiera(c){const b=c.b,o={n:c.n,s:c.side,hp:c.hp,ca:c.ca,ini:0,f:1,atk:[]
 export function gsDaPf(pf){let g=.25;[[7,.125],[13,.25],[20,.5],[28,1],[45,2],[60,3],[85,4],[102,5],[115,6],[126,7],[140,8],[154,9]].forEach(x=>{if(pf>=x[0])g=x[1]});return g}
 function eroe(p){const v=p.pv,o={id:p.id,n:p.n,s:0,pc:1,hp:p.hp,hpM:p.hpM,ca:p.ca,sv:v.sv||{},ini:v.in||0,f:v.f?1:0,v,adv:v.adv||0,ap:v.ap||0,sc:v.sc?v.sc[1]:0,cu:v.cu?v.cu[1]:0,sm:(v.sm||[]).slice(),bg:v.big?v.big.n:0,cast:0,aur:0,prey:null,df:0,ds:0};return o}
 const vivi=l=>l.filter(x=>x.hp>0);
-const salva=(c,ab,dc)=>d(20)+(c.sv[ab]||0)>=dc;
+const salva=(c,ab,dc)=>{if(d(20)+(c.sv[ab]||0)>=dc)return true;if(c.rl>0){c.rl--;return true}return false};
+// un colpo o un’area fuori dal proprio turno
+function fuori(c,m,N){const L=vivi(N);if(!L.length)return;if(m.s){const g=m.d.reduce((t,e)=>t+tira(e),0);for(let i=0;i<m.t&&L.length;i++){const t=L.splice(Math.floor(R()*L.length),1)[0];t.hp-=salva(t,m.s[0],m.s[1])?(m.s[2]?g>>1:0):g}return}
+  const t=scegli(c,L),h=colp(m.h,t.ca);if(!h)return;let g=m.d.reduce((s,e)=>s+tira(e,h===2),0);if(m.dd.length&&m.dc){const x=m.dd.reduce((s,e)=>s+tira(e),0);g+=salva(t,m.dc[0],m.dc[1])?(m.dc[2]?x>>1:0):x}t.hp-=g}
 function scegli(c,L,r){if(!L.length)return null;if(c.last&&c.last.hp>0&&R()<(c.pc?.7:.45))return c.last;
   // i personaggi finiscono chi è già ferito; i mostri vanno più spesso su chi sta davanti
   let t;if(c.pc)t=R()<.6?L.slice().sort((a,b)=>a.hp-b.hp)[0]:L[Math.floor(R()*L.length)];else{const w=L.map(x=>x.f?(r?1.3:2.4):1);let k=R()*w.reduce((a,b)=>a+b,0),i=0;while(k>w[i]&&i<w.length-1)k-=w[i++];t=L[i]}
@@ -63,8 +70,8 @@ function giroPG(c,A,N){const v=c.v;let L=vivi(N);if(!L.length)return;let bonus=1
   if(bonus&&v.b&&vivi(N).length&&(c.cast||!v.b.cast||N.reduce((t,x)=>t+Math.max(0,x.hp),0)>20)){c.cast=1;att(v.b,1)}}
 function una(chi,cont){const S=[chi.map(eroe).concat(cont.filter(c=>c.s===0).map(c=>({...c}))),cont.filter(c=>c.s===1).map(c=>({...c}))],O=S[0].concat(S[1]);O.forEach(c=>{c.k=d(20)+c.ini+R();if(!c.hpM)c.hpM=c.hp});O.sort((a,b)=>b.k-a.k);
   const giu=new Set();let r=1;S[0].forEach(c=>{if(c.pc&&c.hp<=0)giu.add(c.id)});
-  for(;r<=25;r++){for(const c of O){if(c.pc&&c.hp<=0&&!c.morto){giu.add(c.id);const x=d(20);if(x===20){c.hp=1;c.df=c.ds=0}else if(x<10)c.df+=x===1?2:1;else c.ds++;if(c.df>=3)c.morto=1;continue}
-      if(c.hp<=0||c.morto)continue;if(c.ds>=3)continue;giro(c,S[c.s],S[1-c.s],r);S[0].forEach(x=>{if(x.pc&&x.hp<=0)giu.add(x.id)})}
+  for(;r<=25;r++){S[1].forEach(x=>{if(x.hp>0&&x.tan&&x.tan.length)fuori(x,x.tan[Math.floor(R()*x.tan.length)],S[0])});for(const c of O){if(c.pc&&c.hp<=0&&!c.morto){giu.add(c.id);const x=d(20);if(x===20){c.hp=1;c.df=c.ds=0}else if(x<10)c.df+=x===1?2:1;else c.ds++;if(c.df>=3)c.morto=1;continue}
+      if(c.hp<=0||c.morto)continue;if(c.ds>=3)continue;if(c.lq)c.lg=c.lq;giro(c,S[c.s],S[1-c.s],r);if(!c.s)S[1].forEach(x=>{if(x.hp>0&&x.leg&&x.lg>0){const l=x.leg.filter(m=>m.c<=x.lg);if(l.length){const m=l[Math.floor(R()*l.length)];x.lg-=m.c;fuori(x,m,S[0])}}});S[0].forEach(x=>{if(x.pc&&x.hp<=0)giu.add(x.id)})}
     if(!vivi(S[1]).length||!S[0].some(c=>c.pc&&c.hp>0))break}
   const win=!vivi(S[1]).length,pcs=S[0].filter(c=>c.pc);
   return {win,r:Math.min(r,25),giu,morti:pcs.filter(c=>c.morto).map(c=>c.id),pf:pcs.reduce((t,c)=>t+Math.max(0,c.hp),0)/Math.max(1,pcs.reduce((t,c)=>t+c.hpM,0))}}

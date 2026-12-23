@@ -316,8 +316,8 @@ body #inv .ivc.com{grid-column:1/-1;border-color:rgba(227,199,122,.38);backgroun
     if(a==='close'){sel=null;draw();return}
     if(a==='noimg'){put(sel,{img:'',at:Date.now()});$('#ive').dataset.id='';draw();return}
     if(a==='via'){put(sel,{via:!i.via,at:Date.now()});$('#ive').dataset.id='';draw();return}
-    if(a==='svela'){const sg=(SEC[sel]&&SEC[sel].seg||'').trim();put(sel,{ms:false,d:[i.d||'',sg].filter(Boolean).join('\n\n'),at:Date.now()});
-      if(k){SEC[sel]={seg:''};F.setDoc(D('quaderni',k,'oggetti',sel),{seg:'',at:Date.now()}).catch(()=>{})}$('#ive').dataset.id='';draw();return}
+    if(a==='svela'){const [sg,solo]=(SEC[sel]&&SEC[sel].seg||'').trim().split(/(?:^|\n\n)Solo per te: /).map(x=>x.trim());/* il difetto nascosto resta al master */const re=solo?'Solo per te: '+solo:'';put(sel,{ms:false,d:[i.d||'',sg].filter(Boolean).join('\n\n'),at:Date.now()});
+      if(k){SEC[sel]={seg:re};F.setDoc(D('quaderni',k,'oggetti',sel),{seg:re,at:Date.now()}).catch(()=>{})}$('#ive').dataset.id='';draw();return}
     if(a==='del'){if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Elimina'},3500);return}
       const id=sel;sel=null;delete IT[id];F.deleteDoc(D('inventario',id)).catch(()=>{});if(k)F.deleteDoc(D('quaderni',k,'oggetti',id)).catch(()=>{});draw()}});
 

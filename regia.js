@@ -1,12 +1,12 @@
 // la regia del master: tiri da chiedere, turni di combattimento, messaggi ai giocatori
-import {gi} from './icone.js?v=7b94089d3d';
-import {seal,can} from './cripta.js?v=7b94089d3d';
-import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=7b94089d3d';
-import {calc,empty,dayTxt} from './serata.js?v=7b94089d3d';
-import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=7b94089d3d';
-import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=7b94089d3d';
-import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=7b94089d3d';
-import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=7b94089d3d';
+import {gi} from './icone.js?v=876ad6e1b0';
+import {seal,can} from './cripta.js?v=876ad6e1b0';
+import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=876ad6e1b0';
+import {calc,empty,dayTxt} from './serata.js?v=876ad6e1b0';
+import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=876ad6e1b0';
+import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=876ad6e1b0';
+import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=876ad6e1b0';
+import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=876ad6e1b0';
 export function start({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,8 +33,8 @@ body #rail .bt:hover{background:rgba(227,199,122,.09);filter:none}body #rail .bt
 body #rail .bt.live{color:var(--gold-hi)}body #rail .bt.live svg{color:var(--gold-hi);filter:drop-shadow(0 0 7px rgba(255,190,90,.75))}
 body #rail .bt.on{color:#231806;font-weight:700;border-image:url(arte/dorea-acceso.webp?h=333eb383) 42 fill/13px/1px round}body #rail .bt.on svg{color:inherit;filter:none}
 body #rail .bt.lnkw{color:#f0a99f}body #rail .bt.lnkw.on{color:#231806}
-@media(max-height:810px){#rail{padding:8px 8px 6px;gap:1px}body #rail .bt{min-height:42px;gap:2px;padding:2px;font-size:13px}#rail .bt svg{width:21px;height:21px}#rail .rsp{margin:4px 14px}}
-@media(max-height:730px){#rail{padding-top:5px;gap:0}body #rail .bt{min-height:36px;gap:1px;font-size:12.5px;line-height:1}#rail .bt svg{width:19px;height:19px}#rail .rsp{margin:3px 14px}}
+@media(max-height:900px){#rail{padding:8px 8px 6px;gap:1px}body #rail .bt{min-height:40px;gap:2px;padding:2px;font-size:13px}#rail .bt svg{width:21px;height:21px}#rail .rsp{margin:4px 14px}}
+@media(max-height:745px){#rail{padding-top:5px;gap:0}body #rail .bt{min-height:36px;gap:1px;font-size:12.5px;line-height:1}#rail .bt svg{width:19px;height:19px}#rail .rsp{margin:3px 14px}}
 #cass{position:fixed;left:104px;top:var(--testa,80px);bottom:0;width:var(--cw,480px);max-width:calc(100vw - 104px);z-index:27;overflow-y:auto;overscroll-behavior:contain;padding:6px 22px 40px;container:cassa/inline-size;background:linear-gradient(rgba(22,20,29,.72),rgba(22,20,29,.72)),url(arte/dorea-fondo.webp?h=e9b33597) 0 0/256px;border-right:1px solid rgba(227,199,122,.28);box-shadow:24px 0 48px -26px rgba(0,0,0,.95)}
 #cass[hidden]{display:none}#cass.nuovo{animation:cassa .2s cubic-bezier(.2,.8,.3,1)}@keyframes cassa{from{transform:translateX(-26px);opacity:0}}
 #cassx{position:sticky;top:4px;display:block;z-index:4;width:44px;height:44px;margin:4px -14px -48px auto;border:0;border-radius:50%;background:rgba(22,20,29,.86);color:var(--muted);font-size:20px;cursor:pointer}#cassx:hover{color:var(--gold-hi)}#cassx:focus-visible{outline:2px solid var(--gold)}
@@ -131,10 +131,10 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   const RAIL=document.createElement('nav');RAIL.id='rail';RAIL.className='rbar';RAIL.setAttribute('aria-label','Comandi del master');
   const CASS=document.createElement('aside');CASS.id='cass';CASS.hidden=true;CASS.setAttribute('aria-label','Comando aperto');CASS.innerHTML='<button type="button" id="cassx" aria-label="Chiudi" title="Chiudi (Esc)">✕</button>';CASS.append(R);
   $('.top').after(RAIL,CASS);
-  const CMD=[['tiro','dado','Tiro','Chiedi un tiro (T)'],['scontro','scontro','Scontro','Scontro (S)'],['msg','posta','Messaggio','Messaggio o documento (M)'],['scena','scena','Scena','Scena sullo schermo del tavolo'],['cles','clessidra','Clessidra','Clessidra'],['inv','zaino','Inventario','Inventario del gruppo'],['mag','magie','Incantesimi','Incantesimi con effetto (I)'],['ogg','oggetti','Oggetti','Oggetti con effetto, per rarità (O)'],['reg','regole','Regole','Regole in breve: lo schermo del master (R)'],['gen','genera','Generatore','Persone, cianfrusaglie, Kaos e bottino (G)'],0,['falo','falo','Falò','Riposo al falò (F)'],['fine','notte','Fine serata','Riepilogo della serata'],['lv','livello','Livello','Passaggio di livello (L)'],['lnk','legami','Collegati','Chi è collegato (C)']];
+  const CMD=[['tiro','dado','Tiro','Chiedi un tiro (T)'],['scontro','scontro','Scontro','Scontro (S)'],['msg','posta','Messaggio','Messaggio o documento (M)'],['scena','scena','Scena','Scena sullo schermo del tavolo'],['cles','clessidra','Clessidra','Clessidra'],['inv','zaino','Inventario','Inventario del gruppo'],['mag','magie','Incantesimi','Incantesimi con effetto (I)'],['ogg','oggetti','Oggetti','Oggetti con effetto, per rarità (O)'],['bes','mostri','Bestiario','Le schede dei mostri: leggerle, ritoccarle, crearne di nuovi (B)'],['reg','regole','Regole','Regole in breve: lo schermo del master (R)'],['gen','genera','Generatore','Persone, cianfrusaglie, Kaos e bottino (G)'],0,['falo','falo','Falò','Riposo al falò (F)'],['fine','notte','Fine serata','Riepilogo della serata'],['lv','livello','Livello','Passaggio di livello (L)'],['lnk','legami','Collegati','Chi è collegato (C)']];
   RAIL.innerHTML=CMD.map(c=>c?'<button type="button" class="bt" data-p="'+c[0]+'" title="'+c[3]+'" aria-expanded="false" aria-controls="cass">'+gi(c[1])+'<span></span></button>':'<i class="rsp"></i>').join('');
   // quanto è largo il cassetto: lo scontro e le tabelle hanno bisogno di più spazio
-  const WID={scontro:700,scena:620,inv:700,mag:640,ogg:640,reg:640,gen:640,fine:700,lnk:660,lv:580};
+  const WID={scontro:700,scena:620,inv:700,mag:640,ogg:640,bes:700,reg:640,gen:640,fine:700,lnk:660,lv:580};
   let wasP='',onSeen=0;
   function shell(){
     CMD.forEach(c=>{if(!c)return;const b=RAIL.querySelector('[data-p="'+c[0]+'"]'),on=panel===c[0];
@@ -311,7 +311,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     const k=(e.key||'').toLowerCase();
     if(stato&&stato.on&&(k==='n'||tav&&(k==='arrowright'||k===' '))){e.preventDefault();step(1);return}
     if(stato&&stato.on&&(k==='p'||tav&&k==='arrowleft')){e.preventDefault();step(-1);return}
-    const map={t:'tiro',s:'scontro',m:'msg',i:'mag',o:'ogg',r:'reg',g:'gen',f:'falo',l:'lv',c:'lnk'};
+    const map={t:'tiro',s:'scontro',m:'msg',i:'mag',o:'ogg',b:'bes',r:'reg',g:'gen',f:'falo',l:'lv',c:'lnk'};
     if(map[k]){e.preventDefault();openP(panel===map[k]?'':map[k]);return}
     // Esc torna allo scontro, se ce n'è uno in corso, e poi chiude
     if(k==='escape'&&panel)openP(stato&&stato.on&&panel!=='scontro'?'scontro':'')});
@@ -320,7 +320,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     const k=getKey();let h='<div class="pan">';
     if(!(stato&&stato.on))return h+'<h3>Scontro</h3>'+NEM.form()+NEM.campo()+(NEM.has()?NEM.pronti():'')+'</div>';
     const o=stato.order||[];
-    h+='<div class="rnd"><b>Round '+(stato.round||1)+'</b><button class="bt ghost" data-c="prev" type="button" title="Tasto P o freccia sinistra">Indietro</button><button class="bt gold" data-c="next" type="button" title="Tasto N o freccia destra">Turno successivo</button></div>'+pendHTML()+'<div class="trk">';
+    h+='<div class="rnd"><b>Round '+(stato.round||1)+'</b><button class="bt ghost" data-c="prev" type="button" title="Tasto P o freccia sinistra">Indietro</button><button class="bt gold" data-c="next" type="button" title="Tasto N o freccia destra">Turno successivo</button></div>'+pendHTML()+NEM.capi()+'<div class="trk">';
     o.forEach((e,i)=>{const isPg=e.id.startsWith('pg:'),isAl=e.id.startsWith('al:'),s=isPg&&pg[e.id.slice(3)]&&pg[e.id.slice(3)].sum,n=!isPg&&hpOf(e);let sub='',cls='',bar='';
       if(s){sub='<b>'+Math.max(0,s.hp|0)+'</b> / '+s.hpM+' PF · CA '+s.ac;bar=vita(s.hp|0,s.hpM);if(s.hp<=0)cls=' bad'}
       else if(n&&(n.hpM||n.ca)){sub=(n.hpM?'<b>'+Math.max(0,n.hp)+'</b> / '+n.hpM+' PF':'')+(n.ca?(n.hpM?' · ':'')+'CA '+n.ca:'');if(n.hpM)bar=vita(n.hp,n.hpM)}else if(!isPg&&!k)sub='i punti ferita si vedono con la parola del master';
@@ -429,7 +429,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     ask:r=>{const id=rid();reqs.unshift(Object.assign({id},r));F.setDoc(D('richieste',id),r).catch(()=>{});return id}});
 
   // per gli altri pannelli (generatore, incantesimi): mettere qualcuno in campo, chiedere un tiro, scrivere a tutti, aprire un comando
-  window.__regia={apri:p=>openP(p),L:()=>NEM.L(),campo:(n,sd,hp,ca,m,b)=>NEM.add(n,sd,1,hp,ca,m,b),on:()=>!!(stato&&stato.on),comandi:CMD.filter(Boolean).map(c=>({p:c[0],ic:c[1],n:c[2],d:c[3]})),miei:()=>NEM.miei(),
+  window.__regia={apri:p=>openP(p),L:()=>NEM.L(),campo:(n,sd,hp,ca,m,b)=>NEM.add(n,sd,1,hp,ca,m,b),on:()=>!!(stato&&stato.on),comandi:CMD.filter(Boolean).map(c=>({p:c[0],ic:c[1],n:c[2],d:c[3]})),miei:()=>NEM.miei(),bestie:NEM.bestie,
     mostro:n=>{if(stato&&stato.on)addO=true;openP('scontro');draw();NEM.prendi(n)},
     chiedi:r=>{const id=rid(),o=Object.assign({at:Date.now()},r);reqs.unshift(Object.assign({id},o));draw();F.setDoc(D('richieste',id),o).catch(()=>{});return id},esito:id=>{const r=reqs.find(x=>x.id===id);return r?reqHTML(r,1):''},risposte:id=>ans[id]||{},
     gruppo:()=>PG.map(p=>({id:p.id,short:p.short,s:pg[p.id]&&pg[p.id].sum||null})),
@@ -470,7 +470,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     if(t.id==='fzgo'){if(!confirmed(t,fzL?'Conferma il riposo lungo':'Conferma il riposo breve','Accendi il falò'))return;
       lightFire();return}
     if(t.id==='srgo'){const r=serata(),w=window_();SER={on:true,da:w.da,fine:w.fine,r,at:Date.now()};draw();F.setDoc(D('stato','serata'),SER).catch(()=>note('Il riepilogo non è partito: riprova.',1));
-      setTimeout(()=>import('./archivio.js?v=7b94089d3d').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
+      setTimeout(()=>import('./archivio.js?v=876ad6e1b0').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
     if(t.id==='srhide'){SER=Object.assign({},SER,{on:false});draw();F.setDoc(D('stato','serata'),{on:false},{merge:true}).catch(()=>{});return}
     if(t.dataset.t){tgt.has(t.dataset.t)?tgt.delete(t.dataset.t):tgt.add(t.dataset.t);t.classList.toggle('on');return}
     if(t.dataset.cnd){comp=comp&&comp.row===t.dataset.cnd?null:{row:t.dataset.cnd,t:new Set([t.dataset.cnd]),c:new Set(),du:'sem'};draw();return}

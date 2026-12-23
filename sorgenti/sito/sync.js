@@ -220,6 +220,8 @@ if(E&&E.id){
     // sopra la barra in basso, quella della scheda o quella del diario
     const posa=()=>{const p=document.getElementById('recpill');if(!p||p.hidden)return;const d=document.getElementById('dia'),n=d&&!d.hidden?d.querySelector('.dn'):document.querySelector('nav');p.style.bottom=((n?n.getBoundingClientRect().height:0)+10)+'px'};
     addEventListener('click',()=>setTimeout(posa,80));addEventListener('resize',posa);
+    // le regole della casa condivise dal master: le trovano la lente (engine.js) e il diario, alla voce Manuale
+    F.onSnapshot(F.doc(db,'tavoli',code,'stato','regole'),d=>{window.__casa=(d.exists()&&d.data().r||[]).map(r=>({id:r.id,n:r.n,c:'casa',a:r.a||'',b:r.b||'',x:r.x||[]})).sort((a,b)=>a.n.localeCompare(b.n));if(window.__diaBib)window.__diaBib()},()=>{});
     F.onSnapshot(F.doc(db,'tavoli',code,'stato','reg'),d=>{rg=d.exists()?d.data():null;pill()},()=>{});setInterval(pill,60000);
   });
 }

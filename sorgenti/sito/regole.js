@@ -1,6 +1,8 @@
 // le regole in breve: lo schermo del master, e quello che i giocatori trovano con la lente della scheda. Dall'SRD 5.1 in italiano (CC BY 4.0), regole 2014, riassunte; i numeri sono quelli del documento.
 // una regola: {n:nome,c:gruppo,a:altri modi di chiamarla,b:in una riga,x:[righe, «• » per i punti],tb:[{h:[intestazioni],r:[[celle]]}]}
-export const GRUPPI=[['turno','Il turno'],['attacchi','Attacchi'],['ferite','Ferite e morte'],['cond','Condizioni'],['prove','Prove'],['mov','Movimento'],['mondo','Viaggio e ambiente'],['magia','Magia'],['cose','Oggetti e trappole'],['veleni','Veleni e malattie'],['prezzi','Prezzi']];
+import {CSS as FORMA,campo} from './forma.js';
+// quelle scritte dal master (c:'casa') stanno con le altre: private nel suo quaderno (meta/regole) o condivise con tutti (stato/regole)
+export const GRUPPI=[['casa','Della casa'],['turno','Il turno'],['attacchi','Attacchi'],['ferite','Ferite e morte'],['cond','Condizioni'],['prove','Prove'],['mov','Movimento'],['mondo','Viaggio e ambiente'],['magia','Magia'],['cose','Oggetti e trappole'],['veleni','Veleni e malattie'],['prezzi','Prezzi']];
 export const REGOLE=[
 // ---- il turno
 {n:'Che cosa si fa in un turno',c:'turno',a:'azione movimento round',b:'Movimento e un’azione, più un’azione bonus se qualcosa la concede.',x:['Un round dura circa 6 secondi. Nel proprio turno ci si muove fino alla propria velocità e si fa un’azione, nell’ordine che si vuole.','• Il movimento si può spezzare: prima e dopo l’azione, e anche fra un attacco e l’altro.','• Azione bonus: una sola, e solo se un privilegio, un incantesimo o altro la concede.','• Una reazione fino all’inizio del turno successivo.','• Un’interazione gratuita con un oggetto: estrarre un’arma, aprire una porta. Per la seconda serve l’azione.','• Parlare in breve non costa niente.']},
@@ -68,6 +70,7 @@ export const REGOLE=[
 
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+export const diCasa=r=>({id:r.id,n:r.n,c:'casa',a:r.a||'',b:r.b||'',x:(r.x||[]).slice()});
 const pronte=l=>l.map(r=>r._?r:Object.assign(r,{_:norm(r.n),_a:norm(r.a),_x:norm([r.b].concat(r.x||[],(r.tb||[]).flatMap(t=>t.r.flat())).join(' '))}));
 // prima il nome, poi gli altri modi di chiamarla, poi il testo
 export function cerca(q,l,g){const w=norm(q).split(' ').filter(Boolean),t=w.join(' '),out=[];pronte(l||REGOLE).forEach((r,i)=>{if(g&&r.c!==g)return;if(!w.length){out.push([0,i,r]);return}const N=' '+r._,A=N+' '+r._a;
@@ -79,22 +82,54 @@ const grassi=s=>esc(s).replace(/^\*\*(.+?)\*\*/,'<b>$1</b>');
 export function testo(r){let h='',ul=0;(r.x||[]).forEach(p=>{const v=p.startsWith('• ');if(v&&!ul)h+='<ul>';if(!v&&ul)h+='</ul>';ul=v;h+=v?'<li>'+esc(p.slice(2))+'</li>':'<p>'+grassi(p)+'</p>'});h+=ul?'</ul>':'';
   return h+(r.tb||[]).map(t=>'<div class="ogt"><table>'+(t.h.some(Boolean)?'<thead><tr>'+t.h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead>':'')+'<tbody>'+t.r.map(c=>'<tr>'+c.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')}
 export const carta=(r,o)=>'<div class="mgc rgc"><div class="mgt"><b>'+esc(r.n)+'</b><small>'+esc((GRUPPI.find(g=>g[0]===r.c)||['',''])[1])+'</small></div><div class="mgx">'+(o&&o.senza?'':'<p class="rgb">'+esc(r.b)+'</p>')+testo(r)+'</div></div>';
-export const CSS=`
+export const CSS=FORMA+`
+.rga{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0 10px;padding-top:9px;border-top:1px solid rgba(var(--m-lr),.1);font-size:14px;color:var(--muted)}.rga span{flex:1;min-width:120px}.rga .ok{color:#a5d28f}.rga .bt{padding:7px 12px;font-size:14px}
 #reg{padding:14px 0 10px}#reg[hidden]{display:none}
 #reg .mgr{display:block}#reg .mgr small{display:block;color:var(--ink);opacity:.86;font-size:14.5px;line-height:1.4;margin-top:1px}#reg .mgr[aria-expanded=true] small{display:block;opacity:1}
 #reg .mgr b{color:var(--gold-hi)}#reg .rgc .mgt{display:none}#reg .rgc{padding-top:10px}
 .rgb{font-weight:600}.ogt td{font-variant-numeric:tabular-nums}`;
 // ---------------------------------------------------------------- il pannello del master: tutto lo schermo in un cassetto
-export function master(){
+export function master(o){
+  const {F,db,table,getKey,onKey}=o||{};let PUB=[],PRI=[],E=null,OR='',del='',INV=null,detto={};
   const css=document.createElement('style');css.textContent=CSS;document.head.appendChild(css);
   const S=document.createElement('section');S.id='reg';S.hidden=true;let g='',q='',open='',H='',T=REGOLE;
-  S.innerHTML='<div class="cph"><h2>Regole</h2><div class="mgf" style="grid-template-columns:minmax(0,1fr)"><input class="mgq" type="search" autocomplete="off" placeholder="Copertura, cadere, veleno, quanto costa…" aria-label="Cerca una regola"></div></div><div class="mgl" role="group" aria-label="Argomento"></div><div class="mgs"></div>';
-  const L=S.querySelector('.mgs'),C=S.querySelector('.mgl');C.innerHTML=[['','Tutte']].concat(GRUPPI).map(([k,n])=>'<button type="button" class="ck'+(k===''?' on':'')+'" data-rg="'+k+'">'+n+'</button>').join('');
+  S.innerHTML='<div class="rel"><div class="cph"><h2>Regole</h2><div class="mgf"><input class="mgq" type="search" autocomplete="off" placeholder="Copertura, cadere, veleno, quanto costa…" aria-label="Cerca una regola"><button type="button" class="bt gold" data-rn>Nuova regola</button></div></div><div class="mgl" role="group" aria-label="Argomento"></div><div class="mgs"></div></div><div class="ree" hidden></div>';
+  const LE=S.querySelector('.rel'),ED=S.querySelector('.ree'),L=S.querySelector('.mgs'),C=S.querySelector('.mgl');C.innerHTML=[['','Tutte']].concat(GRUPPI).map(([k,n])=>'<button type="button" class="ck'+(k===''?' on':'')+'" data-rg="'+k+'">'+n+'</button>').join('');
+  let UFF=REGOLE;const unisci=()=>{T=PUB.map(r=>Object.assign(diCasa(r),{pub:1})).concat(PRI.map(diCasa)).sort((a,b)=>a.n.localeCompare(b.n)).concat(UFF);H='';if(!E)draw()};
+  // ---- quelle della casa: lette, scritte, condivise
+  const LS='eco-regole',ls=v=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(LS)||'null');localStorage.setItem(LS,JSON.stringify(v))}catch(e){return null}},rif=()=>{const k=getKey&&getKey();return k&&F?F.doc(db,'tavoli',table,'quaderni',k,'meta','regole'):null},pulita=r=>({id:r.id,n:r.n,a:r.a||'',b:r.b||'',x:r.x||[],at:r.at||0});
+  let un=null;function keyed(){if(un)un();un=null;PRI=ls()||[];const r=rif();if(r)un=F.onSnapshot(r,d=>{const l=d.exists()&&d.data().l||[];PRI=l.concat((ls()||[]).filter(x=>!l.some(y=>y.id===x.id)&&!PUB.some(y=>y.id===x.id)));unisci()},()=>{});unisci()}
+  if(F)F.onSnapshot(F.doc(db,'tavoli',table,'stato','regole'),d=>{PUB=d.exists()&&d.data().r||[];unisci()},()=>{});
+  const tieni=()=>{const r=rif(),l=PRI.map(pulita);if(r)F.setDoc(r,{l}).catch(()=>{});else ls(l)},mostra=()=>F&&F.setDoc(F.doc(db,'tavoli',table,'stato','regole'),{r:PUB.map(pulita),at:Date.now()}).catch(()=>{});
+  // da una parte all'altra: una regola condivisa sta solo nel documento di tutti
+  function metti(r,pub){const era=PUB.some(x=>x.id===r.id);PUB=PUB.filter(x=>x.id!==r.id);PRI=PRI.filter(x=>x.id!==r.id);(pub?PUB:PRI).push(r);tieni();if(pub||era)mostra();unisci()}
+  const dellaCasa=id=>PUB.concat(PRI).find(x=>x.id===id);
+  const azioni=r=>'<div class="rga"><span class="'+(r.pub?'ok':'')+'">'+(r.pub?'✓ La leggono i giocatori':'La vedi solo tu')+'</span>'+(r.pub?(detto[r.id]?'<span class="ok" style="flex:none">✓ Avvisati</span>':'<button type="button" class="lnkb" data-rv="'+esc(r.id)+'">Avvisali con un messaggio</button>'):'')+'<button type="button" class="bt'+(r.pub?' ghost':' gold')+'" data-rc="'+esc(r.id)+'">'+(r.pub?'Nascondi':'Condividi')+'</button><button type="button" class="lnkb" data-re2="'+esc(r.id)+'">Modifica</button><button type="button" class="lnkb" data-rd="'+esc(r.id)+'">'+(del===r.id?'Conferma: elimina':'Elimina')+'</button></div>';
+  const scr=()=>window.__scriba&&window.__scriba.ready();
+  function formH(){const pub=OR&&PUB.some(x=>x.id===OR);return '<div class="bz"><h3>'+esc(E.n||'Nuova regola')+'</h3>'+(INV&&INV.length?'<div class="bzi"><b>Inventato dallo Scriba</b><ul>'+INV.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
+      '<fieldset><legend>La regola</legend><div class="bzr">'+campo('n','Nome',E.n,12,{max:70,ph:'Bere una pozione'})+campo('b','In breve: quello che si legge subito',E.b,12,{area:1,ph:'Berla tu è un’azione bonus. Darla a un altro resta un’azione.'})+campo('x','I casi, uno per riga (facoltativi)',E.x,12,{area:1,righe:5,ph:'• Con un’azione intera recuperi il massimo.'})+campo('a','Altre parole con cui cercarla',E.a,12,{ph:'pozioni, curarsi'})+'</div>'+
+      '<p style="margin:10px 0 0"><button type="button" class="lnkb" data-rs'+(scr()?'':' disabled')+'>'+(E.b||E.x?'Falla sistemare allo Scriba':'Falla scrivere allo Scriba')+'</button> <span class="bzw" data-ws>'+(scr()?'Scrivi l’idea nel nome o in breve, al resto pensa lui.':'')+'</span></p></fieldset>'+
+      '<div class="bzf"><button type="button" class="bt gold" data-ro="1">'+(pub?'Salva':'Salva e condividi')+'</button><button type="button" class="bt" data-ro="0">'+(pub?'Salva e nascondi':'Salva solo per me')+'</button><button type="button" class="bt ghost" data-rz>'+(del==='bozza'?'Conferma: butta via':'Annulla')+'</button><span class="bzw" data-w></span></div></div>'}
+  const inCima=()=>{(S.closest('#cass')||document.scrollingElement).scrollTop=0;const e=ED.querySelector('[data-k]');if(e&&matchMedia('(hover:hover)').matches)e.focus({preventScroll:true})};
+  const scrivi=(r)=>{E=r?{n:r.n,b:r.b||'',x:(r.x||[]).join('\n'),a:r.a||''}:{n:'',b:'',x:'',a:''};OR=r?r.id:'';INV=null;del='';draw();inCima()};
+  function salva(pub){const t=(v,n)=>String(v||'').trim().slice(0,n),n=t(E.n,70),x=t(E.x,4000).split('\n').map(y=>y.trim().replace(/^[-*]\s+/,'• ')).filter(Boolean),b=t(E.b,500)||(x[0]||'').replace(/^• /,'');if(!n||!b){const w=ED.querySelector('[data-w]');w.className='bzw bad';w.textContent=n?'Scrivi almeno che cosa dice.':'Dalle un nome.';return}
+    const r={id:OR||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n,a:t(E.a,120),b,x,at:Date.now()};E=null;INV=null;q='';S.querySelector('.mgq').value='';gruppo('casa');open=norm(n);metti(r,pub);(S.closest('#cass')||document.scrollingElement).scrollTop=0}
+  const gruppo=v=>{g=v;C.querySelectorAll('.ck').forEach(b=>b.classList.toggle('on',b.dataset.rg===v))};
+  let lavora=false;async function scriba(){const w=()=>ED.querySelector('[data-ws]'),dico=(t,k)=>{const e=w();if(e){e.textContent=t;e.className='bzw'+(k?' '+k:'')}};if(lavora)return;const t=[E.n,E.b].filter(Boolean).join(': ').trim();if(!t){dico('Scrivi prima l’idea, anche in due parole.','bad');return}lavora=true;dico('Lo Scriba ci sta pensando…','wait');const G=E;
+    try{const r=await window.__scriba.ask('regola',{t,x:G.x.trim()});if(E!==G){lavora=false;return}if(!r.breve&&!r.testo)throw new Error('Lo Scriba ha risposto male: riprova.');E={n:String(G.n&&G.n.length<40?G.n:r.nome||G.n),b:String(r.breve||G.b),x:String(r.testo||''),a:G.a};INV=r.inventato;draw()}catch(e){if(E===G)dico(e.message||'Non è riuscito: riprova.','bad')}lavora=false}
+  ED.addEventListener('input',e=>{const d=e.target.dataset;if(d.k&&E){E[d.k]=e.target.value;if(d.k==='n')ED.querySelector('h3').textContent=e.target.value||'Nuova regola'}});
+  S.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+    if(d.rn!==undefined){scrivi();return}if(d.rs!==undefined){scriba();return}if(d.ro){salva(d.ro==='1');return}
+    if(d.rz!==undefined){if((E.n||E.b||E.x)&&del!=='bozza'){del='bozza';t.textContent='Conferma: butta via';return}del='';E=null;INV=null;draw();return}
+    if(d.re2){const r=dellaCasa(d.re2);if(r)scrivi(r);return}if(d.rc){const r=dellaCasa(d.rc);if(r)metti(r,!PUB.includes(r));return}
+    if(d.rv){const r=dellaCasa(d.rv);if(r&&window.__regia)window.__regia.scrivi('Regola della casa: '+r.n,r.b+(r.x&&r.x.length?'\n\n'+r.x.map(x=>x.replace(/^• /,'- ')).join('\n'):'')).then(()=>{detto[r.id]=1;H='';draw()}).catch(()=>{});return}
+    if(d.rd){if(del!==d.rd){del=d.rd;H='';draw();return}del='';const era=PUB.some(x=>x.id===d.rd);PUB=PUB.filter(x=>x.id!==d.rd);PRI=PRI.filter(x=>x.id!==d.rd);tieni();if(era)mostra();open='';unisci()}});
+  if(onKey)onKey(()=>keyed());
   // le condizioni sono le stesse delle schede e degli scontri
-  const pronto=import('./condizioni.js').then(m=>{const i=REGOLE.findIndex(r=>r.c==='cond'),c=m.CONDS.map(x=>({n:x[0],c:'cond',b:x[1],a:'condizione',x:[]}));T=REGOLE.slice(0,i).concat(c,REGOLE.slice(i));draw();return T}).catch(()=>T);
-  function draw(){if(S.hidden)return;const l=cerca(q,T,q?'':g);let h='',c=null;if(!l.length)h='<p class="mg0">Nessuna regola con queste parole. Qui ci sono solo quelle che servono più spesso.</p>';
-    l.forEach(r=>{if(!q&&!g&&r.c!==c){c=r.c;h+='<h3 class="mgh">'+GRUPPI.find(x=>x[0]===c)[1]+'</h3>'}const piu=(r.x||[]).length||r.tb,on=piu&&open===r._;h+='<button type="button" class="mgr" data-rr="'+esc(r._)+'"'+(piu?' aria-expanded="'+on+'"':' disabled style="cursor:default;opacity:1"')+'><b>'+esc(r.n)+'</b><small>'+esc(r.b)+'</small></button>'+(on?carta(r,{senza:1}):'')});
-    if(l.length)h+='<p class="blc">Riassunte dal System Reference Document 5.1 di Wizards of the Coast, CC BY 4.0 (regole 2014). <a href="arte/CREDITI.md" target="_blank" rel="noopener">Crediti</a></p>';
+  const pronto=import('./condizioni.js').then(m=>{const i=REGOLE.findIndex(r=>r.c==='cond'),c=m.CONDS.map(x=>({n:x[0],c:'cond',b:x[1],a:'condizione',x:[]}));UFF=REGOLE.slice(0,i).concat(c,REGOLE.slice(i));unisci();return T}).catch(()=>T);
+  function draw(){if(S.hidden)return;LE.hidden=!!E;ED.hidden=!E;if(E){ED.innerHTML=formH();return}const l=cerca(q,T,q?'':g);let h='',c=null;if(!l.length)h=g==='casa'&&!q?'<p class="mg0">Qui stanno le regole che scrivi tu. Quelle condivise i giocatori le trovano con la lente e nel Diario, alla voce Manuale.</p>':'<p class="mg0">Nessuna regola con queste parole. Qui ci sono solo quelle che servono più spesso.</p>';
+    l.forEach(r=>{if(!q&&!g&&r.c!==c){c=r.c;h+='<h3 class="mgh">'+GRUPPI.find(x=>x[0]===c)[1]+'</h3>'}const mia=r.c==='casa',piu=mia||(r.x||[]).length||r.tb,on=piu&&open===r._;h+='<button type="button" class="mgr" data-rr="'+esc(r._)+'"'+(piu?' aria-expanded="'+on+'"':' disabled style="cursor:default;opacity:1"')+'><b>'+esc(r.n)+'</b><small>'+esc(r.b)+'</small></button>'+(on?mia?'<div class="mgc rgc"><div class="mgx">'+testo(r)+'</div>'+azioni(r)+'</div>':carta(r,{senza:1}):'')});
+    if(l.some(r=>r.c!=='casa'))h+='<p class="blc">Riassunte dal System Reference Document 5.1 di Wizards of the Coast, CC BY 4.0 (regole 2014). <a href="arte/CREDITI.md" target="_blank" rel="noopener">Crediti</a></p>';
     if(h!==H)L.innerHTML=H=h}
   S.addEventListener('input',e=>{if(e.target.classList.contains('mgq')){q=e.target.value.trim();const l=q?cerca(q,T):[];open=l.length===1||l[0]&&l[0]._===norm(q)?l[0]._:'';draw()}});
   S.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('mgq')){const b=S.querySelector('.mgr');if(b&&b.dataset.rr!==open)b.click()}});
@@ -102,5 +137,6 @@ export function master(){
     if(f){g=f.dataset.rg;q=S.querySelector('.mgq').value='';open='';C.querySelectorAll('.ck').forEach(b=>b.classList.toggle('on',b===f));draw();return}
     if(r){const y=r.getBoundingClientRect().top,k=r.dataset.rr,B=S.closest('#cass')||document.scrollingElement;open=open===k?'':k;draw();const n=[...S.querySelectorAll('[data-rr]')].find(b=>b.dataset.rr===k);if(n){B.scrollTop+=n.getBoundingClientRect().top-y;n.focus({preventScroll:true})}}});
   addEventListener('eco-regia',e=>{const Rg=document.getElementById('regia');if(Rg&&S.parentNode!==Rg.parentNode)Rg.after(S);const on=!!(e.detail&&e.detail.panel==='reg'),era=S.hidden;S.hidden=!on;if(on&&era){draw();if(matchMedia('(hover:hover)').matches)S.querySelector('.mgq').focus({preventScroll:true})}});
-  window.__regole={tutte:()=>pronto,mostra:n=>{q=n;S.querySelector('.mgq').value=n;g='';C.querySelectorAll('.ck').forEach(b=>b.classList.toggle('on',!b.dataset.rg));const l=cerca(n,T);open=l[0]?l[0]._:'';if(window.__regia)window.__regia.apri('reg');draw()}};
+  window.__regole={tutte:()=>pronto.then(()=>T),mostra:n=>{E=null;q=n;S.querySelector('.mgq').value=n;g='';C.querySelectorAll('.ck').forEach(b=>b.classList.toggle('on',!b.dataset.rg));const l=cerca(n,T);open=l[0]?l[0]._:'';if(window.__regia)window.__regia.apri('reg');draw()}};
+  keyed();
 }

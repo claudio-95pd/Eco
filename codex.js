@@ -1,6 +1,6 @@
 // il Codex: quello che i personaggi sanno del mondo. Il master lo scrive e lo svela un pezzo alla volta;
 // i nomi delle voci svelate diventano link nelle cronache, nei messaggi e nelle altre voci
-import {G,gi} from './icone.js?v=7b94089d3d';
+import {G,gi} from './icone.js?v=876ad6e1b0';
 export const CATS=[['luoghi','Luoghi'],['attivita','Attività'],['personaggi','Personaggi'],['missioni','Missioni'],['mostri','Mostri e creature'],['fazioni','Fazioni'],['fede','Fede'],['magia','Magia'],['storia','Storia'],['oggetti','Oggetti'],['altro','Altro']];
 export const CN={};CATS.forEach(c=>{CN[c[0]]=c[1]});
 // le icone stanno in icone.js; qui solo i nomi che non coincidono con la categoria
@@ -338,7 +338,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     '<div class="fl ntw"><span>Appunti per sessione<small>il diario della voce: un appunto ogni volta che la si ritrova</small></span><div class="nts"></div><button class="bt ntadd" type="button">Aggiungi un appunto</button></div>'+
     '<div class="fl"><span>Immagine<small>facoltativa</small></span><div class="cxim"><span class="pv"></span><label class="bt" style="cursor:pointer">Scegli<input type="file" accept="image/*" class="fi" hidden></label><button class="bt ghost rmi" type="button">Togli</button></div><div class="cxsimg"></div></div>'+
     '<div class="cxpv"><h3>Come la leggono i giocatori</h3><div class="pvt"></div><div class="pvc"></div></div>'+
-    '<div class="cxft"><span class="sv"></span><button class="bt cxshow" type="button">Mostra al tavolo</button><button class="bt cxmap" type="button" hidden>Sulla mappa</button><button class="bt cxzoom" type="button" hidden>A schermo intero</button><button class="bt cxdel" type="button">Elimina</button></div></div></div>';
+    '<div class="cxft"><span class="sv"></span><button class="bt cxshow" type="button">Mostra al tavolo</button><button class="bt cxmap" type="button" hidden>Sulla mappa</button><button class="bt cxzoom" type="button" hidden>A schermo intero</button><button class="bt cxmk" type="button" hidden></button><button class="bt cxdel" type="button">Elimina</button></div></div></div>';
   const ED=$('#cxe');
   // ---- i riquadri del template della categoria
   let lastTA=null;
@@ -531,6 +531,8 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     const d=ED.querySelector('.cxdel');if(!d.classList.contains('armed'))d.textContent='Elimina';
     const mb=ED.querySelector('.cxmap');if(mb){const om=Array.isArray(it.e.mp)||!!(it.e.mpm&&Object.keys(it.e.mpm).length);mb.hidden=!(MAPC.has(it.e.c)||om);mb.textContent=om?'Sulla mappa':'Mettilo sulla mappa'}
     const sh=ED.querySelector('.cxshow');if(sh){const face=it.e.c==='personaggi'||it.e.c==='mostri';sh.hidden=!window.__scena;sh.textContent=face?'Mostra il volto al tavolo':'Mostra la scena al tavolo';sh.title=it.e.img?'':'Senza immagine si vede solo il nome'}
+    // la voce racconta, la scheda fa i conti: un mostro o un personaggio ha la sua nel bestiario, un oggetto fra gli oggetti
+    const mk=ED.querySelector('.cxmk');if(mk){const mo=it.e.c==='personaggi'||it.e.c==='mostri',og=it.e.c==='oggetti',B_=window.__bestiario,O_=window.__oggetti;mk.hidden=!(it.e.t&&(mo&&B_||og&&O_&&O_.daCodex));mk.textContent=mo?(B_&&B_.haCodex(Object.assign({id:it.id},it.e))?'Apri la scheda da scontro':'Crea la scheda da scontro'):'Crea l’oggetto con i poteri'}
     const zb=ED.querySelector('.cxzoom');if(zb)zb.hidden=!(window.__scena&&it.e.img&&(it.e.c==='personaggi'||it.e.c==='mostri'));
     preview()}
   function growT(t){t.style.height='auto';t.style.height=Math.max(200,t.scrollHeight+2)+'px'}
@@ -626,6 +628,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
       return}
     if(t.closest('.cxzoom')){flush();const cur=items().get(id);if(cur&&window.__scena){window.__scena.fromCodex(cur.id,{z:true});const b=t.closest('.cxzoom'),o=b.textContent;b.textContent='A schermo intero sul tablet';setTimeout(()=>{b.textContent=o},2000)}return}
     if(t.closest('.cxmap')){flush();location.hash='mappa/'+id;return}
+    if(t.closest('.cxmk')){flush();const cur=items().get(id);if(cur){const X=cur.e.c==='oggetti'?window.__oggetti:window.__bestiario;if(X)X.daCodex(Object.assign({id:cur.id},cur.e))}return}
     if(t.closest('.cxshow')){flush();const cur=items().get(id);if(cur&&window.__scena){window.__scena.fromCodex(cur.id);const b=t.closest('.cxshow'),o=b.textContent;b.textContent='Mostrata al tavolo';setTimeout(()=>{b.textContent=o},2000)}return}
     if(t.closest('.cxdel')){const b=t.closest('.cxdel');
       if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Conferma';setTimeout(()=>{b.classList.remove('armed');b.textContent='Elimina'},3500);return}

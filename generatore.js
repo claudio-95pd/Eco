@@ -1,8 +1,8 @@
 // il generatore del master: persone, cianfrusaglie, effetti del Kaos e bottino. I materiali stanno in generi.js.
 // Quello che esce resta qui finché il master non lo usa: in campo, nel Codex (come bozza), nell'inventario di qualcuno o in un messaggio.
-import * as B from './bestie.js?v=7b94089d3d';
-import {gi} from './icone.js?v=7b94089d3d';
-import {ABN} from './condizioni.js?v=7b94089d3d';
+import * as B from './bestie.js?v=876ad6e1b0';
+import {gi} from './icone.js?v=876ad6e1b0';
+import {ABN} from './condizioni.js?v=876ad6e1b0';
 let G=null;
 const R=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n},uno=l=>l[R(l.length)],forse=p=>R(1000)<p*1000;
 const pesato=l=>{const t=l.reduce((s,x)=>s+x[1],0);let k=R(1e6)/1e6*t;for(const x of l){k-=x[1];if(k<0)return x[0]}return l[l.length-1][0]};
@@ -115,7 +115,8 @@ export function master({PG,getKey}){
   const MON=['rame','argento','oro'],monete=(t,L)=>t==='tasche'?[tira(3,8),tira(1,6,L-1),forse(.45)?tira(1,Math.max(2,L)):0]:t==='forziere'?[tira(6,10),tira(3,8)*L,tira(2,6)*L]:[tira(10,10),tira(6,10)*L,tira(6,6)*L*2];
   // «su misura»: qualcosa che almeno uno del gruppo può usare davvero
   const perChi=x=>PG.filter(p=>x[2]!=='T'&&(G.ADATTI[p.id]||'').includes(x[2])).map(p=>p.id);
-  function magico(L,r){const l=G.MAGICI.filter(x=>x[1]===r&&!/^Pozione di guarigione/.test(x[0]));
+  function magico(L,r){const mie=window.__oggetti&&window.__oggetti.miei?window.__oggetti.miei(r):[];if(mie.length&&forse(.25)){const o=uno(mie);return {k:'mag',x:[o.n,r,'T',o.b,o.i.s?1:0,o.v]}}
+    const l=G.MAGICI.filter(x=>x[1]===r&&!/^Pozione di guarigione/.test(x[0]));
     let m=l;if(bm){const a=l.filter(x=>perChi(x).length);m=a.length&&forse(.75)?a:l.filter(x=>x[2]==='T'||perChi(x).length)}const x=m[pesca('magici-'+r+(bm?'-m'+m.length:''),m,1)[0]];return {k:'mag',x}}
   const FA={pra:()=>({k:'pra',t:pq('pratici',G.PRATICI)}),cia:()=>({k:'cia',t:G.CIANFRUSAGLIE[pesca('cianf',G.CIANFRUSAGLIE,1)[0]]}),
     val:(L,t)=>{const mx=t==='tesoro'?40*L+30:t==='forziere'?16*L+12:12,mn=t==='tesoro'?8*L:0,l=G.VALORI.filter(x=>x[1]<=mx&&x[1]>=mn);const x=uno(l);return {k:'val',t:x[0],v:x[1]}},
@@ -147,11 +148,11 @@ export function master({PG,getKey}){
   // ---- i negozi (negozi.js): si caricano la prima volta che servono, con l'elenco degli oggetti e degli incantesimi
   function chiunque({pop,me}){const F0=f,P0=P,pr=prima;f={raz:'',pop:pop||'',ses:'',dov:''};persona();const p=P;P=P0;prima=pr;f=F0;p.me=[me,'Popolano','citta'];p.fa=chi(p);return p}
   let NG=null,ngE=false;
-  function hNego(){if(NG)return NG.h();if(!ngE){ngE=true;Promise.all([import('./negozi.js?v=7b94089d3d'),import('./oggetti.js?v=7b94089d3d').then(m=>m.load()),import('./incanti.js?v=7b94089d3d').then(m=>m.load())]).then(([m])=>{NG=m.apri({G,PG,esc,R,uno,forse,tira,pesato,chiunque,dico:t=>{if(t)dico(t);return nt},again,X,short,getKey,draw:()=>draw()});draw()}).catch(()=>{ngE=false;E.innerHTML=H='<p class="mg0">I negozi non si sono caricati: controlla la rete e riapri.</p>'})}return '<p class="mg0">Un momento…</p>'}
+  function hNego(){if(NG)return NG.h();if(!ngE){ngE=true;Promise.all([import('./negozi.js?v=876ad6e1b0'),import('./oggetti.js?v=876ad6e1b0').then(m=>m.load()),import('./incanti.js?v=876ad6e1b0').then(m=>m.load())]).then(([m])=>{NG=m.apri({G,PG,esc,R,uno,forse,tira,pesato,chiunque,dico:t=>{if(t)dico(t);return nt},again,X,short,getKey,draw:()=>draw()});draw()}).catch(()=>{ngE=false;E.innerHTML=H='<p class="mg0">I negozi non si sono caricati: controlla la rete e riapri.</p>'})}return '<p class="mg0">Un momento…</p>'}
 
   // ---- le trappole (trappole.js): anche queste si caricano la prima volta. «dopo» è quella chiesta da un'altra parte dell'app
   let TR=null,trE=false,dopo=null;
-  function hTrap(){if(TR)return TR.h();if(!trE){trE=true;import('./trappole.js?v=7b94089d3d').then(m=>{TR=m.apri({PG,esc,R,tira,again,X,short,draw:()=>draw(),dico:t=>{if(t)dico(t);return nt}});if(dopo){const f=dopo;dopo=null;f()}else draw()}).catch(()=>{trE=false;E.innerHTML=H='<p class="mg0">Le trappole non si sono caricate: controlla la rete e riapri.</p>'})}return '<p class="mg0">Un momento…</p>'}
+  function hTrap(){if(TR)return TR.h();if(!trE){trE=true;import('./trappole.js?v=876ad6e1b0').then(m=>{TR=m.apri({PG,esc,R,tira,again,X,short,draw:()=>draw(),dico:t=>{if(t)dico(t);return nt}});if(dopo){const f=dopo;dopo=null;f()}else draw()}).catch(()=>{trE=false;E.innerHTML=H='<p class="mg0">Le trappole non si sono caricate: controlla la rete e riapri.</p>'})}return '<p class="mg0">Un momento…</p>'}
   const portaTrap=f=>{tab='trap';nt='';if(TR)f();else dopo=f;X().apri('gen');draw()};
   window.__trappole={apri:s=>portaTrap(()=>{if(!TR.da(s))dico('Questa trappola non si legge più: resta quello che c’è scritto nella preparazione.')}),mostra:k=>portaTrap(()=>TR.mostra(k))};
 
@@ -161,7 +162,7 @@ export function master({PG,getKey}){
   function draw(){if(S.hidden)return;S.querySelectorAll('[data-gt]').forEach(b=>{b.classList.toggle('on',b.dataset.gt===tab);b.setAttribute('aria-pressed',b.dataset.gt===tab)});
     const h=!G?'<p class="mg0">'+(err?'Il generatore non si è caricato: controlla la rete e riapri.':'Un momento…')+'</p>':tab==='pers'?hPers():tab==='cian'?hCian():tab==='kaos'?hKaos():tab==='nego'?hNego():tab==='trap'?hTrap():hBott();if(h!==H)metti(h)}
   let tn=0;const dico=t=>{nt=t;clearTimeout(tn);tn=setTimeout(()=>{nt='';draw()},4500);draw()};
-  function apri(){if(!G){err=false;Promise.all([import('./generi.js?v=7b94089d3d'),B.load().catch(()=>null)]).then(([m])=>{G=m;if(P)numeri(P);draw()}).catch(()=>{err=true;draw()})}draw()}
+  function apri(){if(!G){err=false;Promise.all([import('./generi.js?v=876ad6e1b0'),B.load().catch(()=>null)]).then(([m])=>{G=m;if(P)numeri(P);draw()}).catch(()=>{err=true;draw()})}draw()}
   S.addEventListener('change',e=>{const t=e.target;if(NG&&NG.change(t)||TR&&TR.change(t))return;if(t.dataset.gf){f[t.dataset.gf]=t.value;return}if(t.dataset.gd&&t.value){consegna(t.dataset.gd,t.value)}});
   S.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
     if(d.gt){tab=d.gt;nt='';draw();const c=S.closest('#cass');if(c)c.scrollTop=0;return}if(!G)return;if(NG&&NG.click(d)||tab==='trap'&&TR&&TR.click(d))return;

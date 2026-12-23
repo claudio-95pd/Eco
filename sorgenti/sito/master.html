@@ -158,6 +158,8 @@ body{background:radial-gradient(1100px 560px at 8% -180px,rgba(232,170,88,.17),t
 .mtabs a svg{width:23px;height:23px;flex:none}
 .mtabs a.on{color:var(--gold-hi)}.mtabs a.on svg{filter:drop-shadow(0 0 8px rgba(255,190,90,.7))}
 .mtabs a.on::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:22px;background:radial-gradient(50% 100% at 50% 100%,rgba(255,183,90,.34),transparent);pointer-events:none}
+/* .top a le rimpiccioliva a 13px senza volerlo */
+.top .mtabs a,.top .mtabs .vtb{font-size:14.5px}@media(min-width:1536px){.top .mtabs a,.top .mtabs .vtb{font-size:17px}}@media(min-width:1240px) and (max-width:1439px){.top .mtabs a{padding-left:8px;padding-right:8px;gap:7px}.top .mtabs .vtb{padding:0 8px;margin:0}}@media(max-width:1239px){.top .mtabs a,.top .mtabs .vtb{font-size:16px}}
 @media(max-width:1239px){.mtabs a{padding:12px 14px 14px}}.top:has(#parola) .mtabs a{padding:12px 14px 14px}
 @media(max-width:760px){.mtabs{overflow-x:auto;scrollbar-width:none}.mtabs a{padding:12px 11px 14px;font-size:16px}.mtabs a svg{display:none}}
 /* i tasti: pietra orlata d'oro; quelli accesi sono placche d'ottone */
@@ -415,8 +417,10 @@ ready.then(x=>{if(!x)return;F=x.F;db=x.db;
   import('./regia.js').then(m=>m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regia',e));
   import('./inventario.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('inventario',e));
   import('./incanti.js').then(m=>m.master({db,table})).catch(e=>console.warn('incanti',e));
-  import('./oggetti.js').then(m=>m.master({PG,getKey:()=>qkey})).catch(e=>console.warn('oggetti',e));
-  import('./regole.js').then(m=>m.master()).catch(e=>console.warn('regole',e));
+  import('./bestiario.js').then(m=>m.master({getKey:()=>qkey})).catch(e=>console.warn('bestiario',e));
+  import('./oggetti.js').then(m=>m.master({PG,F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('oggetti',e));
+  import('./regole.js').then(m=>m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('regole',e));
+  import('./vista.js').then(m=>m.master({F,D:(...p)=>F.doc(db,'tavoli',table,...p),table})).catch(e=>console.warn('vista',e));
   import('./cerca.js').then(m=>m.start({PG})).catch(e=>console.warn('cerca',e));
   import('./generatore.js').then(m=>m.master({PG,getKey:()=>qkey})).catch(e=>console.warn('generatore',e));
   import('./scena.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>console.warn('scena',e));

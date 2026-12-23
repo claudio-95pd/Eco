@@ -1,7 +1,7 @@
 // portare uno scontro alla difficoltà scelta, o prepararne uno da zero.
 // Si prova davvero: si cambiano quanti sono i nemici e quanto sono forti, si gioca lo scontro qualche decina di volte e si tiene la combinazione più vicina.
-import * as B from './bestie.js?v=7b94089d3d';
-import {prova,indice,GRADI,gsDaPf} from './prova.js?v=7b94089d3d';
+import * as B from './bestie.js?v=876ad6e1b0';
+import {prova,indice,GRADI,gsDaPf} from './prova.js?v=876ad6e1b0';
 const respira=()=>new Promise(r=>setTimeout(r,0));
 export const PIU_FORTI=4,PIU_DEBOLI=-2;
 // un gruppo di nemici: {n,q,hp,ca,b}. Chi non ha attacchi scritti prende quelli tipici dei suoi punti ferita, così si può rendere più forte o più debole

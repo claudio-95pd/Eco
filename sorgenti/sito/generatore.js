@@ -115,7 +115,8 @@ export function master({PG,getKey}){
   const MON=['rame','argento','oro'],monete=(t,L)=>t==='tasche'?[tira(3,8),tira(1,6,L-1),forse(.45)?tira(1,Math.max(2,L)):0]:t==='forziere'?[tira(6,10),tira(3,8)*L,tira(2,6)*L]:[tira(10,10),tira(6,10)*L,tira(6,6)*L*2];
   // «su misura»: qualcosa che almeno uno del gruppo può usare davvero
   const perChi=x=>PG.filter(p=>x[2]!=='T'&&(G.ADATTI[p.id]||'').includes(x[2])).map(p=>p.id);
-  function magico(L,r){const l=G.MAGICI.filter(x=>x[1]===r&&!/^Pozione di guarigione/.test(x[0]));
+  function magico(L,r){const mie=window.__oggetti&&window.__oggetti.miei?window.__oggetti.miei(r):[];if(mie.length&&forse(.25)){const o=uno(mie);return {k:'mag',x:[o.n,r,'T',o.b,o.i.s?1:0,o.v]}}
+    const l=G.MAGICI.filter(x=>x[1]===r&&!/^Pozione di guarigione/.test(x[0]));
     let m=l;if(bm){const a=l.filter(x=>perChi(x).length);m=a.length&&forse(.75)?a:l.filter(x=>x[2]==='T'||perChi(x).length)}const x=m[pesca('magici-'+r+(bm?'-m'+m.length:''),m,1)[0]];return {k:'mag',x}}
   const FA={pra:()=>({k:'pra',t:pq('pratici',G.PRATICI)}),cia:()=>({k:'cia',t:G.CIANFRUSAGLIE[pesca('cianf',G.CIANFRUSAGLIE,1)[0]]}),
     val:(L,t)=>{const mx=t==='tesoro'?40*L+30:t==='forziere'?16*L+12:12,mn=t==='tesoro'?8*L:0,l=G.VALORI.filter(x=>x[1]<=mx&&x[1]>=mn);const x=uno(l);return {k:'val',t:x[0],v:x[1]}},

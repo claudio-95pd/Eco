@@ -1,4 +1,4 @@
-import {G,gi} from './icone.js?v=7b94089d3d';
+import {G,gi} from './icone.js?v=876ad6e1b0';
 // le condizioni e gli stati degli scontri: regole in breve (le stesse delle schede), icone e incantesimi più comuni.
 // Una condizione su chi combatte vive in scontro/stato.order[].cd come {i,c,n?,ts?:{ab,cd},fi?,sk?,co?,dm?,src?,p?,at}:
 // n = round che restano (scendono alla fine del suo turno); ts = tiro salvezza alla fine del suo turno;

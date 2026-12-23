@@ -874,16 +874,16 @@ header.slim .who h1{font-size:24px!important}
 <link rel="preload" as="image" href="arte/coco-fondo.webp?h=761503f3">
 <link rel="preload" as="image" href="arte/coco-tasto.webp?h=83344470">
 <link rel="preload" as="image" href="arte/coco-listello.webp?h=1c3cfc6d">
-<link rel="modulepreload" href="sync.js?v=7b94089d3d">
-<link rel="modulepreload" href="diario.js?v=7b94089d3d">
-<link rel="modulepreload" href="inventario.js?v=7b94089d3d">
-<link rel="modulepreload" href="scena.js?v=7b94089d3d">
-<link rel="modulepreload" href="tavolo.js?v=7b94089d3d">
-<link rel="modulepreload" href="config.js?v=7b94089d3d">
-<link rel="modulepreload" href="codex.js?v=7b94089d3d">
-<link rel="modulepreload" href="documenti.js?v=7b94089d3d">
-<link rel="modulepreload" href="icone.js?v=7b94089d3d">
-<link rel="modulepreload" href="cripta.js?v=7b94089d3d">
+<link rel="modulepreload" href="sync.js?v=876ad6e1b0">
+<link rel="modulepreload" href="diario.js?v=876ad6e1b0">
+<link rel="modulepreload" href="inventario.js?v=876ad6e1b0">
+<link rel="modulepreload" href="scena.js?v=876ad6e1b0">
+<link rel="modulepreload" href="tavolo.js?v=876ad6e1b0">
+<link rel="modulepreload" href="config.js?v=876ad6e1b0">
+<link rel="modulepreload" href="codex.js?v=876ad6e1b0">
+<link rel="modulepreload" href="documenti.js?v=876ad6e1b0">
+<link rel="modulepreload" href="icone.js?v=876ad6e1b0">
+<link rel="modulepreload" href="cripta.js?v=876ad6e1b0">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
@@ -2530,7 +2530,7 @@ const fearRow=()=>C.fear?'<div class="trk"><div class="nm">'+C.fear.n+'<small>'+
 const condTxt=()=>CONDS.filter(c=>S.cond[c[0]]).map(c=>'<p><b>'+c[0]+'.</b> '+c[1]+(c[0]==='Spaventato'&&on('hero')?' Eroismo ti rende immune.':'')+'</p>').join('')+(S.exh?'<p><b>Indebolimento '+S.exh+'.</b> '+EXH.slice(1,S.exh+1).join(' ')+'</p>':'');
 /* i fogli che salgono dal basso, da qualunque sezione: dadi liberi con gli ultimi tiri, effetti e condizioni */
 const FOGLI={
- regola:{get t(){return RGL?RGL.n:'Regola'},h:()=>RGL?'<div class="rgo"><p class="rgb">'+esc(RGL.b)+'</p>'+RGM.testo(RGL)+'<p class="rgf">Regole 2014, riassunte dal System Reference Document 5.1 di Wizards of the Coast (CC BY 4.0).</p></div>':''},
+ regola:{get t(){return RGL?RGL.n:'Regola'},h:()=>RGL?'<div class="rgo"><p class="rgb">'+esc(RGL.b)+'</p>'+RGM.testo(RGL)+'<p class="rgf">'+(RGL.c==='casa'?'Regola della casa: l’ha scritta il master per questo tavolo.':'Regole 2014, riassunte dal System Reference Document 5.1 di Wizards of the Coast (CC BY 4.0).')+'</p></div>':''},
  novita:{t:'Novità',h:()=>window.__novH?window.__novH():''},
  dadi:{t:'Dadi',h:()=>trayCard()+'<h3>Ultimi tiri</h3><div id="logc">'+logHtml()+'</div>'},
  stato:{t:'Effetti e condizioni',h:()=>{const l=condTxt();return '<h3>Effetti su di te</h3><div class="chips">'+C.fxShow(D.L,D).filter(id=>FX[id]).map(fxChip).join('')+'</div><h3>Condizioni</h3><div class="chips">'+CONDS.map(c=>condChip(c[0])).join('')+'</div>'+(l?'<div class="cfx">'+l+'</div>':'')+'<div class="fgr">'+exhRow()+stressRow()+fearRow()+'</div>'}}};
@@ -2648,7 +2648,7 @@ const TABN={scheda:'Scheda',scontro:'Scontro',magia:'Magia',doti:'Privilegi',sto
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 let FIX=null,RGM=null,RGL=null;
 // le regole in breve, le stesse dello schermo del master: arrivano la prima volta che si apre la ricerca
-const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=7b94089d3d').then(m=>RGM=m).catch(()=>null);
+const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=876ad6e1b0').then(m=>RGM=m).catch(()=>null);
 const REGSU=['Azioni in combattimento','Copertura','A 0 punti ferita','Lottare e afferrare','Riposo breve e riposo lungo','Quale abilità'];
 // il testo di un blocco con gli spazi tra un pezzo e l'altro
 const txtOf=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const a=[];let n;while((n=w.nextNode())){const s=n.textContent.trim();if(s)a.push(s)}return a.join(' ').replace(/\s+/g,' ').replace(/ ([·,.;:])/g,'$1')};
@@ -2665,16 +2665,17 @@ function findIndex(){const out=[],cur=S.tab;
  CONDS.forEach(c=>out.push({cond:1,ti:c[0],ctx:'Condizione',tx:c[1]}));
  // quello che il master ha svelato, raccontato e mandato: sta nel diario (diario.js)
  try{if(window.__diaCerca)window.__diaCerca().forEach(x=>out.push(x))}catch(x){}
+ (window.__casa||[]).forEach(r=>out.push({reg:r,ti:r.n,ctx:'Regola della casa',tx:r.b,al:r.a+' '+r.x.join(' ')}));
  if(RGM)RGM.REGOLE.forEach(r=>out.push({reg:r,ti:r.n,ctx:'Regola',tx:r.b,al:r.a}));
  R[cur]();return out}
 function findDraw(){const box=$('#find');if(!box)return;const q=fold(box.querySelector('input').value.trim()),L=box.querySelector('.fr');
- if(q.length<2){L.innerHTML='<p class="fh">Un incantesimo, un oggetto, una regola, un nome sentito al tavolo: scrivi due lettere.</p>'+(RGM?'<div class="fq">'+REGSU.map(n=>'<button class="btn sm" data-a="rego" data-v="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'');return}
+ if(q.length<2){L.innerHTML='<p class="fh">Un incantesimo, un oggetto, una regola, un nome sentito al tavolo: scrivi due lettere.</p>'+((window.__casa||[]).length?'<p class="fh" style="margin-bottom:0">Regole della casa</p><div class="fq">'+window.__casa.slice(0,8).map(r=>'<button class="btn sm" data-a="rego" data-v="casa:'+esc(r.id)+'">'+esc(r.n)+'</button>').join('')+'</div>'+(RGM?'<p class="fh" style="margin-bottom:0">Regole del gioco</p>':''):'')+(RGM?'<div class="fq">'+REGSU.map(n=>'<button class="btn sm" data-a="rego" data-v="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'');return}
  // prima i titoli che iniziano così, poi le parole dei titoli, poi il resto; i blocchi generici contano meno
  const wd=(f,q)=>f.startsWith(q)||f.indexOf(' '+q)>=0||f.indexOf('\'' +q)>=0||f.indexOf('’'+q)>=0;
- const sc=[];FIX.forEach(x=>{const ft=fold(x.ti),fx=fold(x.tx);let s=0;if(ft.startsWith(q))s=4;else if(wd(ft,q))s=3;else if(ft.indexOf(q)>=0)s=1.6;else if(wd(fx,q))s=1.2;else if(fx.indexOf(q)>=0)s=.5;if(x.card)s*=.6;if(x.reg||x.dia){if(s<1.5&&x.al&&wd(fold(x.al),q))s=1.5;s*=.95}if(s)sc.push([s,x])});
+ const sc=[];FIX.forEach(x=>{const ft=fold(x.ti),fx=fold(x.tx);let s=0;if(ft.startsWith(q))s=4;else if(wd(ft,q))s=3;else if(ft.indexOf(q)>=0)s=1.6;else if(wd(fx,q))s=1.2;else if(fx.indexOf(q)>=0)s=.5;if(x.card)s*=.6;if(x.reg||x.dia){if(s<1.5&&x.al&&wd(fold(x.al),q))s=1.5;s*=x.reg&&x.reg.c==='casa'?.97:.95}if(s)sc.push([s,x])});
  sc.sort((a,b)=>b[0]-a[0]);
  // un risultato per elemento: se un privilegio corrisponde, la scheda che lo contiene non si ripete
- const keep=[],titles=new Set();sc.forEach(([s,x])=>{const k=(x.t||x.dia||'c')+'|'+x.ti;if(titles.has(k))return;if(x.card&&s<2&&keep.some(([,y])=>y.ctx===x.ti&&y.t===x.t))return;titles.add(k);keep.push([s,x])});
+ const keep=[],titles=new Set();sc.forEach(([s,x])=>{const k=(x.t||x.dia||(x.reg&&x.reg.id)||'c')+'|'+x.ti;if(titles.has(k))return;if(x.card&&s<2&&keep.some(([,y])=>y.ctx===x.ti&&y.t===x.t))return;titles.add(k);keep.push([s,x])});
  // dal manuale solo le pagine migliori, sotto a tutto il resto
  let man=[];try{if(q.length>2&&window.__bib&&window.__bib.trova)man=window.__bib.trova(box.querySelector('input').value.trim(),6)}catch(x){}
  if(!keep.length&&!man.length){L.innerHTML='<p class="fh">Niente con «'+esc(box.querySelector('input').value.trim())+'».</p>';return}
@@ -2692,8 +2693,8 @@ ACT.find=()=>{hideToast();if(!RGM)regole().then(()=>{const b=$('#find');if(RGM&&
 function findClose(pop){const box=$('#find');if(!box||box.hidden)return;if(pop!==true)ovDone();box.classList.remove('on');box.hidden=true;FIX=null}
 ACT.findx=()=>findClose();
 // dalla ricerca prende il suo posto; dalla scheda (carta del round, «Nel turno») si apre da sola, caricando le regole la prima volta
-ACT.rego=n=>{if(!RGM){regole().then(m=>{if(m)ACT.rego(n);else say({rows:[{big:'—',l:n,s:'serve la rete, la prima volta'}]})});return}const r=RGM.REGOLE.find(y=>y.n===n);if(!r)return;RGL=r;const f=$('#find');if(f&&!f.hidden){findClose(true);OV.pop();ACT.foglio('regola',null,true)}else ACT.foglio('regola')};
-ACT.findgo=v=>{const x=FIX&&FIX[+v];if(!x)return;if(x.dia){ACT.finddia(x.dia);return}if(x.reg){ACT.rego(x.ti);return}if(x.go){findClose(true);OV.pop();ACT.foglio(x.go,null,true);return}/* il foglio prende il posto della ricerca, anche per il tasto Indietro */if(x.cond){findClose();say({rows:[{big:'◆',cls:'acc',l:x.ti,s:x.tx}],ms:9000});return}
+ACT.rego=(n,el,r0)=>{if(!RGM){regole().then(m=>{if(m)ACT.rego(n,el,r0);else say({rows:[{big:'—',l:n,s:'serve la rete, la prima volta'}]})});return}const r=r0||(/^casa:/.test(n)?(window.__casa||[]).find(y=>'casa:'+y.id===n):RGM.REGOLE.find(y=>y.n===n));if(!r)return;RGL=r;const f=$('#find');if(f&&!f.hidden){findClose(true);OV.pop();ACT.foglio('regola',null,true)}else ACT.foglio('regola')};
+ACT.findgo=v=>{const x=FIX&&FIX[+v];if(!x)return;if(x.dia){ACT.finddia(x.dia);return}if(x.reg){ACT.rego(x.ti,null,x.reg);return}if(x.go){findClose(true);OV.pop();ACT.foglio(x.go,null,true);return}/* il foglio prende il posto della ricerca, anche per il tasto Indietro */if(x.cond){findClose();say({rows:[{big:'◆',cls:'acc',l:x.ti,s:x.tx}],ms:9000});return}
  findClose();if(S.tab!==x.t)tab(x.t);
  requestAnimationFrame(()=>{const sec=$('#s-'+x.t),el=sec&&sec.querySelectorAll(x.q)[x.i];if(!el)return;
   if(el.tagName==='DETAILS')el.open=true;const det=el.closest('details');if(det)det.open=true;
@@ -2955,6 +2956,6 @@ window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='hea
 })();
 
 </script>
-<script type="module" src="sync.js?v=7b94089d3d"></script>
+<script type="module" src="sync.js?v=876ad6e1b0"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // lo Scriba: scrive per il master con Gemini (piano gratuito, la chiave è quella salvata per la registrazione),
 // partendo da quello che la Biblioteca sa: manuale, quaderno, Codex e cronache. Quello che inventa lo dice sempre.
-import {md} from './biblioteca.js?v=7b94089d3d';
+import {md} from './biblioteca.js?v=876ad6e1b0';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GEM='https://generativelanguage.googleapis.com/v1beta/models/';
 const MODELS=['gemini-flash-latest','gemini-3.8-flash','gemini-3.6-flash','gemini-flash-lite-latest'];
@@ -31,6 +31,28 @@ const TASKS={
    'JSON: {"prompt":"…","didascalia":"una frase in italiano su cosa mostra","fonti":["id"],"inventato":[]}'}),
  libero:i=>({q:i.q,n:8,t:'Richiesta del master: «'+i.q+'».\nScrivi quello che serve, breve e pronto da usare al tavolo.\nJSON: {"testo":"…","fonti":["id"],"inventato":[]}'})
 };
+// ---- le cose con i numeri: lo Scriba propone, l'app controlla e il master ritocca prima di salvare
+const MOSTRO='{"nome":"…","tipo":"Umanoide Medio, neutrale malvagio","gs":"3 oppure 1/2","ca":14,"pf":58,"velocita":"9 m","car":[FOR,DES,COS,INT,SAG,CAR],"ts":{"des":4},"abilita":"Percezione +5","sensi":"scurovisione 18 m, Percezione passiva 15","resistenze":"","immunita":"","vulnerabilita":"","condizioni":"condizioni a cui è immune",'+
+ '"azioni":[{"nome":"…","tipo":"mischia|distanza|entrambe|ts|testo","colpire":5,"portata":"portata 1,5 m","danni":"2d6+3 taglienti + 1d6 fuoco","ts":"for|des|cos|int|sag|car (vuoto se non c’è)","cd":13,"meta":true,"extra":"danni in più per chi fallisce il tiro salvezza di un attacco","usi":"ricarica 5-6 | 1/giorno | vuoto","testo":"effetti, senza ripetere i numeri","volte":2}],"multi":"che cosa fa col multiattacco, se ce l’ha",'+
+ '"incantesimi":null oppure {"cd":13,"colpire":5,"trucchetti":["…"],"a_volonta":[],"al_giorno_3":[],"al_giorno_1":[],"livelli":[{"livello":1,"slot":4,"lista":["…"]}]},"tratti":[{"nome":"…","testo":"…"}],"reazioni":[{"nome":"…","testo":"…"}],'+
+ '"resleg":0,"nleg":3,"leggendarie":[{"nome":"…","costo":1,"azione":"nome di una delle azioni, se è quella","ts":"","cd":0,"danni":"","meta":false,"testo":"…"}],"tana":[{"nome":"…","ts":"des","cd":15,"danni":"3d6 fuoco","meta":true,"testo":"…"}]}';
+const REG='Regole del 2014, in italiano: distanze in metri, tipi di danno al plurale maschile (taglienti, necrotici) o col nome (fuoco, freddo). "volte" è quante volte usa quell’azione in un turno normale: la somma deve corrispondere al multiattacco. "tipo" vale "ts" quando non c’è un tiro per colpire ma un tiro salvezza.';
+const listaMg=l=>l&&l.length?'Gli incantesimi sceglili solo da questo elenco, scritti così: '+l.join(', ')+'.\n':'';
+Object.assign(TASKS,{
+ mostro:i=>({q:i.t+' '+(i.nome||''),n:6,t:'Crea un mostro da combattere, pronto da giocare.\nCom’è: «'+i.t+'».'+(i.nome?' Si chiama «'+i.nome+'».':'')+'\nGrado di sfida: '+i.gs+'. Numeri tipici di quel grado, da non superare di molto: '+i.num+'.\n'+
+   (i.boss?'È un capo da affrontare in tanti: dagli 3 azioni leggendarie diverse (una può costare 2), da 1 a 3 resistenze leggendarie al giorno e, se ha un suo luogo, 2 o 3 azioni di tana.\n':'Non è un capo: niente azioni leggendarie, resistenze leggendarie o azioni di tana.\n')+
+   (i.mg?'Lancia incantesimi: dagliene pochi e utili in combattimento, adatti a chi è.\n':'Dagli incantesimi solo se la descrizione lo chiede.\n')+listaMg(i.lista)+
+   'Da 2 a 4 azioni e da 1 a 3 tratti, con almeno una cosa che lo renda diverso dagli altri e che i giocatori possano capire e aggirare. Testi brevi, da leggere al volo.\n'+REG+'\nJSON: {"mostro":'+MOSTRO+',"tattica":"come combatte, in due frasi","fonti":["id"],"inventato":[]}'}),
+ leggimostri:i=>({q:'',n:0,img:i.img,t:'Trascrivi le schede dei mostri che trovi '+(i.testo?'nel testo qui sotto':'nelle pagine allegate')+', al massimo 6. Non inventare e non completare quello che manca: lascia vuoto. Se sono in inglese traducile in italiano (1 piede = 0,3 metri: 5 ft = 1,5 m, 30 ft = 9 m).\n'+listaMg(i.lista)+REG+
+   '\nJSON: {"mostri":['+MOSTRO+'],"fonti":[],"inventato":[]}'+(i.testo?'\n\nTESTO:\n'+i.testo:'')}),
+ magiemostro:i=>({q:'',n:0,t:'Scegli gli incantesimi per questo mostro: «'+i.chi+'», grado di sfida '+i.gs+'.'+(i.note?' Indicazioni del master: «'+i.note+'».':'')+'\n'+listaMg(i.lista)+
+   'Pochi e adatti a chi è: 2 o 3 trucchetti e da 4 a 8 incantesimi di livello non superiore a '+i.max+', soprattutto da combattimento, più uno o due che dicano qualcosa di lui.\nJSON: {"incantesimi":{"trucchetti":["…"],"livelli":[{"livello":1,"slot":4,"lista":["…"]}]},"perche":"una frase","fonti":[],"inventato":[]}'}),
+ oggetto:i=>({q:i.t,n:6,t:'Crea un oggetto per il gioco.\nChe cosa serve: «'+i.t+'».\nTipo: '+i.tipo+'. Rarità: '+i.rar+'.'+(i.sint?' Richiede sintonia.':' Non richiede sintonia.')+(i.mal?' Nasconde un difetto o una maledizione: scrivila in "segreto".':'')+(i.per?' È pensato per «'+i.per+'».':'')+'\n'+
+   'Potenza giusta per la rarità secondo le regole del 2014, ed effetti chiari con numeri precisi (bonus, CD, dadi, usi al giorno). Se è senza magia, dai solo quello che serve. Le regole vanno in "testo", in frasi brevi; "breve" le riassume in una riga; "aspetto" è come si presenta a chi non sa che cosa sia, senza svelare il potere.\n'+
+   'JSON: {"oggetto":{"nome":"…","breve":"massimo 90 caratteri","aspetto":"Un anello di ferro brunito…","testo":"…","prezzo_oro":0,"peso":"0,5 kg","segreto":""},"fonti":["id"],"inventato":[]}'}),
+ regola:i=>({q:i.t,n:4,t:'Il master vuole una regola della casa: «'+i.t+'».'+(i.x?'\nHa già scritto: «'+i.x+'». Tieni tutto quello che dice, rendilo più chiaro.':'')+'\nScrivila perché al tavolo si capisca al volo: "breve" è la regola in una o due frasi, "testo" i casi e le eccezioni, un punto per riga che comincia con «• ». Niente premesse. Se cambia una regola del 2014, dillo.\n'+
+   'JSON: {"nome":"…","breve":"…","testo":"…","fonti":["id"],"inventato":[]}'})
+});
 function pj(t){t=String(t||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');try{return JSON.parse(t)}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)try{return JSON.parse(t.slice(a,b+1))}catch(x){}}return null}
 
 export const STILE='Painterly fantasy illustration in the manner of classic early-2000s western tabletop RPG rulebook art: traditional oil and gouache look with visible brushwork, muted earthy palette, warm candle and lantern light against cool shadows, grounded realistic anatomy and costume detail, a dark Renaissance world with early steampunk touches in brass and iron. Atmospheric depth, cinematic composition. No text, no letters, no watermark, no border. ';
@@ -45,8 +67,8 @@ export function start({F,db,table,getKey,onKey,SES}){
     last.forEach(s=>{if(!L.some(x=>x.id==='cr:'+s.id))L=L.concat([{id:'cr:'+s.id,src:'cr',h:[],t:s.titolo||'Sessione',x:s.riassunto}])});
     return L};
   const fmt=L=>L.map(s=>'['+(TAG[s.src]||'FONTE')+' · '+s.id+'] '+(s.h||[]).concat([s.t]).filter(Boolean).join(' › ')+(s.st&&s.st!=='pub'&&s.src==='cx'?' (bozza)':'')+'\n'+String(s.x||'').slice(0,2600)).join('\n\n---\n\n');
-  async function ask(kind,input){if(!KEY)throw new Error('Serve la chiave Gemini: Sessioni → Registrazione.');const T=TASKS[kind](input),L=ctxOf(T.q,T.n);
-    const body={systemInstruction:{parts:[{text:BASE}]},contents:[{role:'user',parts:[{text:'FONTI:\n\n'+(fmt(L)||'(nessuna)')+'\n\n=====\n\n'+T.t}]}],generationConfig:{responseMimeType:'application/json'}};let last=null;
+  async function ask(kind,input){if(!KEY)throw new Error('Serve la chiave Gemini: Sessioni → Registrazione.');const T=TASKS[kind](input),L=T.n?ctxOf(T.q,T.n):[];
+    const body={systemInstruction:{parts:[{text:BASE}]},contents:[{role:'user',parts:(T.img||[]).map(x=>({inlineData:{mimeType:x.m,data:x.d}})).concat({text:(T.n?'FONTI:\n\n'+(fmt(L)||'(nessuna)')+'\n\n=====\n\n':'')+T.t})}],generationConfig:{responseMimeType:'application/json'}};let last=null;
     // quando Google è sovraccarico (500, 503) si riprova due volte con calma prima di passare al modello dopo
     for(const m of MODELS){let r;for(let a=0;a<3;a++){try{r=await fetch(GEM+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify(body)})}catch(e){r=null;break}
         if((r.status===500||r.status===503)&&a<2){await new Promise(ok=>setTimeout(ok,a?5000:2000));continue}break}

@@ -33,6 +33,12 @@ export function cerca(q,max){if(!DB)return [];const k=norm(q).replace(/\s+\d+$/,
   DB.m.forEach(b=>{const w=(' '+b._).indexOf(' '+k);let p=b._===k?0:b._.startsWith(k)?1:w>=0?2:k.length>2&&b._.includes(k)?3:al.some(a=>b._===a)?2.2:al.some(a=>b._.startsWith(a)||b._i.startsWith(a))?4:k.length>3&&b._i.includes(k)?5:9;if(p<9)S.push([p,b])});
   return S.sort((x,y)=>x[0]-y[0]||x[1].gs-y[1].gs||x[1]._.length-y[1]._.length).slice(0,max||40).map(x=>x[1])}
 export const esatto=q=>{if(!DB)return null;const k=norm(q).replace(/\s+\d+$/,'');return DB.m.find(b=>b._===k)||null};
+// ---- gli incantesimi di un mostro, letti dal tratto «Incantesimi»: CD, bonus e gruppi (g.k è la chiave con cui si segnano quelli spesi)
+const MGP={};
+export function magie(b){const T=(b&&b.tr||[]).filter(x=>/^Incantesimi/.test(x[0]));if(!T.length)return null;const c=JSON.stringify([T,b.sc||0,b.gs]);if(MGP[c])return MGP[c];
+  const tx=T.map(x=>x[1]).join(' '),sc=b.sc||0,pb=b.gs>=17?6:b.gs>=13?5:b.gs>=9?4:b.gs>=5?3:2,cd0=/CD (\d+)/.exec(tx),at0=/\+(\d+) per colpire/.exec(tx),cd=cd0?+cd0[1]:at0?+at0[1]+8:12,at=at0?+at0[1]:cd-8,g=[],RG=/(Trucchetti|A volontà|(\d)\/giorno|(\d)° livello(?: \((\d) slot\))?): ([^.]+)/g;let m;
+  while(m=RG.exec(tx))g.push({k:'g'+(m[3]||m[2]&&'d'+m[2]||m[1][0]),lv:m[3]?+m[3]:null,n:m[1].replace(/ \(.*/,''),max:m[3]?+(m[4]||0):m[2]?+m[2]:0,l:m[5].split(',').map(x=>x.trim()).filter(Boolean)});
+  const mx=Math.max(0,...g.map(x=>x.lv||0));return MGP[c]={cd:cd+(sc>0?Math.ceil(sc/2):Math.floor(sc/2)),at:at+Math.round(sc*.67),mod:at-pb,g,gr:mx?mx>=9?3:mx>=6?2:mx>=3?1:0:b.gs>=17?3:b.gs>=11?2:b.gs>=5?1:0}}
 // ---- più debole o più forte, a passi
 const add=(e,n)=>{const m=RX.exec(String(e).replace(/\s/g,''));if(!m)return String(Math.max(1,(parseInt(e,10)||0)+n));const f=+(m[3]||0)+n;return m[1]+'d'+m[2]+(f?(f>0?'+':'')+f:'')};
 export const copia=b=>{const x=JSON.parse(JSON.stringify(b));delete x._;delete x._i;return x};

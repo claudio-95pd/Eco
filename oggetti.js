@@ -1,23 +1,28 @@
 // gli oggetti: quelli ufficiali dell'SRD 5.1 in italiano, le dotazioni con i prezzi, le misture e le reliquie del manuale di Eco (oggetti.json, si carica solo quando serve).
 // Un oggetto: {n,e:nome inglese,a:[altri nomi],r:[rarità: -1 senza magia, 0 comune … 4 leggendario, 5 di Eco],c:tipo,z:di che tipo,s:sintonia (1 o «con un…»),b:che cosa fa,v:come si presenta,x:testo,tb:[{t,h,r}],
 //  rg:[Regni dove un piatto è di casa],va:[[rarità,nome,che cosa fa,sottotitolo,come si presenta]] se sotto un nome ce ne sono di più,pz:prezzo,kg:peso,o:'eli'|'rel' dal manuale di Eco,'inv' inventato}
-import {nome} from './generatore.js?v=7b94089d3d';
-import * as MG from './incanti.js?v=7b94089d3d';
+import {nome} from './generatore.js?v=876ad6e1b0';
+import * as MG from './incanti.js?v=876ad6e1b0';
+import {CSS as FORMA,campo,scelta,spunta} from './forma.js?v=876ad6e1b0';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+/]+/g,' ').trim();
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),alto=s=>s?s[0].toUpperCase()+s.slice(1):s;
 export const RARITA=[[0,'Comuni','Comune'],[1,'Non comuni','Non comune'],[2,'Rari','Raro'],[3,'Molto rari','Molto raro'],[4,'Leggendari','Leggendario'],[5,'Di Eco','Di Eco'],[-1,'Senza magia','Senza magia']];
 export const TIPI=[['armi','Armi','arma'],['armature','Armature e scudi','armatura'],['pozioni','Pozioni e misture','pozione'],['pergamene','Pergamene','pergamena'],['anelli','Anelli','anello'],['bacchette','Bacchette, bastoni, verghe','bacchetta'],['meraviglie','Oggetti meravigliosi','oggetto meraviglioso'],['reliquie','Reliquie','reliquia'],['piatti','Piatti e bevande','piatto'],['dotazioni','Dotazioni e strumenti','']];
 const POS=Object.fromEntries(RARITA.map((x,i)=>[x[0],i])),RAR=Object.fromEntries(RARITA.map(x=>[x[0],x[2]]));
-let R=null,P=null;
+let R=null,P=null,BASE=null,MIEI=[];
 export const ready=()=>R;
+// quelli creati dal master stanno in fondo allo stesso elenco: si cercano, si danno e, se lui vuole (gz), escono nei negozi e nel bottino
+const componi=()=>{if(BASE)R=BASE.concat(righe(MIEI))};
+export function miei(l){if(l){MIEI=l;componi()}return MIEI}
+export const inGiro=()=>(R||[]).filter(o=>o.i.o!=='mio'||o.i.gz);
 // una riga per ogni cosa che si può trovare: la pozione di guarigione ne fa quattro, una per rarità
 export function righe(D){const l=[];D.forEach((i,k)=>{const base={i,k,_a:[i.n].concat(i.a||[],i.e||[]).map(norm).join(' | '),_x:norm(i.x)};
   if(i.va)i.va.forEach(v=>l.push(Object.assign({},base,{r:v[0],n:v[1],b:v[2],h:v[3]||'',v:v[4]||i.v})));else i.r.forEach(r=>l.push(Object.assign({},base,{r,n:i.n,b:i.b,h:'',v:i.v||''})))});
   l.forEach(o=>{o._=norm(o.n);o.id=o._+'~'+o.r});return l}
-export function load(){return P||(P=fetch('oggetti.json?h=69d96084').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>R=righe(x)).catch(e=>{P=null;throw e}))}
+export function load(){return P||(P=fetch('oggetti.json?h=69d96084').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{BASE=righe(x);componi();return R}).catch(e=>{P=null;throw e}))}
 // ogni parola cercata deve stare nel nome (o in un altro nome); se non basta, si guarda che cosa fa e poi tutto il testo
 export function cerca(q,f){if(!R)return [];f=f||{};const w=norm(q).split(' ').filter(Boolean),t=w.join(' '),out=[];
-  R.forEach(o=>{if(f.r!=null&&o.r!==f.r||f.c&&o.i.c!==f.c)return;if(!w.length){out.push([0,o]);return}const N=' '+o._,A=N+' | '+o._a+' | '+norm(RAR[o.r]),B=' '+norm(o.b)+' '+o._x;
+  R.forEach(o=>{if(f.m&&o.i.o!=='mio'||f.r!=null&&o.r!==f.r||f.c&&o.i.c!==f.c)return;if(!w.length){out.push([0,o]);return}const N=' '+o._,A=N+' | '+o._a+' | '+norm(RAR[o.r]),B=' '+norm(o.b)+' '+o._x;
     const p=o._===t?0:N.startsWith(' '+t)?1:w.every(x=>N.includes(' '+x))?2:w.every(x=>A.includes(' '+x))?3:w.every(x=>x.length>2&&A.includes(x))?4:w.every(x=>x.length>3&&B.includes(' '+x))?6:9;if(p<9)out.push([p,o])});
   const nel=out.some(x=>x[0]<6),g=o=>o.r===-1||o.r===5;
   return out.filter(x=>!w.length||!nel||x[0]<6).sort((a,b)=>a[0]-b[0]||POS[a[1].r]-POS[b[1].r]||(g(a[1])?a[1].k-b[1].k:a[1]._.localeCompare(b[1]._))).map(x=>x[1])}
@@ -32,17 +37,20 @@ const magie=(h,on)=>{const r=on&&nomiMg();return r?h.replace(r,(m,a,b,i,t)=>b&&!
 const grassi=s=>esc(s).replace(/^\*\*(.+?)\*\*/,'<b>$1</b>');
 const testo=l=>{let h='',ul=0;l.forEach(p=>{const v=p.startsWith('• ');if(v&&!ul)h+='<ul>';if(!v&&ul)h+='</ul>';ul=v;h+=v?'<li>'+esc(p.slice(2))+'</li>':'<p>'+grassi(p)+'</p>'});return h+(ul?'</ul>':'')};
 const tab=t=>'<div class="ogt"><table>'+(t.t?'<caption>'+esc(t.t)+'</caption>':'')+(t.h.some(Boolean)?'<thead><tr>'+t.h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead>':'')+'<tbody>'+t.r.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-const FONTE={eli:'Dall’Elixirium del manuale di Eco, in breve. Il prezzo lo propone l’app: nel manuale non c’è.',rel:'Dal Reliquarium del manuale di Eco, in breve. Il manuale ne racconta la storia ma non dice che cosa fa: i poteri li decidi tu.',gas:'Dal Gastronomicon del manuale di Eco, in breve. Il prezzo lo propone l’app: nel manuale non c’è.',inv:'Inventato per questa app: fra gli oggetti ufficiali gratuiti quelli comuni sono pochissimi.'};
+const FONTE={eli:'Dall’Elixirium del manuale di Eco, in breve. Il prezzo lo propone l’app: nel manuale non c’è.',rel:'Dal Reliquarium del manuale di Eco, in breve. Il manuale ne racconta la storia ma non dice che cosa fa: i poteri li decidi tu.',mio:'L’hai creato tu.',gas:'Dal Gastronomicon del manuale di Eco, in breve. Il prezzo lo propone l’app: nel manuale non c’è.',inv:'Inventato per questa app: fra gli oggetti ufficiali gratuiti quelli comuni sono pochissimi.'};
 const tipo=o=>{const i=o.i;if(i.o==='gas')return i.z==='primo'||i.z==='secondo'?i.z+' piatto':i.z;if(i.z==='scudo')return 'scudo';if(i.c==='dotazioni')return i.z==='cavalcature e veicoli'?'':i.z||'';if(o.r===-1)return i.z||'';const t=(TIPI.find(x=>x[0]===i.c)||[])[2]||'';return i.o==='rel'?'reliquia':i.o==='eli'?'mistura':(i.c==='bacchette'?(/^(Bastone|Verga)/.exec(i.n)||['bacchetta'])[0].toLowerCase():t)+(i.z&&i.z!=='scudo'?' ('+i.z+')':'')};
 export function carta(o,sotto,mg){const i=o.i,b=brani(o),d=[['Prezzo',prezzo(i)],['Peso',i.kg&&i.kg!=='—'?i.kg:'']].filter(x=>x[1]);
   return '<div class="mgc ogc" data-r="'+o.r+'"><div class="mgt"><b>'+esc(o.n)+'</b><small>'+esc([RAR[o.r],tipo(o),sint(i)].filter(Boolean).join(' · '))+'</small></div>'+
     (d.length?'<dl>'+d.map(x=>'<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>').join('')+'</dl>':'')+
-    '<div class="mgx">'+(i.o==='gas'?'<p><b>'+esc(o.b)+'</b></p>':'')+magie((i.va?'<p><b>'+esc(o.b)+'</b></p>':'')+(b.length?testo(b):o.b?'<p>'+esc(alto(o.b))+'</p>':'')+(i.tb&&!o.h?i.tb.map(tab).join(''):''),mg!=null)+(mg&&MG.trova(mg)?'<div class="ogm">'+MG.carta(MG.trova(mg),{stretta:1})+'</div>':'')+(o.v?'<p class="mgn">Come si presenta: '+esc(o.v[0].toLowerCase()+o.v.slice(1))+'.</p>':'')+(i.o?'<p class="mgn">'+FONTE[i.o]+'</p>':'')+'</div>'+(sotto||'')+'</div>'}
+    '<div class="mgx">'+(i.o==='gas'?'<p><b>'+esc(o.b)+'</b></p>':'')+magie((i.va?'<p><b>'+esc(o.b)+'</b></p>':'')+(b.length?testo(b):o.b?'<p>'+esc(alto(o.b))+'</p>':'')+(i.tb&&!o.h?i.tb.map(tab).join(''):''),mg!=null)+(mg&&MG.trova(mg)?'<div class="ogm">'+MG.carta(MG.trova(mg),{stretta:1})+'</div>':'')+(o.v?'<p class="mgn">Come si presenta: '+esc(o.v[0].toLowerCase()+o.v.slice(1))+'.</p>':'')+(i.seg?'<p class="ogs"><b>Solo per te.</b> '+esc(i.seg)+'</p>':'')+(i.o?'<p class="mgn">'+FONTE[i.o]+'</p>':'')+'</div>'+(sotto||'')+'</div>'}
 // come un oggetto finisce in un inventario: nome e testo, oppure (sc) solo come si presenta, con il resto nel segreto del master
-export function pacco(o,sc){const i=o.i,b=brani(o).map(p=>p.replace(/\*\*/g,'')).join('\n'),tx=!(i.va&&!o.h)&&i.o!=='gas'&&b&&b.length<=900&&!(i.tb&&!o.h)?b:alto(o.b||''),mg=o.r>=0&&!!o.v;
-  if(mg&&sc)return {n:/^(Un’|Una |Uno |Un |Stivali|Guanti|Bracciali|Due|Tre|Quattro)/.test(o.v)?nome(o.v):o.n.split(' ')[0],d:o.v+'.',ms:true,seg:o.n+' ('+RAR[o.r].toLowerCase()+(i.s?', richiede '+sint(i):'')+'). '+tx};
-  return {n:o.n,d:tx+(mg&&i.s?(tx?'\n':'')+'Richiede '+sint(i)+'.':'')}}
-export const CSS=`
+export function pacco(o,sc){const i=o.i,b=brani(o).map(p=>p.replace(/\*\*/g,'')).join('\n'),sg=i.seg?SOLO+i.seg:'',tx=!(i.va&&!o.h)&&i.o!=='gas'&&b&&b.length<=(i.o==='mio'?1800:900)&&!(i.tb&&!o.h)?b:alto(o.b||''),mg=o.r>=0&&!!o.v;
+  if(mg&&sc)return {n:/^(Un’|Una |Uno |Un |Stivali|Guanti|Bracciali|Due|Tre|Quattro)/.test(o.v)?nome(o.v):o.n.split(' ')[0],d:o.v+'.',ms:true,seg:o.n+' ('+RAR[o.r].toLowerCase()+(i.s?', richiede '+sint(i):'')+'). '+tx+sg};
+  return {n:o.n,d:tx+(mg&&i.s?(tx?'\n':'')+'Richiede '+sint(i)+'.':''),...(sg?{seg:sg.trim()}:{})}}
+// quello che resta al master anche quando svela i poteri: un difetto, una maledizione
+export const SOLO='\n\nSolo per te: ';
+export const CSS=FORMA+`
+.ogs{padding:9px 12px;border-radius:7px;border:1px solid rgba(239,125,108,.45);background:rgba(120,20,20,.18)}.ogs b{color:#ef9a8c!important}.mgf3{grid-template-columns:minmax(0,1fr) auto auto}@container cassa (max-width:520px){.mgf3{grid-template-columns:minmax(0,1fr) auto}.mgf3 .mgq{grid-column:1/-1}}
 #ogg{padding:14px 0 10px}#ogg[hidden]{display:none}
 #ogg .mgr{grid-template-columns:auto minmax(0,1fr) auto;gap:0 9px}#ogg .mgr small{grid-column:2/-1}
 .mgr i.ogd{width:8px;height:8px;align-self:center;transform:rotate(45deg);background:var(--rk);box-shadow:0 0 7px -1px var(--rk)}
@@ -55,19 +63,19 @@ export const CSS=`
 .oga{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:4px 0 8px;padding-top:9px;border-top:1px solid rgba(var(--m-lr),.1);font-size:14px;color:var(--muted)}.oga .ck{padding:6px 11px;font-size:14px}.oga .ok{color:#a5d28f}
 body .oga select{font:inherit;font-size:14.5px;color:var(--ink);background:var(--m-in);border:1px solid rgba(var(--m-lr),.16);border-radius:7px;padding:7px 9px}`;
 // ---------------------------------------------------------------- il pannello del master
-export function master({PG,getKey}){
+export function master({PG,getKey,F,db,table,onKey}){
   const css=document.createElement('style');css.textContent=CSS;document.head.appendChild(css);
-  const S=document.createElement('section');S.id='ogg';S.hidden=true;let ra=null,ti='',q='',open='',err=false,H='',sc=true,dato={},inc='';
-  S.innerHTML='<div class="cph"><h2>Oggetti</h2><div class="mgf"><input class="mgq" type="search" autocomplete="off" placeholder="Nome, anche in inglese, o una parola del testo" aria-label="Cerca un oggetto"><select aria-label="Tipo"><option value="">Ogni tipo</option>'+TIPI.map(t=>'<option value="'+t[0]+'">'+t[1]+'</option>').join('')+'</select></div></div><div class="mgl" role="group" aria-label="Rarità">'+
-    '<button type="button" class="ck on" data-or="">Tutti</button>'+RARITA.map(([v,n])=>'<button type="button" class="ck" data-or="'+v+'"><i class="ogd" data-r="'+v+'"></i>'+n+'</button>').join('')+'</div><div class="mgs"></div>';
-  const L=S.querySelector('.mgs'),short=id=>(PG.find(p=>p.id===id)||{}).short||id,magico=o=>o.r>=0&&!!o.v;
+  const S=document.createElement('section');S.id='ogg';S.hidden=true;let ra=null,ti='',q='',open='',err=false,H='',sc=true,dato={},inc='',mio=false,E=null,OR='',NU=null,INV=null,del='',CX='';
+  S.innerHTML='<div class="oel"><div class="cph"><h2>Oggetti</h2><div class="mgf mgf3"><input class="mgq" type="search" autocomplete="off" placeholder="Nome, anche in inglese, o una parola del testo" aria-label="Cerca un oggetto"><select aria-label="Tipo"><option value="">Ogni tipo</option>'+TIPI.map(t=>'<option value="'+t[0]+'">'+t[1]+'</option>').join('')+'</select><button type="button" class="bt gold" data-on>Nuovo oggetto</button></div></div><div class="mgl" role="group" aria-label="Rarità">'+
+    '<button type="button" class="ck on" data-or="">Tutti</button><button type="button" class="ck" data-or="mio">Tuoi</button>'+RARITA.map(([v,n])=>'<button type="button" class="ck" data-or="'+v+'"><i class="ogd" data-r="'+v+'"></i>'+n+'</button>').join('')+'</div><div class="mgs"></div></div><div class="oee" hidden></div>';
+  const LE=S.querySelector('.oel'),ED=S.querySelector('.oee'),L=S.querySelector('.mgs'),short=id=>(PG.find(p=>p.id===id)||{}).short||id,magico=o=>o.r>=0&&!!o.v;
   const gruppo=o=>ra==null?(RARITA.find(x=>x[0]===o.r)||[])[1]:ra===5?({eli:'Misture dell’Elixirium',rel:'Reliquie',primo:'Primi piatti',secondo:'Secondi piatti',dolce:'Dolci',bevanda:'Bevande'})[o.i.o==='gas'?o.i.z:o.i.o]:ra===-1?alto((o.i.z||'dotazioni').replace(/^arma (semplice|da guerra)/,(m,x)=>'armi '+(x==='semplice'?'semplici':x)).replace(/^armatura (legger|medi|pesant)[ae]$/,(m,x)=>'armature '+x+(x==='pesant'?'i':'e')).replace('scudo','scudi').replace('strumento','strumenti')):'';
   function sotto(o){const d=dato[o.id];return '<div class="oga">'+(d?'<span class="ok">✓ '+(d==='comune'?'in comune':'a '+esc(short(d)))+'</span>':'')+'<select data-od="'+esc(o.id)+'" aria-label="Dai a"><option value="">'+(d?'Dallo anche a…':'Dai a…')+'</option><option value="comune">In comune</option>'+PG.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.short)+'</option>').join('')+'</select>'+
-    (magico(o)&&getKey()?'<button type="button" class="ck'+(sc?' on':'')+'" data-os aria-pressed="'+sc+'">Da scoprire</button><span>'+(sc?'Vedono solo come si presenta. I poteri li sveli dall’inventario.':'Leggono subito che cosa fa.')+'</span>':'')+'</div>'}
-  function draw(){if(S.hidden)return;if(!R){L.innerHTML=err?'<p class="mg0">Gli oggetti non si sono caricati: controlla la rete e riapri.</p>':'<p class="mg0">Un momento…</p>';H='';return}
-    const T=cerca(q,{r:ra,c:ti});let h='',g=null;
-    if(!T.length)h='<p class="mg0">Nessun oggetto '+(q?'con queste parole':'qui')+(ra!=null||ti?'. Prova a togliere i filtri.':'.')+'</p>';
-    T.forEach(o=>{const k=q?'':gruppo(o);if(k&&k!==g){g=k;h+='<h3 class="mgh">'+esc(k)+'</h3>'}const on=open===o.id,em=[o.i.o==='inv'?'inventato':'',q&&o.r>=0?RAR[o.r].toLowerCase().replace('eco','Eco'):'',o.i.s?'sintonia':'',prezzo(o.i)].filter(Boolean).join(' · ');
+    (magico(o)&&getKey()?'<button type="button" class="ck'+(sc?' on':'')+'" data-os aria-pressed="'+sc+'">Da scoprire</button><span>'+(sc?'Vedono solo come si presenta. I poteri li sveli dall’inventario.':'Leggono subito che cosa fa.')+'</span>':'')+'<span style="flex:1"></span><button type="button" class="lnkb" data-oe="'+esc(o.id)+'">'+(o.i.o==='mio'?'Modifica':'Fanne uno tuo')+'</button>'+(o.i.o==='mio'?'<button type="button" class="lnkb" data-ox="'+esc(o.i.id)+'">'+(del===o.i.id?'Conferma: elimina':'Elimina')+'</button>':'')+'</div>'}
+  function draw(){if(S.hidden)return;const m=!!(E||NU);LE.hidden=m;ED.hidden=!m;if(m){ED.innerHTML=E?formH():nuovoH();return}if(!R){L.innerHTML=err?'<p class="mg0">Gli oggetti non si sono caricati: controlla la rete e riapri.</p>':'<p class="mg0">Un momento…</p>';H='';return}
+    const T=cerca(q,{r:ra,c:ti,m:mio});let h='',g=null;
+    if(!T.length)h=mio&&!q&&!ti?'<p class="mg0">Qui finiscono gli oggetti che crei.</p>':'<p class="mg0">Nessun oggetto '+(q?'con queste parole':'qui')+(ra!=null||ti?'. Prova a togliere i filtri.':'.')+'</p>';
+    T.forEach(o=>{const k=q?'':gruppo(o);if(k&&k!==g){g=k;h+='<h3 class="mgh">'+esc(k)+'</h3>'}const on=open===o.id,em=[o.i.o==='mio'?'tuo':o.i.o==='inv'?'inventato':'',q&&o.r>=0?RAR[o.r].toLowerCase().replace('eco','Eco'):'',o.i.s?'sintonia':'',prezzo(o.i)].filter(Boolean).join(' · ');
       h+='<button type="button" class="mgr" data-r="'+o.r+'" data-oo="'+esc(o.id)+'" aria-expanded="'+on+'"><i class="ogd"></i><b>'+esc(o.n)+'</b><em>'+esc(em)+'</em>'+(o.b?'<small>'+esc(o.b)+'</small>':'')+'</button>'+(on?carta(o,sotto(o),inc):'')});
     if(T.length)h+='<p class="blc">Testi e prezzi dal System Reference Document 5.1 di Wizards of the Coast, CC BY 4.0. Misture, piatti e reliquie dal manuale di Eco. <a href="arte/CREDITI.md" target="_blank" rel="noopener">Crediti</a></p>';
     if(h!==H)L.innerHTML=H=h}
@@ -75,16 +83,47 @@ export function master({PG,getKey}){
   // l'oggetto arriva nell'inventario come se l'avesse scritto il master; se è da scoprire, nome e poteri restano a lui finché non li svela
   function dai(o,to){if(!window.__dai)return;dato[o.id]=to;window.__dai(Object.assign(pacco(o,sc&&!!getKey()),{o:to}));draw()}
   const di=k=>R.find(o=>o.id===k);
-  S.addEventListener('input',e=>{if(e.target.classList.contains('mgq')){q=e.target.value.trim();inc='';const T=q&&R?cerca(q,{r:ra,c:ti}):[];open=T.length===1||T[0]&&T[0]._===norm(q)?T[0].id:'';draw()}});
-  S.addEventListener('change',e=>{const t=e.target;if(t.dataset.od){if(t.value)dai(di(t.dataset.od),t.value)}else if(t.tagName==='SELECT'){ti=t.value;draw()}});
+  S.addEventListener('input',e=>{if(e.target.classList.contains('mgq')){q=e.target.value.trim();inc='';const T=q&&R?cerca(q,{r:ra,c:ti,m:mio}):[];open=T.length===1||T[0]&&T[0]._===norm(q)?T[0].id:'';draw()}});
+  S.addEventListener('change',e=>{const t=e.target;if(t.dataset.od){if(t.value)dai(di(t.dataset.od),t.value)}else if(t.tagName==='SELECT'&&t.closest('.mgf')){ti=t.value;draw()}});
   S.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('mgq')){const b=S.querySelector('.mgr');if(b&&b.dataset.oo!==open)b.click()}});
-  const filtro=v=>{ra=v;S.querySelectorAll('[data-or]').forEach(b=>b.classList.toggle('on',b.dataset.or===(v==null?'':String(v))))};
+  const filtro=v=>{mio=v==='mio';ra=mio?null:v;S.querySelectorAll('[data-or]').forEach(b=>b.classList.toggle('on',b.dataset.or===(v==null?'':String(v))))};
+  // ---- crearne uno: con lo Scriba o a mano. Restano nel quaderno del master (quaderni/{k}/meta/oggetti), o su questo computer senza la parola
+  const LS_='eco-oggetti',ls=v=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(LS_)||'null');localStorage.setItem(LS_,JSON.stringify(v))}catch(e){return null}},rif=()=>{const k=getKey();return k&&F?F.doc(db,'tavoli',table,'quaderni',k,'meta','oggetti'):null};
+  let un=null;function keyed(){if(un)un();un=null;miei(ls()||[]);const r=rif();if(r)un=F.onSnapshot(r,d=>{const l=d.exists()&&d.data().l||[],loc=(ls()||[]).filter(x=>!l.some(y=>y.id===x.id));miei(l.concat(loc));H='';if(!E&&!NU)draw()},()=>{});draw()}
+  function tieni(l){if(JSON.stringify(l).length>880000)return false;miei(l);const r=rif();if(r)F.setDoc(r,{l}).catch(()=>{});else ls(l);return true}
+  const scr=()=>window.__scriba&&window.__scriba.ready(),optR=RARITA.filter(x=>x[0]!==5).map(x=>[x[0],x[2]]),optT=TIPI.filter(t=>t[0]!=='piatti').map(t=>[t[0],t[1]]),MON=[['mo','oro'],['ma','argento'],['mr','rame']];
+  const vuoto=()=>({nome:'',rar:1,cat:'meraviglie',sint:false,sintc:'',pz:'',mon:'mo',kg:'',breve:'',aspetto:'',testo:'',seg:'',gz:false});
+  const inB=i=>{const m=/^([\d.,]+) (mo|ma|mr)$/.exec(i.pz||'');return Object.assign(vuoto(),{nome:i.n,rar:i.r&&i.r[0]!==5?i.r[0]:1,cat:i.c==='piatti'?'pozioni':i.c||'meraviglie',sint:!!i.s,sintc:typeof i.s==='string'?i.s:'',pz:m?m[1]:'',mon:m?m[2]:'mo',kg:i.kg||'',breve:i.b||'',aspetto:i.v||'',testo:(i.x||'').replace(/\*\*/g,''),seg:i.seg||'',gz:!!i.gz})};
+  const daB=e=>{const t=(v,n)=>String(v==null?'':v).trim().slice(0,n),r=+e.rar,o={n:t(e.nome,70),a:[],r:[r],c:e.cat,z:e.cat==='dotazioni'?'':(TIPI.find(x=>x[0]===e.cat)||[])[2]&&r===-1?(TIPI.find(x=>x[0]===e.cat))[2]:'',b:t(e.breve,140),x:t(e.testo,2400),o:'mio',at:Date.now()};if(!o.b)o.b=o.x.split(/(?<=[.:;])\s/)[0].slice(0,120);if(r>=0)o.v=t(e.aspetto,200).replace(/\.$/,'')||'Un oggetto che a guardarlo non dice niente';else if(t(e.aspetto,200))o.x=(o.x+'\n'+t(e.aspetto,200)).trim();if(e.sint)o.s=t(e.sintc,60)||1;const z=t(e.pz,9).replace(/[^\d.,]/g,'');if(z&&+z.replace(/[.,]/g,''))o.pz=z+' '+e.mon;if(t(e.kg,20))o.kg=t(e.kg,20);if(t(e.seg,900))o.seg=t(e.seg,900);if(e.gz)o.gz=1;return o};
+  function nuovoH(){const u=(k,l,c,x)=>'<label style="--c:'+c+'">'+l+x+'</label>',se=(k,op)=>'<select data-u="'+k+'">'+op.map(([a,b])=>'<option value="'+a+'"'+(String(NU[k])===String(a)?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select>',ck=(k,t)=>'<label class="bzk" style="--c:6"><input type="checkbox" data-u="'+k+'"'+(NU[k]?' checked':'')+'>'+t+'</label>';
+    return '<div class="bz"><h3>Nuovo oggetto</h3><fieldset><legend>Che cosa ti serve</legend><div class="bzr">'+u('t','Descrivilo come ti viene',12,'<textarea data-u="t" rows="4" placeholder="Una lanterna che mostra le impronte lasciate nell’ultima ora, ma attira chi le ha lasciate">'+esc(NU.t)+'</textarea>')+u('cat','Tipo',4,se('cat',optT))+u('rar','Rarità',4,se('rar',optR))+u('per','Pensato per',4,se('per',[['','Nessuno in particolare']].concat(PG.map(p=>[p.short,p.short]))))+ck('sint','Richiede sintonia')+ck('mal','Con un difetto nascosto')+'</div></fieldset>'+
+      (scr()?'':'<p class="bzw">Per lo Scriba serve la parola del master e la chiave Gemini (Sessioni → Registrazione). A mano si può sempre.</p>')+'<div class="bzf"><button type="button" class="bt gold" data-og="ia"'+(scr()?'':' disabled')+'>Inventalo</button><button type="button" class="bt" data-og="mano">Lo scrivo a mano</button><button type="button" class="bt ghost" data-oz>Annulla</button><span class="bzw" data-w></span></div></div>'}
+  function formH(){const e=E;return '<div class="bz"><h3>'+esc(e.nome||'Nuovo oggetto')+'</h3>'+(INV&&INV.length?'<div class="bzi"><b>Inventato dallo Scriba</b><ul>'+INV.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
+      '<fieldset><legend>Che cos’è</legend><div class="bzr">'+campo('nome','Nome',e.nome,12,{max:70})+scelta('cat','Tipo',e.cat,6,optT)+scelta('rar','Rarità',e.rar,6,optR)+campo('pz','Prezzo',e.pz,3)+scelta('mon','Monete',e.mon,3,MON)+campo('kg','Peso',e.kg,6,{ph:'0,5 kg'})+spunta('sint',e.sint,'Richiede sintonia',6)+campo('sintc','Con chi, se conta',e.sintc,6,{ph:'con un chierico o un paladino'})+'</div></fieldset>'+
+      '<fieldset><legend>Che cosa fa</legend><div class="bzr">'+campo('breve','In una riga',e.breve,12,{max:140})+campo('testo','Per esteso',e.testo,12,{area:1,righe:5})+campo('aspetto','Come si presenta a chi non sa che cos’è',e.aspetto,12,{ph:'Un anello di ferro brunito, freddo anche al sole'})+campo('seg','Solo per te: difetti, maledizioni, a chi apparteneva',e.seg,12,{area:1})+'</div></fieldset>'+
+      spunta('gz',e.gz,'Può uscire nei negozi e nel bottino del Generatore',12)+
+      '<div class="bzf"><button type="button" class="bt gold" data-ok>Salva fra gli oggetti</button><button type="button" class="bt ghost" data-oz>'+(del==='bozza'?'Conferma: butta via':'Annulla')+'</button><span class="bzw" data-w></span></div></div>'}
+  const dico=(t,k)=>{const w=ED.querySelector('[data-w]');if(w){w.textContent=t;w.className='bzw'+(k?' '+k:'')}},inCima=()=>{(S.closest('#cass')||document.scrollingElement).scrollTop=0;const e=ED.querySelector('[data-u],[data-k]');if(e&&matchMedia('(hover:hover)').matches)e.focus({preventScroll:true})};
+  const nuovo=o=>{NU=Object.assign({t:'',cat:'meraviglie',rar:1,per:'',sint:false,mal:false},o||{});E=null;INV=null;del='';if(!(o&&o.cx))CX='';draw();inCima()},apriB=(e,id,inv)=>{E=e;OR=id||'';NU=null;INV=inv||null;del='';draw();inCima()};
+  let lavora=false;async function inventa(){if(lavora)return;if(!NU.t.trim()){dico('Dimmi almeno com’è.','bad');return}lavora=true;dico('Lo Scriba ci sta pensando…','wait');const G=NU;
+    try{const r=await window.__scriba.ask('oggetto',{t:G.t.trim(),tipo:(optT.find(x=>x[0]===G.cat)||['',''])[1].toLowerCase(),rar:RAR[+G.rar].toLowerCase(),sint:G.sint,mal:G.mal,per:G.per}),o=r.oggetto||r;if(!o||!o.nome)throw new Error('Lo Scriba ha risposto male: riprova.');
+      if(NU===G)apriB(Object.assign(vuoto(),{nome:String(o.nome),rar:+G.rar,cat:G.cat,sint:G.sint,breve:String(o.breve||''),aspetto:String(o.aspetto||''),testo:String(o.testo||''),pz:+o.prezzo_oro>0?String(Math.round(+o.prezzo_oro)):'',kg:String(o.peso||''),seg:String(o.segreto||'')}),'',r.inventato)}catch(e){if(NU===G)dico(e.message||'Non è riuscito: riprova.','bad')}lavora=false}
+  function salva(){const o=daB(E);if(!o.n){dico('Dagli un nome.','bad');return}o.id=OR||'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);if(CX)o.cx=CX;const v=MIEI.find(x=>x.id===o.id);if(v&&v.cx&&!o.cx)o.cx=v.cx;if(!tieni(MIEI.filter(x=>x.id!==o.id).concat(o))){dico('Non c’è più posto: elimina qualche oggetto tuo.','bad');return}E=null;INV=null;CX='';q='';S.querySelector('.mgq').value='';ti='';S.querySelector('.mgf select').value='';filtro('mio');open=norm(o.n)+'~'+o.r[0];H='';draw();(S.closest('#cass')||document.scrollingElement).scrollTop=0}
+  ED.addEventListener('input',e=>{const t=e.target,d=t.dataset,v=t.type==='checkbox'?t.checked:t.value;if(d.u&&NU)NU[d.u]=v;else if(d.k&&E){E[d.k]=v;if(d.k==='nome')ED.querySelector('h3').textContent=v||'Nuovo oggetto'}});
+  ED.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.tagName!=='SELECT')return;if(d.u&&NU)NU[d.u]=t.value;else if(d.k&&E)E[d.k]=t.value});
+  S.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.on!==undefined){nuovo();return}if(d.og==='ia'){inventa();return}if(d.og==='mano'){apriB(Object.assign(vuoto(),{cat:NU.cat,rar:+NU.rar,sint:NU.sint,testo:NU.t}),'');return}
+    if(d.oz!==undefined){if(E&&del!=='bozza'){del='bozza';t.textContent='Conferma: butta via';return}del='';E=NU=null;INV=null;CX='';H='';draw();(S.closest('#cass')||document.scrollingElement).scrollTop=0;return}if(d.ok!==undefined){salva();return}
+    if(d.oe){const o=R.find(x=>x.id===d.oe);if(!o)return;const b=inB(Object.assign({},o.i,o.i.va?{x:brani(o).join('\n')}:{},{n:o.n,b:o.b||o.i.b,v:o.v||o.i.v,r:[o.r]}));apriB(b,o.i.o==='mio'?o.i.id:'');return}
+    if(d.ox){if(del!==d.ox){del=d.ox;H='';draw();return}del='';open='';tieni(MIEI.filter(x=>x.id!==d.ox));H='';draw()}});
+  if(onKey)onKey(keyed);keyed();
   S.addEventListener('click',e=>{const f=e.target.closest('[data-or]'),r=e.target.closest('[data-oo]');
     if(e.target.closest('[data-os]')){sc=!sc;draw();return}
     const m=e.target.closest('[data-oi]');if(m){inc=inc===m.dataset.oi?'':m.dataset.oi;draw();const c=S.querySelector('.ogm');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
-    if(f){filtro(f.dataset.or===''?null:+f.dataset.or);draw();return}
+    if(f){const v=f.dataset.or;filtro(v===''?null:v==='mio'?v:+v);draw();return}
     if(r){const y=r.getBoundingClientRect().top,k=r.dataset.oo,C=S.closest('#cass')||document.scrollingElement;open=open===k?'':k;inc='';draw();const n=[...S.querySelectorAll('[data-oo]')].find(b=>b.dataset.oo===k);if(n){C.scrollTop+=n.getBoundingClientRect().top-y;n.focus({preventScroll:true})}}});
   addEventListener('eco-regia',e=>{const Rg=document.getElementById('regia');if(Rg&&S.parentNode!==Rg.parentNode)Rg.after(S);const on=!!(e.detail&&e.detail.panel==='ogg'),era=S.hidden;S.hidden=!on;if(on&&era){apri();if(matchMedia('(hover:hover)').matches)S.querySelector('.mgq').focus({preventScroll:true})}});
   // da un altro pannello: «mostrami questo»
-  window.__oggetti={mostra:n=>{q=n;inc='';S.querySelector('.mgq').value=n;filtro(null);ti='';S.querySelector('.mgf select').value='';load().then(()=>{const T=cerca(n);open=T[0]?T[0].id:'';draw()}).catch(()=>{err=true;draw()});if(window.__regia)window.__regia.apri('ogg')}};
+  window.__oggetti={miei:r=>righe(MIEI).filter(o=>o.i.gz&&o.r===r),daCodex:e=>{if(window.__regia)window.__regia.apri('ogg');const x=MIEI.find(y=>y.cx===e.id);if(x){E=NU=null;q='';S.querySelector('.mgq').value='';filtro('mio');open=norm(x.n)+'~'+x.r[0];load().then(()=>{H='';draw()}).catch(()=>{});return}
+    CX=e.id;const f=e.f||{};nuovo({cx:e.id,t:(e.t+'. '+[e.x].concat(Object.values(f)).filter(Boolean).join('\n').replace(/\[\[|\]\]|[#*>|]/g,'')).replace(/\n{2,}/g,'\n').trim().slice(0,1200)})},
+    mostra:n=>{E=NU=null;q=n;inc='';S.querySelector('.mgq').value=n;filtro(null);ti='';S.querySelector('.mgf select').value='';load().then(()=>{const T=cerca(n);open=T[0]?T[0].id:'';draw()}).catch(()=>{err=true;draw()});if(window.__regia)window.__regia.apri('ogg')}};
 }

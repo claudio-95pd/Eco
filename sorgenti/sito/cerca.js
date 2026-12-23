@@ -5,7 +5,7 @@ import * as MG from './incanti.js';
 import * as OG from './oggetti.js';
 import * as RG from './regole.js';
 import * as B from './bestie.js';
-import {ABN} from './condizioni.js';
+import * as MS from './mostro.js';
 import {CATS,entryHTML,kindIcon} from './codex.js';
 import {md,snippet} from './biblioteca.js';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ap=s=>esc(String(s||'').replace(/'/g,'’'));
@@ -28,7 +28,6 @@ const CSS=`
 .cra .crs{margin-top:14px;padding:10px 14px;border-radius:8px;border:1px solid rgba(239,125,108,.45);background:rgba(120,20,20,.18);font-size:15.5px;line-height:1.5;white-space:pre-line}.cra .crs b{display:block;color:#ef9a8c}
 .crm{font-size:15.5px;line-height:1.5}.crm p{margin:0 0 8px}.crm ul{margin:0 0 8px;padding-left:18px}.crm table{border-collapse:collapse;font-size:14.5px}.crm td,.crm th{border-top:1px solid rgba(var(--m-lr),.12);padding:4px 10px 4px 0;text-align:left;vertical-align:top}.crm h3,.crm h4{font:700 17px "Alegreya SC",Georgia,serif;color:var(--gold-hi);margin:12px 0 4px}
 .crv{color:var(--muted);font-size:15.5px;line-height:1.5;padding:8px 10px}
-.crq{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;margin:10px 0;padding:8px 0;border:solid rgba(var(--m-lr),.1);border-width:1px 0;font-size:15px}.crq small{display:block;color:var(--muted);font-size:12.5px}
 #crcb{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:6px;background:none;color:var(--gold);cursor:pointer}#crcb svg{width:23px;height:23px}#crcb:hover{color:var(--gold-hi)}#crcb:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 @media(max-width:820px){#crc{padding:0}.crp{height:100%;border-radius:0;border-width:0}.crb{grid-template-columns:minmax(0,1fr)}.crl{border-right:0}.crb.letto .crl{display:none}.crb:not(.letto) .cra{display:none}.crr small{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.crp{animation:none}}`;
@@ -41,6 +40,7 @@ export function start({PG}){
   let T=[],sel=0,q='',torna=null,RT=RG.REGOLE,TP=null;
   const LS='eco-cercati';let ieri=[];try{ieri=JSON.parse(localStorage.getItem(LS)||'[]')||[]}catch(e){}
   const vai=(h)=>{location.hash=h},reg=()=>window.__regia;
+  // l'anteprima del tablet non è un cassetto: si apre da sola
   const SEZ=[['tavolo','tavolo','Tavolo'],['sessioni','cronache','Sessioni'],['codex','codex','Codex'],['mappa','mappa','Mappa'],['biblioteca','manuale','Biblioteca']];
   // ---- le fonti: ognuna dà {g:grado,o:ordine a parità,ic:icona,n:nome,s:che cos'è,d:di che parla,a:la risposta,f:dove porta,t:testo del tasto}
   function trova(q){const t=norm(q),out=[];if(!t)return out;const lungo=t.length>2,add=(o,l)=>l.forEach(x=>{x.o=o;out.push(x)});
@@ -56,17 +56,13 @@ export function start({PG}){
     if(lungo&&window.__bibCtx)add(4,window.__bibCtx(q,14).map(s=>({s,g:s.src==='cx'?6.2:grado(t,s.t)<3?grado(t,s.t)+.4:6})).filter(x=>x.s.src!=='cx'||!out.some(y=>y.o===-1&&norm(y.n)===norm(x.s.t))).map(({s,g})=>({g,ic:s.src==='man'?'manuale':s.src==='qua'?'cronache':s.src==='cx'?'codex':'cronache',n:s.t,s:s.src==='man'?'Manuale di Eco':s.src==='qua'?'Il tuo quaderno':s.src==='cx'?'Codex':'Cronache',d:snippet(s,q,110).replace(/<[^>]+>/g,''),a:()=>'<div class="mgt"><b>'+esc(s.t)+'</b><small>'+esc([s.src==='man'?'Manuale di Eco':s.src==='qua'?'Il tuo quaderno':s.src==='cx'?'Codex':'Cronache'].concat((s.h||[]).filter(x=>x&&x!==s.t)).join(' · '))+'</small></div><div class="crm">'+md(s.x)+'</div>',f:()=>vai('biblioteca/'+encodeURIComponent(s.id))})));
     add(5,(window.__inv?window.__inv.tutti():[]).filter(i=>i.n&&i.k!=='monete'&&grado(t,i.n)<6).slice(0,8).map(i=>({g:grado(t,i.n)+.2,ic:'zaino',n:i.n+(i.q>1?' ×'+i.q:''),s:'Inventario · '+(i.o==='comune'?'in comune':short(i.o)),d:i.d||'',a:()=>'<div class="mgt"><b>'+esc(i.n)+'</b><small>'+(i.o==='comune'?'In comune':'Ce l’ha '+esc(short(i.o)))+(i.q>1?' · '+i.q:'')+(i.ms?' · da scoprire':'')+'</small></div><div class="crm"><p style="white-space:pre-line">'+esc(i.d||'Senza descrizione.')+'</p></div>',f:()=>window.__inv.apri(i.id)})));
     const S=window.__ecoSes?window.__ecoSes():[];add(4,S.filter(s=>grado(t,s.titolo)<6).slice(0,6).map(s=>({g:grado(t,s.titolo),ic:'cronache',n:s.titolo,s:'Sessione'+(s.dt?' · '+s.dt.split('-').reverse().join('/'):''),d:String(s.riassunto||'').slice(0,120),a:()=>'<div class="mgt"><b>'+esc(s.titolo)+'</b><small>Sessione '+esc(s.n)+'</small></div><div class="crm">'+(s.riassunto?md(s.riassunto):'<p>Ancora senza riassunto.</p>')+'</div>',f:()=>window.__ecoOpenSes&&window.__ecoOpenSes(s.id)})));
-    add(-2,((reg()&&reg().comandi)||[]).filter(c=>grado(t,c.n,[c.d])<4).map(c=>({g:Math.min(2,grado(t,c.n,[c.d]))+.1,ic:c.ic,n:c.n,s:'Comando',d:c.d,a:null,f:()=>reg().apri(c.p)})).concat(SEZ.filter(s=>grado(t,s[2])<3).map(s=>({g:grado(t,s[2])+.1,ic:s[1],n:s[2],s:'Pagina',d:'',a:null,f:()=>vai(s[0])}))));
+    add(-2,((reg()&&reg().comandi)||[]).filter(c=>grado(t,c.n,[c.d])<4).map(c=>({g:Math.min(2,grado(t,c.n,[c.d]))+.1,ic:c.ic,n:c.n,s:'Comando',d:c.d,a:null,f:()=>reg().apri(c.p)})).concat(SEZ.filter(s=>grado(t,s[2])<3).map(s=>({g:grado(t,s[2])+.1,ic:s[1],n:s[2],s:'Pagina',d:'',a:null,f:()=>vai(s[0])})),window.__vista&&grado(t,'Tablet',['schermo','anteprima'])<4?[{g:.2,ic:'schermo',n:'Tablet',s:'Comando',d:'Che cosa si vede adesso sullo schermo del tavolo (V)',a:null,f:()=>window.__vista.apri()}]:[]));
     // se qualcuno si chiama proprio così, chi ne parla e basta sta in fondo ed è poco
     const w=t.split(' '),nomi=out.filter(x=>x.g<4),altri=out.filter(x=>x.g>=4&&(!nomi.length||x.x==null||w.every(y=>(' '+x.x).includes(' '+y)))).sort((a,b)=>a.g-b.g),per={};
     return nomi.sort((a,b)=>Math.floor(a.g)-Math.floor(b.g)||a.o-b.o||a.g-b.g||a.n.length-b.n.length).slice(0,26).concat(altri.filter(x=>(per[x.s]=(per[x.s]||0)+1)<=(nomi.length?3:6)).slice(0,nomi.length?10:24))}
   // fuori dal generatore il posto non è ancora scelto: i pezzi che cambiano prendono quelli del primo ambiente, le CD restano a parole
   const trap=(x,s)=>TP.riempi(s.replace(/,? ?CD \{c[dfs]\}/g,''),{am:x.am[0],lu:x.lu[0],v:0},{alt:'alcuni'});
-  function mostro(b){const AB=['for','des','cos','int','sag','car'],dadi=l=>(l||[]).map(x=>x[0].replace('-','−')+(x[1]?' '+x[1]:'')).join(' + ');
-    return '<div class="mgt"><b>'+ap(b.n)+'</b><small>'+ap(b.i||'')+(b.gs!=null?' · GS '+B.gsTxt(b.gs):'')+'</small></div><div class="mgc"><dl><div><dt>CA</dt><dd>'+esc(b.ca)+'</dd></div><div><dt>PF</dt><dd>'+esc(b.pf)+(b.dv?' ('+esc(b.dv.replace('+',' + '))+')':'')+'</dd></div><div><dt>Velocità</dt><dd>'+ap(b.v||'')+'</dd></div></dl>'+
-      (b.c?'<div class="crq">'+b.c.map((x,i)=>'<span><small>'+ABN[AB[i]].slice(0,3)+'</small>'+x+' ('+B.sg(Math.floor((x-10)/2))+')</span>').join('')+'</div>':'')+'<div class="mgx">'+
-      [['Tiri salvezza',b.ts&&Object.keys(b.ts).map(k=>ABN[k]+' '+B.sg(b.ts[k])).join(', ')],['Abilità',b.ab],['Sensi',b.se],['Resistenze e immunità',b.re&&typeof b.re==='string'?b.re:'']].filter(x=>x[1]).map(x=>'<p><b>'+x[0]+'.</b> '+ap(x[1])+'</p>').join('')+
-      (b.tr||[]).map(x=>'<p><b>'+ap(x[0])+'.</b> '+ap(x[1])+'</p>').join('')+(b.mu?'<p><b>Multiattacco.</b> '+ap(b.mu)+'</p>':'')+(b.az||[]).map(a=>'<p><b>'+ap(a.n)+(a.u?' ('+ap(a.u)+')':'')+'.</b> '+(a.k==='s'?'':B.sg(a.b)+' a colpire'+(a.p?', '+ap(a.p):'')+(a.d?': '+ap(dadi(a.d)):'')+'. ')+(a.dc?'TS '+ABN[a.dc[0]]+' CD '+a.dc[1]+(a.d&&a.k==='s'?': '+ap(dadi(a.d))+(a.dc[2]?', metà se riesce':''):a.dd?': '+ap(dadi(a.dd)):'')+'. ':'')+ap(a.t||'')+'</p>').join('')+'</div></div>'}
+  const mostro=b=>MS.carta(b);
   const voce=e=>{const sg=window.__cxSec?window.__cxSec(e.id):'';return '<div class="mgt"><b>'+esc(e.t)+'</b><small>'+esc((CATS.find(c=>c[0]===e.c)||['',''])[1])+(e.st==='pub'?'':' · bozza, la vedi solo tu')+'</small></div>'+(okImg(e.img)?'<img alt="" src="'+e.img+'" style="max-width:100%;max-height:260px;border-radius:8px;margin:0 0 10px">':'')+'<div class="crm">'+(entryHTML(e)||'<p>Ancora vuota.</p>')+'</div>'+(sg?'<div class="crs"><b>Segreti</b>'+esc(sg)+'</div>':'')};
   const okImg=u=>/^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+$/.test(String(u||''));
   // ---- la lista e la risposta

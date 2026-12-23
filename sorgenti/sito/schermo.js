@@ -24,7 +24,9 @@ import * as D3 from './dadi3d.js';
 {const c=document.createElement('style');c.textContent=SCREEN_CSS+FIRE_CSS;document.head.appendChild(c)}
 const PG=window.PG||[],$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}},d(k){try{localStorage.removeItem(k)}catch(e){}}};
+// «vista»: la stessa pagina nella casellina del master (vista.js). Riceve tutto, non scrive niente, non suona e non registra
+const VISTA=/[?&]vista=1/.test(location.search);
+const LS=VISTA?{g(){return null},s(){},d(){}}:{g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}},d(k){try{localStorage.removeItem(k)}catch(e){}}};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const clock=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const pgOf=id=>PG.find(p=>p.id===id);
@@ -57,7 +59,7 @@ const fxCrit=(n,l,p,dd)=>{const hi=n===20;let sp='';if(hi)for(let i=0;i<26;i++)s
    +(p?'<i class="who" style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"></i>':'')+'</div><b>'+(hi?'Venti naturale':'Uno naturale')+'</b><small>'+esc(l)+'</small>','fx-crit '+(hi?'hi':'lo'),hi?3200:2600,p?'--dc:'+p.accent:'',dd?(el,ms)=>{// il dado che è appena rotolato sul tavolo si solleva e prende il posto del disegno
     const c=el.querySelector('.cdw');if(c&&dd.hero(c,n,ms))c.classList.add('d3')}:null)};
 // i dadi sul tavolo: partono dal ritratto di chi tira e si fermano in mezzo allo schermo
-const D3K='eco-scr-dadi',d3on=()=>LS.g(D3K)!=='0';
+const D3K='eco-scr-dadi',d3on=()=>!VISTA&&LS.g(D3K)!=='0';
 const d3init=()=>{if(d3on()&&!D3.ready())return Promise.race([document.fonts&&document.fonts.load?document.fonts.load('700 98px "Alegreya SC"','20').catch(()=>{}):0,new Promise(r=>setTimeout(r,4000))]).then(()=>D3.init({knock:(v,k)=>{if(!AT||AT.fx!==false)SND.knock(v,k)},lento:()=>LS.s(D3K,'0'),forza:LS.g(D3K)==='2',anche:!!window.__dadiAnche}))};
 function dadi(id,d){if(!d||!d3on()||!D3.ready()||document.hidden||document.body.matches('.enig,.narr')||$('#sdoc.on')||[...document.querySelectorAll('.ov,#fine,#falo')].some(x=>!x.hidden))return null;
   const p=pgOf(id),c=document.querySelector('#party .pc[data-pg="'+id+'"]'),r=c&&c.getBoundingClientRect(),i=Math.max(0,PG.findIndex(x=>x.id===id)),x=r&&r.width?r.left+r.width/2:innerWidth*(i+.5)/PG.length;
@@ -303,9 +305,10 @@ function drawMap(){const el=$('#mapa'),want=!!(MM&&MSRC&&((MT&&MT.on)||disc));
   const box=el.querySelector('.mbox'),h=stage(MM,P.map(e=>pinOf(e,{nw:e.id===disc,on:false})),g,{});
   if(box.__h!==h){box.__h=h;box.innerHTML=h;mount(box,MSRC,null)}box.querySelector('.mpi').style.setProperty('--ar',(MM.w||4)/(MM.h||3));
   el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'))}
-function onCodex(docs){const prev=CXP;CXP={};docs.forEach(d=>{CXP[d.id]=d.data()});
+let cx0=VISTA;function onCodex(docs){const prev=CXP;CXP={};docs.forEach(d=>{CXP[d.id]=d.data()});
   const last=+LS.g('eco-scr-map-rv')||0,now=Date.now(),fresh=mapPins().filter(e=>(e.rv||0)>last&&now-(e.rv||0)<5*60e3&&!(prev[e.id]&&prev[e.id].rv===e.rv&&prev[e.id].mp)).sort((a,b)=>b.rv-a.rv)[0];
   const mx=Math.max(last,...mapPins().map(e=>e.rv||0));LS.s('eco-scr-map-rv',String(mx));
+  if(cx0){cx0=false;drawMap();return}
   if(fresh&&MM&&MSRC&&MM.vis!==false){disc=fresh.id;fxs('scoperta');clearTimeout(discT);discT=setTimeout(()=>{disc=null;drawMap()},9000)}drawMap()}
 
 /* ---------------- la fine della serata ---------------- */
@@ -316,34 +319,41 @@ let SR=null;function drawFine(){const el=$('#fine');
 /* ---------------- suoni e atmosfera ---------------- */
 // il tablet è la cassa del tavolo: atmosfera scelta dal master, lo scontro e il falò la cambiano da soli, gli effetti sui momenti
 let AT=null,restOn=false,audioSaid=null;
-function fxs(k){if(AT&&AT.fx!==false)SND.sfx(k)}
+function fxs(k){if(!VISTA&&AT&&AT.fx!==false)SND.sfx(k)}
 // il banco del master (banco.js): sottofondi sovrapposti, ripetizioni e ambiente; scontro e falò aggiungono tamburi e fuoco.
 // Se il master ha scelto di far suonare il suo computer, qui restano solo gli effetti sui momenti.
-function atmoApply(){const a=AT||{},pc=a.out==='pc',au=a.auto!==false;
+function atmoApply(){if(VISTA)return;const a=AT||{},pc=a.out==='pc',au=a.auto!==false;
   const m=pc?{}:Object.assign({},a.mix||(a.k?{[a.k==='scontro'?'tamburi':a.k]:1}:{}));
   if(au&&!pc&&FT&&FT.on)m.tamburi=Math.max(m.tamburi||0,.8);if(au&&!pc&&restOn)m.fuoco=Math.max(m.fuoco||0,.9);
   SND.setMix(m);SND.setRnd(pc?{}:a.rnd||{});SND.room(a.room||'aperto');SND.volumes(a.fx===false?0:.8,a.vol==null?.6:a.vol,a.sv==null?.9:a.sv)}
 // gli effetti lanciati dal master: suonano solo quelli appena arrivati, mai quelli di prima dell'accensione
 let sfxAt=Date.now(),BKU=[],preT=0;
-function onSfx(q){if(!(AT&&AT.out==='pc'))q.filter(x=>x&&x.at>sfxAt&&Date.now()-x.at<8000).forEach(x=>SND.play(x.s,x));sfxAt=Math.max(sfxAt,...q.map(x=>x&&x.at||0))}
+function onSfx(q){if(VISTA)return;if(!(AT&&AT.out==='pc'))q.filter(x=>x&&x.at>sfxAt&&Date.now()-x.at<8000).forEach(x=>SND.play(x.s,x));sfxAt=Math.max(sfxAt,...q.map(x=>x&&x.at||0))}
 // con l'audio sbloccato scarica piano tutta la libreria, così il primo tocco del master suona subito
 function preload(){if(preT||!SND.running())return;const ids=Object.keys(SND.BY);let i=0;preT=setInterval(()=>{if(i>=ids.length){clearInterval(preT);return}SND.ensure(ids[i++])},250)}
-function audioState(){const ok=SND.running();if(ok===audioSaid||!F)return;audioSaid=ok;F.setDoc(F.doc(db,'tavoli',table,'stato','schermo'),{audio:ok,at:Date.now()},{merge:true}).catch(()=>{})}
-setInterval(()=>{audioState();preload()},5000);SND.unlockOnTouch(()=>{atmoApply();audioState();preload()});
+function audioState(){if(VISTA)return;const ok=SND.running();if(ok===audioSaid||!F)return;audioSaid=ok;F.setDoc(F.doc(db,'tavoli',table,'stato','schermo'),{audio:ok,at:Date.now()},{merge:true}).catch(()=>{})}
+if(!VISTA)setInterval(()=>{audioState();preload()},5000);if(!VISTA)SND.unlockOnTouch(()=>{atmoApply();audioState();preload()});
 
+/* ---------------- l'anteprima per il master ---------------- */
+// quello che il tablet ha aperto per conto suo: la schermata d'inizio, il riassunto, un volto ingrandito, un documento chiuso con un tocco
+function vista(D){document.documentElement.classList.add('vista');const c=document.createElement('style');c.textContent='.vista #updbar,.vista #offl,.vista #gear,.vista #regb,.vista #rec,.vista #start .rq{display:none!important}';document.head.appendChild(c);let era='',ult=null;const f=d=>{if(!d)return;ult=d;const o=d.exists()?d.data():{},v=o.vs||{},vivo=Date.now()-(o.seen||0)<150e3,k=vivo?v.k:'gioco';$('#start').hidden=k!=='inizio';if(k==='riassunto'){if(era!==k||$('#recap').hidden)showRecap(sesPrev())}else $('#recap').hidden=true;era=k;
+    if(vivo&&PN&&PN.on&&!!v.z!==Z.classList.contains('on')&&Date.now()>=revealUntil){lz=!!v.z;zShut=v.z?'':String(PN.at);drawZoom()}if(vivo&&v.d===0){const s=$('#sdoc.on');if(s&&Date.now()-(s.__t||0)>4000)s.classList.remove('on')}};vista.di_nuovo=()=>f(ult);F.onSnapshot(D('stato','schermo'),f,()=>{})}
 /* ---------------- dati ---------------- */
 drawScene();drawStart();drawParty();
 // se la pagina si è chiusa a metà serata, si riparte da soli
-const resume=LS.g(KON)===ymd(new Date());if(resume)$('#start').hidden=true;
+const resume=LS.g(KON)===ymd(new Date());if(resume||VISTA)$('#start').hidden=true;
 setTimeout(d3init,1200);
 // durante la serata il tablet non si ricarica da solo: solo dalla schermata d'inizio
-window.__ecoAgg=()=>!$('#start').hidden&&!(window.__reg&&window.__reg.state().on);
+window.__ecoAgg=()=>VISTA||!$('#start').hidden&&!(window.__reg&&window.__reg.state().on);
 ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'tavoli',table,...p),C=(...p)=>F.collection(db,'tavoli',table,...p);
   // lo schermo si fa vedere dal master (chi è, che versione ha), si lascia ricaricare a distanza e risponde alla prova del tavolo
-  const here=()=>F.setDoc(D('stato','schermo'),{seen:Date.now(),cli:devInfo()},{merge:true}).catch(()=>{});here();setInterval(here,60000);
-  F.onSnapshot(D('cmd','schermo'),d=>{const o=d.exists()?d.data():null;if(o&&o.reload)reloadOnce(o.reload)},()=>{});
-  let appId=null;F.onSnapshot(D('stato','appello'),d=>{const o=d.exists()?d.data():null;if(!o||!o.id||o.id===appId||Date.now()-(o.at||0)>3*60e3)return;appId=o.id;F.setDoc(D('stato','schermo'),{app:{id:o.id,r:Date.now(),t:Date.now()}},{merge:true}).catch(()=>{})},()=>{});
-  F.onSnapshot(C('sessioni'),q=>{for(const k in SES)delete SES[k];q.docs.forEach(d=>{SES[d.id]=Object.assign({id:d.id},d.data())});drawStart()},()=>{});
+  if(VISTA)vista(D);else{const here=()=>F.setDoc(D('stato','schermo'),{seen:Date.now(),cli:devInfo()},{merge:true}).catch(()=>{});here();setInterval(here,60000);
+  // al master arriva anche che cosa c'è aperto e quanto è grande lo schermo: l'anteprima è fatta uguale
+  const V=()=>({k:!$('#start').hidden?'inizio':!$('#recap').hidden?'riassunto':!$('#menu').hidden?'menu':'gioco',w:innerWidth,h:innerHeight,z:$('#zoom').classList.contains('on')?1:0,d:$('#sdoc.on')?1:0});let v0='';setInterval(()=>{const v=V(),j=JSON.stringify(v);if(j===v0)return;v0=j;F.setDoc(D('stato','schermo'),{vs:v},{merge:true}).catch(()=>{v0=''})},1200);
+  if(!VISTA)F.onSnapshot(D('cmd','schermo'),d=>{const o=d.exists()?d.data():null;if(o&&o.reload)reloadOnce(o.reload)},()=>{});
+  }
+  let appId=null;if(!VISTA)F.onSnapshot(D('stato','appello'),d=>{const o=d.exists()?d.data():null;if(!o||!o.id||o.id===appId||Date.now()-(o.at||0)>3*60e3)return;appId=o.id;F.setDoc(D('stato','schermo'),{app:{id:o.id,r:Date.now(),t:Date.now()}},{merge:true}).catch(()=>{})},()=>{});
+  F.onSnapshot(C('sessioni'),q=>{for(const k in SES)delete SES[k];q.docs.forEach(d=>{SES[d.id]=Object.assign({id:d.id},d.data())});drawStart();if(vista.di_nuovo)vista.di_nuovo()},()=>{});
   // i colpi mandati dai telefoni entrano nella colonna dei tiri: chi, contro chi, quanto
   // quello che c'era già all'accensione non si mostra; da lì in poi conta il cambiamento, non l'ora: gli orologi dei telefoni non vanno sempre d'accordo
   const hitSeen=new Set();let hit0=true,pg0=true;F.onSnapshot(C('colpi'),q=>{q.docs.forEach(d=>{if(hitSeen.has(d.id))return;hitSeen.add(d.id);if(!hit0)feedHit(d.data())});hit0=false},()=>{});
@@ -365,7 +375,7 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
     const k=o.id+'|'+o.at;if(k===SDK)return;SDK=k;if(unSD)unSD();
     unSD=F.onSnapshot(D('documenti',o.id),x=>{const m=x.exists()?x.data():null;if(!m||!m.pub){sdHide();return}const e=sdEl(),by=o.by&&o.by!=='m'?pgOf(o.by):null;
       e.innerHTML='<div class="sdw">'+docHTML(Object.assign({id:o.id},m.pub),t=>paras(t,p=>rich(p,index([]))),{big:true})+'</div><div class="sdc">'+(by?esc(by.short||by.name)+' lo mostra al gruppo':'Dal master, per tutto il gruppo')+'</div>';
-      requestAnimationFrame(()=>e.classList.add('on'));fxs('pagina');clearTimeout(sdT);sdT=setTimeout(sdHide,Math.max(5000,180000-(Date.now()-(o.at||0))))},()=>{})},()=>{});
+      e.__t=Date.now();requestAnimationFrame(()=>e.classList.add('on'));fxs('pagina');clearTimeout(sdT);sdT=setTimeout(sdHide,Math.max(5000,180000-(Date.now()-(o.at||0))))},()=>{})},()=>{});
   F.onSnapshot(D('stato','falo'),d=>{const o=d.exists()?d.data():null;if(o&&o.id&&Date.now()-(o.at||0)<16000+60000&&LS.g('eco-scr-falo')!==o.id){LS.s('eco-scr-falo',o.id);falo(o)}},()=>{});
   F.onSnapshot(D('stato','serata'),d=>{SR=d.exists()?d.data():null;drawFine()},()=>{});
   F.onSnapshot(D('stato','atmo'),d=>{AT=d.exists()?d.data():null;atmoApply()},()=>{});
@@ -383,5 +393,5 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(C('tentativi'),q=>{TEN=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(EN&&EN.on)drawEn()},()=>{});
   window.__ecoNewSes=()=>{const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:ymd(new Date()),at:Date.now()};
     SES[id]=Object.assign({id},o);F.setDoc(D('sessioni',id),o).catch(()=>{});return id};
-  import('./registro.js').then(m=>{m.start({F,db,table,PG,getKey:()=>qk,onKey:cb=>kcbs.push(cb),SES,headless:true});
+  if(!VISTA)import('./registro.js').then(m=>{m.start({F,db,table,PG,getKey:()=>qk,onKey:cb=>kcbs.push(cb),SES,headless:true});
     recUI()}).catch(e=>console.warn('registro',e))});

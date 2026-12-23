@@ -1,6 +1,15 @@
 // le novità dell'app, una volta sola per dispositivo: una riga discreta, mai durante uno scontro. Chi apre l'app per la prima volta non le vede.
 // In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
 export const NOVITA=[
+{id:'2026-12-23c',
+ pg:[['Regole della casa','Quando il master ne condivide una, la trovi con la lente e nel Diario, alla voce Manuale.']],
+ master:[['Bestiario','Comando nuovo, tasto B: le schede intere dei mostri. Con «Nuovo mostro» ne crei uno con lo Scriba, da un testo, da una foto o a mano. Anche partendo da una voce del Codex.'],
+  ['Capi','Azioni leggendarie, resistenze e azioni di tana. Nello scontro compaiono da sole quando si possono usare.'],
+  ['Incantesimi ai nemici','Nella scheda di un nemico in campo, «Dagli un incantesimo».'],
+  ['Oggetti tuoi','In Oggetti, «Nuovo oggetto»: si cercano e si danno come gli altri, e se vuoi escono nei negozi.'],
+  ['Regole della casa','In Regole, «Nuova regola»: la tieni per te o la condividi con i giocatori.'],
+  ['Mercanti itineranti','Nel Generatore, voce Negozio, scegli «Itinerante».'],
+  ['Tablet','Il tasto accanto a Tavolo, o la V: che cosa si vede adesso sullo schermo del tavolo.']]},
 {id:'2026-12-23b',
  pg:[['Incantesimi senza aprirli','Per chi ha la pagina Magia: ogni riga dice che cosa fa l’incantesimo e ha il suo «Lancia». Gli slot stanno accanto al titolo del livello. Per il testo intero tocca il nome.'],
   ['Appunti in cima','In Storia i tuoi appunti sono la prima cosa. Li leggi solo tu.']]},
