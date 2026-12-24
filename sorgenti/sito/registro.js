@@ -14,7 +14,7 @@ const TJS=()=>window.__regTJS||'https://cdn.jsdelivr.net/npm/@huggingface/transf
 const SVM='Xenova/wavlm-base-plus-sv';
 const GROQ='https://api.groq.com/openai/v1/audio/transcriptions',GEM='https://generativelanguage.googleapis.com/v1beta/models/';
 const M_TX=['gemini-flash-lite-latest','gemini-3.5-flash-lite','gemini-flash-latest','gemini-3.8-flash'];
-const M_SUM=['gemini-flash-latest','gemini-3.8-flash','gemini-3.6-flash','gemini-flash-lite-latest'];
+const M_SUM=['gemini-3.8-flash','gemini-flash-latest','gemini-3.6-flash','gemini-flash-lite-latest'];
 // frasi che Whisper inventa sui silenzi
 const HALL=/sottotitoli|amara\.org|qtss|iscriviti al canale|grazie (a tutti )?per (la visione|l['’]ascolto|aver guardato)/i;
 const CATS=['luoghi','attivita','personaggi','missioni','mostri','fazioni','fede','magia','storia','oggetti','altro'];

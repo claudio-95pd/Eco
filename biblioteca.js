@@ -186,7 +186,7 @@ export function master({F,db,table,getKey,onKey,root,SES}){
 #bib .bscr h2{margin:0 0 4px}#bib .bscr .bf{margin:12px 0 4px}
 #bib .bsrc label.bt{cursor:pointer}#bib a.bt{text-decoration:none}#bib .bsrc a{color:#e3c77a}`;
   document.head.appendChild(css);
-  root.innerHTML='<section id="bib"><div class="bh"><input id="bq" type="search" autocomplete="off" placeholder="Cerca nel manuale, nel quaderno, nel Codex e nelle cronache" aria-label="Cerca nella Biblioteca"><button type="button" class="bt" data-bscr>Chiedi allo Scriba</button><button type="button" class="bt ghost" data-bsrcs>Le fonti</button></div><div class="bf"></div><div class="bsw"></div><div class="bgrid"><div class="bl"></div><article class="br" aria-live="polite"></article></div></section>';
+  root.innerHTML='<section id="bib"><div class="bh"><input id="bq" type="search" autocomplete="off" placeholder="Cerca nel manuale, nel quaderno, nel Codex e nelle cronache" aria-label="Cerca nella Biblioteca"><button type="button" class="bt" data-bscr>Chiedi allo Scriba</button><button type="button" class="bt" data-bmem>La memoria<i class="memd" hidden></i></button><button type="button" class="bt ghost" data-bsrcs>Le fonti</button></div><div class="bf"></div><div class="bsw"></div><div class="bgrid"><div class="bl"></div><article class="br" aria-live="polite"></article></div></section>';
   const B=root.querySelector('#bib'),$b=s=>B.querySelector(s);
 
   // tutte le sezioni da cercare, ognuna con la sua fonte
@@ -209,8 +209,10 @@ export function master({F,db,table,getKey,onKey,root,SES}){
     if(!books.length){L.innerHTML='<p class="b0">'+(MAN.length||QUA.length?'Qui non c’è niente.':'La Biblioteca è vuota: apri «Le fonti» e carica il manuale e il quaderno.')+'</p>';return}
     L.innerHTML=books.map(([k,S])=>{if(k==='cx'||k==='cr')return S.map(s=>item(s,'')).join('');const g=[];S.forEach(s=>{const c=s.h[0]||s.t;let x=g.find(y=>y.c===c);if(!x)g.push(x={c,s:[]});x.s.push(s)});
       return (src==='all'?'<p class="bk">'+SRCN[k]+'</p>':'')+g.map(x=>'<details class="ch"'+(x.s.some(s=>s.id===cur)?' open':'')+'><summary>'+esc(x.c)+'<small>'+x.s.length+'</small></summary>'+x.s.map(s=>'<button type="button" class="bi'+(s.id===cur?' on':'')+'" data-bo="'+esc(s.id)+'"><b>'+esc(s.t)+(s.dup?' <span class="tg dup">anche nel manuale</span>':'')+(svOn(s.id)?' <span class="tg svl">ai giocatori</span>':'')+'</b></button>').join('')+'</details>').join('')}).join('')}
-  function drawRead(){const R=$b('.br'),s=cur&&byId(cur);B.classList.toggle('rd',!!s);
-    if(!s){R.innerHTML='<div class="bscr"><h2>Chiedi allo Scriba</h2><p class="bk">Risponde e scrive partendo dal manuale, dal quaderno, dal Codex e dalle cronache, e dice sempre cosa ha inventato.</p><div class="bf">'+
+  const MEL=document.createElement('div');
+  function drawRead(){const R=$b('.br'),s=cur&&byId(cur);B.classList.toggle('rd',!!s||cur==='memoria');
+    if(cur==='memoria'){if(MEL.parentNode!==R){R.innerHTML='';R.appendChild(MEL)}if(window.__scriba&&window.__scriba.memoria)window.__scriba.memoria.monta(MEL);else MEL.innerHTML='<p class="b0">Un momento…</p>';return}
+    if(!s){R.innerHTML='<div class="bscr"><h2>Chiedi allo Scriba</h2><p class="bk">Risponde e scrive partendo dal manuale, dal quaderno, dal Codex e dalle cronache, e dice sempre cosa ha inventato. Più la sua <a href="#biblioteca/memoria">memoria della campagna</a> è curata, meglio risponde.</p><div class="bf">'+
         SMODE.map(([k,l])=>'<button type="button" data-bm="'+k+'" class="'+(mode===k?'on':'')+'">'+l+'</button>').join('')+'</div><div data-scr></div></div>';
       const ph=R.querySelector('[data-scr]');if(window.__scriba&&ph){let el=SCR[mode];if(!el){el=SCR[mode]=document.createElement('div');window.__scriba.box(el,SCFG[mode])}ph.replaceWith(el)}
       else if(ph)ph.outerHTML='<p class="b0">Lo Scriba arriva appena la pagina è pronta.</p>';return}
@@ -256,6 +258,7 @@ export function master({F,db,table,getKey,onKey,root,SES}){
     if(t.dataset.bo){open(t.dataset.bo);return}
     if(t.dataset.bm){mode=t.dataset.bm;drawRead();const f=SCR[mode]&&SCR[mode].querySelector('.scri');if(f)f.focus();return}
     if(t.dataset.bscr!==undefined){cur='';try{history.replaceState(null,'','#biblioteca')}catch(x){}drawList();drawRead();const f=SCR[mode]&&SCR[mode].querySelector('.scri');if(f)f.focus();return}
+    if(t.dataset.bmem!==undefined){cur='memoria';try{history.replaceState(null,'','#biblioteca/memoria')}catch(x){}drawList();drawRead();return}
     if(t.dataset.bs){src=t.dataset.bs;drawFilters();drawList();return}
     if(t.dataset.bsrcs!==undefined){openSrc=!openSrc;drawSrc();return}
     if(t.dataset.bback!==undefined){cur='';try{history.replaceState(null,'','#biblioteca')}catch(x){}drawList();drawRead();return}
@@ -281,7 +284,7 @@ export function master({F,db,table,getKey,onKey,root,SES}){
     if(t.dataset.bsv){const s=byId(t.dataset.bsv);if(!s)return;const on=svOn(s.id),L=on?SVL.filter(x=>x.id!==s.id):SVL.concat([{id:s.id,h:s.h,t:s.t,x:s.x,at:Date.now()}]);SVL=L;
       F.setDoc(SV,{s:JSON.stringify(L),at:Date.now()}).catch(()=>{});drawList();drawRead();return}
     if(t.dataset.bcx){const s=byId(t.dataset.bcx);if(!s||!window.__cxDraft)return;const id=window.__cxDraft({t:s.t,c:guessCat(s),g:s.h[0]&&s.h[0]!==s.t?s.h[0]:'',x:s.x});if(id)location.hash='codex/'+id;return}});
-  addEventListener('eco-pane',e=>{const d=e.detail||{};vis=d.p==='biblioteca';if(!vis)return;if(d.arg){const id=decodeURIComponent(d.arg);if(byId(id)||!ALL.length)cur=id}dirty=true;draw();
+  addEventListener('eco-pane',e=>{const d=e.detail||{};vis=d.p==='biblioteca';if(!vis)return;if(d.arg){const id=decodeURIComponent(d.arg);if(byId(id)||id==='memoria'||!ALL.length)cur=id}dirty=true;draw();
     if(!d.arg){const i=$b('#bq');if(i&&innerWidth>860)setTimeout(()=>i.focus(),30)}});
   // Ctrl+K (o ⌘K) in Biblioteca porta al suo campo; dalle altre pagine apre la ricerca dappertutto (cerca.js)
   document.addEventListener('keydown',e=>{if(vis&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){const i=$b('#bq');if(i&&document.activeElement!==i){e.preventDefault();i.focus();i.select()}}});
@@ -290,7 +293,9 @@ export function master({F,db,table,getKey,onKey,root,SES}){
   F.onSnapshot(SV,d=>{try{SVL=d.exists()?JSON.parse(d.data().s||'[]'):[]}catch(e){SVL=[]}draw()},()=>{});
   function keyed(){if(unQ){unQ();unQ=null}QUA=[];QM=null;const k=getKey();if(k)unQ=watchBook(F,QR,'qua:'+table+':'+k,(S,m)=>{QUA=S;QM=m;dirty=true;draw()});dirty=true;draw()}
   if(onKey)onKey(keyed);keyed();
+  addEventListener('eco-memoria',()=>{const i=$b('[data-bmem] i');if(i)i.hidden=!(window.__scriba&&window.__scriba.memoria&&window.__scriba.memoria.daRivedere());if(vis&&cur==='memoria')drawRead()});
   window.__bibDirty=()=>{dirty=true;if(vis){drawFilters();drawList()}};
+  window.__bibTutto=()=>{if(dirty)reindex();return ALL};
   window.__bibCtx=(qq,n)=>{if(dirty)reindex();return search(ix,qq,n||8).map(r=>r.s)};
 }
 

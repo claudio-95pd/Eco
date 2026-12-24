@@ -429,7 +429,7 @@ ready.then(x=>{if(!x)return;F=x.F;db=x.db;
   import('./scena.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>manca('scena',e));
   import('./registro.js').then(m=>{m.start({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES});renderS()}).catch(e=>manca('registro',e));
   import('./codex.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-codex')});route()}).catch(e=>manca('codex',e));
-  import('./scriba.js').then(m=>m.start({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES})).catch(e=>manca('scriba',e));
+  import('./scriba.js').then(m=>m.start({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),SES,PREP})).catch(e=>manca('scriba',e));
   import('./banco.js').then(m=>m.master({F,db,table})).catch(e=>manca('banco',e));
   import('./mappa.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-mappa')});route()}).catch(e=>manca('mappa',e));
   import('./biblioteca.js').then(m=>{m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb),root:$('#p-biblioteca'),SES});route()}).catch(e=>manca('biblioteca',e));

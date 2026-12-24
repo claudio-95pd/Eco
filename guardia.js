@@ -19,7 +19,7 @@ export function ascoltaErrori(){addEventListener('error',e=>{if(e.message)guasto
 // ---- che cosa vale la pena conservare: i contenuti, non lo stato del momento (scene, turni, comandi ai telefoni)
 const pezzi=p=>p.split('/').slice(2);
 export function dura(p){const s=pezzi(p);if(s[0]==='quaderni')return !['nemici','reg'].includes(s[2]);return ['codex','sessioni','inventario','cassa','mappa','mappe','documenti','messaggi','biblioteca','suonifile'].includes(s[0])}
-const META={oggetti:'Oggetti tuoi',bestie:'Bestiario',regole:'Regole della casa',scontri:'Scontri preparati',reg:'Chiavi',codex:'Codex, voci ignorate'};
+const META={oggetti:'Oggetti tuoi',bestie:'Bestiario',regole:'Regole della casa',scontri:'Scontri preparati',reg:'Chiavi',codex:'Codex, voci ignorate',memoria:'La memoria dello Scriba'};
 export function nomeDi(p,d){const s=pezzi(p),q=s[0]==='quaderni',c=q?s[2]:s[0],id=q?s[3]:s[1],n=x=>x?' «'+String(x).slice(0,50)+'»':'';d=d||{};
   if(c==='meta')return META[id]||(/^oi-/.test(id)?'L’illustrazione di un oggetto':/^bi-/.test(id)?'L’illustrazione di un mostro':'Quaderno');
   return ({codex:'Codex'+(q?', bozza':'')+n(d.t),segreti:'Codex, segreti di una voce',sessioni:'Sessione'+n(d.titolo),prep:'Preparazione di una sessione',inventario:'Inventario'+n(d.n),oggetti:'Inventario, note tue',cassa:'Cassa comune',mappa:'Mappa',mappe:'Mappa'+n(d.nome),

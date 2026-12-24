@@ -1,6 +1,6 @@
 // il Codex: quello che i personaggi sanno del mondo. Il master lo scrive e lo svela un pezzo alla volta;
 // i nomi delle voci svelate diventano link nelle cronache, nei messaggi e nelle altre voci
-import {G,gi} from './icone.js?v=d30c56856c';
+import {G,gi} from './icone.js?v=0b7635c850';
 export const CATS=[['luoghi','Luoghi'],['attivita','Attività'],['personaggi','Personaggi'],['missioni','Missioni'],['mostri','Mostri e creature'],['fazioni','Fazioni'],['fede','Fede'],['magia','Magia'],['storia','Storia'],['oggetti','Oggetti'],['altro','Altro']];
 export const CN={};CATS.forEach(c=>{CN[c[0]]=c[1]});
 // le icone stanno in icone.js; qui solo i nomi che non coincidono con la categoria
@@ -567,7 +567,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   window.__cxDraft=o=>{const k=getKey();if(!k)return null;const id='v'+rid(),d=clean(Object.assign({al:[],x:''},o));touch(id);drafts[id]=d;F.setDoc(D('quaderni',k,'codex',id),d).catch(()=>{});render();return id};
   window.__cxFind=t=>{const id=lookup(index([...items().values()].map(asE)),t);return id||null};
   // dalla registrazione: l'elenco delle voci e un appunto nuovo nel diario di una voce
-  window.__cxAll=()=>[...items().values()].map(it=>({id:it.id,t:it.e.t||'',al:it.e.al||[],c:it.e.c,st:it.st,g:it.e.g||'',img:it.e.img||'',x:it.e.x||'',f:it.e.f||null,tp:it.e.tp||'',ss:it.e.ss||'',mp:Array.isArray(it.e.mp)?it.e.mp:null,mpm:it.e.mpm||null,rv:it.e.rv||0}));
+  window.__cxAll=()=>[...items().values()].map(it=>({id:it.id,t:it.e.t||'',al:it.e.al||[],c:it.e.c,st:it.st,g:it.e.g||'',img:it.e.img||'',x:it.e.x||'',f:it.e.f||null,tp:it.e.tp||'',ss:it.e.ss||'',mp:Array.isArray(it.e.mp)?it.e.mp:null,mpm:it.e.mpm||null,rv:it.e.rv||0,nt:it.e.nt||null}));
   window.__cxOpen=id=>{if(!items().has(id))return;sel=null;select(id);if(root.hidden)dispatchEvent(new Event('hashchange'))};// select cambia già l'indirizzo: da un'altra pagina bisogna anche dirlo
   // la posizione sulla mappa (mappa.js): sta nella voce, così una bozza resta del master finché non la sveli
   window.__cxPin=(id,mp,mid)=>{const it=items().get(id);if(!it)return;const o=Object.assign({},it.e);

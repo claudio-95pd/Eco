@@ -1,6 +1,6 @@
 // gli incantesimi: l'elenco dell'SRD 5.1 in italiano (incantesimi.json, si carica solo quando serve), con in più i riassunti di quelli del gruppo che lì non ci sono.
 // Un incantesimo: {n,e:nome inglese,a:[altri nomi],l:livello,s:scuola,r:rituale,t:tempo,g:gittata,c:componenti,d:durata,x:testo,u:ai livelli superiori,k:classi,ts:[car,metà],at:1 mischia|2 distanza,dm:[[tipo,[dadi per livello dello slot]]],cu:[cure],br:solo riassunto}
-import {ABN} from './condizioni.js?v=d30c56856c';
+import {ABN} from './condizioni.js?v=0b7635c850';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9/]+/g,' ').trim();
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ap=s=>esc(String(s||'').replace(/'/g,'’'));
 let DB=null,P=null,IX=null;

@@ -1,7 +1,7 @@
 // le trappole del generatore: si scelgono le condizioni, esce quella che ci sta meglio, coi numeri del livello del gruppo. I testi stanno in tranelli.js.
 // Quando scatta: tiro salvezza ai telefoni con i danni, tiro per colpire, condizione sulla scheda di chi ha fallito.
-import {TRAPPOLE,AMBIENTI,LUOGHI,PUNTI,GRAVI,CHI,MODI,DOVE,MANO,INPIU,genere,motivi,imprevisti,riempi} from './tranelli.js?v=d30c56856c';
-import {ABN} from './condizioni.js?v=d30c56856c';
+import {TRAPPOLE,AMBIENTI,LUOGHI,PUNTI,GRAVI,CHI,MODI,DOVE,MANO,INPIU,genere,motivi,imprevisti,riempi} from './tranelli.js?v=0b7635c850';
+import {ABN} from './condizioni.js?v=0b7635c850';
 export {TRAPPOLE};
 // tabelle ufficiali: CD, bonus per colpire e danni secondo la gravità (leggera, invalidante, letale) e il livello (1–4, 5–10, 11–16, 17–20)
 const TS=[[10,10,11,11],[12,13,14,15],[16,17,18,19]],AT=[[3,4,5,5],[6,7,8,8],[9,10,11,12]],DN=[['1d10','2d10','4d10','10d10'],['1d10','2d10','4d10','10d10'],['4d10','10d10','18d10','24d10']],ANCORA=['2d10','4d10','10d10','18d10'],

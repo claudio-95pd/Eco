@@ -59,6 +59,9 @@ export function daBozza(o){o=Object.assign(vuota(),o||{});const g=gsV(o.gs),m=ti
   const le=mo(o.leggendarie,1),ta=mo(o.tana);if(le.length){x.le=le;const n=N(o.nleg,1,5,3);if(n!==3)x.ln=n}if(ta.length)x.ta=ta;
   return metti(x,magieDi(o.incantesimi,tip))}
 // gli incantesimi: con i gruppi già fatti, o come elenchi per livello come li scrive lo Scriba
+// la bozza come la capisce lo Scriba: le stesse parole che usa lui
+export function perScriba(E){const o={};['nome','tipo','ca','pf','velocita','car','ts','abilita','sensi','resistenze','immunita','vulnerabilita','condizioni','azioni','multi','tratti','reazioni','resleg','nleg','leggendarie','tana','tattica'].forEach(k=>{const v=E[k];if(v===''||v==null||(Array.isArray(v)&&!v.length))return;o[k]=v});o.gs=B.gsTxt(+E.gs);
+  const I=E.incantesimi;if(I&&I.g&&I.g.length){const m=o.incantesimi={cd:I.cd,colpire:I.at};I.g.forEach(g=>{if(g.k==='t')m.trucchetti=g.l;else if(g.k==='v')m.a_volonta=g.l;else if(g.k[0]==='L')(m.livelli=m.livelli||[]).push({livello:+g.k.slice(1),slot:g.s,lista:g.l});else m['al_giorno_'+g.k]=g.l})}return o}
 export function magieDi(I,tip){if(!I)return null;const o={cd:N(I.cd,8,30,tip.cd),at:N(I.at!=null?I.at:I.colpire,0,20,tip.at),g:[]},add=(k,s,l)=>{l=lista(l).map(x=>T(x,60)).filter(Boolean).slice(0,14);if(MG.ready())l=l.filter(x=>MG.trova(x)).map(x=>MG.trova(x).n.toLowerCase());if(l.length)o.g.push({k,s,l:[...new Set(l)]})};
   if(Array.isArray(I.g))I.g.forEach(g=>add(g.k,N(g.s,1,9,1),g.l));else{add('t',0,I.trucchetti);add('v',0,I.a_volonta);['3','2','1'].forEach(k=>add(k,0,I['al_giorno_'+k]));lista(I.livelli).forEach(l=>{const v=N(l&&l.livello,1,9,0);if(v)add('L'+v,N(l.slot,1,9,SLOT[v]),l.lista)})}
   return o.g.length?o:null}
