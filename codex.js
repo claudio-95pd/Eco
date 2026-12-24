@@ -1,6 +1,6 @@
 // il Codex: quello che i personaggi sanno del mondo. Il master lo scrive e lo svela un pezzo alla volta;
 // i nomi delle voci svelate diventano link nelle cronache, nei messaggi e nelle altre voci
-import {G,gi} from './icone.js?v=0b7635c850';
+import {G,gi} from './icone.js?v=d2f5c7fa45';
 export const CATS=[['luoghi','Luoghi'],['attivita','Attività'],['personaggi','Personaggi'],['missioni','Missioni'],['mostri','Mostri e creature'],['fazioni','Fazioni'],['fede','Fede'],['magia','Magia'],['storia','Storia'],['oggetti','Oggetti'],['altro','Altro']];
 export const CN={};CATS.forEach(c=>{CN[c[0]]=c[1]});
 // le icone stanno in icone.js; qui solo i nomi che non coincidono con la categoria

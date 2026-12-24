@@ -1,8 +1,8 @@
 // che cosa far leggere allo Scriba. Prima gli arrivavano i dieci brani con le stesse parole della richiesta: se il fatto giusto era detto con altre, non lo vedeva.
 // Adesso un modello svelto guarda l'indice di tutto (titoli di manuale, quaderno, Codex, cronache) e sceglie che cosa serve, come un bibliotecario;
 // poi si aggiungono le ricerche a parole e le voci collegate. Se il bibliotecario non risponde, si fa come prima.
-import {buildIndex,search,fold} from './biblioteca.js?v=0b7635c850';
-import {TPL,CN,liveNotes} from './codex.js?v=0b7635c850';
+import {buildIndex,search,fold} from './biblioteca.js?v=d2f5c7fa45';
+import {TPL,CN,liveNotes} from './codex.js?v=d2f5c7fa45';
 const pulito=x=>String(x||'').replace(/\n{3,}/g,'\n\n').trim();
 // una voce del Codex intera: descrizione, riquadri, diario; i segreti solo se il master ha detto che si può
 function voce(e,segreti,ses){const T=TPL[e.c],f=e.f||{},P=[pulito(e.x)];if(T){if(T.sel&&e[T.sel[0]])P.push(T.sel[1]+': '+e[T.sel[0]]);T.f.forEach(x=>{const v=pulito(f[x[0]]);if(v)P.push(x[1]+': '+v)})}

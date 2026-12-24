@@ -1,13 +1,13 @@
 // la regia del master: tiri da chiedere, turni di combattimento, messaggi ai giocatori
-import {gi} from './icone.js?v=0b7635c850';
-import {seal,can} from './cripta.js?v=0b7635c850';
-import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=0b7635c850';
-import {calc,empty,dayTxt} from './serata.js?v=0b7635c850';
-import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=0b7635c850';
-import {crea as creaControllo,CSS as CTR_CSS} from './controllo.js?v=0b7635c850';
-import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=0b7635c850';
-import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=0b7635c850';
-import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=0b7635c850';
+import {gi} from './icone.js?v=d2f5c7fa45';
+import {seal,can} from './cripta.js?v=d2f5c7fa45';
+import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=d2f5c7fa45';
+import {calc,empty,dayTxt} from './serata.js?v=d2f5c7fa45';
+import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=d2f5c7fa45';
+import {crea as creaControllo,CSS as CTR_CSS} from './controllo.js?v=d2f5c7fa45';
+import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=d2f5c7fa45';
+import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=d2f5c7fa45';
+import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=d2f5c7fa45';
 export function start({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -473,7 +473,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     if(t.id==='fzgo'){if(!confirmed(t,fzL?'Conferma il riposo lungo':'Conferma il riposo breve','Accendi il falò'))return;
       lightFire();return}
     if(t.id==='srgo'){const r=serata(),w=window_();SER={on:true,da:w.da,fine:w.fine,r,at:Date.now()};draw();F.setDoc(D('stato','serata'),SER).catch(()=>note('Il riepilogo non è partito: riprova.',1));
-      setTimeout(()=>import('./archivio.js?v=0b7635c850').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
+      setTimeout(()=>import('./archivio.js?v=d2f5c7fa45').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
     if(t.id==='srhide'){SER=Object.assign({},SER,{on:false});draw();F.setDoc(D('stato','serata'),{on:false},{merge:true}).catch(()=>{});return}
     if(t.dataset.t){tgt.has(t.dataset.t)?tgt.delete(t.dataset.t):tgt.add(t.dataset.t);t.classList.toggle('on');return}
     if(t.dataset.cnd){comp=comp&&comp.row===t.dataset.cnd?null:{row:t.dataset.cnd,t:new Set([t.dataset.cnd]),c:new Set(),du:'sem'};draw();return}

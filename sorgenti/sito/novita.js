@@ -1,6 +1,8 @@
 // le novità dell'app, una volta sola per dispositivo: una riga discreta, mai durante uno scontro. Chi apre l'app per la prima volta non le vede.
 // In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
 export const NOVITA=[
+{id:'2026-12-24c',
+ master:[['Mostri e oggetti: cambi idea quando vuoi','«Con lo Scriba», «Da un’immagine o un testo» e «A mano» restano in alto anche mentre compili la scheda. Passi dall’una all’altra senza perdere quello che hai scritto, e lo Scriba parte da lì.']]},
 {id:'2026-12-24b',
  master:[['La memoria dello Scriba','In Biblioteca, «La memoria»: poche righe su personaggi, trame e segreti che lo Scriba rilegge prima di ogni risposta. La prima te la prepara lui; dopo ogni cronaca ti propone che cosa aggiornare, e decidi tu.'],
   ['Cerca meglio','Prima di scrivere sceglie che cosa leggere fra manuale, quaderno, Codex e cronache, anche se usi parole diverse. Sotto ogni risposta c’è quale modello ha risposto e quante fonti ha letto.'],

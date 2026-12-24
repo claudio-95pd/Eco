@@ -1,7 +1,7 @@
 // il diario della campagna, sulla scheda di ogni giocatore: cronache, Codex e messaggi del master in uno spazio a sé
-import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS,entryHTML,hasBody,fieldText,summary,kindIcon} from './codex.js?v=0b7635c850';
-import {docHTML,DOC_CSS,KN} from './documenti.js?v=0b7635c850';
-import {gi} from './icone.js?v=0b7635c850';
+import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS,entryHTML,hasBody,fieldText,summary,kindIcon} from './codex.js?v=d2f5c7fa45';
+import {docHTML,DOC_CSS,KN} from './documenti.js?v=d2f5c7fa45';
+import {gi} from './icone.js?v=d2f5c7fa45';
 const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi',inv:'Inventario',bib:'Manuale'};
 const SI={cron:'cronache',codex:'codex',msg:'posta',inv:'zaino',bib:'manuale'};
 const secOf=v=>v==='bib'||/^b:/.test(v||'')?'bib':v==='inv'?'inv':v==='codex'||/^(e|cat|map):/.test(v||'')?'codex':v==='cron'||/^s:/.test(v||'')?'cron':v==='msg'||/^[md]:/.test(v||'')?'msg':null;
