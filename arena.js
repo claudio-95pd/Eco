@@ -1,9 +1,9 @@
 // il campo di battaglia da guardare e da toccare: lo stesso su tablet, telefoni e pagina del master. Disegna diorama.js, le posizioni le tiene posti.js.
 // Un dito (o il tasto sinistro) sposta la vista, due la girano e l'avvicinano; una miniatura si trascina, o si tocca e poi si tocca dove va.
-import {BORDI,distanza,metri,area as casArea,presi,daBit} from './campo.js?v=57d0053f90';
-import {icon,colOf} from './condizioni.js?v=57d0053f90';
-import {gi} from './icone.js?v=57d0053f90';
-import {pianta} from './luoghi.js?v=57d0053f90';
+import {BORDI,distanza,metri,area as casArea,presi,daBit} from './campo.js?v=4489d14bd1';
+import {icon,colOf} from './condizioni.js?v=4489d14bd1';
+import {gi} from './icone.js?v=4489d14bd1';
+import {pianta} from './luoghi.js?v=4489d14bd1';
 const {floor,round,abs,min,max,hypot,atan2,sin,cos,tan,PI}=Math,cl=(x,a,b)=>max(a,min(b,x));
 export const CSS=`
 .arena{position:relative;overflow:hidden;background:#0b0a0f;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -38,7 +38,7 @@ export async function arena(O){const {box,PG,dati,ruolo}=O;if(!document.getEleme
   box.classList.add('arena');box.innerHTML='<canvas tabindex="0" aria-label="Il campo di battaglia"></canvas><div class="sopra" aria-hidden="true"></div><div class="velo">Si prepara il campo…</div><div class="acmd"></div><div class="abar" hidden></div>';
   const tela=box.querySelector('canvas'),sopra=box.querySelector('.sopra'),velo=box.querySelector('.velo'),cmd=box.querySelector('.acmd'),bar=box.querySelector('.abar'),me=O.me?'pg:'+O.me:'';
   const A={};let D3=null,sel=null,via=null,strade=null,scel=null,inAl=false,mano=0,modo=O.modo||'',zona=null,vista=null,ora='',segue=true;const suono=(k,x)=>{if(O.suono)O.suono(k,x)},stato=()=>O.scontro&&O.scontro()||null,pgOf=id=>PG.find(p=>p.id===id);
-  try{const m=window.__no3d?null:await import('./diorama.js?v=57d0053f90');D3=m&&await m.diorama(tela,{sopra,qualita:O.qualita||'alta',fps:O.fps,riposo:O.riposo,arrivo:()=>{},lento:O.lento,passo:c=>{const C=dati.campo();if(C&&c)suono('passo',C.meteo==='neve'?'n':C.P[floor(c[1])*C.w+floor(c[0])])},perso:()=>{A.perso=true;velo.textContent='La grafica si è fermata: riapri il campo.';velo.classList.remove('via')}})}catch(e){console.warn('campo',e)}
+  try{const m=window.__no3d?null:await import('./diorama.js?v=4489d14bd1');D3=m&&await m.diorama(tela,{sopra,qualita:O.qualita||'alta',fps:O.fps,riposo:O.riposo,arrivo:()=>{},lento:O.lento,passo:c=>{const C=dati.campo();if(C&&c)suono('passo',C.meteo==='neve'?'n':C.P[floor(c[1])*C.w+floor(c[0])])},perso:()=>{A.perso=true;velo.textContent='La grafica si è fermata: riapri il campo.';velo.classList.remove('via')}})}catch(e){console.warn('campo',e)}
   if(!D3){const t=tela.cloneNode();tela.replaceWith(t);D3=piatto(t,O);A.piatto=true}const TE=()=>box.querySelector('canvas');
 
   /* ---- chi c'è sul campo, com'è messo, che cosa gli si può leggere */

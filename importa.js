@@ -1,6 +1,6 @@
 // le mappe già fatte: un'immagine di un dungeon, o un file dei programmi di mappe (.dd2vtt, .uvtt, .df2vtt), diventano un campo su cui si gioca.
 // Qui si riconoscono la griglia stampata, la roccia piena e i muri; tutto sul computer del master, senza mandare niente a nessuno.
-import {Campo} from './campo.js?v=57d0053f90';
+import {Campo} from './campo.js?v=4489d14bd1';
 const {abs,min,max,round,floor,ceil,sqrt,hypot,PI}=Math;
 export const MAXC=100;// caselle per lato
 const tela=(w,h)=>{const c=document.createElement('canvas');c.width=max(1,round(w));c.height=max(1,round(h));return c};

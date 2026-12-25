@@ -1,6 +1,12 @@
 // le novità dell'app, una volta sola per dispositivo: una riga discreta, mai durante uno scontro. Chi apre l'app per la prima volta non le vede.
 // In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
 export const NOVITA=[
+{id:'2026-12-25b',
+ pg:[['Dorea in 3D','Quando il master la mostra, la mappa nel Codex diventa la città vera e propria: la giri con le dita, tocchi i luoghi che avete scoperto e vedi il gruppo camminare per le strade. «Disegno» riporta la mappa di sempre.']],
+ master:[['Dorea in 3D','In «Mappa»: è il tuo disegno, casa per casa, con i tuoi segnalini già al loro posto. La vedi solo tu finché non premi «Mostrala in 3D anche al gruppo». Trascini le miniature e il gruppo cammina per le strade su tutti gli schermi.'],
+  ['Da un luogo allo scontro','Tocca un segnalino o un punto della città: «Prepara qui il campo di battaglia» sceglie il posto adatto, con la stessa ora e lo stesso tempo.'],
+  ['Importa una mappa','In «Campo»: un’immagine di un dungeon o un file .dd2vtt, .uvtt, .df2vtt. Griglia, muri e roccia si riconoscono da soli; la mappa resta per terra, oppure diventa un dungeon di pietra in 3D.'],
+  ['I nemici si muovono sempre','Anche quelli che il gruppo non vede, anche oltre muri e porte chiuse. Il campo si apre da ogni pagina, in una finestra che puoi ingrandire.']]},
 {id:'2026-12-25',
  pg:[['Il campo di battaglia','Quando il master ne mostra uno, in fondo alla scheda compare «Campo». Nel tuo turno tocchi una casella illuminata e la tua miniatura ci va, con i metri già contati. Chi colpisci si sceglie toccandolo, e un incantesimo ad area fa vedere chi c’è dentro.']],
  master:[['Il campo di battaglia','Comando nuovo, tasto K. Scegli un luogo, descrivilo allo Scriba o stendi una tua mappa: il tablet diventa un plastico in tre dimensioni con le miniature di tutti. È facoltativo: senza, gli scontri funzionano come prima.'],
