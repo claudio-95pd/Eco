@@ -129,7 +129,7 @@ async def ritocchi(ok):
         for _ in range(3): await m.click('#cam [data-c=annulla]'); await m.wait_for_timeout(80)
         ok(await m.evaluate("window.__campo.testo()") == n0, '«Annulla» riporta tutto com’era'); await m.click('#cam [data-c=fatto]')
         await m.click('#cam [data-c=serba]'); await m.click('#cam [data-c=cambia]'); await m.wait_for_timeout(300); ok(await m.is_visible('#cam [data-apri]') and 'Due stanze' in await m.inner_text('#cam .cpr'), 'un campo si tiene da parte')
-        await m.set_input_files('#cam [data-cfi]', {'name': 'mappa.jpg', 'mimeType': 'image/jpeg', 'buffer': f.getvalue()}); await m.wait_for_function("!!document.querySelector('#cam .imf')", timeout=6000); await m.fill('#cam [data-f=larga]', '30'); await m.click('#cam [data-c=terra]'); await m.wait_for_timeout(900); await pronto(m)
+        await m.set_input_files('#cam [data-cfi]', {'name': 'mappa.jpg', 'mimeType': 'image/jpeg', 'buffer': f.getvalue()}); await m.wait_for_selector('#cam [data-imp]', timeout=9000); await m.fill('#cam [data-f=larga]', '30'); await m.press('#cam [data-f=larga]', 'Tab'); await m.wait_for_timeout(250); await m.click('#cam [data-c=terra]'); await m.wait_for_timeout(900); await pronto(m)
         d = json.loads(await m.evaluate("window.__campo.testo()")); ok(d['w'] == 30 and d['h'] == 20, 'un’immagine diventa il terreno, con le sue proporzioni', d['w'], d['h']); await m.click('#cam [data-c=mostra]'); await m.wait_for_timeout(500); im = await leggi(m, 'stato/campoimg'); ok(im and im['img'].startswith('data:image') and im['id'] == (await leggi(m, 'stato/campo'))['img'], 'e arriva anche agli altri schermi')
         await m.evaluate("window.__scriba={ready:()=>true,ask:async(k,i)=>{window.__ask=[k,i.t,i.leg.cose.length];return {campo:{nome:'La cantina',base:'',larga:24,alta:14,ora:'buio',fondo:'pieno',muro:'mattoni',stanze:[{x:1,y:1,larga:10,alta:11,fondo:'lastre',muro:'mattoni'},{x:11,y:5,larga:3,alta:2,fondo:'terra'},{x:14,y:1,larga:9,alta:11,fondo:'assi',muro:'mattoni'}],porte:[{x:10,y:5,lato:'est',tipo:'aperta'},{x:14,y:6,lato:'ovest',tipo:'chiusa'}],cose:[{cosa:'barile',x:2,y:2},{cosa:'inventata',x:3,y:3},{cosa:'casse',quante:3}],gruppo:{x:3,y:9},nemici:{x:20,y:3}},fonti:[],inventato:[]}}}")
         await m.click('#cam [data-c=cambia]'); await m.wait_for_timeout(200); await m.fill('#cam [data-f=testo]', 'La cantina di una distilleria'); await m.evaluate("window.__scriba&&0"); await m.click('#cam [data-t=cripta]'); await m.click('#cam [data-c=scriba]'); await m.wait_for_timeout(500); ok((await m.evaluate('window.__ask'))[0] == 'campo' and 'La cantina' in await m.inner_text('#cam [data-n]'), 'lo Scriba costruisce il posto descritto', await m.inner_text('#cam [data-n]')); ok((await leggi(m, 'stato/campo'))['on'] == 1, 'finché non decidi, resta quello di prima'); await m.click('#cam [data-c=usa]'); await m.wait_for_timeout(700); await pronto(m); ok((await leggi(m, 'stato/campo'))['on'] == 0, 'quello nuovo non si mostra da solo'); await m.click('#cam [data-c=mostra]'); await m.wait_for_timeout(400); d = json.loads(await m.evaluate("window.__campo.testo()")); ok(d['nome'] == 'La cantina' and any(x[0] == 'barile' for x in d['a']) and len(d['ig']) >= 4 and len(d['in']) >= 6, 'e ci si può combattere', d['a'])
@@ -160,4 +160,42 @@ async def ovunque(ok):
         ok(v is not None and len(v) <= 4, 'nei luoghi all’aperto e nelle case i primi nemici partono in vista', v)
     ok(not t.errs, 'nessun errore', t.errs)
 
-PROVE = [regole, serata, colpi, ritocchi, ovunque]
+def dungeon():
+    """una mappa finta come quelle che si trovano in giro: roccia scura, tre stanze, corridoi, griglia sottile, bordo spostato"""
+    from PIL import Image, ImageDraw; import io, random
+    r = random.Random(3); c, ox, oy, W, H = 60, 19, 34, 24, 16; P = [[0] * W for _ in range(H)]
+    for x, y, w, h in ((2, 2, 7, 6), (13, 2, 8, 5), (6, 10, 10, 5), (9, 4, 4, 1), (7, 8, 1, 2), (15, 7, 1, 3)):
+        for b in range(y, y + h):
+            for a in range(x, x + w): P[b][a] = 1
+    im = Image.new('RGB', (W * c + 40, H * c + 60), (30, 28, 34)); d = ImageDraw.Draw(im)
+    for y in range(H):
+        for x in range(W):
+            if P[y][x]: v = r.randrange(-9, 9); d.rectangle((ox + x * c, oy + y * c, ox + x * c + c - 1, oy + y * c + c - 1), fill=(150 + v, 140 + v, 126 + v), outline=(112, 104, 92))
+    for _ in range(1500): x, y = r.randrange(im.width), r.randrange(im.height); q = im.getpixel((x, y)); d.ellipse((x, y, x + 5, y + 5), fill=tuple(max(0, k + r.randrange(-14, 14)) for k in q))
+    f = io.BytesIO(); im.save(f, 'JPEG', quality=85); return f.getvalue(), P
+async def mappe(ok):
+    """Importare una mappa: la griglia e i muri si riconoscono da soli, i file dei programmi di mappe portano porte e luci, un'immagine grande viaggia a pezzi."""
+    import base64
+    img, P = dungeon()
+    async with Tavolo(args=GL) as t:
+        n = await t.scheda('nerian', attesa=400); m = await t.master(); await m.bring_to_front(); await metti(m, 'Bandito', 2); await m.click('#rail [data-p=campo]'); await m.wait_for_timeout(300)
+        carica = lambda nome, dati, tipo='image/jpeg': m.set_input_files('#cam [data-cfi]', {'name': nome, 'mimeType': tipo, 'buffer': dati})
+        await carica('Tomba_del_re_24x16.jpg', img); await m.wait_for_selector('#cam [data-imp]', timeout=20000); await m.wait_for_timeout(300); x = await m.inner_text('#cam .imp'); ok('riconosciuto la griglia' in x, 'la griglia stampata si riconosce da sola', x[:120])
+        ok(await m.input_value('#cam [data-f=nomeimp]') == 'Tomba del re', 'il nome viene dal file, ripulito', await m.input_value('#cam [data-f=nomeimp]')); await m.click('#cam [data-c=terra]'); await pronto(m); d = json.loads(await m.evaluate("window.__campo.testo()")); w, h = d['w'], d['h']
+        best = max(sum((d['p'][(y + dy) * w + x + dx] == 'X') != bool(P[y][x]) for y in range(16) for x in range(24) if 0 <= y + dy < h and 0 <= x + dx < w) / 384 for dy in (0, 1) for dx in (0, 1)); ok(best > .985 and d['neb'] == 1 and d['mb'] == 1, 'stanze e roccia tornano, casella per casella', round(best, 3), w, h)
+        l = await m.evaluate(A + ".lista().map(p=>[p.id.slice(0,2),p.x,p.y])"); ok(len(l) == 6 and all(d['p'][y * w + x] == 'l' for _, x, y in l), 'gruppo e nemici partono dentro le stanze', l)
+        await m.click('#cam [data-c=ritocca]'); await m.click('#cam [data-at=ingresso]'); g = max(((x, y) for y in range(h) for x in range(w) if d['p'][y * w + x] == 'l'), key=lambda q: q[0] - q[1]); await tocca(m, *g); await m.wait_for_timeout(500); e = json.loads(await m.evaluate("window.__campo.testo()")); ok(max(abs(e['ig'][0][0] - g[0]), abs(e['ig'][0][1] - g[1])) <= 1, 'l’ingresso del gruppo si sposta con un tocco', e['ig'][:2], g); await m.click('#cam [data-c=fatto]')
+        await m.click('#cam [data-c=cambia]'); await carica('Tomba.jpg', img); await m.wait_for_selector('#cam [data-imp]', timeout=20000); await m.click('#cam [data-come=pietra]'); await m.click('#cam [data-c=terra]'); await pronto(m); d = json.loads(await m.evaluate("window.__campo.testo()"))
+        ok('#' in d['p'] and 'X' not in d['p'] and sum(a[0] == 'torcia' for a in d['a']) >= 4 and d['ora'] == 'buio', 'oppure diventa un dungeon di pietra, con le torce')
+        await m.click('#cam [data-c=cambia]'); await carica('Tomba.jpg', img); await m.wait_for_selector('#cam [data-imp]', timeout=20000); await m.fill('#cam [data-f=larga]', '30'); await m.press('#cam [data-f=larga]', 'Tab'); await m.wait_for_timeout(300); await m.click('#cam [data-i=muri]'); await m.wait_for_timeout(200); await m.click('#cam [data-c=terra]'); await pronto(m); d = json.loads(await m.evaluate("window.__campo.testo()"))
+        ok(d['w'] == 30 and set(d['p']) == {'l'} and d['neb'] == 0, 'senza muri e con la larghezza decisa a mano è un terreno aperto', d['w'])
+        V = {'format': .3, 'resolution': {'map_origin': {'x': 2, 'y': 1}, 'map_size': {'x': 14, 'y': 10}, 'pixels_per_grid': 50}, 'line_of_sight': [[{'x': 9, 'y': 1}, {'x': 9, 'y': 11}], [{'x': 2, 'y': 6}, {'x': 9, 'y': 6}]], 'portals': [{'position': {'x': 9, 'y': 3.5}, 'bounds': [{'x': 9, 'y': 3}, {'x': 9, 'y': 4}], 'closed': True}], 'lights': [{'position': {'x': 5, 'y': 3}, 'range': 6, 'color': 'ff3366ff'}], 'image': base64.b64encode(img).decode()}
+        await m.click('#cam [data-c=cambia]'); await carica('covo.dd2vtt', json.dumps(V).encode(), 'application/octet-stream'); await m.wait_for_selector('#cam [data-imp]', timeout=20000); ok('i muri, una porta e una luce' in await m.inner_text('#cam .imp'), 'un file .dd2vtt porta muri, porte e luci', (await m.inner_text('#cam .imp'))[:200]); await m.click('#cam [data-c=terra]'); await pronto(m); d = json.loads(await m.evaluate("window.__campo.testo()"))
+        ok(d['w'] == 14 and d['h'] == 10 and d['o'][2 * 15 + 7] == 'D' and d['o'][5 * 15 + 7] == '1' and d['n'][5 * 14:5 * 14 + 7] == '1111111' and d['a'] == [['luce', 3, 2, 3.6, '3366ff']], 'ogni cosa al suo posto', d['o'][2 * 15 + 7], d['a'])
+        await m.click('#cam [data-c=cambia]'); await carica('rotto.dd2vtt', b'{"a":1}', 'application/octet-stream'); await m.wait_for_timeout(500); ok('non trovo una mappa' in await m.inner_text('#cam'), 'un file sbagliato lo dice chiaro'); await m.click('#cam [data-c=indietro]')
+        # un'immagine grande: si divide, viaggia e si ricompone uguale
+        u = await m.evaluate("async()=>{const I=await import('/importa.js'),A=await import('/arena.js');const u='data:image/webp;base64,'+'abcdefghij'.repeat(210000),L=I.pezzi(u),D=i=>({exists:()=>!!L[i],data:()=>({id:'k',n:L.length,img:L[i]})});return [L.length,(await A.aPezzi(async i=>D(i),'k'))===u,await A.aPezzi(async i=>D(i),'altro'),Math.max(...L.map(x=>x.length))]}"); ok(u[0] == 3 and u[1] and u[2] == '' and u[3] < 1000000, 'un’immagine grande viaggia in tre pezzi e torna intera', u)
+        await m.click('#cam [data-c=mostra]'); await m.wait_for_timeout(700); await n.bring_to_front(); await n.click('#nav .ncm'); await pronto(n); await n.wait_for_timeout(800); ok((await leggi(m, 'stato/campo'))['img'] == (await leggi(m, 'stato/campoimg'))['id'], 'i telefoni ricevono la mappa')
+    ok(not t.errs, 'nessun errore', t.errs)
+
+PROVE = [regole, serata, colpi, ritocchi, ovunque, mappe]

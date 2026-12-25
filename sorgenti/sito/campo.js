@@ -4,7 +4,7 @@
 export const M=1.5;
 // i fondi. m: materiale del diorama · d: terreno difficile · x: non ci si cammina · s: massa piena, blocca anche la vista · nat: i bordi si mescolano
 export const FONDI={c:{n:'Ciottoli',m:0},l:{n:'Lastre',m:1},a:{n:'Assi',m:2},p:{n:'Pontile',m:3},t:{n:'Terra',m:4,nat:1},e:{n:'Erba',m:5,nat:1},f:{n:'Fango',m:6,nat:1,d:1},g:{n:'Ghiaia',m:7,nat:1},r:{n:'Roccia',m:8,nat:1},k:{n:'Lastre antiche',m:18},m:{n:'Marmo',m:19},
-  b:{n:'Acqua bassa',m:7,nat:1,d:1,acqua:1},w:{n:'Acqua fonda',m:6,nat:1,d:1,x:1,acqua:2},v:{n:'Vuoto',x:1,vuoto:1},' ':{n:'Niente',x:1,s:1,nulla:1},'#':{n:'Roccia piena',m:8,x:1,s:1},H:{n:'Muratura',m:9,x:1,s:1},C:{n:'Casa',m:11,x:1,s:1}};
+  b:{n:'Acqua bassa',m:7,nat:1,d:1,acqua:1},w:{n:'Acqua fonda',m:6,nat:1,d:1,x:1,acqua:2},v:{n:'Vuoto',x:1,vuoto:1},' ':{n:'Niente',x:1,s:1,nulla:1},'#':{n:'Roccia piena',m:8,x:1,s:1},H:{n:'Muratura',m:9,x:1,s:1},C:{n:'Casa',m:11,x:1,s:1},X:{n:'Fuori mappa',m:8,x:1,s:1}};
 // i bordi. x: non si passa · s: non si vede · c: copertura
 export const BORDI={'.':{},1:{n:'Muro di pietra',m:9,x:1,s:1},2:{n:'Muro di mattoni',m:10,x:1,s:1},3:{n:'Muro intonacato',m:11,x:1,s:1},4:{n:'Parete di legno',m:12,x:1,s:1},5:{n:'Muretto',m:9,x:1,c:1,bas:1},6:{n:'Staccionata',m:12,x:1,c:1,bas:1},
   D:{n:'Porta chiusa',x:1,s:1,porta:1},A:{n:'Porta aperta',porta:1},K:{n:'Porta a chiave',x:1,s:1,porta:1},S:{n:'Porta segreta',x:1,s:1,porta:1},F:{n:'Finestra',x:1,c:2}};
@@ -13,7 +13,7 @@ const FU=[1,.56,.22],CA=[1,.66,.32],LA=[1,.78,.46],BL=[.42,.66,1],VE=[.42,1,.55]
 export const COSE={
   barile:{n:'Barile',b:1,c:1,g:'merci'},cassa:{n:'Cassa',b:1,c:1,g:'merci'},casse:{n:'Pila di casse',b:1,c:2,s:1,g:'merci'},sacchi:{n:'Sacchi',d:1,c:1,g:'merci'},cesta:{n:'Cesta',d:1,g:'merci'},rete:{n:'Reti',d:1,g:'merci'},forziere:{n:'Forziere',b:1,c:1,g:'merci'},
   tavolo:{n:'Tavolo tondo',d:1,c:1,b:1,g:'casa'},tavolata:{n:'Tavolata',b:1,c:1,z:[3,1],g:'casa'},sgabello:{n:'Sgabello',g:'casa'},sedia:{n:'Sedia',g:'casa'},bancone:{n:'Bancone',b:1,c:1,g:'casa'},scaffale:{n:'Scaffale',b:1,c:2,s:1,z:[2,.5],g:'casa'},letto:{n:'Letto',d:1,c:1,b:1,z:[1,2],g:'casa'},tappeto:{n:'Tappeto',z:[3,2],g:'casa'},camino:{n:'Camino acceso',b:1,z:[2,1],l:[...FU,5],g:'casa'},armadio:{n:'Armadio',b:1,c:2,s:1,g:'casa'},botte:{n:'Botte grande',b:1,c:2,z:[1,1],g:'casa'},
-  candela:{n:'Candela',l:[...CA,2.2],g:'luci'},lampione:{n:'Lampione',b:0,l:[...LA,5.5],g:'luci'},torcia:{n:'Torcia a muro',l:[...FU,4],g:'luci'},braciere:{n:'Braciere',b:1,l:[...FU,5],g:'luci'},falo:{n:'Fuoco da campo',b:1,l:[...FU,5.5],g:'luci'},cristallo:{n:'Cristallo',d:1,l:[...BL,3.4],g:'luci'},funghi:{n:'Funghi luminosi',l:[...VE,2],g:'luci'},lanterna:{n:'Lanterna',l:[...LA,4],g:'luci'},
+  candela:{n:'Candela',l:[...CA,2.2],g:'luci'},lampione:{n:'Lampione',b:0,l:[...LA,5.5],g:'luci'},torcia:{n:'Torcia a muro',l:[...FU,4],g:'luci'},braciere:{n:'Braciere',b:1,l:[...FU,5],g:'luci'},falo:{n:'Fuoco da campo',b:1,l:[...FU,5.5],g:'luci'},cristallo:{n:'Cristallo',d:1,l:[...BL,3.4],g:'luci'},funghi:{n:'Funghi luminosi',l:[...VE,2],g:'luci'},lanterna:{n:'Lanterna',l:[...LA,4],g:'luci'},luce:{n:'Solo la luce',l:[...LA,4],g:'luci'},
   albero:{n:'Albero',b:1,c:2,s:1,g:'fuori'},abete:{n:'Abete',b:1,c:2,s:1,g:'fuori'},cespuglio:{n:'Cespuglio',d:1,c:1,g:'fuori'},canne:{n:'Canne',d:1,c:1,g:'fuori'},sasso:{n:'Masso',b:1,c:1,g:'fuori'},rupe:{n:'Roccia alta',b:1,c:2,s:1,g:'fuori'},tronco:{n:'Tronco a terra',d:1,c:1,z:[3,1],g:'fuori'},ceppo:{n:'Ceppo',d:1,g:'fuori'},macerie:{n:'Macerie',d:1,c:1,g:'fuori'},fiori:{n:'Fiori',g:'fuori'},
   colonna:{n:'Colonna',b:1,c:2,s:1,g:'pietra'},spezzata:{n:'Colonna spezzata',b:1,c:1,g:'pietra'},statua:{n:'Statua',b:1,c:2,g:'pietra'},altare:{n:'Altare',b:1,c:1,z:[2,1],g:'pietra'},sarcofago:{n:'Sarcofago',b:1,c:1,z:[1,2],g:'pietra'},pozzo:{n:'Pozzo',b:1,c:1,g:'pietra'},fontana:{n:'Fontana',b:1,c:1,z:[3,3],g:'pietra'},ossa:{n:'Ossa',g:'pietra'},lapide:{n:'Lapide',b:1,c:1,g:'pietra'},
   carro:{n:'Carro',b:1,c:2,z:[2,1],g:'grandi'},bancarella:{n:'Bancarella',b:1,c:1,z:[2,1],g:'grandi'},barca:{n:'Barca',d:1,c:1,z:[1,3],g:'grandi'},gru:{n:'Gru del molo',b:1,c:2,g:'grandi'},palo:{n:'Palo d’ormeggio',c:0,g:'grandi'},albero_nave:{n:'Albero della nave',b:1,c:2,s:1,g:'grandi'},timone:{n:'Timone',b:1,c:1,g:'grandi'},scala:{n:'Scalini',scala:1,g:'grandi'},tenda:{n:'Tenda',b:1,c:2,s:1,z:[2,2],g:'grandi'},panca:{n:'Panca',d:1,z:[2,.5],g:'grandi'}};
@@ -24,16 +24,16 @@ const {abs,min,max,floor,ceil,round,hypot,atan2,cos,sin}=Math;
 export const metri=c=>{const m=c*M;return String(Number.isInteger(m)?m:m.toFixed(1)).replace('.',',')+' m'};
 
 export class Campo{
-  constructor(o){Object.assign(this,{v:1,w:0,h:0,p:'',q:'',n:'',o:'',a:[],ora:'giorno',meteo:'',neb:0,muro:'1',tipo:'',nome:'',seme:0,ig:[],in:[]},o);this.P=[...this.p];this.Q=[...this.q].map(Number);this.N=[...this.n];this.O=[...this.o];this.cambiato()}
+  constructor(o){Object.assign(this,{v:1,w:0,h:0,p:'',q:'',n:'',o:'',a:[],ora:'giorno',meteo:'',neb:0,mb:0,muro:'1',tipo:'',nome:'',seme:0,ig:[],in:[]},o);this.P=[...this.p];this.Q=[...this.q].map(Number);this.N=[...this.n];this.O=[...this.o];this.cambiato()}
   static vuoto(w,h,f){return new Campo({w,h,p:(f||'e').repeat(w*h),q:'4'.repeat(w*h),n:'.'.repeat(w*(h+1)),o:'.'.repeat((w+1)*h)})}
   // le cose come liste non stanno in Firestore: si salva tutto come testo
-  testo(){return JSON.stringify({v:1,w:this.w,h:this.h,p:this.P.join(''),q:this.Q.join(''),n:this.N.join(''),o:this.O.join(''),a:this.a.map(c=>[c[0],round(c[1]*100)/100,round(c[2]*100)/100,round((c[3]||0)*100)/100].concat(c[4]?[c[4]]:[])),ora:this.ora,meteo:this.meteo,neb:this.neb?1:0,muro:this.muro,tipo:this.tipo,nome:this.nome,seme:this.seme,ig:this.ig,in:this.in})}
+  testo(){return JSON.stringify({v:1,w:this.w,h:this.h,p:this.P.join(''),q:this.Q.join(''),n:this.N.join(''),o:this.O.join(''),a:this.a.map(c=>[c[0],round(c[1]*100)/100,round(c[2]*100)/100,round((c[3]||0)*100)/100].concat(c[4]?[c[4]]:[])),ora:this.ora,meteo:this.meteo,neb:this.neb?1:0,mb:this.mb?1:0,muro:this.muro,tipo:this.tipo,nome:this.nome,seme:this.seme,ig:this.ig,in:this.in})}
   static da(t){let o=t;try{if(typeof t==='string')o=JSON.parse(t)}catch(e){return null}
-    if(!o||!(o.w>=6&&o.w<=64&&o.h>=6&&o.h<=64))return null;const S=(x,n,d)=>{x=String(x||'');return x.length===n?x:x.slice(0,n).padEnd(n,d)};
+    if(!o||!(o.w>=6&&o.w<=100&&o.h>=6&&o.h<=100))return null;const S=(x,n,d)=>{x=String(x||'');return x.length===n?x:x.slice(0,n).padEnd(n,d)};
     return new Campo(Object.assign({},o,{p:S(o.p,o.w*o.h,'t').replace(/./g,c=>FONDI[c]?c:'t'),q:S(o.q,o.w*o.h,'4').replace(/\D/g,'4'),n:S(o.n,o.w*(o.h+1),'.').replace(/./g,c=>BORDI[c]?c:'.'),o:S(o.o,(o.w+1)*o.h,'.').replace(/./g,c=>BORDI[c]?c:'.'),
       a:(Array.isArray(o.a)?o.a:[]).filter(c=>c&&COSE[c[0]]&&c[1]>=0&&c[2]>=0&&c[1]<=o.w&&c[2]<=o.h).slice(0,400),ora:ORE[o.ora]?o.ora:'giorno',meteo:METEO[o.meteo]?o.meteo:''}))}
   // quando qualcosa cambia: chi occupa che cosa, che cosa ferma lo sguardo
-  cambiato(){this.ver=(this.ver||0)+1;this._s=null;const n=this.w*this.h;this.B=new Uint8Array(n);this.Di=new Uint8Array(n);this.Co=new Uint8Array(n);this.Sc=new Uint8Array(n);this.V=new Uint8Array(n);
+  cambiato(){this.ver=(this.ver||0)+1;this._s=null;this._g=null;const n=this.w*this.h;this.B=new Uint8Array(n);this.Di=new Uint8Array(n);this.Co=new Uint8Array(n);this.Sc=new Uint8Array(n);this.V=new Uint8Array(n);
     this.a.forEach(c=>{const K=COSE[c[0]];if(!K)return;this.orma(c).forEach(i=>{if(K.b)this.B[i]=1;if(K.d)this.Di[i]=1;if(K.c)this.Co[i]=max(this.Co[i],K.c);if(K.scala)this.Sc[i]=1;if(K.s)this.V[i]=1})})}
   // le caselle sotto una cosa
   orma(c){const K=COSE[c[0]],z=K.z||[1,1],r=c[3]||0,g=abs(cos(r))>.7,W=max(1,g?z[0]:z[1]),D=max(1,g?z[1]:z[0]),x0=round(c[1]-W/2),y0=round(c[2]-D/2),o=[];if(!K.z)return this.dentro(floor(c[1]),floor(c[2]))?[floor(c[2])*this.w+floor(c[1])]:[];
@@ -69,16 +69,31 @@ export class Campo{
     this.a.forEach(c=>{const K=COSE[c[0]];if(!K||!K.s)return;const z=K.z||[.62,.62],r=c[3]||0,g=abs(cos(r))>.7,a=(g?z[0]:z[1])/2-.02,b=(g?z[1]:z[0])/2-.02,[x,y]=[c[1],c[2]];S.push([x-a,y-b,x+a,y-b,1],[x+a,y-b,x+a,y+b,1],[x+a,y+b,x-a,y+b,1],[x-a,y+b,x-a,y-b,1])});return this._s=S}
   ciecoN(x,y){const a=this.piena(x,y-1),b=this.piena(x,y);return a!==b}
   ciecoO(x,y){const a=this.piena(x-1,y),b=this.piena(x,y);return a!==b}
-  libero(ax,ay,bx,by){const S=this.tratti();for(let i=0;i<S.length;i++){const s=S[i];if(incrocia(ax,ay,bx,by,s[0],s[1],s[2],s[3]))return false}return true}
+  // i muri stanno sui lati delle caselle: si segue la linea casella per casella, così anche una mappa grande si guarda in un attimo
+  griglia(){if(this._g)return this._g;const {w,h}=this,N=new Uint8Array(w*(h+1)),O=new Uint8Array((w+1)*h),B=new Map();for(let y=0;y<=h;y++)for(let x=0;x<w;x++){const b=BORDI[this.N[y*w+x]];if(b.s||this.ciecoN(x,y))N[y*w+x]=1}for(let y=0;y<h;y++)for(let x=0;x<=w;x++){const b=BORDI[this.O[y*(w+1)+x]];if(b.s||this.ciecoO(x,y))O[y*(w+1)+x]=1}
+    this.tratti().forEach(s=>{if(!s[4])return;for(let y=floor(min(s[1],s[3])-.001);y<=floor(max(s[1],s[3])+.001);y++)for(let x=floor(min(s[0],s[2])-.001);x<=floor(max(s[0],s[2])+.001);x++){const k=y*1000+x;let l=B.get(k);if(!l)B.set(k,l=[]);l.push(s)}});return this._g={N,O,B}}
+  libero(ax,ay,bx,by){const {N,O,B}=this.griglia(),w=this.w,h=this.h,dx=bx-ax,dy=by-ay,E=1e-7;
+    if(abs(dy)>1e-12){const a=min(ay,by),b=max(ay,by);for(let y=max(0,ceil(a-E));y<=min(h,floor(b+E));y++){const t=(y-ay)/dy;if(!(t>E&&t<1-E))continue;const x=ax+dx*t,i=floor(x+1e-9),j=floor(x-1e-9);if(i>=0&&i<w&&N[y*w+i]||j!==i&&j>=0&&j<w&&N[y*w+j])return false}}
+    if(abs(dx)>1e-12){const a=min(ax,bx),b=max(ax,bx);for(let x=max(0,ceil(a-E));x<=min(w,floor(b+E));x++){const t=(x-ax)/dx;if(!(t>E&&t<1-E))continue;const y=ay+dy*t,i=floor(y+1e-9),j=floor(y-1e-9);if(i>=0&&i<h&&O[i*(w+1)+x]||j!==i&&j>=0&&j<h&&O[j*(w+1)+x])return false}}
+    if(B.size){const n=ceil(max(abs(dx),abs(dy))*1.5)+1,V=new Set();const g=(x,y)=>{const k=y*1000+x;if(V.has(k))return false;V.add(k);const l=B.get(k);if(l)for(const s of l)if(incrocia(ax,ay,bx,by,s[0],s[1],s[2],s[3]))return true;return false};
+      for(let i=0;i<=n;i++){const x=ax+dx*i/n,y=ay+dy*i/n,X=floor(x),Y=floor(y);if(g(X,Y))return false;if(i){const u=floor(ax+dx*(i-1)/n),v=floor(ay+dy*(i-1)/n);if(u!==X&&v!==Y&&(g(u,Y)||g(X,v)))return false}}}
+    return true}
   // una casella ne vede un'altra se da centro a centro, o verso uno degli angoli, non c'è niente in mezzo
   vede(x,y,X,Y){const a=x+.5,b=y+.5;if(x===X&&y===Y)return true;for(const [u,v] of [[.5,.5],[.12,.12],[.88,.12],[.12,.88],[.88,.88]])if(this.libero(a,b,X+u,Y+v))return true;return false}
   // il contorno di quello che si vede da un punto, entro un raggio
   occhio(px,py,R){const S=[],r=R||99;for(const s of this.tratti())if(max(s[0],s[2])>px-r&&min(s[0],s[2])<px+r&&max(s[1],s[3])>py-r&&min(s[1],s[3])<py+r&&!(s[4]&&hypot((s[0]+s[2])/2-px,(s[1]+s[3])/2-py)<.45))S.push(s);
     const q=min(r,99),x0=max(-1,px-q),x1=min(this.w+1,px+q),y0=max(-1,py-q),y1=min(this.h+1,py+q);S.push([x0,y0,x1,y0],[x1,y0,x1,y1],[x1,y1,x0,y1],[x0,y1,x0,y0]);
-    const A=[];for(const s of S)for(const [x,y] of [[s[0],s[1]],[s[2],s[3]]]){const t=atan2(y-py,x-px);A.push(t-1e-4,t,t+1e-4)}A.sort((a,b)=>a-b);const out=[];
-    for(const t of A){const dx=cos(t),dy=sin(t);let b=1e9;for(const s of S){const ex=s[2]-s[0],ey=s[3]-s[1],d=dx*ey-dy*ex;if(abs(d)<1e-12)continue;const u=((s[0]-px)*ey-(s[1]-py)*ex)/d,v=((s[0]-px)*dy-(s[1]-py)*dx)/d;if(u>1e-6&&v>=-1e-9&&v<=1+1e-9&&u<b)b=u}
+    const A=[];for(const s of S)for(const [x,y] of [[s[0],s[1]],[s[2],s[3]]]){const t=atan2(y-py,x-px);A.push(t-1e-4,t,t+1e-4)}A.sort((a,b)=>a-b);const out=[],K=this.griglia(),{w,h}=this,B=S.some(s=>s[4])?K.B:null,cp=s=>hypot((s[0]+s[2])/2-px,(s[1]+s[3])/2-py)<.45;let pr=-9;
+    for(const t of A){if(t-pr<1e-9)continue;pr=t;const dx=cos(t),dy=sin(t);
+      // fino al bordo del riquadro, a meno di incontrare prima un muro o una cosa
+      let b=min(dx>1e-12?(x1-px)/dx:dx<-1e-12?(x0-px)/dx:1e9,dy>1e-12?(y1-py)/dy:dy<-1e-12?(y0-py)/dy:1e9),X=floor(px),Y=floor(py);const sx=dx>0?1:-1,sy=dy>0?1:-1,ix=abs(dx)>1e-12?1/abs(dx):1e9,iy=abs(dy)>1e-12?1/abs(dy):1e9;let tx=ix>1e8?1e9:(dx>0?X+1-px:px-X)*ix,ty=iy>1e8?1e9:(dy>0?Y+1-py:py-Y)*iy;if(tx<1e-9)tx+=ix;if(ty<1e-9)ty+=iy;
+      for(let g=0;g<400;g++){if(B){const l=B.get(Y*1000+X);if(l)for(const s of l){if(cp(s))continue;const ex=s[2]-s[0],ey=s[3]-s[1],d=dx*ey-dy*ex;if(abs(d)<1e-12)continue;const u=((s[0]-px)*ey-(s[1]-py)*ex)/d,v=((s[0]-px)*dy-(s[1]-py)*dx)/d;if(u>1e-6&&v>=-1e-9&&v<=1+1e-9&&u<b)b=u}}
+        const n=min(tx,ty);if(n>=b)break;const ax=tx<=ty+1e-9,ay=ty<=tx+1e-9;let no=false;
+        if(ax){const L=dx>0?X+1:X,q=py+dy*tx,i=floor(q+1e-9),k=floor(q-1e-9);if(L>=0&&L<=w&&(i>=0&&i<h&&K.O[i*(w+1)+L]||k!==i&&k>=0&&k<h&&K.O[k*(w+1)+L]))no=true}
+        if(!no&&ay){const L=dy>0?Y+1:Y,q=px+dx*ty,i=floor(q+1e-9),k=floor(q-1e-9);if(L>=0&&L<=h&&(i>=0&&i<w&&K.N[L*w+i]||k!==i&&k>=0&&k<w&&K.N[L*w+k]))no=true}
+        if(no){b=n;break}if(ax){X+=sx;tx+=ix}if(ay){Y+=sy;ty+=iy}}
       if(b<1e9)out.push(px+dx*b,py+dy*b)}return out}
-  luci(){const o=[];this.a.forEach((c,i)=>{const l=COSE[c[0]]&&COSE[c[0]].l;if(l)o.push({x:c[1],y:c[2],c:[l[0],l[1],l[2]],r:l[3],i})});return o}
+  luci(){const o=[];this.a.forEach((c,i)=>{const l=COSE[c[0]]&&COSE[c[0]].l;if(l){const lu=c[0]==='luce',t=lu&&/^[0-9a-f]{6}$/i.test(c[4]||'')?[0,2,4].map(k=>parseInt(c[4].slice(k,k+2),16)/255):null;o.push({x:c[1],y:c[2],c:t||[l[0],l[1],l[2]],r:lu&&c[3]>0?min(12,c[3]):l[3],i})}});return o}
   // quanta luce c'è in ogni casella: 0 buio, 1 penombra, 2 piena. Le luci fanno penombra fino al doppio del raggio
   chiaro(extra){const L=new Uint8Array(this.w*this.h).fill(ORE[this.ora].l);if(ORE[this.ora].l===2)return L;for(const l of this.luci().concat(extra||[])){const x=floor(l.x),y=floor(l.y),R=ceil(l.r*2);
       for(let Y=max(0,y-R);Y<=min(this.h-1,y+R);Y++)for(let X=max(0,x-R);X<=min(this.w-1,x+R);X++){const d=hypot(X+.5-l.x,Y+.5-l.y),i=Y*this.w+X,q=d<=l.r?2:d<=l.r*2?1:0;if(q>L[i]&&this.libero(l.x,l.y,X+.5,Y+.5))L[i]=q}}return L}

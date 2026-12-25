@@ -1,8 +1,8 @@
 // il diorama: il campo di battaglia come un plastico su un tavolo, con luci vere, nebbia, acqua e miniature. WebGL 2 e basta, nessuna libreria.
 // Le luci e quello che si vede si disegnano in pianta su due piccole tele (i muri le fermano davvero) e la scheda grafica le stende sulle forme: così regge anche un tablet.
 // const D=await diorama(tela,{sopra:div,qualita:'alta'|'bassa'}); D.campo(C); D.pedine([...]); D.guarda({...}). Se il 3D manca restituisce null.
-import {COSE,ORE,area as areaCaselle} from './campo.js?v=feb5771ccc';
-import {costruisciMalla,anta,base,PASSO,rumore} from './forme3d.js?v=feb5771ccc';
+import {COSE,ORE,area as areaCaselle} from './campo.js?v=57d0053f90';
+import {costruisciMalla,anta,base,PASSO,rumore} from './forme3d.js?v=57d0053f90';
 const {PI,sin,cos,tan,abs,min,max,floor,ceil,hypot,atan2,sqrt,round,random}=Math;
 const mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>max(a,min(b,x)),smo=x=>x*x*(3-2*x);
 const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};
@@ -44,7 +44,7 @@ void main(){uint fl=vM.y;bool suo=(fl&1u)!=0u;vec3 N=normalize(vN);
 if((fl&2u)!=0u){for(int i=0;i<uPn;i++){vec3 T=uPed[i].xyz,r=T-uEye;float l=length(r);r/=l;float t=dot(vP-uEye,r);if(t<l-.45){float d=length(vP-uEye-r*t);float k=smoothstep(uPed[i].w,uPed[i].w*.45,d);if(k*.92>bay(gl_FragCoord.xy))discard;}}}
 float ly=float(vM.x);vec2 uv=vU;bool nat=false;if(suo){vec4 i0=texture(uId,vP.xz/uMap);if(i0.g>.5){float j=texture(uCol,vec3(vP.xz*.31,7.)).a-.5,j2=texture(uCol,vec3(vP.zx*.27,8.)).a-.5;vec4 i1=texture(uId,(vP.xz+vec2(j,j2)*.42)/uMap);if(i1.g>.5)i0=i1;nat=true;}ly=floor(i0.r*255.+.5);uv=vP.xz*.25;}
 vec4 t=texture(uCol,vec3(uv,ly));vec3 al=t.rgb*t.rgb*vC.rgb*2.;vec2 nm=texture(uNor,vec3(uv,ly)).rg*2.-1.;float ao=1.;
-if(suo&&uImg>.5&&vP.y>-.9){vec3 m=texture(uIm,vP.xz/uMap).rgb;al=m*m*.46;nm=vec2(0.);}
+if(suo&&uImg>.5&&vP.y>-.9){vec3 m=texture(uIm,vP.xz/uMap).rgb;al=m*m*.46/(1.+.8*max(0.,uSun.y-1.3));nm=vec2(0.);}
 if(suo){if(vP.y<-.08)al*=mix(.4,1.,smoothstep(-.34,-.08,vP.y));vec3 d=texture(uDec,vP.xz/uMap).rgb*2.;al*=d;ao=min(1.,.35+.65*dot(d,vec3(.333)));N=normalize(N+vec3(nm.x,0.,nm.y)*.95);}
 else{vec3 q1=dFdx(vP),q2=dFdy(vP);vec2 s1=dFdx(uv),s2=dFdy(uv);vec3 T=q1*s2.y-q2*s1.y,B=q2*s1.x-q1*s2.x;float m=max(dot(T,T),dot(B,B));if(m>1e-12){float k=inversesqrt(m);if(!gl_FrontFacing){}N=normalize(N+(T*nm.x+B*nm.y)*k*.7);}ao=.55+.45*smoothstep(-.1,.7,vP.y);}
 float gl=ly==14.?.8:ly==1.||ly==19.?.28:ly==18.?.22:ly==6.?.35:ly==2.||ly==12.?.12:.05;
@@ -131,7 +131,7 @@ export async function diorama(tela,O){O=O||{};const [iC,iH]=await tessere();
   const Tl=tex(gl.LINEAR),Tf=tex(gl.LINEAR),Ti=tex(gl.NEAREST),Td=tex(gl.LINEAR),Tr=tex(gl.NEAREST),Tn=tex(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([20,18,22,255]));
   // il terreno può essere un'immagine del master: una mappa vista dall'alto, stesa sotto la griglia
   const Tz=tex(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([90,80,70,255]));let conIm=0,schi=0;
-  function sfondo(im){conIm=im?1:0;if(im){const c=document.createElement('canvas'),k=min(1,(mob?1536:2560)/max(im.width,im.height));c.width=max(1,round(im.width*k));c.height=max(1,round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,Tz);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,mob?2:6)}sveglia()}
+  function sfondo(im){conIm=im?1:0;if(im){const c=document.createElement('canvas'),k=min(1,min(mob?max(im.width,im.height)>2200?3072:2048:4096,gl.getParameter(gl.MAX_TEXTURE_SIZE))/max(im.width,im.height));c.width=max(1,round(im.width*k));c.height=max(1,round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,Tz);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,mob?2:6)}sveglia()}
   const DS=mob?1024:2048,To=tex(gl.LINEAR);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,DS,DS);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);const FO=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,FO);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,To,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   const forma=()=>{const o={v:gl.createVertexArray(),b:gl.createBuffer(),n:0};gl.bindVertexArray(o.v);gl.bindBuffer(gl.ARRAY_BUFFER,o.b);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,PASSO,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.BYTE,true,PASSO,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,PASSO,16);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,PASSO,24);gl.enableVertexAttribArray(4);gl.vertexAttribIPointer(4,4,gl.UNSIGNED_BYTE,PASSO,28);return o};
   const riempi=(o,m)=>{gl.bindVertexArray(o.v);gl.bindBuffer(gl.ARRAY_BUFFER,o.b);gl.bufferData(gl.ARRAY_BUFFER,m.dati(),gl.STATIC_DRAW);o.n=m.n;return o};
@@ -141,9 +141,9 @@ export async function diorama(tela,O){O=O||{};const [iC,iH]=await tessere();
 
   /* ---------------------------------------------------------------- il campo */
   let C=null,M=null,raf=0,vivo=false,t0=performance.now(),inA=1,inT=0,PW=1,PH=1,porte=[],neb=false,occhi=[],luciX=[],scala=1,buioN=1;
-  const LP=10,FP=8,DP=24,tl=document.createElement('canvas'),gl2=tl.getContext('2d'),tf=document.createElement('canvas'),gf=tf.getContext('2d'),tv=document.createElement('canvas'),gv=tv.getContext('2d'),te=document.createElement('canvas'),ge=te.getContext('2d'),tp=document.createElement('canvas'),gp=tp.getContext('2d'),td=document.createElement('canvas'),gd=td.getContext('2d');
+  const LP=10,FP=8;let DP=24;const tl=document.createElement('canvas'),gl2=tl.getContext('2d'),tf=document.createElement('canvas'),gf=tf.getContext('2d'),tv=document.createElement('canvas'),gv=tv.getContext('2d'),te=document.createElement('canvas'),ge=te.getContext('2d'),tp=document.createElement('canvas'),gp=tp.getContext('2d'),td=document.createElement('canvas'),gd=td.getContext('2d');
   const su=(T,c)=>{gl.bindTexture(gl.TEXTURE_2D,T);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)};
-  function campo(c,o){o=o||{};C=c;const w=c.w,h=c.h;M=costruisciMalla(c);riempi(G_,M.malla);gl.bindVertexArray(Ga.v);gl.bindBuffer(gl.ARRAY_BUFFER,Ga.b);gl.bufferData(gl.ARRAY_BUFFER,M.acqua,gl.STATIC_DRAW);Ga.n=M.acqua.length/4;
+  function campo(c,o){o=o||{};C=c;const w=c.w,h=c.h;DP=w*h>2600?mob?10:14:24;M=costruisciMalla(c);riempi(G_,M.malla);gl.bindVertexArray(Ga.v);gl.bindBuffer(gl.ARRAY_BUFFER,Ga.b);gl.bufferData(gl.ARRAY_BUFFER,M.acqua,gl.STATIC_DRAW);Ga.n=M.acqua.length/4;
     const era=porte;porte=M.porte.map(p=>{const v=era.find(q=>q.x===p.x&&q.y===p.y&&q.d===p.d),ap=p.k==='A'?1:0;return Object.assign(p,{ap,a:v&&!o.nuovo?v.a:ap})});
     // che materiale c'è in ogni punto: dove il fondo è naturale i confini si mescolano
     const K=16,I=new Uint8Array(w*K*h*K*2),f=(x,y)=>c.f(x,y);for(let y=0;y<h*K;y++)for(let x=0;x<w*K;x++){const X=x/K,Y=y/K,a=floor(X),b=floor(Y),F=f(a,b),i=(y*w*K+x)*2;let m=F.m||0,n=F.nat?1:0;if(n){const u=X+(rumore(X*1.5,Y*1.5)-.5)*1.15,v=Y+(rumore(X*1.5+40,Y*1.5+9)-.5)*1.15,G=c.dentro(floor(u),floor(v))?f(floor(u),floor(v)):F;if(G.nat)m=G.m}I[i]=m;I[i+1]=n*255}

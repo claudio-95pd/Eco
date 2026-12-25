@@ -1,6 +1,6 @@
 // le forme del diorama: dal Campo (campo.js) alla malla di triangoli. Terreno, muri tagliati a mezza altezza come in una casa di bambola, tetti, e tutte le cose.
 // Una casella è un'unità; y è l'altezza. Ogni vertice porta posizione, normale (e quanto si muove al vento), coordinate del materiale, tinta (e quanto brilla), materiale, tipo e casella d'origine.
-import {FONDI,BORDI,COSE,caso} from './campo.js?v=feb5771ccc';
+import {FONDI,BORDI,COSE,caso} from './campo.js?v=57d0053f90';
 const {PI,cos,sin,abs,min,max,floor,ceil,hypot,sqrt}=Math,TAU=PI*2;
 export const PASSO=32,F_SUOLO=1,F_ALTO=2,F_COSA=4,F_FIN=8,F_MURO=16;
 const MAT={legno:12,muro:9,mattoni:10,intonaco:11,tegole:13,metallo:14,stoffa:15,foglie:16,corteccia:17,roccia:8,lastre:1,pontile:3,assi:2,terra:4,erba:5,cripta:18,marmo:19,ghiaia:7,fango:6};
@@ -117,8 +117,8 @@ export function terreno(C){const w=C.w,h=C.h,nat=(x,y)=>C.dentro(x,y)&&!!C.f(x,y
 // i pontili sopra l'acqua o nel vuoto: sotto c'è altro
 export function sospesi(C){const w=C.w,h=C.h,S=new Uint8Array(w*h),q=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(C.P[y*w+x]==='p')for(const [a,b] of [[0,1],[1,0],[0,-1],[-1,0]]){const f=C.dentro(x+a,y+b)&&C.f(x+a,y+b);if(f&&(f.acqua||f.vuoto)&&!S[y*w+x]){S[y*w+x]=f.acqua?1:2;q.push([x,y])}}
   while(q.length){const [x,y]=q.shift();for(const [a,b] of [[0,1],[1,0],[0,-1],[-1,0]]){const X=x+a,Y=y+b;if(C.dentro(X,Y)&&C.P[Y*w+X]==='p'&&!S[Y*w+X]){S[Y*w+X]=S[y*w+x];q.push([X,Y])}}}return S}
-const HM=1.08,SP=.17;// altezza e spessore dei muri
-export function costruisciMalla(C){const m=new Malla(1<<16),w=C.w,h=C.h,T=terreno(C),So=sospesi(C),R=caso((C.seme||1)+5),out={fiamme:[],acque:[],getti:[],porte:[],camini:[]},BA=-1.15,nave=C.tipo==='aeronave';
+let HM=1.08;const SP=.17;// altezza e spessore dei muri: sopra un disegno del master i muri sono bassi, per non coprirlo
+export function costruisciMalla(C){HM=C.mb?.46:1.08;const m=new Malla(1<<16),w=C.w,h=C.h,T=terreno(C),So=sospesi(C),R=caso((C.seme||1)+5),out={fiamme:[],acque:[],getti:[],porte:[],camini:[]},BA=-1.15,nave=C.tipo==='aeronave';
   m.fiamma=(x,y,z,k,t)=>{const K=m.k,X=x*K,Z=z*K;out.fiamme.push([m.o[0]+X*m.co+Z*m.si,m.o[1]+y*K,m.o[2]-X*m.si+Z*m.co,k,t,m.cx,m.cy])};m.acqua=(x,y,z,r)=>out.acque.push([m.o[0]+x,m.o[1]+y,m.o[2]+z,r]);m.getto=(a,b,c,d,e,f)=>out.getti.push([m.o[0]+a,m.o[1]+b,m.o[2]+c,m.o[0]+d,m.o[1]+e,m.o[2]+f]);
   const f=(x,y)=>C.dentro(x,y)?C.P[y*w+x]:'',al=T.alt,ang=(x,y,c)=>al(x+(c&1?.9999:.0001),y+(c>>1?.9999:.0001));
   // ---- i piani
@@ -161,8 +161,8 @@ const STILE={1:9,2:10,3:11,4:12};
 function tratto(m,C,x,y,d,k,lo,hi,lungo,out,R){const B=BORDI[k],s='1234'.includes(k)?k:C.muro,st=STILE[s]||9,cx=d?x:x+.5,cz=d?y+.5:y,H=hi-lo+HM,W=d?SP:1,D=d?1:SP,u=(d?y:x)*.5,cl=s==='3'?[1,.98,.94]:[1,.97,.93],BX=(a,yy,w,hh,t,o)=>d?m.box(x,lo+yy,y+.5+a,t,hh,w,o):m.box(x+.5+a,lo+yy,y,w,hh,t,o);m.a(0,0,0);m.fl=F_MURO|F_ALTO;
   if(k==='5'){m.fl=F_MURO;m.m(9,[1.02,.98,.92]);BX(0,-.05,1.02,hi-lo+.44,.24,{s:.5,u});m.m(1,[1.1,1.05,.98]);BX(0,hi-lo+.38,1.06,.08,.32,{s:.5,u,b:.9});return}
   if(k==='6'){m.fl=F_MURO;const g=hi-lo;m.m('legno',[.88,.82,.76]);for(const a of [-.5,0]){BX(a,-.02,.075,g+.55,.075,{g:1,s:.8})}for(const yy of [.2,.4])BX(0,g+yy,1,.055,.04,{s:.8});m.m('legno',[1.02,.95,.88]);BX(0,g+.52,1.04,.05,.1,{s:.8,b:.9});return}
-  if(B.porta&&k!=='S'){m.m('legno',[.55,.47,.4]);BX(-.46,0,.1,H,SP+.07,{g:1,s:.8,cima:.5});BX(.46,0,.1,H,SP+.07,{g:1,s:.8,cima:.5});BX(0,H-.13,1,.13,SP+.05,{s:.8,cima:.4,b:.9,sotto:1});out.porte.push({x,y,d,k,h:hi-lo+.93,lo,s});return}
-  if(k==='F'){m.m(st,cl);BX(0,0,1,hi-lo+.42,SP,{s:.5,u});m.m(st,cl);BX(0,H-.12,1,.12,SP,{s:.5,u,cima:.28,b:.9,sotto:1});m.m('legno',[.6,.52,.45]);BX(-.47,hi-lo+.42,.08,HM-.54,SP+.03,{g:1});BX(.47,hi-lo+.42,.08,HM-.54,SP+.03,{g:1});BX(0,hi-lo+.4,1.02,.05,SP+.1,{});BX(0,hi-lo+.45,.03,HM-.57,.04,{g:1});BX(0,hi-lo+.68,.9,.03,.04,{});m.fl=F_MURO|F_ALTO|F_FIN;m.m('stoffa',[1.0,.85,.6],.8);BX(0,hi-lo+.45,.88,HM-.57,.02,{s:.5,b:1});return}
+  if(B.porta&&k!=='S'){m.m('legno',[.55,.47,.4]);BX(-.46,0,.1,H,SP+.07,{g:1,s:.8,cima:.5});BX(.46,0,.1,H,SP+.07,{g:1,s:.8,cima:.5});BX(0,H-.13,1,.13,SP+.05,{s:.8,cima:.4,b:.9,sotto:1});out.porte.push({x,y,d,k,h:hi-lo+HM-.15,lo,s});return}
+  if(k==='F'&&HM>1){m.m(st,cl);BX(0,0,1,hi-lo+.42,SP,{s:.5,u});m.m(st,cl);BX(0,H-.12,1,.12,SP,{s:.5,u,cima:.28,b:.9,sotto:1});m.m('legno',[.6,.52,.45]);BX(-.47,hi-lo+.42,.08,HM-.54,SP+.03,{g:1});BX(.47,hi-lo+.42,.08,HM-.54,SP+.03,{g:1});BX(0,hi-lo+.4,1.02,.05,SP+.1,{});BX(0,hi-lo+.45,.03,HM-.57,.04,{g:1});BX(0,hi-lo+.68,.9,.03,.04,{});m.fl=F_MURO|F_ALTO|F_FIN;m.m('stoffa',[1.0,.85,.6],.8);BX(0,hi-lo+.45,.88,HM-.57,.02,{s:.5,b:1});return}
   m.m(st,cl);BX(0,0,1,H,SP,{s:.5,u,cima:.28});if(s==='3'){m.m('legno',[.55,.48,.42]);BX(0,hi-lo+HM-.1,1.0,.1,SP+.06,{s:.8,cima:.42,b:.9});BX(0,hi-lo,1.0,.09,SP+.05,{s:.8});if((d?y:x)%2)BX(-.5,hi-lo,.09,HM,SP+.05,{g:1,s:.8,cima:.42})}}
 function casa(m,C,x,y,W,H,R,out,f,al){const q=C.Q[y*C.w+x],eg=(q-4)*LIV+R()*.16,lung=W>=H,cx=x+W/2,cz=y+H/2,ov=.13,tet=min(W,H)*.3+.12,st=[[11,[1,.95,.86]],[11,[.95,.82,.7]],[9,[1,.97,.92]],[10,[1,1,1]],[11,[.86,.86,.84]]][floor(R()*5)],ct=[.85+R()*.25,.85+R()*.2,.85+R()*.2];m.a(0,0,0);m.cx=min(C.w-1,floor(cx));m.cy=min(C.h-1,floor(cz));m.fl=F_MURO|F_ALTO;const BA=-1.15,o=.03,X0=x+o,X1=x+W-o,Z0=y+o,Z1=y+H-o;
   // le pareti, che scendono fino in fondo dove il diorama è tagliato

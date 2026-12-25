@@ -1,9 +1,9 @@
 // il campo di battaglia da guardare e da toccare: lo stesso su tablet, telefoni e pagina del master. Disegna diorama.js, le posizioni le tiene posti.js.
 // Un dito (o il tasto sinistro) sposta la vista, due la girano e l'avvicinano; una miniatura si trascina, o si tocca e poi si tocca dove va.
-import {BORDI,distanza,metri,area as casArea,presi,daBit} from './campo.js?v=feb5771ccc';
-import {icon,colOf} from './condizioni.js?v=feb5771ccc';
-import {gi} from './icone.js?v=feb5771ccc';
-import {pianta} from './luoghi.js?v=feb5771ccc';
+import {BORDI,distanza,metri,area as casArea,presi,daBit} from './campo.js?v=57d0053f90';
+import {icon,colOf} from './condizioni.js?v=57d0053f90';
+import {gi} from './icone.js?v=57d0053f90';
+import {pianta} from './luoghi.js?v=57d0053f90';
 const {floor,round,abs,min,max,hypot,atan2,sin,cos,tan,PI}=Math,cl=(x,a,b)=>max(a,min(b,x));
 export const CSS=`
 .arena{position:relative;overflow:hidden;background:#0b0a0f;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -32,11 +32,13 @@ function piatto(tela,O){let C=null,P=[],zz=[],cas=null,neb=null,px=10,ox=0,oy=0;
   const no=()=>{};addEventListener('resize',su);return {piano:1,campo(c){C=c;pianta(c,fo,22);if(im)fo.getContext('2d').drawImage(im,0,0,fo.width,fo.height);su()},sfondo(i){im=i;if(C)this.campo(C)},pedine(l){P=l;su()},caselle(m){cas=m;su()},zone(l){zz=l||[];su()},sguardo(o){if(!o.neb||!C){neb=null;su();return}neb=C.visti(o.occhi,o.luci);if(o.noti)o.noti.forEach((v,i)=>{if(v)neb[i]=1});su()},tocca(x,y){if(!C)return null;const r=tela.getBoundingClientRect(),X=(x-r.left-ox)/px,Y=(y-r.top-oy)/px,a=floor(X),b=floor(Y),p=P.find(q=>a>=q.x&&b>=q.y&&a<q.x+(q.s||1)&&b<q.y+(q.s||1));return {x:X,y:Y,c:C.dentro(a,b)?[a,b]:null,p:p?p.id:null}},colpo:()=>Promise.resolve(),scoppio:no,cura:no,cade:no,numero:no,segna:no,guarda:no,riquadra:su,adatta:()=>({x:0,z:0,d:20}),margini:no,camera:()=>({d:20,y:0,p:1,x:0,z:0,tx:0,tz:0,td:20,ty:0,tp:1}),limiti:no,sveglia:su,misura:su,anima:no,griglia:no,macchie:()=>[],foto:()=>'',proietta:()=>null,quota:()=>0,pos:()=>null,libera(){removeEventListener('resize',su)}}}
 
 // O: {box,ruolo:'master'|'tavolo'|'pg',me,PG,dati:posti(…),scontro:()=>stato,schede:()=>pg,volto:nome→immagine,suono:k=>…,margini,qualita}
+// un'immagine grande sta in più documenti: il primo dice quanti sono
+export async function aPezzi(leggi,k){const d=await leggi(0);if(!d.exists())return '';const o=d.data();if(k&&o.id&&o.id!==k)return '';if(!(o.n>1))return o.img||'';const L=await Promise.all([...Array(o.n-1)].map((_,i)=>leggi(i+1)));return L.every(q=>q.exists()&&(!k||!q.data().id||q.data().id===k))?o.img+L.map(q=>q.data().img).join(''):''}
 export async function arena(O){const {box,PG,dati,ruolo}=O;if(!document.getElementById('arcss')){const s=document.createElement('style');s.id='arcss';s.textContent=CSS;document.head.appendChild(s)}
   box.classList.add('arena');box.innerHTML='<canvas tabindex="0" aria-label="Il campo di battaglia"></canvas><div class="sopra" aria-hidden="true"></div><div class="velo">Si prepara il campo…</div><div class="acmd"></div><div class="abar" hidden></div>';
   const tela=box.querySelector('canvas'),sopra=box.querySelector('.sopra'),velo=box.querySelector('.velo'),cmd=box.querySelector('.acmd'),bar=box.querySelector('.abar'),me=O.me?'pg:'+O.me:'';
   const A={};let D3=null,sel=null,via=null,strade=null,scel=null,inAl=false,mano=0,modo=O.modo||'',zona=null,vista=null,ora='',segue=true;const suono=(k,x)=>{if(O.suono)O.suono(k,x)},stato=()=>O.scontro&&O.scontro()||null,pgOf=id=>PG.find(p=>p.id===id);
-  try{const m=window.__no3d?null:await import('./diorama.js?v=feb5771ccc');D3=m&&await m.diorama(tela,{sopra,qualita:O.qualita||'alta',fps:O.fps,riposo:O.riposo,arrivo:()=>{},lento:O.lento,passo:c=>{const C=dati.campo();if(C&&c)suono('passo',C.meteo==='neve'?'n':C.P[floor(c[1])*C.w+floor(c[0])])},perso:()=>{A.perso=true;velo.textContent='La grafica si è fermata: riapri il campo.';velo.classList.remove('via')}})}catch(e){console.warn('campo',e)}
+  try{const m=window.__no3d?null:await import('./diorama.js?v=57d0053f90');D3=m&&await m.diorama(tela,{sopra,qualita:O.qualita||'alta',fps:O.fps,riposo:O.riposo,arrivo:()=>{},lento:O.lento,passo:c=>{const C=dati.campo();if(C&&c)suono('passo',C.meteo==='neve'?'n':C.P[floor(c[1])*C.w+floor(c[0])])},perso:()=>{A.perso=true;velo.textContent='La grafica si è fermata: riapri il campo.';velo.classList.remove('via')}})}catch(e){console.warn('campo',e)}
   if(!D3){const t=tela.cloneNode();tela.replaceWith(t);D3=piatto(t,O);A.piatto=true}const TE=()=>box.querySelector('canvas');
 
   /* ---- chi c'è sul campo, com'è messo, che cosa gli si può leggere */
@@ -131,7 +133,7 @@ export async function arena(O){const {box,PG,dati,ruolo}=O;if(!document.getEleme
 
   /* ---- le novità */
   // l'immagine del master stesa per terra
-  let sfK='';function terra(o){const k=o.img||'';if(k===sfK)return;sfK=k;if(!k){D3.sfondo(null);return}Promise.resolve(O.sfondo?O.sfondo(k):O.F.getDoc(O.D('stato','campoimg')).then(d=>d.exists()&&d.data().id===k?d.data().img:'')).then(u=>{if(sfK!==k)return;if(!u){sfK='';return}const i=new Image();i.onload=()=>{if(sfK===k)D3.sfondo(i)};i.src=u}).catch(()=>{sfK=''})}
+  let sfK='';function terra(o){const k=o.img||'';if(k===sfK)return;sfK=k;if(!k){D3.sfondo(null);return}Promise.resolve(O.sfondo?O.sfondo(k):aPezzi(i=>O.F.getDoc(O.D('stato','campoimg'+(i?'-'+i:''))),k)).then(u=>{if(sfK!==k)return;if(!u){sfK='';return}const i=new Image();i.onload=()=>{if(sfK===k)D3.sfondo(i)};i.src=u}).catch(()=>{sfK=''})}
   let caricato='';function aggiorna(che){const o=dati.doc(),C=dati.campo();if(!o||!C){return}
     terra(o);if(caricato!==o.id||che==='tutto'){caricato=o.id;eraS='';NOTI=null;sel=null;via=null;strade=null;modo='';zona=null;D3.margini(quote());D3.campo(C,{nuovo:true,monta:!A.piatto&&che!=='tutto'&&O.monta!==false&&!matchMedia('(prefers-reduced-motion:reduce)').matches,segni:[]});era=C.ver;pedine();sguardo(true);D3.anima(true);velo.classList.add('via');if(A.__v&&A.__v.id===o.id)A.noti(daBit(A.__v.v||'',C.w*C.h),o.id,A.__v.at);ora='';turno();if(ruolo==='pg'&&!sel)scegli(dati.puo(me)?me:null);barra();return}
     if(A.ferite)A.ferite();if(era!==C.ver){era=C.ver;D3.campo(C,{neb:!!o.neb&&!(ruolo==='master'&&!vista)});eraS=''}pedine();sguardo();turno();if(sel&&!LS.some(p=>p.id===sel))scegli(null);else if(sel&&!via)scegli(sel);else{segnaCaselle();barra()}}

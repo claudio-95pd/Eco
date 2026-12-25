@@ -1,5 +1,5 @@
 // l'invito al tavolo: il link del master e il suo QR, da inquadrare con la fotocamera del telefono
-import qrcode from './qrcode.js?v=feb5771ccc';
+import qrcode from './qrcode.js?v=57d0053f90';
 export const joinURL=code=>{const u=new URL('./',location.href);u.search='?t='+encodeURIComponent(code);u.hash='';return u.toString()};
 // QR in SVG: moduli scuri su carta chiara, con il margine che serve alle fotocamere
 export function qrSVG(text,{dark='#17131d',light='#f6eedb',label=''}={}){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=4,N=n+2*m;let d='';

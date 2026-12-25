@@ -1,6 +1,6 @@
 // i luoghi dove si combatte: ogni volta diversi, sempre giocabili. Ogni ricetta costruisce un Campo (campo.js) da un numero di partenza: stesso numero, stesso posto.
 // Alla fine si controlla che il gruppo possa arrivare dappertutto: se una cassa chiude un passaggio, la cassa se ne va.
-import {Campo,COSE,FONDI,BORDI,caso} from './campo.js?v=feb5771ccc';
+import {Campo,COSE,FONDI,BORDI,caso} from './campo.js?v=57d0053f90';
 const {PI,floor,round,abs,min,max,hypot,sin,cos,atan2}=Math,S=0,E=PI/2,W=-PI/2,NO=PI;
 export const LUOGHI=[['taverna','Taverna'],['piazza','Piazza'],['vicoli','Vicoli'],['moli','Moli'],['canneto','Canneto'],['strada','Strada di campagna'],['foresta','Foresta'],['cripta','Rovine e cripta'],['fogne','Sotto la città'],['monti','Passo di montagna'],['magazzino','Magazzino'],['palazzo','Palazzo'],['aeronave','Ponte di aeronave']];
 export const MISURE=[['p','Piccolo'],['m','Medio'],['g','Grande']];
