@@ -1,12 +1,12 @@
 // il campo di battaglia, dalla parte del master: sceglierlo o farlo descrivere allo Scriba, ritoccarlo, mostrarlo, muovere i nemici.
 // Tutto sta nel quaderno (quaderni/{k}/meta/campo: anche porte segrete e nemici nascosti); ai giocatori arriva solo quello che possono vedere.
 // stato/campo, stato/mosse e stato/visto sono pubblici; stato/gesti porta i colpi dei nemici a tablet e telefoni; stato/aree le aree degli incantesimi.
-import {Campo,FONDI,COSE,GRUPPI,ORE,METEO,taglia,inBit,daBit,metri,distanza} from './campo.js?v=4473d2395c';
-import {costruisci,daDisegno,LUOGHI,MISURE,DA_SCONTRO,LEGENDA,pianta} from './luoghi.js?v=4473d2395c';
-import {posti,tintaDa} from './posti.js?v=4473d2395c';
-import {arena} from './arena.js?v=4473d2395c';
-import {gi} from './icone.js?v=4473d2395c';
-import {leggiFile,ricevi} from './forma.js?v=4473d2395c';
+import {Campo,FONDI,COSE,GRUPPI,ORE,METEO,taglia,inBit,daBit,metri,distanza} from './campo.js?v=fa5e3ed691';
+import {costruisci,daDisegno,LUOGHI,MISURE,DA_SCONTRO,LEGENDA,pianta} from './luoghi.js?v=fa5e3ed691';
+import {posti,tintaDa} from './posti.js?v=fa5e3ed691';
+import {arena} from './arena.js?v=fa5e3ed691';
+import {gi} from './icone.js?v=fa5e3ed691';
+import {leggiFile,ricevi} from './forma.js?v=fa5e3ed691';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),{floor,min,max,round,random}=Math;
 const CSS=`
 #campo{position:relative;margin:0 30px 20px;border:1px solid transparent;border-image:url(arte/dorea-cornice.webp?h=465d5aeb) 114/30px round;height:calc(100vh - var(--testa,80px) - 128px);min-height:360px}#campo[hidden]{display:none}#campo .arena{position:absolute;inset:7px;border-radius:3px}

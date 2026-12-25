@@ -1,8 +1,8 @@
 // il diorama: il campo di battaglia come un plastico su un tavolo, con luci vere, nebbia, acqua e miniature. WebGL 2 e basta, nessuna libreria.
 // Le luci e quello che si vede si disegnano in pianta su due piccole tele (i muri le fermano davvero) e la scheda grafica le stende sulle forme: così regge anche un tablet.
 // const D=await diorama(tela,{sopra:div,qualita:'alta'|'bassa'}); D.campo(C); D.pedine([...]); D.guarda({...}). Se il 3D manca restituisce null.
-import {COSE,ORE,area as areaCaselle} from './campo.js?v=4473d2395c';
-import {costruisciMalla,anta,base,PASSO,rumore} from './forme3d.js?v=4473d2395c';
+import {COSE,ORE,area as areaCaselle} from './campo.js?v=fa5e3ed691';
+import {costruisciMalla,anta,base,PASSO,rumore} from './forme3d.js?v=fa5e3ed691';
 const {PI,sin,cos,tan,abs,min,max,floor,ceil,hypot,atan2,sqrt,round,random}=Math;
 const mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>max(a,min(b,x)),smo=x=>x*x*(3-2*x);
 const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};

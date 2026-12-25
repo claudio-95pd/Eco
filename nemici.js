@@ -1,16 +1,16 @@
 // i nemici del master: cercarli o inventarli, metterli in campo, farli attaccare, provare lo scontro prima di giocarlo e tenerne di pronti.
 // Tutto quello che riguarda numeri e attacchi resta nel quaderno del master: ai giocatori arrivano solo i nomi e i danni che subiscono.
 // quaderni/{k}/nemici/{id}: {hp,hpM,ca,tsb,b:mostro in testo,sp:{azioni già usate}} · quaderni/{k}/meta/bestie: i mostri ritoccati o inventati · quaderni/{k}/meta/scontri: gli scontri pronti
-import * as B from './bestie.js?v=4473d2395c';
-import {prova,giudizio,medio,gsDaPf,GRADI,SCHEDE} from './prova.js?v=4473d2395c';
-import {bilancia,prepara,base} from './bilancia.js?v=4473d2395c';
-import * as MG from './incanti.js?v=4473d2395c';
-import * as MS from './mostro.js?v=4473d2395c';
-import {gi} from './icone.js?v=4473d2395c';
-import {ABN} from './condizioni.js?v=4473d2395c';
-import {cassetto,banditore,okI} from './volti.js?v=4473d2395c';
-import {tintaDa} from './posti.js?v=4473d2395c';
-import {areaDa} from './campo.js?v=4473d2395c';
+import * as B from './bestie.js?v=fa5e3ed691';
+import {prova,giudizio,medio,gsDaPf,GRADI,SCHEDE} from './prova.js?v=fa5e3ed691';
+import {bilancia,prepara,base} from './bilancia.js?v=fa5e3ed691';
+import * as MG from './incanti.js?v=fa5e3ed691';
+import * as MS from './mostro.js?v=fa5e3ed691';
+import {gi} from './icone.js?v=fa5e3ed691';
+import {ABN} from './condizioni.js?v=fa5e3ed691';
+import {cassetto,banditore,okI} from './volti.js?v=fa5e3ed691';
+import {tintaDa} from './posti.js?v=fa5e3ed691';
+import {areaDa} from './campo.js?v=fa5e3ed691';
 const AB6=['for','des','cos','int','sag','car'],SIG={for:'For',des:'Des',cos:'Cos',int:'Int',sag:'Sag',car:'Car'},sg=B.sg;
 export const CSS=`
 .bform{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}.bform .sidz{display:flex}
@@ -183,7 +183,7 @@ export function master(X){
       BAL={o:same&&!BAL?null:da,t:(r.ok?same?'Era già '+nome+' così.':'':'Con questi nemici più '+(GRADI.findIndex(g=>r.i<g[4])>GRADI.findIndex(g=>g[0]===k)?'leggero':'duro')+' di così non viene. '+(GRADI.findIndex(g=>r.i<g[4])>GRADI.findIndex(g=>g[0]===k)?'Togline uno dei più forti.':'Aggiungi qualcuno di più forte.')+(cam?' ':''))+(cam?cam[0].toUpperCase()+cam.slice(1)+'.':'')};
       const t=BAL;rimpiazza(f);BAL=t;calcola()}).catch(e=>{console.warn('bilancia',e);busy=false;PR={err:1};draw()})}
   // ---- prepararne uno da zero: dove, quando, quanto duro
-  const materiali=()=>GN?Promise.resolve(GN):import('./generi.js?v=4473d2395c').then(m=>GN=m);
+  const materiali=()=>GN?Promise.resolve(GN):import('./generi.js?v=fa5e3ed691').then(m=>GN=m);
   function preparaH(){if(!PP.open)return '<p class="ppl"><button type="button" class="lnkb" data-ppa>Preparamene uno</button></p>';if(!GN){materiali().then(()=>draw()).catch(()=>{});return '<p class="note">Un momento…</p>'}
     const r=(l,L,f)=>'<div class="crow"><span class="lb">'+l+'</span>'+L.map(([k,n])=>'<button type="button" class="ck'+(PP[f]===k?' on':'')+'" data-pp'+f[0]+'="'+k+'">'+n+'</button>').join('')+'</div>';
     return '<div class="ppr"><h4>Preparamene uno</h4>'+r('Dove',GN.LUOGHI,'dove')+r('Quando',GN.ORE,'ora')+dif(PP.k).replace('Portalo a','Quanto').replace(/data-bil=/g,'data-ppk=')+'<div class="crow" style="margin-top:13px"><button type="button" class="bt gold" data-ppg'+(busy?' disabled':'')+'>'+(busy?'Un momento…':'Prepara')+'</button><button type="button" class="lnkb" data-ppa>Lascia stare</button></div></div>'}

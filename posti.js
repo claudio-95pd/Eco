@@ -1,7 +1,7 @@
 // chi sta dove: le posizioni sul campo di battaglia, condivise fra pagina del master, tablet e telefoni. Leggero: niente grafica.
 // stato/campo {on,id,b:mappa in testo,neb,lib,img} · stato/mosse {id,p:{pg:{x,y,k:turno,u:usate,sc:scatto,lu:luce,da:[partenza]}},n:testo dei nemici in vista,po:{'x,y,d':'A'|'D'}}
 // I nemici nascosti stanno solo nel quaderno del master: qui arrivano quando si vedono.
-import {Campo,BORDI,distanza,metri,M as LATO} from './campo.js?v=4473d2395c';
+import {Campo,BORDI,distanza,metri,M as LATO} from './campo.js?v=fa5e3ed691';
 const {floor,max}=Math;
 export function posti({F,D,PG,scontro,schede,cambia,privato}){
   let o=null,C=null,b='',M={},eraPo='',nem=[],eraN='';const X={};
