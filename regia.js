@@ -1,13 +1,13 @@
 // la regia del master: tiri da chiedere, turni di combattimento, messaggi ai giocatori
-import {gi} from './icone.js?v=d2f5c7fa45';
-import {seal,can} from './cripta.js?v=d2f5c7fa45';
-import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=d2f5c7fa45';
-import {calc,empty,dayTxt} from './serata.js?v=d2f5c7fa45';
-import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=d2f5c7fa45';
-import {crea as creaControllo,CSS as CTR_CSS} from './controllo.js?v=d2f5c7fa45';
-import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=d2f5c7fa45';
-import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=d2f5c7fa45';
-import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=d2f5c7fa45';
+import {gi} from './icone.js?v=4473d2395c';
+import {seal,can} from './cripta.js?v=4473d2395c';
+import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=4473d2395c';
+import {calc,empty,dayTxt} from './serata.js?v=4473d2395c';
+import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=4473d2395c';
+import {crea as creaControllo,CSS as CTR_CSS} from './controllo.js?v=4473d2395c';
+import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=4473d2395c';
+import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=4473d2395c';
+import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=4473d2395c';
 export function start({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -34,8 +34,9 @@ body #rail .bt:hover{background:rgba(227,199,122,.09);filter:none}body #rail .bt
 body #rail .bt.live{color:var(--gold-hi)}body #rail .bt.live svg{color:var(--gold-hi);filter:drop-shadow(0 0 7px rgba(255,190,90,.75))}
 body #rail .bt.on{color:#231806;font-weight:700;border-image:url(arte/dorea-acceso.webp?h=333eb383) 42 fill/13px/1px round}body #rail .bt.on svg{color:inherit;filter:none}
 body #rail .bt.lnkw{color:#f0a99f}body #rail .bt.lnkw.on{color:#231806}
-@media(max-height:900px){#rail{padding:8px 8px 6px;gap:1px}body #rail .bt{min-height:40px;gap:2px;padding:2px;font-size:13px}#rail .bt svg{width:21px;height:21px}#rail .rsp{margin:4px 14px}}
-@media(max-height:745px){#rail{padding-top:5px;gap:0}body #rail .bt{min-height:36px;gap:1px;font-size:12.5px;line-height:1}#rail .bt svg{width:19px;height:19px}#rail .rsp{margin:3px 14px}}
+@media(max-height:990px){#rail{padding:8px 8px 6px;gap:1px}body #rail .bt{min-height:40px;gap:2px;padding:2px;font-size:13px}#rail .bt svg{width:21px;height:21px}#rail .rsp{margin:4px 14px}}
+@media(max-height:805px){#rail{padding-top:5px;gap:0}body #rail .bt{min-height:36px;gap:1px;font-size:12.5px;line-height:1}#rail .bt svg{width:19px;height:19px}#rail .rsp{margin:3px 14px}}
+@media(max-height:672px){#rail{padding:3px 8px 2px}body #rail .bt{min-height:33px;font-size:12px}#rail .bt svg{width:18px;height:18px}#rail .rsp{margin:2px 14px}}
 #cass{position:fixed;left:104px;top:var(--testa,80px);bottom:0;width:var(--cw,480px);max-width:calc(100vw - 104px);z-index:27;overflow-y:auto;overscroll-behavior:contain;padding:6px 22px 40px;container:cassa/inline-size;background:linear-gradient(rgba(22,20,29,.72),rgba(22,20,29,.72)),url(arte/dorea-fondo.webp?h=e9b33597) 0 0/256px;border-right:1px solid rgba(227,199,122,.28);box-shadow:24px 0 48px -26px rgba(0,0,0,.95)}
 #cass[hidden]{display:none}#cass.nuovo{animation:cassa .2s cubic-bezier(.2,.8,.3,1)}@keyframes cassa{from{transform:translateX(-26px);opacity:0}}
 #cassx{position:sticky;top:4px;display:block;z-index:4;width:44px;height:44px;margin:4px -14px -48px auto;border:0;border-radius:50%;background:rgba(22,20,29,.86);color:var(--muted);font-size:20px;cursor:pointer}#cassx:hover{color:var(--gold-hi)}#cassx:focus-visible{outline:2px solid var(--gold)}
@@ -132,14 +133,14 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   const RAIL=document.createElement('nav');RAIL.id='rail';RAIL.className='rbar';RAIL.setAttribute('aria-label','Comandi del master');
   const CASS=document.createElement('aside');CASS.id='cass';CASS.hidden=true;CASS.setAttribute('aria-label','Comando aperto');CASS.innerHTML='<button type="button" id="cassx" aria-label="Chiudi" title="Chiudi (Esc)">✕</button>';CASS.append(R);
   $('.top').after(RAIL,CASS);
-  const CMD=[['tiro','dado','Tiro','Chiedi un tiro (T)'],['scontro','scontro','Scontro','Scontro (S)'],['msg','posta','Messaggio','Messaggio o documento (M)'],['scena','scena','Scena','Scena sullo schermo del tavolo'],['cles','clessidra','Clessidra','Clessidra'],['inv','zaino','Inventario','Inventario del gruppo'],['mag','magie','Incantesimi','Incantesimi con effetto (I)'],['ogg','oggetti','Oggetti','Oggetti con effetto, per rarità (O)'],['bes','mostri','Bestiario','Le schede dei mostri: leggerle, ritoccarle, crearne di nuovi (B)'],['reg','regole','Regole','Regole in breve: lo schermo del master (R)'],['gen','genera','Generatore','Persone, cianfrusaglie, Kaos e bottino (G)'],0,['falo','falo','Falò','Riposo al falò (F)'],['fine','notte','Fine serata','Riepilogo della serata'],['lv','livello','Livello','Passaggio di livello (L)'],['lnk','legami','Collegati','Chi è collegato (C)']];
+  const CMD=[['tiro','dado','Tiro','Chiedi un tiro (T)'],['scontro','scontro','Scontro','Scontro (S)'],['msg','posta','Messaggio','Messaggio o documento (M)'],['campo','campo','Campo','Il campo di battaglia (K)'],['scena','scena','Scena','Scena sullo schermo del tavolo'],['cles','clessidra','Clessidra','Clessidra'],['inv','zaino','Inventario','Inventario del gruppo'],['mag','magie','Incantesimi','Incantesimi con effetto (I)'],['ogg','oggetti','Oggetti','Oggetti con effetto, per rarità (O)'],['bes','mostri','Bestiario','Le schede dei mostri: leggerle, ritoccarle, crearne di nuovi (B)'],['reg','regole','Regole','Regole in breve: lo schermo del master (R)'],['gen','genera','Generatore','Persone, cianfrusaglie, Kaos e bottino (G)'],0,['falo','falo','Falò','Riposo al falò (F)'],['fine','notte','Fine serata','Riepilogo della serata'],['lv','livello','Livello','Passaggio di livello (L)'],['lnk','legami','Collegati','Chi è collegato (C)']];
   RAIL.innerHTML=CMD.map(c=>c?'<button type="button" class="bt" data-p="'+c[0]+'" title="'+c[3]+'" aria-expanded="false" aria-controls="cass">'+gi(c[1])+'<span></span></button>':'<i class="rsp"></i>').join('');
   // quanto è largo il cassetto: lo scontro e le tabelle hanno bisogno di più spazio
-  const WID={scontro:700,scena:620,inv:700,mag:640,ogg:640,bes:700,reg:640,gen:640,fine:700,lnk:660,lv:580};
+  const WID={scontro:700,campo:560,scena:620,inv:700,mag:640,ogg:640,bes:700,reg:640,gen:640,fine:700,lnk:660,lv:580};
   let wasP='',onSeen=0;
   function shell(){
     CMD.forEach(c=>{if(!c)return;const b=RAIL.querySelector('[data-p="'+c[0]+'"]'),on=panel===c[0];
-      const live=c[0]==='scontro'?!!(stato&&stato.on):c[0]==='cles'?CLM.live():c[0]==='fine'?!!(SER&&SER.on):false;
+      const live=c[0]==='scontro'?!!(stato&&stato.on):c[0]==='cles'?CLM.live():c[0]==='fine'?!!(SER&&SER.on):c[0]==='campo'?!!(window.__campo&&window.__campo.on()):false;
       const l=c[0]==='scontro'&&stato&&stato.on?'Round '+(stato.round||1):c[0]==='cles'?CLM.label():c[0]==='lnk'?'Collegati '+liveN()+'/'+PG.length:c[2];
       b.classList.toggle('on',on);b.classList.toggle('live',live&&!on);if(c[0]==='lnk')b.classList.toggle('lnkw',liveN()<PG.length);
       if(b.getAttribute('aria-expanded')!==String(on))b.setAttribute('aria-expanded',on);const sp=b.lastChild;if(sp.textContent!==l)sp.textContent=l});
@@ -312,14 +313,16 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     const k=(e.key||'').toLowerCase();
     if(stato&&stato.on&&(k==='n'||tav&&(k==='arrowright'||k===' '))){e.preventDefault();step(1);return}
     if(stato&&stato.on&&(k==='p'||tav&&k==='arrowleft')){e.preventDefault();step(-1);return}
-    const map={t:'tiro',s:'scontro',m:'msg',i:'mag',o:'ogg',b:'bes',r:'reg',g:'gen',f:'falo',l:'lv',c:'lnk'};
+    const map={t:'tiro',s:'scontro',k:'campo',m:'msg',i:'mag',o:'ogg',b:'bes',r:'reg',g:'gen',f:'falo',l:'lv',c:'lnk'};
     if(map[k]){e.preventDefault();openP(panel===map[k]?'':map[k]);return}
     // Esc torna allo scontro, se ce n'è uno in corso, e poi chiude
     if(k==='escape'&&panel)openP(stato&&stato.on&&panel!=='scontro'?'scontro':'')});
   const vita=(v,m)=>{const p=m?Math.max(0,Math.min(100,100*v/m)):0;return '<i class="hb'+(p>50?'':p>25?' md':' lo')+'"><u style="width:'+p+'%"></u></i>'};
+  // il campo di battaglia si prepara da qui, se non c'è ancora
+  const campoH=()=>window.__campo&&!window.__campo.on()?'<p class="fz" style="margin:12px 0 0"><button type="button" class="bt" data-cmp>Prepara il campo di battaglia</button></p>':'';
   function fight(){
     const k=getKey();let h='<div class="pan">';
-    if(!(stato&&stato.on))return h+'<h3>Scontro</h3>'+NEM.form()+NEM.campo()+(NEM.has()?NEM.pronti():'')+'</div>';
+    if(!(stato&&stato.on))return h+'<h3>Scontro</h3>'+NEM.form()+NEM.campo()+(NEM.has()?campoH()+NEM.pronti():'')+'</div>';
     const o=stato.order||[];
     h+='<div class="rnd"><b>Round '+(stato.round||1)+'</b><button class="bt ghost" data-c="prev" type="button" title="Tasto P o freccia sinistra">Indietro</button><button class="bt gold" data-c="next" type="button" title="Tasto N o freccia destra">Turno successivo</button></div>'+pendHTML()+NEM.capi()+'<div class="trk">';
     o.forEach((e,i)=>{const isPg=e.id.startsWith('pg:'),isAl=e.id.startsWith('al:'),s=isPg&&pg[e.id.slice(3)]&&pg[e.id.slice(3)].sum,n=!isPg&&hpOf(e);let sub='',cls='',bar='';
@@ -333,7 +336,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
       h+='<div class="act">'+(isPg?'':'<button class="ib'+(op?' on':'')+'" data-nop="'+esc(e.id)+'" type="button" aria-expanded="'+op+'" title="Attacchi e scheda" aria-label="Attacchi e scheda di '+esc(e.n)+'">'+gi('attacco')+'</button>')+'<button class="ib cnd'+(comp&&comp.row===e.id?' on':'')+'" data-cnd="'+esc(e.id)+'" type="button" title="Condizioni" aria-label="Condizioni di '+esc(e.n)+'">'+gi('stordito')+'</button><button class="x" data-rm="'+esc(e.id)+'" title="Togli dallo scontro" aria-label="Togli '+esc(e.n)+'" type="button">✕</button></div></div>';
       if(comp&&comp.row===e.id)h+=compHTML();if(op)h+=NEM.sheet(e)});
     h+='</div>';const out=PG.filter(p=>!o.some(e=>e.id==='pg:'+p.id));
-    h+='<div class="fz">'+out.map(p=>'<button class="bt ghost" type="button" data-addpg="'+p.id+'">+ '+esc(p.short)+'</button>').join('')+'<button class="bt'+(addO?' on':'')+'" type="button" id="addo" aria-expanded="'+addO+'">'+(addO?'Basta così':'Arriva qualcuno')+'</button><button class="bt ghost" type="button" data-prv>Come andrà a finire?</button><button class="bt ghost" data-c="end" type="button" style="margin-left:auto">Fine dello scontro</button></div>';
+    h+='<div class="fz">'+out.map(p=>'<button class="bt ghost" type="button" data-addpg="'+p.id+'">+ '+esc(p.short)+'</button>').join('')+'<button class="bt'+(addO?' on':'')+'" type="button" id="addo" aria-expanded="'+addO+'">'+(addO?'Basta così':'Arriva qualcuno')+'</button>'+(window.__campo&&!window.__campo.on()?'<button class="bt ghost" type="button" data-cmp>Prepara il campo</button>':'')+'<button class="bt ghost" type="button" data-prv>Come andrà a finire?</button><button class="bt ghost" data-c="end" type="button" style="margin-left:auto">Fine dello scontro</button></div>';
     if(addO)h+='<div class="addo">'+NEM.form()+'</div>';
     return h+NEM.esito()+'</div>'}
   function posta(){
@@ -432,7 +435,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     ask:r=>{const id=rid();reqs.unshift(Object.assign({id},r));F.setDoc(D('richieste',id),r).catch(()=>{});return id}});
 
   // per gli altri pannelli (generatore, incantesimi): mettere qualcuno in campo, chiedere un tiro, scrivere a tutti, aprire un comando
-  window.__regia={apri:p=>openP(p),L:()=>NEM.L(),campo:(n,sd,hp,ca,m,b)=>NEM.add(n,sd,1,hp,ca,m,b),on:()=>!!(stato&&stato.on),comandi:CMD.filter(Boolean).map(c=>({p:c[0],ic:c[1],n:c[2],d:c[3]})),miei:()=>NEM.miei(),bestie:NEM.bestie,
+  window.__regia={apri:p=>openP(p),ridisegna:()=>draw(),nemico:id=>{openP('scontro');NEM.apri(id);const c=R.querySelector('.nsc');if(c&&c.scrollIntoView)c.scrollIntoView({block:'nearest'})},riga:l=>{clog.unshift(l);clog=clog.slice(0,8);if(panel==='scontro')draw()},L:()=>NEM.L(),campo:(n,sd,hp,ca,m,b)=>NEM.add(n,sd,1,hp,ca,m,b),on:()=>!!(stato&&stato.on),comandi:CMD.filter(Boolean).map(c=>({p:c[0],ic:c[1],n:c[2],d:c[3]})),miei:()=>NEM.miei(),bestie:NEM.bestie,
     mostro:n=>{if(stato&&stato.on)addO=true;openP('scontro');draw();NEM.prendi(n)},
     chiedi:r=>{const id=rid(),o=Object.assign({at:Date.now()},r);reqs.unshift(Object.assign({id},o));draw();F.setDoc(D('richieste',id),o).catch(()=>{});return id},esito:id=>{const r=reqs.find(x=>x.id===id);return r?reqHTML(r,1):''},risposte:id=>ans[id]||{},
     gruppo:()=>PG.map(p=>({id:p.id,short:p.short,s:pg[p.id]&&pg[p.id].sum||null})),
@@ -467,13 +470,14 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     if(t.id==='ping'){CT.prova();draw();return}if(t.closest('[data-ctc]')){CT.copia();return}
     if(t.dataset.rl){const id=t.dataset.rl;F.setDoc(D('cmd',id),{reload:Date.now()},{merge:true}).catch(()=>{});t.textContent='Ricarico…';t.disabled=true;lastH=null;return}
     if(t.id==='rlall'){if(!confirmed(t,'Conferma: ricarica tutti','Ricarica tutti'))return;const at=Date.now();PG.concat([{id:'schermo'}]).forEach(p=>F.setDoc(D('cmd',p.id),{reload:at},{merge:true}).catch(()=>{}));draw();return}
+    if(t.dataset.cmp!==undefined){if(window.__campo)window.__campo.apri(NEM.dove());return}
     if(t.dataset.sb!==undefined){if(window.__banco)window.__banco.open();return}
     if(t.dataset.fz){fzL=t.dataset.fz==='l';draw();return}
     if(t.dataset.fzt){fzT.has(t.dataset.fzt)?fzT.delete(t.dataset.fzt):fzT.add(t.dataset.fzt);draw();return}
     if(t.id==='fzgo'){if(!confirmed(t,fzL?'Conferma il riposo lungo':'Conferma il riposo breve','Accendi il falò'))return;
       lightFire();return}
     if(t.id==='srgo'){const r=serata(),w=window_();SER={on:true,da:w.da,fine:w.fine,r,at:Date.now()};draw();F.setDoc(D('stato','serata'),SER).catch(()=>note('Il riepilogo non è partito: riprova.',1));
-      setTimeout(()=>import('./archivio.js?v=d2f5c7fa45').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
+      setTimeout(()=>import('./archivio.js?v=4473d2395c').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
     if(t.id==='srhide'){SER=Object.assign({},SER,{on:false});draw();F.setDoc(D('stato','serata'),{on:false},{merge:true}).catch(()=>{});return}
     if(t.dataset.t){tgt.has(t.dataset.t)?tgt.delete(t.dataset.t):tgt.add(t.dataset.t);t.classList.toggle('on');return}
     if(t.dataset.cnd){comp=comp&&comp.row===t.dataset.cnd?null:{row:t.dataset.cnd,t:new Set([t.dataset.cnd]),c:new Set(),du:'sem'};draw();return}

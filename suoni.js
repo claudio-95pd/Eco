@@ -3,7 +3,7 @@
 // I suoni registrati stanno in suoni/ (crediti in suoni/CREDITI.md); gli altri li sintetizza l'app al momento.
 // tavoli/{t}/stato/atmo {mix:{id:vol},rnd:{id:{v,d,a,b}},room,vol,sv,fx,auto,out,at}: cosa suona di continuo
 // tavoli/{t}/stato/sfx {q:[{i,s,v,d,m,at}]}: gli effetti lanciati dal master, gli ultimi dodici
-import {LIB} from './suonilib.js?v=d2f5c7fa45';
+import {LIB} from './suonilib.js?v=4473d2395c';
 export const BY={};LIB.forEach(e=>{BY[e.id]=e});
 let AC=null,OUT=null,FXB=null,LB=null,SB=null,REV=null,RW=null,NB=null,OFF=false;
 function buses(){OUT=AC.createDynamicsCompressor();OUT.threshold.value=-14;OUT.ratio.value=4;OUT.connect(AC.destination);
@@ -155,6 +155,8 @@ export function play(id,o){o=o||{};const e=BY[id];if(!e||!ac()||(!running()&&!OF
   const fl=files(e);
   if(fl.length){const n=pick(fl);getBuf(n).then(b=>{playBuf(b,dest(o),Math.max(t,AC.currentTime+.01),e.u?1:R(.95,1.05),1)}).catch(()=>{});return}
   if(e.sy&&SY[e.sy])try{SY[e.sy](dest(Object.assign({},o,{v:(o.v==null?1:+o.v)*(SYG[e.sy]||1)})),t)}catch(x){}}
+// un passo solo: le miniature che si muovono sul campo di battaglia
+export function passo(id,v){const e=BY[id];if(!e||!ac()||!running())return;const l=files(e);if(l.length)getBuf(pick(l)).then(b=>playBuf(b,dest({v:v==null?1:v}),AC.currentTime+.01,R(.92,1.08),1)).catch(()=>{})}
 // i sintetizzati più discreti, portati al livello degli altri
 const SYG={catene:3,serratura:3,rane:3,topi:3,monete:2,frecce:2,boccali:1.5,corvo:1.5};
 function steps(e,o){const m=PM[o.m]?o.m:'cammina',[n,dt]=PM[m],fl=files(e),fade=m==='avvicina'||m==='allontana';

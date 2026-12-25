@@ -13,7 +13,7 @@ export function cassetto(pre,{F,db,table,getKey}){const IMG={},rif=id=>{const k=
 // le carte mettono <img data-oim="id" data-cas="oi-">: l'immagine arriva quando è pronta
 export function vesti(){document.querySelectorAll('img[data-oim]:not([src])').forEach(im=>{const c=CAS[im.dataset.cas||'oi-'];if(c)c.leggi(im.dataset.oim).then(u=>{if(u)im.src=u})})}
 // i disegni ritagliati prendono un fondo di pergamena: a inchiostro nero sul nero non si vedrebbero
-export const illustra=async f=>{try{return await (await import('./inventario.js?v=d2f5c7fa45')).shrink(f,900,200000,'#e6d8ba')}catch(e){return ''}};
+export const illustra=async f=>{try{return await (await import('./inventario.js?v=4473d2395c')).shrink(f,900,200000,'#e6d8ba')}catch(e){return ''}};
 export const blobDi=u=>{const m=/^data:([^;]+);base64,(.+)$/.exec(u);return m?new Blob([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],{type:m[1]}):null};
 
 // il ritratto: un quadrato in alto se l'immagine è alta (lì di solito c'è il viso), al centro se è larga

@@ -421,6 +421,7 @@ ready.then(x=>{if(!x)return;F=x.F;db=x.db;
   import('./inventario.js').then(m=>m.master({F,db,table,PG,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>manca('inventario',e));
   import('./incanti.js').then(m=>m.master({db,table})).catch(e=>manca('incanti',e));
   import('./bestiario.js').then(m=>m.master({getKey:()=>qkey})).catch(e=>manca('bestiario',e));
+  import('./campomas.js').then(m=>m.master({PG,F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>manca('campo',e));
   import('./oggetti.js').then(m=>m.master({PG,F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>manca('oggetti',e));
   import('./regole.js').then(m=>m.master({F,db,table,getKey:()=>qkey,onKey:cb=>keyCbs.push(cb)})).catch(e=>manca('regole',e));
   import('./vista.js').then(m=>m.master({F,D:(...p)=>F.doc(db,'tavoli',table,...p),table})).catch(e=>manca('vista',e));

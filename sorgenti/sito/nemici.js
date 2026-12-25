@@ -9,6 +9,8 @@ import * as MS from './mostro.js';
 import {gi} from './icone.js';
 import {ABN} from './condizioni.js';
 import {cassetto,banditore,okI} from './volti.js';
+import {tintaDa} from './posti.js';
+import {areaDa} from './campo.js';
 const AB6=['for','des','cos','int','sag','car'],SIG={for:'For',des:'Des',cos:'Cos',int:'Int',sag:'Sag',car:'Car'},sg=B.sg;
 export const CSS=`
 .bform{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}.bform .sidz{display:flex}
@@ -59,6 +61,7 @@ export const CSS=`
 .pzi{display:inline-flex;gap:5px;vertical-align:middle}.pzi i{width:11px;height:11px;transform:rotate(45deg);border:1px solid #f1a04c;margin:0 2px}.pzi i.f{background:#f1a04c;box-shadow:0 0 6px -1px #f1a04c}
 .nle{margin-top:12px;padding-top:10px;border-top:1px solid rgba(var(--m-lr),.1)}.nle h5{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;font:700 15px "Alegreya SC",Georgia,serif;color:var(--gold)}.nle h5 .lnkb{margin-left:auto;font-family:"Alegreya Sans",sans-serif;font-weight:500}.nle .nat,.cap .nat{margin-top:8px}
 .ntt{margin:0 0 9px;padding:0 0 8px;border-bottom:1px solid rgba(var(--m-lr),.1);color:var(--gold-hi);font-size:15px;line-height:1.4}
+.qm{opacity:.72;font-size:13px;margin-left:3px}.na em.nlo{color:#f0a99f}
 .nag{margin-top:10px}.nag .crow input.grow{min-width:170px;font-size:15px;padding:8px 10px}.nag .crow+.crow{margin-top:8px}
 /* la scheda di un nemico, aperta sotto la sua riga */
 .nsc{margin:-6px 0 4px;padding:12px 14px 14px;border-radius:0 0 9px 9px;background:var(--m-s1b);border:1px solid rgba(208,87,74,.35);border-top:0;font-size:15px}.nsc.al{border-color:rgba(111,191,138,.35)}
@@ -223,25 +226,31 @@ export function master(X){
   // ---- la scheda di un nemico in campo
   const conds=e=>{const l=(e.cd||[]).map(x=>x.c);if(e.id.startsWith('pg:')){const s=X.pg()[e.id.slice(3)];if(s&&s.sum)(s.sum.cond||[]).forEach(c=>{if(l.indexOf(c)<0)l.push(c)})}return l};
   // vantaggi e svantaggi che si sanno già: quelli delle condizioni segnate
-  function perche(e,t,a){let u=0,g=0;const w=[],lon=a.k===2;conds(e).forEach(c=>{if(PEGGIO[c]){g=1;w.push(e.n+' è '+c.toLowerCase())}if(c==='Invisibile'){u=1;w.push(e.n+' è invisibile')}});
+  // con il campo di battaglia si sa anche quanto sono lontani, chi è coperto e chi ha un nemico addosso
+  const CA=()=>window.__campo&&window.__campo.on()?window.__campo:null,mt=c=>(c*1.5).toLocaleString('it-IT')+' m',distDi=(e,t)=>{const c=CA();return c?c.dist(e.id,t.id):null},gittata=a=>{const m=/(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?\s*m\b/.exec(a.p||'');return m?[parseFloat(m[1].replace(',','.')),m[2]?+m[2]:parseFloat(m[1].replace(',','.'))]:null};
+  function lontano(e,t,a){const d=distDi(e,t),g=gittata(a);return d!=null&&g&&max1(d)*1.5>g[1]+.01}const max1=d=>Math.max(1,d);
+  const copre=(e,t,a)=>{const c=CA();if(!c||a&&a.k!==2&&distDi(e,t)<=1)return 0;const k=c.cop(e.id,t.id);return k===1?2:k>=2?5:0};
+  function perche(e,t,a){let u=0,g=0;const w=[],D_=distDi(e,t),lon=D_==null?a.k===2:D_>1;
+    if(a.k===2&&CA()){const x=CA().ingaggiato(e.id),gi_=gittata(a);if(x){g=1;w.push(e.n+' ha '+x+' addosso')}if(gi_&&D_!=null&&D_*1.5>gi_[0]+.01&&D_*1.5<=gi_[1]+.01){g=1;w.push('tiro lungo')}}conds(e).forEach(c=>{if(PEGGIO[c]){g=1;w.push(e.n+' è '+c.toLowerCase())}if(c==='Invisibile'){u=1;w.push(e.n+' è invisibile')}});
     conds(t).forEach(c=>{if(PALE[c]){u=1;w.push(t.n+' è '+c.toLowerCase())}if(c==='Prono'){if(lon)g=1;else u=1;w.push(t.n+' è prono')}if(c==='Invisibile'){g=1;w.push(t.n+' è invisibile')}});
     const crit=!lon&&conds(t).some(c=>c==='Paralizzato'||c==='Privo di sensi');return {m:u&&g?0:u?1:g?-1:0,w:w.join(', '),crit}}
   const caDi=t=>{if(t.id.startsWith('pg:')){const s=X.pg()[t.id.slice(3)];return s&&s.sum?s.sum.ac:0}const n=nemOf(t.id.slice(3)),b=testo(n.b);return n.ca||(b?b.ca:0)};
   const bersagli=e=>(S().order||[]).filter(t=>t.id!==e.id&&(t.id.startsWith('pg:')||e.id.slice(0,2)!==t.id.slice(0,2))&&!(e.id.startsWith('al:')&&t.id.startsWith('pg:'))&&!(!t.id.startsWith('pg:')&&nemOf(t.id.slice(3)).hpM&&nemOf(t.id.slice(3)).hp<=0));
-  function mira(e){const l=bersagli(e),ok=[...tg].filter(i=>l.some(t=>t.id===i));if(!ok.length&&l.length){const v=l.filter(t=>{const s=t.id.startsWith('pg:')&&X.pg()[t.id.slice(3)];return !(s&&s.sum&&s.sum.hp<=0)});ok.push((v[0]||l[0]).id)}tg=new Set(piu?ok:ok.slice(0,1));return l}
+  function mira(e){const l=bersagli(e),ok=[...tg].filter(i=>l.some(t=>t.id===i));if(CA())l.sort((a,b)=>(distDi(e,a)??99)-(distDi(e,b)??99));if(!ok.length&&l.length){const v=l.filter(t=>{const s=t.id.startsWith('pg:')&&X.pg()[t.id.slice(3)];return !(s&&s.sum&&s.sum.hp<=0)});ok.push((v[0]||l[0]).id)}tg=new Set(piu?ok:ok.slice(0,1));return l}
+  const quanto=(e,t)=>{const d=distDi(e,t);return d==null?'':' <small class="qm">'+mt(max1(d))+'</small>'};
   function sheet(e){const id=e.id.slice(3),n=nemOf(id),b=testo(n.b),al=e.id.startsWith('al:');if(open!==e.id)return '';
     let h='<div class="nsc'+(al?' al':'')+'">';
     if(!b)h+='<p class="nst" style="margin:0">Non ha attacchi. '+(n.hpM?'Posso dargli quelli tipici di un mostro da '+n.hpM+' punti ferita, poi li ritocchi.':'Dagli i numeri di una comparsa e poi ritoccali.')+'</p><div class="nft"><button type="button" class="bt" data-nda="'+esc(e.id)+'">Dagli degli attacchi</button>';
-    else{const l=mira(e);
+    else{const l=mira(e),t1=[...tg].map(EL).find(Boolean);
       const inf=[b.v&&'velocità '+b.v,b.se,b.res&&'resiste a '+b.res,b.imm&&'immune a '+b.imm,b.vul&&'vulnerabile a '+b.vul,b.cim&&'mai '+b.cim].filter(Boolean).join(' · ');
       if(b.tat)h+='<p class="ntt">'+esc(b.tat)+'</p>';
       h+='<div class="nst"><b>'+esc(b.i||'')+(b.gs!=null?' · GS '+B.gsTxt(b.gs):'')+'</b>'+(inf?'<br>'+esc(inf):'')+'</div>';
       if(ned===e.id)h+=editor(b,'ne')+'<div class="nft"><button type="button" class="bt gold" data-nok="'+esc(e.id)+'">Fatto</button><button type="button" class="lnkb" data-ned="">Annulla</button></div>';
       else{
-      h+='<div class="crow"><span class="lb">Su</span>'+(l.length?l.map(t=>'<button type="button" class="ck'+(tg.has(t.id)?' on':'')+'" data-ntg="'+esc(t.id)+'">'+esc(t.n)+'</button>').join('')+(l.length>1?'<button type="button" class="ck'+(piu?' on':'')+'" data-npi title="Scegline più di uno">Più di uno</button>':''):'<span class="note">Nessuno da colpire.</span>')+'</div>';
+      h+='<div class="crow"><span class="lb">Su</span>'+(l.length?l.map(t=>'<button type="button" class="ck'+(tg.has(t.id)?' on':'')+'" data-ntg="'+esc(t.id)+'">'+esc(t.n)+quanto(e,t)+'</button>').join('')+(l.length>1?'<button type="button" class="ck'+(piu?' on':'')+'" data-npi title="Scegline più di uno">Più di uno</button>':''):'<span class="note">Nessuno da colpire.</span>')+'</div>';
       h+='<div class="crow"><span class="lb">Tiro</span>'+[['auto','Automatico'],['0','Normale'],['1','Vantaggio'],['-1','Svantaggio']].map(([k,t])=>'<button type="button" class="ck'+(modo===k?' on':'')+'" data-nmo="'+k+'"'+(k==='auto'?' title="Vantaggio e svantaggio dalle condizioni segnate"':'')+'>'+t+'</button>').join('')+'<input type="number" min="1" max="20" data-f="nd20" placeholder="d20 vero" title="Tiri un dado vero? Scrivi qui il risultato, poi premi l’attacco" aria-label="Risultato di un d20 vero"></div>';
       if(b.mu&&!b.rit)h+='<p class="nmu">'+esc(b.mu)+'</p>';else if(B.turno(b).reduce((t,x)=>t+x[1],0)>1)h+='<p class="nmu">'+B.turno(b).reduce((t,x)=>t+x[1],0)+' attacchi per turno.</p>';
-      h+='<div class="nat">'+b.az.map((a,i)=>{const mx=perG(a.u),fatti=+(n.sp&&n.sp[i]||0),us=fatti>=mx;return '<button type="button" class="na'+(us?' usd':'')+'" data-nat="'+esc(e.id)+'|'+i+'">'+gi(a.k==='s'?a.dc?'magie':'altro':'attacco')+'<b>'+esc(a.n)+(a.u?'<em>'+esc(us?/ricarica/.test(a.u)?'da ricaricare':'usato':fatti?(mx-fatti)+' di '+mx:a.u)+'</em>':'')+'</b><small>'+(a.k==='s'?a.dc?'TS '+ABN[a.dc[0]]+' CD '+a.dc[1]+(a.d?' · '+esc(dadi(a.d)):''):'si legge, senza tiri':sg(a.b)+' · '+esc(dadi(a.d))+(a.p?' · '+esc(a.p.replace('portata ','')):''))+'</small></button>'}).join('')+'</div>';
+      h+='<div class="nat">'+b.az.map((a,i)=>{const mx=perG(a.u),fatti=+(n.sp&&n.sp[i]||0),us=fatti>=mx;return '<button type="button" class="na'+(us?' usd':'')+'" data-nat="'+esc(e.id)+'|'+i+'">'+gi(a.k==='s'?a.dc?'magie':'altro':'attacco')+'<b>'+esc(a.n)+(a.u?'<em>'+esc(us?/ricarica/.test(a.u)?'da ricaricare':'usato':fatti?(mx-fatti)+' di '+mx:a.u)+'</em>':'')+(t1&&a.k!=='s'&&lontano(e,t1,a)?'<em class="nlo">non ci arriva</em>':'')+'</b><small>'+(a.k==='s'?a.dc?'TS '+ABN[a.dc[0]]+' CD '+a.dc[1]+(a.d?' · '+esc(dadi(a.d)):''):'si legge, senza tiri':sg(a.b)+' · '+esc(dadi(a.d))+(a.p?' · '+esc(a.p.replace('portata ','')):''))+'</small></button>'}).join('')+'</div>';
       h+=magieH(e,n,b)+aggH(e)+capoH(e,n,b)+risultati(e);
       h+='<div class="nsv"><span class="lb">Tiri salvezza</span>'+AB6.map(k=>'<button type="button" data-nts="'+esc(e.id)+'|'+k+'" title="Tira il tiro salvezza su '+ABN[k]+'">'+SIG[k]+'<b>'+sg(B.svB(b,k))+'</b></button>').join('')+(b.ab?'<span class="lb" style="flex-basis:100%;margin-top:3px">'+esc(b.ab)+'</span>':'')+'</div>';
       const T=[].concat((b.tr||[]).filter(x=>!/^Incantesimi|^Resistenza leggendaria/i.test(x[0])).map(x=>['',x]),(b.re||[]).map(x=>['Reazione: ',x]),(b.le||[]).map(x=>['Azione leggendaria: ',x]),(b.ta||[]).map(x=>['Azione di tana: ',x]));
@@ -255,7 +264,7 @@ export function master(X){
   // la tana agisce una volta a round, quando il conto dell'iniziativa arriva a 20
   const tanaOra=(n,b)=>{const s=S(),c=s&&s.on&&s.order[s.turn];return !!(b.ta&&b.ta.length&&n.tna!==0&&c&&(c.ini==null||c.ini<=20||s.turn===s.order.length-1)&&!(n.sp&&n.sp.ta===(s.round||1)))};
   const mossaB=(e,q,m,i,no)=>'<button type="button" class="na'+(no?' usd':'')+'"'+(no&&q==='le'?' disabled':'')+' data-nms="'+esc(e.id)+'|'+q+'|'+i+'">'+gi(m.az>=0?'attacco':m.dc?'magie':'altro')+'<b>'+esc(m.n)+(m.c>1?'<em>costa '+m.c+'</em>':'')+'</b><small>'+(m.dc?'TS '+ABN[m.dc[0]]+' CD '+m.dc[1]+(m.d.length?' · '+esc(dadi(m.d)):''):m.az>=0?'come '+esc(testo(nemOf(e.id.slice(3)).b).az[m.az].n.toLowerCase()):m.d.length?esc(dadi(m.d)):'si legge, senza tiri')+'</small></button>';
-  const suH=e=>{const l=mira(e);return '<div class="crow" style="margin-top:9px"><span class="lb" style="min-width:26px">Su</span>'+l.map(t=>'<button type="button" class="ck'+(tg.has(t.id)?' on':'')+'" data-ntg="'+esc(t.id)+'">'+esc(t.n)+'</button>').join('')+(l.length>1?'<button type="button" class="ck'+(piu?' on':'')+'" data-npi>Più di uno</button>':'')+'</div>'};
+  const suH=e=>{const l=mira(e);return '<div class="crow" style="margin-top:9px"><span class="lb" style="min-width:26px">Su</span>'+l.map(t=>'<button type="button" class="ck'+(tg.has(t.id)?' on':'')+'" data-ntg="'+esc(t.id)+'">'+esc(t.n)+quanto(e,t)+'</button>').join('')+(l.length>1?'<button type="button" class="ck'+(piu?' on':'')+'" data-npi>Più di uno</button>':'')+'</div>'};
   function capoH(e,n,b){let h='';const R_=MS.resist(b),ur=n.sp&&n.sp.rl||0,L=MS.quante(b);
     if(L)h+='<div class="nle"><h5>Azioni leggendarie '+pz(leg(n,b),L)+(leg(n,b)<L?'<button type="button" class="lnkb" data-nlr="'+esc(e.id)+'">Rimettile</button>':'')+'</h5><div class="nat">'+MS.mosse(b,'le').map((m,i)=>mossaB(e,'le',m,i,m.c>leg(n,b))).join('')+'</div></div>';
     if(R_)h+='<div class="nle"><h5>Resistenze leggendarie '+pz(Math.max(0,R_-ur),R_)+(ur<R_?'<button type="button" class="lnkb" data-nrl="'+esc(e.id)+'">Ne usa una: il tiro riesce</button>':'')+'</h5></div>';
@@ -282,7 +291,7 @@ export function master(X){
       h+=MG.carta(s,{stretta:1})+'<div class="nmc">'+(su.length>1?su.map(l=>'<button type="button" class="ck'+(l===mgo.lv?' on':'')+'" data-nml="'+l+'">slot di '+l+'°</button>').join(''):'')+
         '<button type="button" class="bt gold" data-nmc="'+esc(e.id)+'">'+(s.at?'Attacca: '+sg(M.at)+(dt?' · '+esc(dt):''):s.ts?'Chiedi il tiro salvezza: '+ABN[s.ts[0]]+' CD '+M.cd+(dt?' · '+esc(dt):''):dt?'Colpisce: '+esc(dt):d.cu?'Tira la cura: '+esc(d.cu.replace('-','−')):'L’ha lanciato')+'</button>'+(mgo.done&&(s.at||s.ts||dt)?'<span class="note">Slot già segnato: puoi ripetere il tiro.</span>':'')+'<button type="button" class="lnkb" data-nmx>Chiudi</button></div>'}
     return h+'</div>'}
-  function lancia(id){const e=EL(id);if(!e||!mgo)return;const k=id.slice(3),n=nemOf(k),b=testo(n.b),M=b&&magie(b),s=M&&MG.trova(mgo.n);if(!s)return;const g=M.g[mgo.j],d=dadiDi(s,M,mgo.lv);mira(e);const T=[...tg].map(EL).filter(Boolean),nm=s.n.replace(/'/g,'’');
+  function lancia(id){const e=EL(id);if(!e||!mgo)return;const k=id.slice(3),n=nemOf(k),b=testo(n.b),M=b&&magie(b),s=M&&MG.trova(mgo.n);if(!s)return;if(s.ts&&conArea(e,s.n.replace(/'/g,'’'),s.x||'',()=>lancia(id)))return;const g=M.g[mgo.j],d=dadiDi(s,M,mgo.lv);mira(e);const T=[...tg].map(EL).filter(Boolean),nm=s.n.replace(/'/g,'’');
     if(!mgo.done){const gu=g.lv!=null?M.g.find(x=>x.lv===mgo.lv)||g:g,kk=g.lv!=null?gu.k:g.k+mgo.n;if(gu.max)X.saveNem(k,Object.assign({},n,{sp:Object.assign({},n.sp||{},{[kk]:+(n.sp&&n.sp[kk]||0)+1})}));mgo.done=1;X.log(e.n+' lancia '+nm.toLowerCase())}
     res=res.filter(r=>r.e===id&&!r.fatto&&(r.h||r.rq)).slice(-3);
     if(s.at)colpo(e,{n:nm,k:s.at,b:M.at,d:d.dm},T);
@@ -298,7 +307,9 @@ export function master(X){
         (r.fatto?'<div class="x">'+esc(r.fatto)+'</div>':r.h?'<div class="do"><input type="number" min="0" max="999" data-f="ndm:'+r.id+'" value="'+r.g+'" aria-label="Danni"><button type="button" class="bt gold" data-nap="'+r.id+'">Applica</button><button type="button" class="bt" data-nap2="'+r.id+'">Metà</button><button type="button" class="bt ghost" data-nno="'+r.id+'">Niente</button><small style="color:var(--muted)">'+esc(r.det)+'</small></div>':'<div class="do"><button type="button" class="bt ghost" data-nsi="'+r.id+'">Colpisce lo stesso</button></div>')+
         (r.h&&r.t?'<div class="x">'+esc(r.t)+'</div>':'')+(r.h&&r.dc&&!r.ts?'<div class="do"><button type="button" class="bt" data-ntt="'+r.id+'">Tiro salvezza su '+ABN[r.dc[0]]+', CD '+r.dc[1]+(r.dd?' · '+esc(dadi(r.dd)):'')+'</button></div>':'')+'</div>'}).join('')+'</div>'}
   const EL=id=>(S()&&S().order||[]).find(x=>x.id===id);
-  function attacca(id,i){const e=EL(id);if(!e)return;const n=nemOf(id.slice(3)),b=testo(n.b),a=b&&b.az[i];if(!a)return;mira(e);const T=[...tg].map(EL).filter(Boolean);
+  // un attacco che copre un'area, quando c'è il campo: prima si posa l'area, poi chi c'è dentro tira il tiro salvezza
+  let inArea=false;function conArea(e,n,t,poi){const c=CA(),z=!inArea&&c&&areaDa(t);if(!z)return false;return c.area(e.id,Object.assign(z,{nome:n,tinta:tintaDa(n+' '+t)}),ids=>{const l=bersagli(e).filter(x=>ids.includes(x.id)).map(x=>x.id);if(!l.length){X.log(e.n+' · '+n+': dentro non c’è nessuno');draw();return}tg=new Set(l);piu=l.length>1;inArea=true;try{poi()}finally{inArea=false}})}
+  function attacca(id,i){const e=EL(id);if(!e)return;const n=nemOf(id.slice(3)),b=testo(n.b),a=b&&b.az[i];if(!a)return;if(a.k==='s'&&a.dc&&conArea(e,a.n,a.t||'',()=>attacca(id,i)))return;mira(e);const T=[...tg].map(EL).filter(Boolean);
     if(a.u)X.saveNem(id.slice(3),Object.assign({},n,{sp:Object.assign({},n.sp||{},{[i]:Math.min(perG(a.u),+(n.sp&&n.sp[i]||0)+1)})}));
     res=res.filter(r=>r.e===id&&!r.fatto&&(r.h||r.rq)).slice(-3);
     if(a.k==='s'){if(!a.dc){res.push({id:rid(),e:id,n:a.n,solo:1,t:a.t||''});draw();return}chiediTS(e,a.n,a.dc,a.d,T,a.t);draw();return}
@@ -306,16 +317,18 @@ export function master(X){
   function colpo(e,a,T){const id=e.id;
     const vero=parseInt(gF('nd20'),10);sF('nd20','');
     T.forEach((t,j)=>{const p=perche(e,t,a),m=modo==='auto'?p.m:+modo;let d=j===0&&vero>=1&&vero<=20?vero:B.d20(),d2=0,x=d;if(m&&!(j===0&&vero)){d2=B.d20();x=m>0?Math.max(d,d2):Math.min(d,d2)}
-      const ca=caDi(t),tot=x+a.b;let h=x===20?2:x===1?0:!ca||tot>=ca?1:0;if(h===1&&p.crit)h=2;
-      res.push(Object.assign({id:rid()+j,e:id,to:t.n,ti:t.id,n:a.n,d,d2,b:a.b,tot,ca,h,t:a.t||'',dc:a.dc||null,dd:a.dd||null,w:[modo==='auto'?p.w:'',m>0?'vantaggio':m<0?'svantaggio':''].filter(Boolean).join(': ')},danni(a,h===2)))})}
+      const cv=copre(e,t,a),ca=caDi(t)&&caDi(t)+cv,tot=x+a.b;const cvt=cv?t.n+(cv>2?' è coperto per tre quarti: +5 alla CA':' ha mezza copertura: +2 alla CA'):'';let h=x===20?2:x===1?0:!ca||tot>=ca?1:0;if(h===1&&p.crit)h=2;
+      res.push(Object.assign({id:rid()+j,e:id,to:t.n,ti:t.id,n:a.n,d,d2,b:a.b,tot,ca,h,t:a.t||'',dc:a.dc||null,dd:a.dd||null,w:[cvt,modo==='auto'?p.w:'',m>0?'vantaggio':m<0?'svantaggio':''].filter(Boolean).join(': ')},danni(a,h===2)));gesto(h?null:{da:e.id,a:t.id,t:tinta(a),manca:1})})}
+  // il colpo si vede sul campo: a vuoto subito, a segno quando il danno viene applicato
+  const tinta=a=>tintaDa((a.d||[]).map(x=>x[1]).concat(a.n||'').join(' ')),gesto=o=>{const c=CA();if(c&&o)c.gesto(o)};
   const danni=(a,cr)=>{const l=(a.d||[]).map(x=>[B.tira(x[0],cr),x[1]]);return {g:l.reduce((t,x)=>t+x[0],0),det:l.length>1?l.map(x=>x[0]+(x[1]?' '+x[1]:'')).join(' + '):(a.d||[]).map(x=>x[1]).join('')}};
   // i giocatori rispondono dal telefono (e i danni si applicano da soli); per chi muovi tu il tiro lo fa l'app
-  function chiediTS(e,n,dc,d,T,t){const g=(d||[]).reduce((s,x)=>s+B.tira(x[0]),0),pg=T.filter(x=>x.id.startsWith('pg:')).map(x=>x.id.slice(3));
+  function chiediTS(e,n,dc,d,T,t){T.forEach(x=>gesto({da:e.id,a:x.id,t:tintaDa((d||[]).map(y=>y[1]).concat(n).join(' '))}));const g=(d||[]).reduce((s,x)=>s+B.tira(x[0]),0),pg=T.filter(x=>x.id.startsWith('pg:')).map(x=>x.id.slice(3));
     if(pg.length){const id=X.ask(Object.assign({t:'save',ab:dc[0],dc:dc[1],a:pg,at:Date.now(),why:n},g?Object.assign({dmg:g},dc[2]?{half:1}:{}):{}));res.push({id:rid(),e:e.id,n,rq:id,g,t:t||''})}
     T.filter(x=>!x.id.startsWith('pg:')).forEach(x=>{const k=x.id.slice(3),y=nemOf(k),b=testo(y.b),r=B.d20(),v=r+((y.tsb||{})[dc[0]]!=null?y.tsb[dc[0]]:B.svB(b,dc[0])),ok=v>=dc[1],q=ok?(dc[2]?Math.floor(g/2):0):g;colpisci(x,q);X.log(x.n+' · TS '+ABN[dc[0]]+' contro '+n+': '+v+(ok?', riuscito':', fallito')+(q?' · −'+q+' PF':''))})}
   function colpisci(t,g,why){if(!(g>0))return;if(t.id.startsWith('pg:')){X.send(t.id.slice(3),{op:'hp',t:'dmg',n:Math.min(999,g),why});return}
     const k=t.id.slice(3),n=nemOf(k);if(!n.hpM)return;const hp=Math.max(0,(n.hp|0)-g);X.saveNem(k,Object.assign({},n,{hp}));X.afterDamage(t.id,g,hp)}
-  function applica(id,q){const r=res.find(x=>x.id===id);if(!r||r.fatto)return;let g=Math.max(0,parseInt(gF('ndm:'+id),10));if(isNaN(g))g=r.g;if(q===2)g=Math.floor(g/2);const t=EL(r.ti),e=EL(r.e);if(!t)return;
+  function applica(id,q){const r=res.find(x=>x.id===id);if(!r||r.fatto)return;let g=Math.max(0,parseInt(gF('ndm:'+id),10));if(isNaN(g))g=r.g;if(q===2)g=Math.floor(g/2);const t=EL(r.ti),e=EL(r.e);if(!t)return;if(q===0)gesto(r.au?null:{da:r.e,a:r.ti,t:r.tt||'fisico',manca:1});else gesto({da:r.e,a:r.ti,t:tintaDa((r.det||'')+' '+r.n),n:'−'+g,crit:r.h===2?1:undefined});
     r.fatto=q===0?'Nessun danno.':g+' danni a '+r.to+(t.id.startsWith('pg:')?': arrivano sulla sua scheda.':'.');if(q!==0){colpisci(t,g,(e?e.n:'Nemico')+', '+r.n.toLowerCase());X.log((e?e.n:'')+' → '+r.to+': −'+g+' PF · '+r.n)}draw()}
   // all'inizio del suo turno: la scheda si apre da sola e le azioni che si ricaricano tirano il d6
   function turno(){const s=S();annuncia(s&&s.order);if(!s||!s.on||!(s.order||[]).length){turnoDi='';return}const c=s.order[s.turn],k=c?c.id+'|'+s.round:'';if(k===turnoDi)return;const prima=!turnoDi;turnoDi=k;if(!c)return;ned='';mgo=null;agg='';
@@ -371,4 +384,4 @@ export function master(X){
     if(d.ned!==undefined){ned=d.ned;draw();return true}
     if(d.nok){const k=d.nok.slice(3),n=nemOf(k),b=blk(k);if(b){const c=daEditor(B.copia(b),'ne');c.rit=c.rit||1;X.saveNem(k,Object.assign({},n,{b:JSON.stringify(c)}))}ned='';draw();return true}
     return false}
-  return {prendi,bestie,capi,miei:()=>Object.values(miei()),L:liv,add:(...a)=>{const t=X.stato();campoAdd(...a);return !!(t&&t.on)},form,campo,pronti,sheet,esito,after,turno,click,blk,isOpen:id=>open===id,has:()=>gruppi().length>0,sv:(id,ab)=>{const b=blk(id);return b?B.svB(b,ab):null}}}
+  return {apri(id){open=id;res=[];draw()},dove:()=>SIT&&SIT.q&&SIT.q.dove||'',prendi,bestie,capi,miei:()=>Object.values(miei()),L:liv,add:(...a)=>{const t=X.stato();campoAdd(...a);return !!(t&&t.on)},form,campo,pronti,sheet,esito,after,turno,click,blk,isOpen:id=>open===id,has:()=>gruppi().length>0,sv:(id,ab)=>{const b=blk(id);return b?B.svB(b,ab):null}}}

@@ -155,6 +155,8 @@ export function play(id,o){o=o||{};const e=BY[id];if(!e||!ac()||(!running()&&!OF
   const fl=files(e);
   if(fl.length){const n=pick(fl);getBuf(n).then(b=>{playBuf(b,dest(o),Math.max(t,AC.currentTime+.01),e.u?1:R(.95,1.05),1)}).catch(()=>{});return}
   if(e.sy&&SY[e.sy])try{SY[e.sy](dest(Object.assign({},o,{v:(o.v==null?1:+o.v)*(SYG[e.sy]||1)})),t)}catch(x){}}
+// un passo solo: le miniature che si muovono sul campo di battaglia
+export function passo(id,v){const e=BY[id];if(!e||!ac()||!running())return;const l=files(e);if(l.length)getBuf(pick(l)).then(b=>playBuf(b,dest({v:v==null?1:v}),AC.currentTime+.01,R(.92,1.08),1)).catch(()=>{})}
 // i sintetizzati più discreti, portati al livello degli altri
 const SYG={catene:3,serratura:3,rane:3,topi:3,monete:2,frecce:2,boccali:1.5,corvo:1.5};
 function steps(e,o){const m=PM[o.m]?o.m:'cammina',[n,dt]=PM[m],fl=files(e),fade=m==='avvicina'||m==='allontana';

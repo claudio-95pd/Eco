@@ -1,6 +1,11 @@
 // le novità dell'app, una volta sola per dispositivo: una riga discreta, mai durante uno scontro. Chi apre l'app per la prima volta non le vede.
 // In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
 export const NOVITA=[
+{id:'2026-12-25',
+ pg:[['Il campo di battaglia','Quando il master ne mostra uno, in fondo alla scheda compare «Campo». Nel tuo turno tocchi una casella illuminata e la tua miniatura ci va, con i metri già contati. Chi colpisci si sceglie toccandolo, e un incantesimo ad area fa vedere chi c’è dentro.']],
+ master:[['Il campo di battaglia','Comando nuovo, tasto K. Scegli un luogo, descrivilo allo Scriba o stendi una tua mappa: il tablet diventa un plastico in tre dimensioni con le miniature di tutti. È facoltativo: senza, gli scontri funzionano come prima.'],
+  ['I nemici prendono posto da soli','Quelli che metti in «Scontro» compaiono sul campo. Li trascini, li nascondi, ne apri la scheda. I giocatori vedono solo quello che vedono i loro personaggi: muri, porte e buio contano.'],
+  ['Distanze e coperture','Negli attacchi dei nemici ogni bersaglio ha la sua distanza, e copertura, tiro lungo e nemico addosso entrano nel tiro da soli.']]},
 {id:'2026-12-24c',
  master:[['Mostri e oggetti: cambi idea quando vuoi','«Con lo Scriba», «Da un’immagine o un testo» e «A mano» restano in alto anche mentre compili la scheda. Passi dall’una all’altra senza perdere quello che hai scritto, e lo Scriba parte da lì.']]},
 {id:'2026-12-24b',

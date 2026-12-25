@@ -1,18 +1,18 @@
 // lo schermo del tavolo: il tablet al centro registra la serata e mostra a tutti la scena, il volto del PNG che parla,
 // l'ordine dei turni, i tiri appena fatti e lo stato del gruppo. Mostra solo quello che possono vedere tutti:
 // la parola del master qui serve soltanto per registrare, e la pagina del master su questo tablet la chiede comunque.
-import {ready,table,devInfo,reloadOnce} from './sync.js?v=d2f5c7fa45';
-import {plain,paras,rich,index} from './codex.js?v=d2f5c7fa45';
-import {left,leggera} from './scena.js?v=d2f5c7fa45';
-import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js?v=d2f5c7fa45';
-import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js?v=d2f5c7fa45';
-import {MAP_CSS,ONMAP,pinOf,pinsOn,watchMap,MAIN,grpPos,stage,mount} from './mappa.js?v=d2f5c7fa45';
-import * as SND from './suoni.js?v=d2f5c7fa45';
-import {qrSVG,joinURL,showInvite} from './invito.js?v=d2f5c7fa45';
-import {docHTML,DOC_CSS} from './documenti.js?v=d2f5c7fa45';
-import {screen as clScreen} from './clessidra.js?v=d2f5c7fa45';
-import * as D3 from './dadi3d.js?v=d2f5c7fa45';
-import {galleria} from './volti.js?v=d2f5c7fa45';
+import {ready,table,devInfo,reloadOnce} from './sync.js?v=4473d2395c';
+import {plain,paras,rich,index} from './codex.js?v=4473d2395c';
+import {left,leggera} from './scena.js?v=4473d2395c';
+import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js?v=4473d2395c';
+import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js?v=4473d2395c';
+import {MAP_CSS,ONMAP,pinOf,pinsOn,watchMap,MAIN,grpPos,stage,mount} from './mappa.js?v=4473d2395c';
+import * as SND from './suoni.js?v=4473d2395c';
+import {qrSVG,joinURL,showInvite} from './invito.js?v=4473d2395c';
+import {docHTML,DOC_CSS} from './documenti.js?v=4473d2395c';
+import {screen as clScreen} from './clessidra.js?v=4473d2395c';
+import * as D3 from './dadi3d.js?v=4473d2395c';
+import {galleria} from './volti.js?v=4473d2395c';
 {const c=document.createElement('style');c.textContent=DOC_CSS+`
 #sdoc{position:fixed;inset:0;z-index:32;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:4vh 4vw;background:radial-gradient(ellipse at 50% 40%,rgba(30,22,12,.78),rgba(4,4,6,.94));cursor:pointer;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 #sdoc.on{opacity:1;visibility:visible;transition:opacity .6s}
@@ -195,10 +195,10 @@ function roll(id,t){const p=pgOf(id);if(!p)return;const box=$('#rolls'),n20=t.n=
 function feedHit(o){const p=pgOf(o.by);if(!p)return;const e=FT&&(FT.order||[]).find(x=>x.id===o.to),box=$('#rolls'),el=document.createElement('div');
   el.className='rl win hitf';el.style.setProperty('--c',p.accent);
   el.innerHTML='<i style="background-image:url(ritratti/'+encodeURIComponent(p.id)+'.webp)"></i><div><b>'+esc(p.short)+' → '+esc(e?e.n:'un nemico')+'</b><span>'+esc(o.l||'colpo')+'</span></div><em>−'+esc(o.n)+'</em>';
-  const show=()=>{box.appendChild(el);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},30000);fxs('colpo')},g=dadi(o.by,o.d);if(g)g.land.then(show);else show()}
+  const show=()=>{box.appendChild(el);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>{el.classList.add('old');setTimeout(()=>el.remove(),900)},30000);fxs('colpo');if(CB)CB.colpo(o)},g=dadi(o.by,o.d);if(g)g.land.then(show);else show()}
 /* ---------------- gli scontri ---------------- */
 // il ritratto di un nemico, quando il master gliene ha dato uno
-let facciaDi=()=>'';
+let facciaDi=()=>'',CB=null;
 function drawTl(){const tl=$('#tl'),o=FT&&FT.on&&FT.order||[];if(!o.length){tl.hidden=true;return}tl.hidden=false;
   tl.querySelector('.rd').textContent='Round '+(FT.round||1);const t=Math.min(FT.turn||0,o.length-1),fit=Math.max(4,Math.min(9,Math.floor((innerWidth-240)/84))),rot=o.slice(t).concat(o.slice(0,t)).slice(0,fit);
   const h=rot.map((e,i)=>{const p=e.id.startsWith('pg:')&&pgOf(e.id.slice(3)),sd=side(e),ko=e.st==='ko',vo=p?'':facciaDi(e.n);
@@ -226,7 +226,7 @@ function onFight(ft){const was=prevFT&&prevFT.on,is=ft&&ft.on;
   if(seen.ft){if(is&&!was){fxBig('Scontro!','Tirate l’iniziativa','war');fxs('turno')}
     else if(!is&&was){const en=(prevFT.order||[]).filter(x=>x.id.startsWith('np:')),win=en.length>0&&en.every(x=>x.st==='ko');fxBig(win?'Vittoria':'Fine dello scontro','Al round '+(prevFT.round||1),win?'vit':'');if(win)fxs('fanfara')}
     else if(is&&was&&ft.order&&ft.order[ft.turn]&&(prevFT.round!==ft.round||prevFT.turn!==ft.turn)){fxTurn(ft.order[ft.turn]);fxs('turno')}}
-  seen.ft=1;FT=ft;if(!!was!==!!is)atmoApply();prevFT=ft?JSON.parse(JSON.stringify(ft)):null;drawTl();drawParty();condFeed()}
+  seen.ft=1;FT=ft;if(!!was!==!!is)atmoApply();prevFT=ft?JSON.parse(JSON.stringify(ft)):null;drawTl();drawParty();condFeed();if(CB)CB.turno()}
 
 /* ---------------- avvio, riassunto, impostazioni ---------------- */
 function drawStart(){const sq=$('#sqr');if(sq&&table){sq.hidden=false;if(!sq.dataset.on){sq.dataset.on='1';sq.querySelector('.q').innerHTML=qrSVG(joinURL(table))}}
@@ -358,11 +358,13 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   }
   let appId=null;if(!VISTA)F.onSnapshot(D('stato','appello'),d=>{const o=d.exists()?d.data():null;if(!o||!o.id||o.id===appId||Date.now()-(o.at||0)>3*60e3)return;appId=o.id;F.setDoc(D('stato','schermo'),{app:{id:o.id,r:Date.now(),t:Date.now()}},{merge:true}).catch(()=>{})},()=>{});
   F.onSnapshot(C('sessioni'),q=>{for(const k in SES)delete SES[k];q.docs.forEach(d=>{SES[d.id]=Object.assign({id:d.id},d.data())});drawStart();if(vista.di_nuovo)vista.di_nuovo()},()=>{});
+  // il campo di battaglia, se il master ne mostra uno
+  import('./campotav.js?v=4473d2395c').then(m=>{CB=m.schermo({F,D,PG,VISTA,scontro:()=>FT,schede:()=>PGD,volto:n=>facciaDi(n),SND,fx:()=>!AT||AT.fx!==false,pausa:()=>document.body.matches('.enig,.rest')||!!$('#zoom.on')||!!$('#mapa.on')||!!$('#sdoc.on')||!$('#start').hidden||!$('#recap').hidden||!$('#fine').hidden})}).catch(e=>console.warn('campo',e));
   // i colpi mandati dai telefoni entrano nella colonna dei tiri: chi, contro chi, quanto
   // quello che c'era già all'accensione non si mostra; da lì in poi conta il cambiamento, non l'ora: gli orologi dei telefoni non vanno sempre d'accordo
   const hitSeen=new Set();let hit0=true,pg0=true;F.onSnapshot(C('colpi'),q=>{q.docs.forEach(d=>{if(hitSeen.has(d.id))return;hitSeen.add(d.id);if(!hit0)feedHit(d.data())});hit0=false},()=>{});
-  F.onSnapshot(C('pg'),q=>{q.docs.forEach(d=>{const o=d.data();PGD[d.id]=o;const t=o.tiro;if(t&&rollsSeen[d.id]!==t.at){rollsSeen[d.id]=t.at;if(!pg0)roll(d.id,t)}});pg0=false;drawParty();if(FT&&FT.on){drawTl();condFeed()}},()=>{});
-  facciaDi=galleria({F,D,cambia:()=>{if(FT&&FT.on)drawTl()}});
+  F.onSnapshot(C('pg'),q=>{q.docs.forEach(d=>{const o=d.data();PGD[d.id]=o;const t=o.tiro;if(t&&rollsSeen[d.id]!==t.at){rollsSeen[d.id]=t.at;if(!pg0)roll(d.id,t)}});pg0=false;drawParty();if(CB)CB.gruppo();if(FT&&FT.on){drawTl();condFeed()}},()=>{});
+  facciaDi=galleria({F,D,cambia:()=>{if(FT&&FT.on)drawTl();if(CB)CB.gruppo()}});
   F.onSnapshot(D('scontro','stato'),s=>onFight(s.exists()?s.data():null),()=>{});
   F.onSnapshot(D('stato','scena'),d=>{const o=d.exists()?d.data():null,old=SC;SC=o;drawScene();if(MM)drawMap();if(o&&o.nar&&o.narAt&&o.narAt!==narSeen&&Date.now()-o.narAt<120000){narSeen=o.narAt;nar(o.nar)}
     if(seen.sc&&o&&o.t&&(!old||old.at!==o.at)){fxScene(o.t,o.s);fxs('scena')}seen.sc=1},()=>{});
@@ -398,5 +400,5 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(C('tentativi'),q=>{TEN=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(EN&&EN.on)drawEn()},()=>{});
   window.__ecoNewSes=()=>{const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:ymd(new Date()),at:Date.now()};
     SES[id]=Object.assign({id},o);F.setDoc(D('sessioni',id),o).catch(()=>{});return id};
-  if(!VISTA)import('./registro.js?v=d2f5c7fa45').then(m=>{m.start({F,db,table,PG,getKey:()=>qk,onKey:cb=>kcbs.push(cb),SES,headless:true});
+  if(!VISTA)import('./registro.js?v=4473d2395c').then(m=>{m.start({F,db,table,PG,getKey:()=>qk,onKey:cb=>kcbs.push(cb),SES,headless:true});
     recUI()}).catch(e=>console.warn('registro',e))});

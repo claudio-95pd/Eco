@@ -216,7 +216,7 @@ if(E&&E.id){
       }
     },e=>console.warn('tavolo',e));
     import('./tavolo.js').then(m=>m.start({F,db,code,dev,E,LS})).catch(e=>console.warn('tavolo',e));
-    F.onSnapshot(F.collection(db,'tavoli',code,'pg'),q=>{q.docs.forEach(d=>{if(d.id!==E.id)grp[d.id]=d.data()});place('grp',grpHTML(),sec('scontro'),'.atks')},()=>{});
+    F.onSnapshot(F.collection(db,'tavoli',code,'pg'),q=>{q.docs.forEach(d=>{if(d.id!==E.id)grp[d.id]=d.data()});place('grp',grpHTML(),sec('scontro'),'.atks');if(window.__cp)window.__cp.gruppo()},()=>{});
     // quando il master registra la sessione, tutti lo vedono
     let rg=null;const pill=()=>{let p=document.getElementById('recpill');const on=!!(rg&&rg.on&&Date.now()-(rg.at||0)<10*60e3);
       if(!p){if(!on)return;p=document.createElement('div');p.id='recpill';p.setAttribute('role','status');p.innerHTML='<i></i>Si registra';p.title='Il master sta registrando la sessione';document.body.appendChild(p);

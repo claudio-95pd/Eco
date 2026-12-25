@@ -397,7 +397,7 @@ function castDo(sp,o){
  last={kind:'cast',sp:sp.n,lv:o.lv};
  say({rows:[{big:'✦',cls:'acc',l:sp.n,s:notes.join(' · ')}],btns:rolls.map((r,i)=>({t:rollLabel(r),a:'sproll',v:i,cls:'acc'})).concat([{t:'Annulla',a:'undo'}]),ms:10000});
  logRoll(sp.n,'✦',notes[0]);
- emit('cast',{name:sp.n,lv:o.lv,heal:!!sp.heal,free:o.k!=='slot',fx:sp.fx||'',r:sp.fx&&S.fx[sp.fx]?S.fx[sp.fx].r:null,conc:sp.conc?1:0,base:sp.lv});
+ emit('cast',{name:sp.n,lv:o.lv,heal:!!sp.heal,free:o.k!=='slot',fx:sp.fx||'',r:sp.fx&&S.fx[sp.fx]?S.fx[sp.fx].r:null,conc:sp.conc?1:0,base:sp.lv,x:String(typeof sp.d==='function'?sp.d(D):sp.d||'').replace(/<[^>]+>/g,'').slice(0,900)});
 }
 /* un incantesimo di aiuto può andare su un compagno: la sua scheda accende l'effetto da sola, e lo spegne quando la concentrazione finisce.
    S.buf ricorda su chi è attivo; il controllo sta in soft(), così vale comunque si perda la concentrazione */
@@ -1329,7 +1329,7 @@ function syncProva(){if(!C.prova)return '';try{const sv={};AB.forEach(x=>{sv[x[0
  const k={r:id=>{const r=D.res.find(x=>x.id===id);return r?r.max-usedRes(r):0},s:id=>{const x=D.slots.find(y=>y.id===id);return x?x.max-usedSlot(x):0},on:f=>!!D.fx[f]};
  return JSON.stringify(Object.assign({sv,in:D.ini},C.prova(D,k)))}catch(e){return ''}}
 function syncSum(){derive();const ini=S.log.find(e=>/^Iniziativa/.test(e.l));
- return {n:C.name,L:D.L,hp:S.hp,hpM:D.hpMax,thp:S.thp||0,ac:D.ac,pp:D.pp,dc:D.dc||0,spd:D.speed,cond:Object.keys(S.cond).filter(c=>S.cond[c]),exh:S.exh||0,conc:S.conc||'',st:S.stress||0,
+ return {n:C.name,L:D.L,hp:S.hp,hpM:D.hpMax,thp:S.thp||0,ac:D.ac,pp:D.pp,dc:D.dc||0,spd:D.speed,dv:+(/scurovisione (\d+)/i.exec(C.senses||'')||[])[1]||0,cond:Object.keys(S.cond).filter(c=>S.cond[c]),exh:S.exh||0,conc:S.conc||'',st:S.stress||0,
   fear:!!(S.fear&&C.fear),fearN:C.fear?C.fear.n:'',insp:!!S.insp,ds:S.ds,stable:!!S.stable,round:S.round||0,fx:act().filter(f=>!(f.own&&f.conc)).map(f=>f.n),
   sl:D.slots.map(sl=>({n:sl.n,l:sl.max-usedSlot(sl),m:sl.max})),res:D.res.map(r=>({n:r.n,l:r.max-usedRes(r),m:r.max})),hd:D.L-Math.min(S.hd,D.L),
   last:S.log[0]||null,rb:C.restBonus?C.restBonus(D).map(x=>({n:x[0],e:String(x[1])})):[],ini:ini?{v:ini.v,t:ini.t}:null,pv:syncProva()}}

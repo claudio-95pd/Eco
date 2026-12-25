@@ -874,22 +874,22 @@ header.slim .who h1{font-size:24px!important}
 <link rel="preload" as="image" href="arte/coco-fondo.webp?h=761503f3">
 <link rel="preload" as="image" href="arte/coco-tasto.webp?h=83344470">
 <link rel="preload" as="image" href="arte/coco-listello.webp?h=1c3cfc6d">
-<link rel="modulepreload" href="sync.js?v=d2f5c7fa45">
-<link rel="modulepreload" href="guardia.js?v=d2f5c7fa45">
-<link rel="modulepreload" href="diario.js?v=d2f5c7fa45">
-<link rel="modulepreload" href="inventario.js?v=d2f5c7fa45">
-<link rel="modulepreload" href="scena.js?v=d2f5c7fa45">
-<link rel="modulepreload" href="tavolo.js?v=d2f5c7fa45">
-<link rel="modulepreload" href="config.js?v=d2f5c7fa45">
-<link rel="modulepreload" href="codex.js?v=d2f5c7fa45">
-<link rel="modulepreload" href="documenti.js?v=d2f5c7fa45">
-<link rel="modulepreload" href="icone.js?v=d2f5c7fa45">
-<link rel="modulepreload" href="cripta.js?v=d2f5c7fa45">
-<link rel="modulepreload" href="volti.js?v=d2f5c7fa45">
+<link rel="modulepreload" href="sync.js?v=4473d2395c">
+<link rel="modulepreload" href="guardia.js?v=4473d2395c">
+<link rel="modulepreload" href="diario.js?v=4473d2395c">
+<link rel="modulepreload" href="inventario.js?v=4473d2395c">
+<link rel="modulepreload" href="scena.js?v=4473d2395c">
+<link rel="modulepreload" href="tavolo.js?v=4473d2395c">
+<link rel="modulepreload" href="config.js?v=4473d2395c">
+<link rel="modulepreload" href="codex.js?v=4473d2395c">
+<link rel="modulepreload" href="documenti.js?v=4473d2395c">
+<link rel="modulepreload" href="icone.js?v=4473d2395c">
+<link rel="modulepreload" href="cripta.js?v=4473d2395c">
+<link rel="modulepreload" href="volti.js?v=4473d2395c">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
-<script>window.ECO_PG=[{"id": "johan", "short": "Johan", "name": "Johan Carrol", "thumb": "volti/johan.webp?h=8acb0152"}, {"id": "shamat", "short": "Shamat", "name": "Shamat Darsen Tetralana", "thumb": "volti/shamat.webp?h=66c11354"}, {"id": "coco", "short": "Coco", "name": "Costantin Louvren", "thumb": "volti/coco.webp?h=f371de90"}, {"id": "nerian", "short": "Nerian", "name": "Nerian Crogn", "thumb": "volti/nerian.webp?h=6c443a7c"}];</script>
+<script>window.ECO_PG=[{"id": "johan", "short": "Johan", "name": "Johan Carrol", "accent": "#e3c77a", "thumb": "volti/johan.webp?h=8acb0152"}, {"id": "shamat", "short": "Shamat", "name": "Shamat Darsen Tetralana", "accent": "#e0a458", "thumb": "volti/shamat.webp?h=66c11354"}, {"id": "coco", "short": "Coco", "name": "Costantin Louvren", "accent": "#8fe0cf", "thumb": "volti/coco.webp?h=f371de90"}, {"id": "nerian", "short": "Nerian", "name": "Nerian Crogn", "accent": "#e55c48", "thumb": "volti/nerian.webp?h=6c443a7c"}];</script>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="sp-img"><img data-src="dorea.webp" alt="" decoding="async"></div><div class="sp-fog"></div><div class="sp-t"><img class="sp-l" data-src="arte/dorea-titolo.webp?h=88d36551" alt="" width="340" height="188"><i>Un’avventura nel mondo di Eco</i></div></div>
@@ -1891,7 +1891,7 @@ function castDo(sp,o){
  last={kind:'cast',sp:sp.n,lv:o.lv};
  say({rows:[{big:'✦',cls:'acc',l:sp.n,s:notes.join(' · ')}],btns:rolls.map((r,i)=>({t:rollLabel(r),a:'sproll',v:i,cls:'acc'})).concat([{t:'Annulla',a:'undo'}]),ms:10000});
  logRoll(sp.n,'✦',notes[0]);
- emit('cast',{name:sp.n,lv:o.lv,heal:!!sp.heal,free:o.k!=='slot',fx:sp.fx||'',r:sp.fx&&S.fx[sp.fx]?S.fx[sp.fx].r:null,conc:sp.conc?1:0,base:sp.lv});
+ emit('cast',{name:sp.n,lv:o.lv,heal:!!sp.heal,free:o.k!=='slot',fx:sp.fx||'',r:sp.fx&&S.fx[sp.fx]?S.fx[sp.fx].r:null,conc:sp.conc?1:0,base:sp.lv,x:String(typeof sp.d==='function'?sp.d(D):sp.d||'').replace(/<[^>]+>/g,'').slice(0,900)});
 }
 /* un incantesimo di aiuto può andare su un compagno: la sua scheda accende l'effetto da sola, e lo spegne quando la concentrazione finisce.
    S.buf ricorda su chi è attivo; il controllo sta in soft(), così vale comunque si perda la concentrazione */
@@ -2650,7 +2650,7 @@ const TABN={scheda:'Scheda',scontro:'Scontro',magia:'Magia',doti:'Privilegi',sto
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 let FIX=null,RGM=null,RGL=null;
 // le regole in breve, le stesse dello schermo del master: arrivano la prima volta che si apre la ricerca
-const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=d2f5c7fa45').then(m=>RGM=m).catch(()=>null);
+const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=4473d2395c').then(m=>RGM=m).catch(()=>null);
 const REGSU=['Azioni in combattimento','Copertura','A 0 punti ferita','Lottare e afferrare','Riposo breve e riposo lungo','Quale abilità'];
 // il testo di un blocco con gli spazi tra un pezzo e l'altro
 const txtOf=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const a=[];let n;while((n=w.nextNode())){const s=n.textContent.trim();if(s)a.push(s)}return a.join(' ').replace(/\s+/g,' ').replace(/ ([·,.;:])/g,'$1')};
@@ -2938,7 +2938,7 @@ function syncProva(){if(!C.prova)return '';try{const sv={};AB.forEach(x=>{sv[x[0
  const k={r:id=>{const r=D.res.find(x=>x.id===id);return r?r.max-usedRes(r):0},s:id=>{const x=D.slots.find(y=>y.id===id);return x?x.max-usedSlot(x):0},on:f=>!!D.fx[f]};
  return JSON.stringify(Object.assign({sv,in:D.ini},C.prova(D,k)))}catch(e){return ''}}
 function syncSum(){derive();const ini=S.log.find(e=>/^Iniziativa/.test(e.l));
- return {n:C.name,L:D.L,hp:S.hp,hpM:D.hpMax,thp:S.thp||0,ac:D.ac,pp:D.pp,dc:D.dc||0,spd:D.speed,cond:Object.keys(S.cond).filter(c=>S.cond[c]),exh:S.exh||0,conc:S.conc||'',st:S.stress||0,
+ return {n:C.name,L:D.L,hp:S.hp,hpM:D.hpMax,thp:S.thp||0,ac:D.ac,pp:D.pp,dc:D.dc||0,spd:D.speed,dv:+(/scurovisione (\d+)/i.exec(C.senses||'')||[])[1]||0,cond:Object.keys(S.cond).filter(c=>S.cond[c]),exh:S.exh||0,conc:S.conc||'',st:S.stress||0,
   fear:!!(S.fear&&C.fear),fearN:C.fear?C.fear.n:'',insp:!!S.insp,ds:S.ds,stable:!!S.stable,round:S.round||0,fx:act().filter(f=>!(f.own&&f.conc)).map(f=>f.n),
   sl:D.slots.map(sl=>({n:sl.n,l:sl.max-usedSlot(sl),m:sl.max})),res:D.res.map(r=>({n:r.n,l:r.max-usedRes(r),m:r.max})),hd:D.L-Math.min(S.hd,D.L),
   last:S.log[0]||null,rb:C.restBonus?C.restBonus(D).map(x=>({n:x[0],e:String(x[1])})):[],ini:ini?{v:ini.v,t:ini.t}:null,pv:syncProva()}}
@@ -2958,6 +2958,6 @@ window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='hea
 })();
 
 </script>
-<script type="module" src="sync.js?v=d2f5c7fa45"></script>
+<script type="module" src="sync.js?v=4473d2395c"></script>
 </body>
 </html>

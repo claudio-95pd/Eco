@@ -1,6 +1,6 @@
 // i moduli della preparazione: schede pronte da compilare dentro una sessione (negozio, PNG, luogo, incontro, indizio).
 // Stanno nella preparazione, quindi sotto la parola del master: tavoli/{t}/quaderni/{chiave}/prep/{sessione}.mod
-import {esc,CN,norm,entryHTML,rich,index,paras} from './codex.js?v=d2f5c7fa45';
+import {esc,CN,norm,entryHTML,rich,index,paras} from './codex.js?v=4473d2395c';
 export const TIPI={
   negozio:{n:'Negozio',c:'attivita',f:[['nome','Nome del negozio','i'],['mercante','Mercante','i','Chi lo gestisce'],['merce','Cosa vende','t','Un oggetto per riga, con il prezzo'],['speciali','Oggetti particolari','t','Quello che non si trova altrove'],['attivita','Attività collegate','t','Chi ci lavora, chi ci passa, cosa succede'],['note','Solo per te','t','Segreti, debiti, cosa nasconde']],pub:[['mercante','Mercante'],['merce','Cosa vende'],['speciali','Oggetti particolari'],['attivita','Attività collegate']]},
   png:{n:'PNG',c:'personaggi',f:[['nome','Nome','i'],['aspetto','Aspetto e voce','t','Come si presenta, come parla'],['vuole','Cosa vuole','t'],['sa','Cosa sa','t'],['note','Segreto','t','Solo per te']],pub:[['aspetto','']]},
