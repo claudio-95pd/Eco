@@ -1,13 +1,13 @@
 // la regia del master: tiri da chiedere, turni di combattimento, messaggi ai giocatori
-import {gi} from './icone.js?v=fa5e3ed691';
-import {seal,can} from './cripta.js?v=fa5e3ed691';
-import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=fa5e3ed691';
-import {calc,empty,dayTxt} from './serata.js?v=fa5e3ed691';
-import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=fa5e3ed691';
-import {crea as creaControllo,CSS as CTR_CSS} from './controllo.js?v=fa5e3ed691';
-import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=fa5e3ed691';
-import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=fa5e3ed691';
-import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=fa5e3ed691';
+import {gi} from './icone.js?v=feb5771ccc';
+import {seal,can} from './cripta.js?v=feb5771ccc';
+import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=feb5771ccc';
+import {calc,empty,dayTxt} from './serata.js?v=feb5771ccc';
+import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=feb5771ccc';
+import {crea as creaControllo,CSS as CTR_CSS} from './controllo.js?v=feb5771ccc';
+import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=feb5771ccc';
+import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=feb5771ccc';
+import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=feb5771ccc';
 export function start({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -319,6 +319,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     if(k==='escape'&&panel)openP(stato&&stato.on&&panel!=='scontro'?'scontro':'')});
   const vita=(v,m)=>{const p=m?Math.max(0,Math.min(100,100*v/m)):0;return '<i class="hb'+(p>50?'':p>25?' md':' lo')+'"><u style="width:'+p+'%"></u></i>'};
   // il campo di battaglia si prepara da qui, se non c'è ancora
+  const campoV=()=>window.__campo&&window.__campo.on()&&!window.__campo.visibile()?'<button class="bt gold" type="button" data-cmv>Apri il campo e muovi i nemici</button>':'';
   const campoH=()=>window.__campo&&!window.__campo.on()?'<p class="fz" style="margin:12px 0 0"><button type="button" class="bt" data-cmp>Prepara il campo di battaglia</button></p>':'';
   function fight(){
     const k=getKey();let h='<div class="pan">';
@@ -336,7 +337,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
       h+='<div class="act">'+(isPg?'':'<button class="ib'+(op?' on':'')+'" data-nop="'+esc(e.id)+'" type="button" aria-expanded="'+op+'" title="Attacchi e scheda" aria-label="Attacchi e scheda di '+esc(e.n)+'">'+gi('attacco')+'</button>')+'<button class="ib cnd'+(comp&&comp.row===e.id?' on':'')+'" data-cnd="'+esc(e.id)+'" type="button" title="Condizioni" aria-label="Condizioni di '+esc(e.n)+'">'+gi('stordito')+'</button><button class="x" data-rm="'+esc(e.id)+'" title="Togli dallo scontro" aria-label="Togli '+esc(e.n)+'" type="button">✕</button></div></div>';
       if(comp&&comp.row===e.id)h+=compHTML();if(op)h+=NEM.sheet(e)});
     h+='</div>';const out=PG.filter(p=>!o.some(e=>e.id==='pg:'+p.id));
-    h+='<div class="fz">'+out.map(p=>'<button class="bt ghost" type="button" data-addpg="'+p.id+'">+ '+esc(p.short)+'</button>').join('')+'<button class="bt'+(addO?' on':'')+'" type="button" id="addo" aria-expanded="'+addO+'">'+(addO?'Basta così':'Arriva qualcuno')+'</button>'+(window.__campo&&!window.__campo.on()?'<button class="bt ghost" type="button" data-cmp>Prepara il campo</button>':'')+'<button class="bt ghost" type="button" data-prv>Come andrà a finire?</button><button class="bt ghost" data-c="end" type="button" style="margin-left:auto">Fine dello scontro</button></div>';
+    h+='<div class="fz">'+out.map(p=>'<button class="bt ghost" type="button" data-addpg="'+p.id+'">+ '+esc(p.short)+'</button>').join('')+'<button class="bt'+(addO?' on':'')+'" type="button" id="addo" aria-expanded="'+addO+'">'+(addO?'Basta così':'Arriva qualcuno')+'</button>'+(window.__campo&&!window.__campo.on()?'<button class="bt ghost" type="button" data-cmp>Prepara il campo</button>':'')+campoV()+'<button class="bt ghost" type="button" data-prv>Come andrà a finire?</button><button class="bt ghost" data-c="end" type="button" style="margin-left:auto">Fine dello scontro</button></div>';
     if(addO)h+='<div class="addo">'+NEM.form()+'</div>';
     return h+NEM.esito()+'</div>'}
   function posta(){
@@ -470,6 +471,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     if(t.id==='ping'){CT.prova();draw();return}if(t.closest('[data-ctc]')){CT.copia();return}
     if(t.dataset.rl){const id=t.dataset.rl;F.setDoc(D('cmd',id),{reload:Date.now()},{merge:true}).catch(()=>{});t.textContent='Ricarico…';t.disabled=true;lastH=null;return}
     if(t.id==='rlall'){if(!confirmed(t,'Conferma: ricarica tutti','Ricarica tutti'))return;const at=Date.now();PG.concat([{id:'schermo'}]).forEach(p=>F.setDoc(D('cmd',p.id),{reload:at},{merge:true}).catch(()=>{}));draw();return}
+    if(t.dataset.cmv!==undefined){if(window.__campo)window.__campo.finestra();return}
     if(t.dataset.cmp!==undefined){if(window.__campo)window.__campo.apri(NEM.dove());return}
     if(t.dataset.sb!==undefined){if(window.__banco)window.__banco.open();return}
     if(t.dataset.fz){fzL=t.dataset.fz==='l';draw();return}
@@ -477,7 +479,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     if(t.id==='fzgo'){if(!confirmed(t,fzL?'Conferma il riposo lungo':'Conferma il riposo breve','Accendi il falò'))return;
       lightFire();return}
     if(t.id==='srgo'){const r=serata(),w=window_();SER={on:true,da:w.da,fine:w.fine,r,at:Date.now()};draw();F.setDoc(D('stato','serata'),SER).catch(()=>note('Il riepilogo non è partito: riprova.',1));
-      setTimeout(()=>import('./archivio.js?v=fa5e3ed691').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
+      setTimeout(()=>import('./archivio.js?v=feb5771ccc').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
     if(t.id==='srhide'){SER=Object.assign({},SER,{on:false});draw();F.setDoc(D('stato','serata'),{on:false},{merge:true}).catch(()=>{});return}
     if(t.dataset.t){tgt.has(t.dataset.t)?tgt.delete(t.dataset.t):tgt.add(t.dataset.t);t.classList.toggle('on');return}
     if(t.dataset.cnd){comp=comp&&comp.row===t.dataset.cnd?null:{row:t.dataset.cnd,t:new Set([t.dataset.cnd]),c:new Set(),du:'sem'};draw();return}

@@ -1,7 +1,7 @@
 // chi sta dove: le posizioni sul campo di battaglia, condivise fra pagina del master, tablet e telefoni. Leggero: niente grafica.
 // stato/campo {on,id,b:mappa in testo,neb,lib,img} · stato/mosse {id,p:{pg:{x,y,k:turno,u:usate,sc:scatto,lu:luce,da:[partenza]}},n:testo dei nemici in vista,po:{'x,y,d':'A'|'D'}}
 // I nemici nascosti stanno solo nel quaderno del master: qui arrivano quando si vedono.
-import {Campo,BORDI,distanza,metri,M as LATO} from './campo.js?v=fa5e3ed691';
+import {Campo,BORDI,distanza,metri,M as LATO} from './campo.js?v=feb5771ccc';
 const {floor,max}=Math;
 export function posti({F,D,PG,scontro,schede,cambia,privato}){
   let o=null,C=null,b='',M={},eraPo='',nem=[],eraN='';const X={};
@@ -16,7 +16,7 @@ export function posti({F,D,PG,scontro,schede,cambia,privato}){
   const sum=id=>{const p=schede&&schede()[id];return p&&p.sum||null},ri=id=>M.id===(o&&o.id)&&M.p&&M.p[id]||null;
   Object.assign(X,{campo:()=>C,doc:()=>o,on:()=>!!C,mosse:()=>M,
     // dov'è qualcuno: {x,y,s}. Un personaggio che non si è ancora mosso sta dove entra il gruppo
-    dove(id){if(!C)return null;if(id.startsWith('pg:')){const q=id.slice(3),m=ri(q);if(m&&C.dentro(m.x,m.y))return {x:m.x,y:m.y,s:1};const i=max(0,PG.findIndex(p=>p.id===q)),g=C.ig[i%max(1,C.ig.length)]||[1,1];return {x:g[0],y:g[1],s:1}}const e=X.nemici().find(n=>n[0]===id);return e?{x:e[1],y:e[2],s:e[3]||1}:null},
+    dove(id){if(!C)return null;if(id.startsWith('pg:')){const q=id.slice(3),m=ri(q);if(m&&C.dentro(m.x,m.y))return {x:m.x,y:m.y,s:1};const i=max(0,PG.findIndex(p=>p.id===q)),g=C.ig[i%max(1,C.ig.length)]||[1,1];return {x:g[0],y:g[1],s:1}}const e=X.miei&&X.miei().find(n=>n[0]===id)||X.nemici().find(n=>n[0]===id);return e?{x:e[1],y:e[2],s:e[3]||1}:null},
     nemici:()=>M.id===(o&&o.id)?nem:[],
     dist(a,c){const p=typeof a==='string'?X.dove(a):a,q=typeof c==='string'?X.dove(c):c;return p&&q?distanza(p,q):null},
     metriFra(a,c){const d=X.dist(a,c);return d==null?'':metri(max(1,d))},

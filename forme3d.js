@@ -1,6 +1,6 @@
 // le forme del diorama: dal Campo (campo.js) alla malla di triangoli. Terreno, muri tagliati a mezza altezza come in una casa di bambola, tetti, e tutte le cose.
 // Una casella è un'unità; y è l'altezza. Ogni vertice porta posizione, normale (e quanto si muove al vento), coordinate del materiale, tinta (e quanto brilla), materiale, tipo e casella d'origine.
-import {FONDI,BORDI,COSE,caso} from './campo.js?v=fa5e3ed691';
+import {FONDI,BORDI,COSE,caso} from './campo.js?v=feb5771ccc';
 const {PI,cos,sin,abs,min,max,floor,ceil,hypot,sqrt}=Math,TAU=PI*2;
 export const PASSO=32,F_SUOLO=1,F_ALTO=2,F_COSA=4,F_FIN=8,F_MURO=16;
 const MAT={legno:12,muro:9,mattoni:10,intonaco:11,tegole:13,metallo:14,stoffa:15,foglie:16,corteccia:17,roccia:8,lastre:1,pontile:3,assi:2,terra:4,erba:5,cripta:18,marmo:19,ghiaia:7,fango:6};

@@ -8,6 +8,10 @@ CELLA = "([x,y])=>{const D=" + A + ".D(),c=document.querySelector('.arena canvas
 async def tocca(p, x, y):
     await p.evaluate("([x,y])=>" + A + ".D().guarda({x:x+.5,y:y+.5,subito:true})", [x, y]); await p.wait_for_timeout(250)
     q = await p.evaluate(CELLA, [x, y]); await p.mouse.move(*q); await p.mouse.down(); await p.wait_for_timeout(50); await p.mouse.up(); await p.wait_for_timeout(250)
+async def trascina(p, da, a):
+    q, c = await p.evaluate(CELLA, da), await p.evaluate(CELLA, a); await p.mouse.move(q[0], q[1] - 6); await p.mouse.down()
+    for k in range(1, 9): await p.mouse.move(q[0] + (c[0] - q[0]) * k / 8, q[1] - 6 + (c[1] - q[1] + 6) * k / 8)
+    await p.wait_for_timeout(150); await p.mouse.up(); await p.wait_for_timeout(600)
 async def dove(p, i): return await p.evaluate("i=>{const l=" + A + ".lista().find(p=>p.id===i);return l?[l.x,l.y]:null}", i)
 async def pronto(p): await p.wait_for_function("(()=>{const a=document.querySelector('.arena');return !!(a&&a.__arena&&a.__arena.lista().length)})()", timeout=30000)
 async def metti(m, cerca, quanti=1):
@@ -136,4 +140,24 @@ async def ritocchi(ok):
         ok(await n.evaluate("(()=>{const c=document.querySelector('.arena canvas'),d=c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data;return d[0]+d[1]+d[2]>30})()"), 'senza 3D il campo si vede in pianta'); ok(await n.evaluate(A + ".raggiungibili().length") > 20, 'fuori dallo scontro ci si muove liberamente')
     ok(not t.errs, 'nessun errore nemmeno lì', t.errs)
 
-PROVE = [regole, serata, colpi, ritocchi]
+async def ovunque(ok):
+    """Il campo del master lo segue in ogni sezione, e dall'anteprima del tablet si arriva dove i nemici si trascinano."""
+    async with Tavolo(args=GL) as t:
+        await t.scheda('nerian', attesa=400); m = await t.master(); await m.bring_to_front(); await metti(m, 'Bandito', 2)
+        await m.evaluate("location.hash='sessioni'"); await m.wait_for_timeout(400); await campo(m, await m.evaluate("async()=>{const K=await import('/campo.js');return " + DUE + "}"))
+        ok(await m.is_visible('#campo.fin'), 'da «Sessioni» il campo si apre in una finestra'); await m.click('#rail [data-p=scontro]'); await m.click('#via'); await m.wait_for_timeout(500)
+        ok('2 nemici che il gruppo non vede' in await m.inner_text('#campo .cst'), 'dice quanti nemici il gruppo non vede ancora', await m.inner_text('#campo .cst'))
+        r = await m.evaluate("(()=>{const a=document.getElementById('campo').getBoundingClientRect(),b=document.getElementById('cass').getBoundingClientRect();return [a.left,b.right]})()"); ok(r[0] >= r[1] - 1, 'la finestra non finisce sotto il pannello', r)
+        i = await m.evaluate(A + ".lista().find(p=>p.id.startsWith('np:')).id"); da = await dove(m, i); await m.evaluate(A + ".D().guarda({x:12,y:6,d:20,incl:1.4,subito:true})"); await m.wait_for_timeout(300)
+        await trascina(m, da, [da[0] - 1, 3]); ok(await dove(m, i) == [da[0] - 1, 3], 'un nemico che il gruppo non vede si trascina', da, await dove(m, i))
+        ok('np:' not in json.dumps((await leggi(m, 'stato/mosse')) or {}), 'e resta nascosto al gruppo'); await trascina(m, [da[0] - 1, 3], [8, 5]); ok(await dove(m, i) == [8, 5], 'il master lo porta anche oltre una porta chiusa', await dove(m, i))
+        ok('np:' in json.dumps(await leggi(m, 'stato/mosse')), 'arrivato in vista, il gruppo lo vede'); await trascina(m, [8, 5], [8, 7]); ok(await dove(m, i) == [8, 7], 'e da visibile si trascina ancora', await dove(m, i))
+        await m.click('#campo [data-f=x]'); await m.wait_for_timeout(150); ok(await m.is_hidden('#campo') and (await leggi(m, 'stato/campo'))['on'], 'la finestra si chiude e il campo resta sul tablet')
+        ok(await m.is_visible('[data-cmv]'), 'in «Scontro» c’è il pulsante per riaprirlo'); await m.click('#cassx'); await m.keyboard.press('v'); await m.wait_for_timeout(1500); await m.click('#vst .vsb'); await m.wait_for_timeout(500)
+        ok(await m.is_visible('#campo.fin') and await m.query_selector('#vst') is None, 'un clic sull’anteprima porta al campo vero')
+        await m.evaluate("location.hash='tavolo'"); await m.wait_for_timeout(400); ok(await m.is_visible('#p-tavolo #campo:not(.fin)'), 'in «Tavolo» torna al suo posto, in cima')
+        v = await m.evaluate("""async()=>{const L=await import('/luoghi.js'),K=await import('/campo.js');const o=[];for(const [k] of L.LUOGHI){if(k==='cripta'||k==='fogne')continue;for(let s=1;s<9;s++){const c=L.costruisci(k,{misura:'m',seme:s*77});const v=c.visti(c.ig.slice(0,4).map(g=>({x:g[0],y:g[1],s:1.5})));const n=c.in.slice(0,4).filter(q=>v[q[1]*c.w+q[0]]).length;if(n<4)o.push([k,s,n])}}return o}""") 
+        ok(v is not None and len(v) <= 4, 'nei luoghi all’aperto e nelle case i primi nemici partono in vista', v)
+    ok(not t.errs, 'nessun errore', t.errs)
+
+PROVE = [regole, serata, colpi, ritocchi, ovunque]
