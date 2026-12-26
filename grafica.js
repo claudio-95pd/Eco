@@ -3,7 +3,7 @@
 const L=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
 export const MODI=[['auto','Automatica','Si adatta da sola a questo dispositivo.'],['bella','Più bella','Sempre al massimo, anche se va più lenta.'],['fluida','Più fluida','Meno dettagli: per i dispositivi che faticano.']];
 export const modo=()=>{const m=L('eco-grafica');return m==='bella'||m==='fluida'?m:'auto'};
-export function scegliModo(m){L('eco-grafica',m==='auto'?null:m);['','c-'].forEach(k=>{L('eco-leggera'+k,null);L('eco-grado-'+k+'alta',null);L('eco-grado-'+k+'bassa',null)})}
+export function scegliModo(m){L('eco-grafica',m==='auto'?null:m);['','c-','v-'].forEach(k=>{L('eco-leggera'+k,null);L('eco-grado-'+k+'alta',null);L('eco-grado-'+k+'bassa',null)})}
 // da che gradino ripartire, senza rifare ogni volta la prova
 export const grado=q=>{const g=L('eco-grado-'+q);return g==null||g===''?null:Math.max(0,Math.min(3,+g||0))};
 export const impara=(q,i)=>L('eco-grado-'+q,String(i));
@@ -15,5 +15,10 @@ export function motore(q,dove){if(q==='bassa')return 'bassa';const m=modo();if(m
 // che cosa disegna su questo dispositivo: il nome della scheda, e se il browser sta facendo tutto a mano (lento: succede quando l'accelerazione è spenta)
 let S=null;
 export function scheda(){if(S)return S;S={ok:false,nome:'',finta:false};try{const g=document.createElement('canvas').getContext('webgl2');if(g){const e=g.getExtension('WEBGL_debug_renderer_info'),t=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||''),m=/^ANGLE \([^,]*, (?:ANGLE Metal Renderer: )?(.*?)(?: \(0x[0-9a-f]+\))?(?: Direct3D.*| OpenGL.*|, .*)?\)$/i.exec(t);S={ok:true,nome:(m?m[1]:t).slice(0,60),finta:/swiftshader|llvmpipe|softpipe|basic render|software/i.test(t)};const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}}catch(e){}return S}
+// Dorea dal vivo, o come veduta ferma (veduta.js)? Decide chi tocca il tasto; altrimenti i tablet partono dalla veduta, e anche chi dal vivo è andato a scatti
+export const scelta=()=>L('eco-c3-vivo');
+export function scegliVivo(si){L('eco-c3-vivo',si?'1':'0');if(si)L('eco-leggerav-',null)}
+export const troppo=()=>{L('eco-c3-vivo',null);fatica('v-')};
+export function vivo(ruolo,gl){if(!gl)return false;const s=scelta();if(s==='1')return true;if(s==='0'||modo()==='fluida'||leggera('v-')||(window.__grafica==null&&scheda().finta))return false;if(modo()==='bella')return true;return ruolo==='pg'||!matchMedia('(pointer:coarse)').matches}
 export const COME_ACCENDERLA='nelle impostazioni del browser attiva «Usa accelerazione grafica quando disponibile», poi riaprilo';
 L('eco-campo-leggero',null);// il vecchio segno di «dispositivo lento»: lo metteva anche a chi andava benissimo

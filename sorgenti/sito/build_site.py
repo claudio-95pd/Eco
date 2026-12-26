@@ -69,7 +69,7 @@ for page in ['index.html','master.html','schermo.html']:
     t=t.replace('__FONTS__','&'.join(fonts)).replace('__PG__',json.dumps(pj if page=='master.html' else [{k:v for k,v in q.items() if k!='thumb'} for q in pj],ensure_ascii=False).replace('<','\\u003c'))
     t=re.sub(r'__I_(\w+?)__',lambda m:gi(m[1]),t)
     open(f'{DST}/{page}','w').write(t)
-for f in ['qrcode.js','invito.js','documenti.js','clessidra.js','dadi3d.js','dadipg.js','icone.js','archivio.js','novita.js','importa.js','dorea.js','dorea-vita.js','insegne.js','icone-mappa.js','combacia.js','citta.js','guardia.js','controllo.js','volti.js','fonti.js','memoria.js','sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','suoni.js','suonilib.js','banco.js','nemici.js','bestie.js','mostro.js','bestiario.js','forma.js','vista.js','prova.js','bilancia.js','incanti.js','oggetti.js','regole.js','cerca.js','campo.js','luoghi.js','forme3d.js','diorama.js','posti.js','arena.js','grafica.js','campomas.js','campotav.js','campopg.js','negozi.js','tranelli.js','trappole.js','generatore.js','generi.js','bestiario.json','incantesimi.json','oggetti.json','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
+for f in ['qrcode.js','invito.js','documenti.js','clessidra.js','dadi3d.js','dadipg.js','icone.js','archivio.js','novita.js','importa.js','dorea.js','dorea-vita.js','insegne.js','icone-mappa.js','combacia.js','citta.js','veduta.js','veduta-dorea.js','guardia.js','controllo.js','volti.js','fonti.js','memoria.js','sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','suoni.js','suonilib.js','banco.js','nemici.js','bestie.js','mostro.js','bestiario.js','forma.js','vista.js','prova.js','bilancia.js','incanti.js','oggetti.js','regole.js','cerca.js','campo.js','luoghi.js','forme3d.js','diorama.js','posti.js','arena.js','grafica.js','campomas.js','campotav.js','campopg.js','negozi.js','tranelli.js','trappole.js','generatore.js','generi.js','bestiario.json','incantesimi.json','oggetti.json','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
 # la versione dell'app: un'impronta dei sorgenti. Le pagine la confrontano con versione.json e, se è cambiata, propongono «Aggiorna»
 _h=hashlib.sha1()
 for _f in sorted(os.listdir(SRC)):
@@ -79,11 +79,14 @@ for _f in sorted(os.listdir(OUT)) if os.path.isdir(OUT) else []:
   _p=os.path.join(OUT,_f)
   if os.path.isfile(_p) and _f.endswith('.html'):_h.update(_f.encode());_h.update(open(_p,'rb').read())
 for _f in sorted(os.listdir(os.path.join(SRC,'arte'))):_h.update(open(os.path.join(SRC,'arte',_f),'rb').read())
+# le vedute di Dorea pesano: si scaricano una alla volta, quando servono, e poi restano sul dispositivo
+_ved={f:hashlib.sha1(open(os.path.join(SRC,'vedute',f),'rb').read()).hexdigest()[:8] for f in sorted(os.listdir(os.path.join(SRC,'vedute'))) if f.endswith('.webp')}
+_h.update(json.dumps(_ved).encode())
 APPV=_h.hexdigest()[:10]
 # ogni pezzo della veste porta la sua impronta nell'indirizzo: quando cambia, si riscarica
 _art={f:hashlib.sha1(open(os.path.join(SRC,'arte',f),'rb').read()).hexdigest()[:8] for f in os.listdir(os.path.join(SRC,'arte')) if f.endswith('.webp')}
 _dati={n:n+'?h='+hashlib.sha1(open(os.path.join(SRC,n),'rb').read()).hexdigest()[:8] for n in('bestiario.json','incantesimi.json','oggetti.json')}
-_arte=lambda t:re.sub(r'arte/([\w-]+\.webp)(?!\?)',lambda m:f'arte/{m[1]}?h={_art[m[1]]}' if m[1] in _art else m[0],t).replace("'bestiario.json'",f"'{_dati['bestiario.json']}'").replace("'incantesimi.json'",f"'{_dati['incantesimi.json']}'").replace("'oggetti.json'",f"'{_dati['oggetti.json']}'")
+_arte=lambda t:re.sub(r'(arte|vedute)/([\w-]+\.webp)(?!\?)',lambda m:f'{m[1]}/{m[2]}?h={(_art if m[1]=="arte" else _ved)[m[2]]}' if m[2] in (_art if m[1]=='arte' else _ved) else m[0],t).replace("'bestiario.json'",f"'{_dati['bestiario.json']}'").replace("'incantesimi.json'",f"'{_dati['incantesimi.json']}'").replace("'oggetti.json'",f"'{_dati['oggetti.json']}'")
 # ogni file di codice è chiamato con la sua versione (sync.js?v=…): così una pagina non mescola mai file vecchi e nuovi
 _js=sorted(f for f in os.listdir(SRC) if f.endswith('.js') and f!='sw.js');_names='|'.join(re.escape(f) for f in _js)
 def _ver(t):
@@ -92,9 +95,9 @@ def _ver(t):
 for _f in _js+[p+'.html' for p in ORDER]+['index.html','master.html','schermo.html']:
     _s=open(f'{DST}/{_f}').read();_t=_arte(_ver(_s)).replace("'__APPV__'",f"'{APPV}'")
     if _t!=_s:open(f'{DST}/{_f}','w').write(_t)
-_s=open(f'{DST}/sw.js').read().replace('__APPV__',APPV).replace('__MODS__',json.dumps(_js)).replace('__ARTE__',json.dumps([f'arte/{k}?h={v}' for k,v in sorted(_art.items(),key=lambda x:(x[0].startswith('campo-'),x[0]))]+[v for v in VOLTI.values() if v!='none'])).replace('__FOTO__',json.dumps(sorted(set(re.findall(r'img/[\w-]+\.webp\?h=\w+',''.join(SHEETS.values())))|set(_dati.values()))));open(f'{DST}/sw.js','w').write(_s)
+_s=open(f'{DST}/sw.js').read().replace('__APPV__',APPV).replace('__MODS__',json.dumps(_js)).replace('__ARTE__',json.dumps([f'arte/{k}?h={v}' for k,v in sorted(_art.items(),key=lambda x:(x[0].startswith('campo-'),x[0]))]+[v for v in VOLTI.values() if v!='none'])).replace('__VEDUTE__',json.dumps([f'vedute/{k}?h={v}' for k,v in _ved.items()])).replace('__FOTO__',json.dumps(sorted(set(re.findall(r'img/[\w-]+\.webp\?h=\w+',''.join(SHEETS.values())))|set(_dati.values()))));open(f'{DST}/sw.js','w').write(_s)
 json.dump({'v':APPV},open(f'{DST}/versione.json','w'))
-for d in ['scene','suoni','arte']:shutil.copytree(f'{SRC}/{d}',f'{DST}/{d}',dirs_exist_ok=True)
+for d in ['scene','suoni','arte','vedute']:shutil.copytree(f'{SRC}/{d}',f'{DST}/{d}',dirs_exist_ok=True)
 # ritratti e scene in WebP; le scene .jpg restano nel sito perché una scena già aperta può ancora chiamarle
 for d,q in(('ritratti',76),('scene',74)):
     for f in sorted(os.listdir(f'{SRC}/{d}')):

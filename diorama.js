@@ -1,8 +1,8 @@
 // il diorama: il campo di battaglia come un plastico su un tavolo, con luci vere, nebbia, acqua e miniature. WebGL 2 e basta, nessuna libreria.
 // Le luci e quello che si vede si disegnano in pianta su due piccole tele (i muri le fermano davvero) e la scheda grafica le stende sulle forme: così regge anche un tablet.
 // const D=await diorama(tela,{sopra:div,qualita:'alta'|'bassa',grafica:'auto'|'bella'|'fluida',grado:da quale gradino partire}); D.campo(C); D.pedine([...]); D.guarda({...}). Se il 3D manca restituisce null.
-import {COSE,ORE,area as areaCaselle} from './campo.js?v=8831624042';
-import {costruisciMalla,anta,base,PASSO,rumore,F_SUOLO} from './forme3d.js?v=8831624042';
+import {COSE,ORE,area as areaCaselle} from './campo.js?v=524da32c33';
+import {costruisciMalla,anta,base,PASSO,rumore,F_SUOLO} from './forme3d.js?v=524da32c33';
 const {PI,sin,cos,tan,abs,min,max,floor,ceil,hypot,atan2,sqrt,round,random}=Math;
 const mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>max(a,min(b,x)),smo=x=>x*x*(3-2*x);
 const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};
@@ -338,7 +338,7 @@ export async function diorama(tela,O){O=O||{};const [iC,iH,iD,iS]=await tessere(
   const nitide=()=>{if(aniso){const k=mob?2:liv>1?2:4;if(nitide.k===k)return;nitide.k=k;gl.activeTexture(gl.TEXTURE2);for(const T of [TC,TN]){gl.bindTexture(gl.TEXTURE_2D_ARRAY,T);gl.texParameterf(gl.TEXTURE_2D_ARRAY,aniso.TEXTURE_MAX_ANISOTROPY_EXT,k)}}};nitide();
   function grado(i){i=cl(i,0,FIN);const era=liv;liv=i;pesi=[];bel=bel_&&(!!GR[i].b||!!O.foto);if(!bel)butta();nitide();const f=GR[i].s?.5:1;if(f!==rado){rado=f;sprite()}misura(true);if(O.gradoNuovo&&era!==i)O.gradoNuovo(i)}
   function pesa(t0,moto){if(prova||O.foto||O.fps||forzato!=null||conta++%(moto?3:10))return;let s=null;try{s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}catch(e){}if(!s)return;prova=s;const guarda_=()=>{if(perso||prova!==s)return;const q=performance.now()-t0;if(gl.clientWaitSync(s,0,0)===gl.TIMEOUT_EXPIRED&&q<900){setTimeout(guarda_,2);return}gl.deleteSync(s);prova=null;if(!document.hidden)giudica(q,moto)};setTimeout(guarda_,0)}
-  function giudica(ms,moto){pesi.push(ms);if(pesi.length>7)pesi.shift();if(pesi.length<5)return;costo=pesi.slice().sort((a,b)=>a-b)[pesi.length>>1];if(modo!=='auto')return;const now=performance.now();
+  function giudica(ms,moto){pesi.push(ms);if(pesi.length>7)pesi.shift();if(O.svelto&&O.lento&&modo==='auto'&&pesi.length===3&&min(...pesi)>110){const f=O.lento;O.lento=null;f(true);return}if(pesi.length<5)return;costo=pesi.slice().sort((a,b)=>a-b)[pesi.length>>1];if(modo!=='auto')return;const now=performance.now();
     // a riposo le schede grafiche si addormentano e ogni quadro sembra più pesante: per scendere conta soprattutto quando ci si muove
     if(costo>(moto?30:48)){if(liv<FIN){if(now-salgo<25000)muro=liv;let i=liv+1;while(i<FIN&&costo*peso(i)/peso(liv)>24)i++;sceso=now;grado(i)}else if(costo>(moto?40:70)&&O.lento&&now-t0>6000){const f=O.lento;O.lento=null;f()}}
     else if(liv>0&&now-sceso>9000&&(liv-1!==muro||now-salgo>300000)&&costo*peso(liv-1)/peso(liv)<15){salgo=now;grado(liv-1)}}
@@ -386,6 +386,8 @@ export async function diorama(tela,O){O=O||{};const [iC,iH,iD,iS]=await tessere(
     // la grafica: com'è adesso e come la si vuole. «costo» sono i millesimi di secondo di un quadro
     grafica(m){if(m&&m!==modo){modo=m;muro=-1;sceso=0;if(forzato==null&&!O.foto)grado(m==='bella'?0:m==='fluida'?FIN:min(1,FIN))}return {modo,grado:liv,gradi:FIN+1,costo:round(costo),punti:[tela.width,tela.height],nitido:+punti(liv).toFixed(2),scheda:tecnico,finta,leggera:mob,scintille:Gs.n}},
     anima(si){vivo=si;if(si)sveglia()},griglia(g){gri=g;sveglia()},macchie:()=>segni,quota:(x,y)=>M?M.alt(x,y):0,pos:id=>{const p=PD.get(id);return p?[p.ax,p.ay]:null},
+    // da dove si sta guardando: serve a chi fotografa la città e poi ci appoggia sopra i segnalini (arte/vedute.py)
+    matrice:()=>VP?{vp:Array.from(VP),eye:eye.slice()}:null,
     // una fotografia del campo adesso
     foto(){const t=(performance.now()-t0)/1000;camera(.001);disegna(t);return tela.toDataURL('image/jpeg',.85)},
     libera(){andato=true;cancelAnimationFrame(raf);raf=0;perso=true;if(ro)ro.disconnect();document.removeEventListener('visibilitychange',vis_);ET.forEach(e=>e.remove());ET.clear();const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()}}}

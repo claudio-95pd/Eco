@@ -2,7 +2,7 @@
 // Il codice ha la versione nell'indirizzo (sync.js?v=…): ogni pagina carica solo i file nati con lei, mai un misto di vecchio e nuovo.
 // Pagine: sempre chieste alla rete (la memoria del browser le terrebbe ferme dieci minuti); se tarda più di tre secondi e mezzo si apre la copia salvata.
 // Immagini, suoni, caratteri e librerie: subito dalla copia salvata, e intanto si aggiorna.
-const C='dorea-2',APP='__APPV__',MODS=__MODS__,ARTE=__ARTE__,FOTO=__FOTO__;
+const C='dorea-2',APP='__APPV__',MODS=__MODS__,ARTE=__ARTE__,FOTO=__FOTO__,VEDUTE=__VEDUTE__;
 const MEDIA=/\.(jpe?g|png|webp|gif|svg|mp3|ogg|opus|m4a|wav|woff2?|ttf)$/i;
 const verOf=u=>{const x=new URL(u);return /\.js$/.test(x.pathname)?x.searchParams.get('v'):null},artOf=u=>new URL(u).searchParams.get('h');
 self.addEventListener('install',e=>{self.skipWaiting();
@@ -13,7 +13,7 @@ self.addEventListener('install',e=>{self.skipWaiting();
 // restano la versione in uso e quella prima (una pagina ancora aperta può averne bisogno)
 async function tidy(){for(const k of await caches.keys())if(k!==C)await caches.delete(k);
   const c=await caches.open(C),ks=await c.keys(),vs=[];ks.forEach(r=>{const v=verOf(r.url);if(v&&!vs.includes(v))vs.push(v)});const keep=new Set([APP,...vs.filter(v=>v!==APP).slice(-1)]);
-  for(const r of ks){const v=verOf(r.url),h=artOf(r.url);if((v&&!keep.has(v))||(h&&!ARTE.concat(FOTO).some(a=>a.endsWith(h)))||/versione\.json|\/(dorea|ritratti\/\w+|img\/[\w-]+)\.jpg/.test(r.url))await c.delete(r)}}
+  for(const r of ks){const v=verOf(r.url),h=artOf(r.url);if((v&&!keep.has(v))||(h&&!ARTE.concat(FOTO,VEDUTE).some(a=>a.endsWith(h)))||/versione\.json|\/(dorea|ritratti\/\w+|img\/[\w-]+)\.jpg/.test(r.url))await c.delete(r)}}
 self.addEventListener('activate',e=>e.waitUntil(tidy().catch(()=>{}).then(()=>self.clients.claim())));
 function net(r,o){return fetch(r,o).then(res=>{if(res&&(res.ok||res.type==='opaque')){const cl=res.clone();caches.open(C).then(c=>c.put(r,cl)).catch(()=>{})}return res})}
 function fallback(r,own){return caches.match(r,{ignoreSearch:own}).then(m=>m||(own&&r.mode==='navigate'?caches.match('./',{ignoreSearch:true}):null))}

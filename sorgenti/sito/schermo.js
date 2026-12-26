@@ -6,8 +6,8 @@ import {plain,paras,rich,index} from './codex.js';
 import {left,leggera} from './scena.js';
 import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js';
 import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js';
-import {MAP_CSS,ONMAP,pinOf,pinsOn,watchMap,MAIN,grpPos,stage,mount,eDorea,spille} from './mappa.js';
-import {citta,haGl} from './citta.js';
+import {MAP_CSS,pinOf,pinsOn,watchMap,MAIN,grpPos,eDorea,spille} from './mappa.js';
+import {citta,prepara} from './citta.js';
 import * as SND from './suoni.js';
 import {qrSVG,joinURL,showInvite} from './invito.js';
 import {docHTML,DOC_CSS} from './documenti.js';
@@ -299,18 +299,22 @@ let faloT=0;function falo(o){const el=$('#falo'),t=restTxt(o.long);clearTimeout(
 
 /* ---------------- la mappa ---------------- */
 // la mostra il master, oppure si apre da sola per qualche secondo quando svelate un luogo che vi è segnato
-let MM=null,MSRC='',MT=null,CXP={},disc=null,discT=0,T3=null,C3=null,c3d='';
+let MM=null,MSRC='',MT=null,CXP={},disc=null,discT=0,T3=null,C3=null,C2=null,no3=false,c3d='',prepT=0;addEventListener('resize',()=>{[C2,C3].forEach(c=>{if(c&&c.el.isConnected)c.misura()})});
 let MID=null,unMW=null;
 const mapPins=()=>pinsOn(Object.keys(CXP).map(id=>Object.assign({id},CXP[id])),MID||MAIN);
-function drawMap(){const el=$('#mapa'),want=!!(MM&&MSRC&&((MT&&MT.on)||disc));
-  if(!want){el.classList.remove('on');clearTimeout(drawMap.t);drawMap.t=setTimeout(()=>{if(!el.classList.contains('on')){el.hidden=true;const b=el.querySelector('.mbox');if(b.__h==='3d'){b.__h='';b.innerHTML=''}}},950);return}
-  const P=mapPins(),d=disc&&P.find(e=>e.id===disc),g=grpPos(MM,SC,P);
-  el.classList.toggle('disc',!!d);el.querySelector('.mcap small').textContent=d?(d.c==='missioni'?'Nuova missione':d.c==='personaggi'?'Sulla mappa':'Nuovo luogo'):'';el.querySelector('.mcap b').textContent=d?d.t:(SC&&SC.t?SC.t:'La mappa');
-  // Dorea in 3D, se il master l'ha voluta: riempie lo schermo, gira piano e si avvicina ai luoghi appena scoperti
-  const tre=!!(T3&&T3.on&&eDorea(MID,MM.nome)&&haGl());el.classList.toggle('tre',tre);if(tre){const b=el.querySelector('.mbox');if(b.__h!=='3d'){b.__h='3d';b.innerHTML='<div class="c3host"></div>'}if(!C3)C3=citta({ruolo:'tavolo',PG,qualita:VISTA||LS.g('eco-campo-leggero')==='1'?'bassa':'alta',lento:()=>LS.s('eco-campo-leggero','1'),fps:VISTA?8:0,margini:()=>{const p=document.getElementById('party'),r=p&&p.getBoundingClientRect(),h=innerHeight;return [.075,0,r&&r.height?Math.min(.34,(h-r.top)/h):0,0]},ko:()=>{haGl.v=false;C3=null;drawMap()}});C3.dati({P:spille(P.map(e=>pinOf(e,{nw:e.id===disc,on:e.id===disc}))),g,d3:T3,ar:(MM.h||3)/(MM.w||4)});el.hidden=false;C3.entra(b.firstChild);if(d&&c3d!==disc){c3d=disc;const v=()=>{if(c3d!==d.id)return;if(C3&&C3.pronta())C3.mostra(d.mp,8000);else setTimeout(v,250)};v()}else if(!d)c3d='';requestAnimationFrame(()=>el.classList.add('on'));return}
-  const box=el.querySelector('.mbox'),h=stage(MM,P.map(e=>pinOf(e,{nw:e.id===disc,on:false})),g,{});
-  if(box.__h!==h){box.__h=h;box.innerHTML=h;mount(box,MSRC,null)}box.querySelector('.mpi').style.setProperty('--ar',(MM.w||4)/(MM.h||3));
-  el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'))}
+// a schermo intero, in 3D o come disegno: lo decide il master (stato/mappa.v), insieme ai segnalini da mostrare (sg, hd). Il gruppo resta in una striscia bassa
+const in3d=()=>!no3&&eDorea(MID,MM.nome)&&(MT&&MT.v?MT.v==='3d':!!(T3&&T3.on));
+const margini=()=>{const p=document.getElementById('party'),r=p&&p.getBoundingClientRect(),h=innerHeight;return [.012,0,r&&r.height?Math.min(.34,(h-r.top+4)/h):0,0]};
+const vedi3=()=>C3||(C3=citta({ruolo:'tavolo',PG,qualita:'alta',ferma:VISTA,margini,ko:()=>{no3=true;setTimeout(()=>{no3=false},60000);drawMap()}})),vedi2=()=>C2||(C2=citta({ruolo:'tavolo',PG,disegno:true,margini}));
+function drawMap(){const el=$('#mapa'),want=!!(MM&&MSRC&&((MT&&MT.on)||disc));document.body.classList.toggle('mappa',want);
+  if(!want){el.classList.remove('on');clearTimeout(drawMap.t);drawMap.t=setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},950);return}
+  const P=mapPins(),d=disc&&P.find(e=>e.id===disc),g=grpPos(MM,SC,P),tre=in3d(),c=tre?vedi3():vedi2(),altra=tre?C2:C3,sg=!(MT&&MT.sg==='no'),hd=new Set(MT&&MT.hd||[]);
+  el.classList.toggle('disc',!!d);el.querySelector('.mcap small').textContent=d?(d.c==='missioni'?'Nuova missione':d.c==='personaggi'?'Sulla mappa':'Nuovo luogo'):'';el.querySelector('.mcap b').textContent=d?d.t:(SC&&SC.t?SC.t:MM.nome||(eDorea(MID,MM.nome)?'Dorea':'La mappa'));
+  if(altra)altra.el.remove();c.dati({P:spille(P.map(e=>pinOf(e,{nw:e.id===disc,on:e.id===disc})).filter(p=>p.id===disc||sg&&!hd.has(p.c))),g,d3:tre?T3||{}:{},ar:(MM.h||3)/(MM.w||4),fg:{src:MSRC,v:(MID||MAIN)+':'+MM.v,w:MM.w,h:MM.h}});
+  el.hidden=false;c.entra(el.querySelector('.mbox'));c.misura();
+  // un luogo appena scoperto: ci si avvicina per qualche secondo
+  if(d&&c3d!==disc){c3d=disc;const v=()=>{if(c3d!==d.id)return;if(c.pronta())c.mostra(d.mp,8000);else setTimeout(v,250)};v()}else if(!d)c3d='';
+  requestAnimationFrame(()=>el.classList.add('on'))}
 let cx0=VISTA;function onCodex(docs){const prev=CXP;CXP={};docs.forEach(d=>{CXP[d.id]=d.data()});
   const last=+LS.g('eco-scr-map-rv')||0,now=Date.now(),fresh=mapPins().filter(e=>(e.rv||0)>last&&now-(e.rv||0)<5*60e3&&!(prev[e.id]&&prev[e.id].rv===e.rv&&prev[e.id].mp)).sort((a,b)=>b.rv-a.rv)[0];
   const mx=Math.max(last,...mapPins().map(e=>e.rv||0));LS.s('eco-scr-map-rv',String(mx));
@@ -397,7 +401,7 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
     return (await fetch(p.join(''))).arrayBuffer()});
   // lo schermo segue la mappa scelta dal master (la principale, se non ne ha scelta un'altra)
   const followMap=mid=>{if(mid===MID&&unMW)return;MID=mid;MM=null;MSRC='';if(unMW)unMW();unMW=watchMap(F,db,table,mid,(m,sr)=>{if(MID!==mid)return;MM=m;MSRC=sr;drawMap()});drawMap()};
-  followMap(MAIN);F.onSnapshot(D('mappa','d3'),d=>{T3=d.exists()?d.data():null;drawMap()},()=>{});
+  followMap(MAIN);F.onSnapshot(D('mappa','d3'),d=>{T3=d.exists()?d.data():null;drawMap();if(!VISTA){clearTimeout(prepT);prepT=setTimeout(()=>{if(MM&&eDorea(MID,MM.nome))prepara('tavolo',T3)},6000)}},()=>{});
   F.onSnapshot(D('stato','mappa'),d=>{MT=d.exists()?d.data():null;followMap((MT&&MT.mid)||MAIN);drawMap()},()=>{});
   F.onSnapshot(C('codex'),q=>onCodex(q.docs),()=>{});
   F.onSnapshot(C('tentativi'),q=>{TEN=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(EN&&EN.on)drawEn()},()=>{});

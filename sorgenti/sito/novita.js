@@ -1,6 +1,12 @@
 // le novità dell'app, una volta sola per dispositivo: una riga discreta, mai durante uno scontro. Chi apre l'app per la prima volta non le vede.
 // In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
 export const NOVITA=[
+{id:'2026-12-26d',
+ pg:[['La mappa a schermo intero','Sulla mappa c’è il tasto per aprirla a tutto schermo, e «Nascondi tutti» toglie i segnalini. Se la città in 3D va a scatti sul tuo telefono, diventa da sola un’immagine ferma: ti sposti e tocchi i posti come prima.']],
+ master:[['Dorea sul tablet non si blocca più','La città non gira più da sola. Sui tablet parte come veduta ferma: stessa città, a ogni ora e con ogni tempo, ma senza fatica per il dispositivo. «Dal vivo» riaccende il 3D che si anima; se va a scatti, torna ferma da sola.'],
+  ['Il disegno a schermo intero sul tablet','Nella «Mappa» scegli «Disegno» o «In 3D» per il tablet: in tutti e due i casi riempie lo schermo, e il gruppo si stringe in una striscia in basso.'],
+  ['Segnalini: sì, no, solo alcuni','Per il tablet scegli «Con i segnalini» o «Senza». Le categorie che spegni sopra la mappa spariscono anche dal tablet.'],
+  ['Chi vede che cosa','«Tablet al tavolo», «Telefoni dei giocatori» e «Questo schermo» ora sono tre scelte separate: accendere la mappa sul tablet non la apre sui telefoni, e viceversa.']]},
 {id:'2026-12-26c',
  pg:[['Campi di battaglia più nitidi e fluidi','La grafica resta nitida anche a lungo e si adatta da sola al tuo dispositivo. Se vuoi scegliere tu, sul campo c’è il tasto «Grafica».']],
  master:[['Dentro non nevica più','Neve, pioggia e nebbia restano fuori dalle stanze: il campo capisce da solo dove c’è un tetto, anche sulle mappe importate. Se sbaglia, in «Campo» lo correggi con «Dove c’è un tetto».'],

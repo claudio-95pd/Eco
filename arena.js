@@ -1,10 +1,10 @@
 // il campo di battaglia da guardare e da toccare: lo stesso su tablet, telefoni e pagina del master. Disegna diorama.js, le posizioni le tiene posti.js.
 // Un dito (o il tasto sinistro) sposta la vista, due la girano e l'avvicinano; una miniatura si trascina, o si tocca e poi si tocca dove va.
-import {BORDI,distanza,metri,area as casArea,presi,daBit} from './campo.js?v=8831624042';
-import {icon,colOf} from './condizioni.js?v=8831624042';
-import {gi} from './icone.js?v=8831624042';
-import {pianta} from './luoghi.js?v=8831624042';
-import * as Gra from './grafica.js?v=8831624042';
+import {BORDI,distanza,metri,area as casArea,presi,daBit} from './campo.js?v=524da32c33';
+import {icon,colOf} from './condizioni.js?v=524da32c33';
+import {gi} from './icone.js?v=524da32c33';
+import {pianta} from './luoghi.js?v=524da32c33';
+import * as Gra from './grafica.js?v=524da32c33';
 const {floor,round,abs,min,max,hypot,atan2,sin,cos,tan,PI}=Math,cl=(x,a,b)=>max(a,min(b,x));
 export const CSS=`
 .arena{position:relative;overflow:hidden;background:#0b0a0f;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -41,7 +41,7 @@ export async function arena(O){const {box,PG,dati,ruolo}=O;if(!document.getEleme
   const tela=box.querySelector('canvas'),sopra=box.querySelector('.sopra'),velo=box.querySelector('.velo'),cmd=box.querySelector('.acmd'),bar=box.querySelector('.abar'),me=O.me?'pg:'+O.me:'';
   const A={};let D3=null,sel=null,via=null,strade=null,scel=null,inAl=false,mano=0,modo=O.modo||'',zona=null,vista=null,ora='',segue=true;const suono=(k,x)=>{if(O.suono)O.suono(k,x)},stato=()=>O.scontro&&O.scontro()||null,pgOf=id=>PG.find(p=>p.id===id);
   // il motore giusto per questo dispositivo: se si scopre che non ce la fa si rifà più leggero, senza chiudere niente
-  let tipo=Gra.motore(O.qualita),rifa=0,cadute=0;const nasce=async t=>{const m=window.__no3d?null:await import('./diorama.js?v=8831624042');return m&&await m.diorama(t,{sopra,qualita:tipo,grafica:O.fps?'fluida':Gra.modo(),grado:Gra.grado(tipo),gradoNuovo:i=>{if(!O.fps&&Gra.modo()==='auto')Gra.impara(tipo,i)},fps:O.fps,riposo:O.riposo,arrivo:()=>{},lento:tipo==='bassa'||O.fps?null:()=>{Gra.fatica();rifai()},passo:c=>{const C=dati.campo();if(C&&c){const x=floor(c[0]),y=floor(c[1]);suono('passo',C.meteo==='neve'&&!C.coperta(x,y)?'n':C.P[y*C.w+x])}},// il dispositivo ha staccato la grafica (memoria, schermo spento): si riprende da sola appena si torna a guardare
+  let tipo=Gra.motore(O.qualita),rifa=0,cadute=0;const nasce=async t=>{const m=window.__no3d?null:await import('./diorama.js?v=524da32c33');return m&&await m.diorama(t,{sopra,qualita:tipo,grafica:O.fps?'fluida':Gra.modo(),grado:Gra.grado(tipo),gradoNuovo:i=>{if(!O.fps&&Gra.modo()==='auto')Gra.impara(tipo,i)},fps:O.fps,riposo:O.riposo,arrivo:()=>{},lento:tipo==='bassa'||O.fps?null:()=>{Gra.fatica();rifai()},passo:c=>{const C=dati.campo();if(C&&c){const x=floor(c[0]),y=floor(c[1]);suono('passo',C.meteo==='neve'&&!C.coperta(x,y)?'n':C.P[y*C.w+x])}},// il dispositivo ha staccato la grafica (memoria, schermo spento): si riprende da sola appena si torna a guardare
     perso:()=>{if(rifa||A.finito)return;velo.classList.remove('via');if(++cadute>4){velo.textContent='La grafica si è fermata: riapri il campo.';return}velo.textContent='Un attimo…';if(cadute>1&&tipo==='alta')Gra.fatica();const su=()=>{if(document.hidden){document.addEventListener('visibilitychange',su,{once:true});return}setTimeout(()=>rifai(true),500)};su()}})};
   try{D3=await nasce(tela)}catch(e){console.warn('campo',e)}
   if(!D3){const t=tela.cloneNode();tela.replaceWith(t);D3=piatto(t,O);A.piatto=true}const TE=()=>box.querySelector('canvas');

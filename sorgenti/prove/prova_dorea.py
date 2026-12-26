@@ -13,6 +13,7 @@ async def ferma(p, n='', giri=60):
         ora = await p.evaluate("n=>[...document.querySelectorAll('.c3p')].filter(e=>e.textContent.includes(n)).map(e=>e.style.transform).join()", n)
         if ora == prima: return
         prima = ora; await p.wait_for_timeout(450)
+DISEGNO, CITTA = 'canvas[aria-label="La mappa"]', 'canvas[aria-label="Dorea in 3D"]'
 async def rif(p): return await p.evaluate("async()=>{const Q=await import('/dorea.js');return Q.RIF}")
 def foglio(R, W=1300, H=960, gira=.05, scala=.84, dx=.09, dy=.06, colori=True):
     """un foglio finto con le stesse macchie di colore del disegno, ma fotografato storto e più da lontano"""
@@ -55,9 +56,9 @@ async def insieme(ok):
         d = await leggi(m, 'mappa/d3'); ok(d and d['tv'] == 5 and d['tn'] >= 12, 'il foglio del master si riconosce alla prima apertura', d); ok(await m.evaluate("document.querySelectorAll('.c3p').length") == 4 and await m.evaluate("document.querySelectorAll('.c3p.dr').length") == 1, 'segnalini e bozze al loro posto per il master')
         CASA = "async([n,x,y])=>{const Q=await import('/dorea.js');const e=[...document.querySelectorAll('.c3p')].find(b=>b.textContent.includes(n));return !!e}"; ok(await m.evaluate(CASA, ['Covo', 0, 0]), 'la bozza la vede lui')
         n = await t.scheda('nerian', attesa=600); s = await t.schermo(1200, 760); await n.evaluate("(()=>{const b=document.createElement('button');b.dataset.a='dv';b.dataset.v='codex';document.body.appendChild(b);b.click();b.remove()})()"); await n.wait_for_timeout(400); await n.click('#dia button:has-text("Mappa")'); await n.wait_for_timeout(400)
-        ok(await n.query_selector('.c3host') is None and await n.query_selector('.dmap .mpi') is not None, 'finché il master non vuole, il gruppo vede il disegno')
-        await m.bring_to_front(); await m.click('[data-m3on]'); await m.click('[data-m3o=notte]'); await m.click('[data-mtab]'); await m.wait_for_timeout(300)
-        await n.bring_to_front(); await pronta(n); ok(await n.evaluate("document.querySelectorAll('.c3p').length") == 3 and 'Covo' not in await n.inner_text('#dia'), 'sul telefono la città, senza le bozze')
+        await pronta(n); ok(await n.query_selector('#dia ' + CITTA) is None and await n.query_selector('#dia ' + DISEGNO) is not None, 'finché il master non vuole, il gruppo vede il disegno')
+        await m.bring_to_front(); await m.click('[data-mtel="3d"]'); await m.click('[data-m3o=notte]'); await m.click('[data-mtab="3d"]'); await m.wait_for_timeout(300)
+        await n.bring_to_front(); await n.wait_for_selector('#dia ' + CITTA); await pronta(n); ok(await n.evaluate("document.querySelectorAll('.c3p').length") == 3 and 'Covo' not in await n.inner_text('#dia'), 'sul telefono la città, senza le bozze')
         await s.bring_to_front(); await pronta(s); ok(await s.evaluate("document.querySelectorAll('#mapa .c3p').length") == 3 and 'Covo' not in await s.inner_text('body'), 'e sul tablet')
         # il gruppo si sposta
         await m.bring_to_front(); await m.click('[data-mgrp]'); await m.wait_for_timeout(250); q = await m.evaluate("(()=>{const b=[...document.querySelectorAll('.c3p')].find(e=>/Locanda/.test(e.textContent)).getBoundingClientRect(),c=document.querySelector('.c3 canvas').getBoundingClientRect();return [b.left+b.width/2,b.bottom+12,c.left,c.top]})()"); await m.mouse.click(q[0], q[1]); await m.wait_for_timeout(500)
@@ -70,8 +71,8 @@ async def insieme(ok):
         # sistemare un segnalino a mano
         await m.click('[data-m3a]'); await m.wait_for_timeout(500); await ferma(m); r = await m.evaluate("(()=>{const b=[...document.querySelectorAll('.c3p')].find(e=>/Molo/.test(e.textContent)).querySelector('i').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()"); T0 = (await leggi(m, 'mappa/d3'))['T']
         await m.mouse.move(*r); await m.mouse.down(); await m.mouse.move(r[0] + 20, r[1] - 12, steps=4); await m.mouse.move(r[0] + 46, r[1] - 20, steps=4); await m.mouse.up(); await m.wait_for_timeout(600); d = await leggi(m, 'mappa/d3'); ok(d['T'] != T0 and d['tn'] == -1 and d['tv'] == 5, 'un segnalino trascinato sistema la città', d, T0, r); await m.click('[data-m3auto]'); await m.wait_for_timeout(1500); d = await leggi(m, 'mappa/d3'); ok(d['tn'] >= 12, '«Riprova da solo» rimette tutto', d.get('tn'))
-        await m.click('[data-m3a]'); await m.click('[data-m3="0"]'); await m.wait_for_timeout(300); ok(await m.is_visible('#mapm .mpi') and await m.query_selector('#mapm .c3host') is None, 'il disegno resta sempre a un tocco')
-        await n.bring_to_front(); await n.click('#dia [data-m3="0"]'); await n.wait_for_timeout(300); ok(await n.is_visible('#dia .mpi'), 'anche per i giocatori')
+        await m.click('[data-m3a]'); await m.click('[data-m3="0"]'); await m.wait_for_timeout(300); ok(await m.is_visible('#mapm ' + DISEGNO) and await m.query_selector('#mapm ' + CITTA) is None, 'il disegno resta sempre a un tocco')
+        await n.bring_to_front(); await n.click('#dia [data-m3="0"]'); await n.wait_for_timeout(300); ok(await n.is_visible('#dia ' + DISEGNO), 'anche per i giocatori')
     ok(not t.errs, 'nessun errore', t.errs)
 
 
@@ -113,7 +114,7 @@ async def comoda(ok):
         await m.click('[data-c3=centro]'); await m.wait_for_timeout(1800); b = await m.evaluate("(()=>{const r=document.querySelector('.c3').getBoundingClientRect();return [r.left+r.width*.86,r.top+r.height*.5]})()"); await m.mouse.click(*b); await m.wait_for_timeout(700); ok(await m.is_visible('.mpt'), 'un punto senza segnalini si apre come prima', b); await m.click('[data-mpx]'); await m.wait_for_timeout(300); s0 = (await pin('Molo'))[2]; await m.mouse.dblclick(*b); await m.wait_for_timeout(1500); ok(not await m.is_visible('.mpt') and await m.evaluate(POP) == '' , 'due clic avvicinano senza aprire niente')
         await m.click('[data-c3=centro]'); await m.wait_for_timeout(1500); q = await pin('Piazza'); z0 = q[3]; await m.mouse.move(q[0], q[1] - 12); await m.mouse.down(); await m.mouse.move(q[0] + 30, q[1] + 20, steps=4); await m.mouse.move(q[0] + 70, q[1] + 50, steps=4); await m.mouse.up(); await m.wait_for_timeout(400); ok((await pin('Piazza'))[3] != z0 and await m.evaluate(POP) == '', 'si trascina anche partendo da un segnalino, senza aprirlo')
         # sul telefono: niente bozze nell'elenco, e la spiegazione una volta sola
-        await m.click('[data-m3on]'); await m.click('[data-mtab]'); await m.wait_for_timeout(200); n = await t.scheda('nerian', attesa=600); await n.evaluate("(()=>{const b=document.createElement('button');b.dataset.a='dv';b.dataset.v='codex';document.body.appendChild(b);b.click();b.remove()})()"); await n.wait_for_timeout(400); await n.click('#dia button:has-text("Mappa")'); await pronta(n); await n.wait_for_timeout(1200)
+        await m.click('[data-mtel="3d"]'); await m.click('[data-mtab="3d"]'); await m.wait_for_timeout(200); n = await t.scheda('nerian', attesa=600); await n.evaluate("(()=>{const b=document.createElement('button');b.dataset.a='dv';b.dataset.v='codex';document.body.appendChild(b);b.click();b.remove()})()"); await n.wait_for_timeout(400); await n.click('#dia button:has-text("Mappa")'); await pronta(n); await n.wait_for_timeout(1200)
         await n.click('[data-c3=elenco]'); await n.wait_for_timeout(300); L = await n.evaluate("[...document.querySelectorAll('.c3e button')].map(b=>b.innerText.trim())"); ok(len(L) == 3 and not any('Covo' in z for z in L), 'sul telefono l’elenco non ha le bozze', L); await n.click('.c3e button:has-text("Locanda")'); await n.wait_for_timeout(2500); ok(await n.evaluate(POP) == 'Locanda di prova', 'e apre la scheda del posto')
         r = await n.evaluate("(()=>{const b=[...document.querySelectorAll('.c3p')].find(e=>/Locanda/.test(e.textContent)).querySelector('i').getBoundingClientRect(),p=document.querySelector('.mpop').getBoundingClientRect(),l=document.querySelector('.c3l').getBoundingClientRect();return [b.top,b.bottom,p.top,l.bottom,document.documentElement.scrollWidth-innerWidth]})()"); ok(r[1] < r[2] and r[0] > r[3] - 6 and r[4] <= 0, 'il posto si vede fra la barra e la scheda', r); ok(await n.evaluate("localStorage.getItem('eco-c3-aiuto')") == '1', 'la spiegazione non torna più')
         # sul tablet si tocca un posto e lo si indica a tutti
@@ -122,13 +123,68 @@ async def comoda(ok):
 
 
 async def senza(ok):
-    """Senza 3D, o con una mappa che non è Dorea, resta il disegno di sempre."""
+    """Senza 3D c'è la veduta ferma; una mappa che non è Dorea resta un disegno."""
     async with Tavolo(init='window.__no3d=1;') as t:
-        m = await t.master(); R = await rif(m); u, dove, W, H = foglio(R); await semina(m, u, dove, W, H); await m.evaluate("location.hash='mappa'"); await m.wait_for_timeout(700); ok(await m.is_visible('#mapm .mpi') and await m.query_selector('[data-m3]') is None, 'un computer senza 3D vede il disegno')
+        m = await t.master(); R = await rif(m); u, dove, W, H = foglio(R); await semina(m, u, dove, W, H); await m.evaluate("location.hash='mappa'"); await pronta(m); ok(await m.is_visible('#mapm ' + CITTA) and await m.query_selector('.c3.fermo') is not None and not await m.is_visible('[data-c3=vivo]'), 'un computer senza 3D vede la veduta ferma')
+        await m.click('[data-m3="0"]'); await pronta(m); ok(await m.is_visible('#mapm ' + DISEGNO), 'e il disegno, se lo preferisce')
     ok(not t.errs, 'nessun errore', t.errs)
     async with Tavolo(args=GL) as t:
         m = await t.master(); R = await rif(m); u, dove, W, H = foglio(R, colori=False); await semina(m, u, dove, W, H); await m.evaluate("location.hash='mappa'"); await pronta(m); await m.wait_for_timeout(1200); ok((await leggi(m, 'mappa/d3'))['tn'] == 0 and 'Non riconosco questo disegno' in await m.inner_text('#mapm'), 'un foglio sconosciuto lo dice, e spiega che cosa fare')
-        await scrivi(m, 'mappa/meta', {'n': 1, 'v': 5, 'w': W, 'h': H, 'vis': True, 'nome': 'Mesina'}); await m.wait_for_timeout(500); ok(await m.query_selector('[data-m3]') is None and await m.is_visible('#mapm .mpi'), 'un’altra città resta un disegno')
+        await scrivi(m, 'mappa/meta', {'n': 1, 'v': 5, 'w': W, 'h': H, 'vis': True, 'nome': 'Mesina'}); await m.wait_for_timeout(500); ok(await m.query_selector('[data-m3]') is None and await m.query_selector('[data-mtab="3d"]') is None and await m.is_visible('#mapm ' + DISEGNO), 'un’altra città resta un disegno')
     ok(not t.errs, 'nessun errore', t.errs)
 
-PROVE = [citta, posti, insieme, comoda, senza]
+DITA = "const __mm=window.matchMedia;window.matchMedia=q=>/pointer:coarse/.test(q)?{matches:true,media:q,addEventListener(){},removeEventListener(){}}:__mm.call(window,q);"
+CONTA = "(()=>{const P=CanvasRenderingContext2D.prototype,d=P.drawImage;window.__n=0;P.drawImage=function(){if(this.canvas.closest&&this.canvas.closest('.c3'))window.__n++;return d.apply(this,arguments)}})();"
+SEGNI = "[...document.querySelectorAll('.c3p')].map(e=>e.textContent)"
+
+
+async def tavolo(ok):
+    """Sul tablet: niente 3D dal vivo, niente che gira da solo, disegno a schermo intero, segnalini che decide il master."""
+    async with Tavolo(args=GL, init=DITA + CONTA) as t:
+        m = await t.master(); R = await rif(m); u, dove, W, H = foglio(R); await semina(m, u, dove, W, H); await m.evaluate("location.hash='mappa'"); await pronta(m); await m.wait_for_timeout(1200)
+        await m.click('[data-mtab="3d"]'); s = await t.schermo(1280, 800); await s.bring_to_front(); await pronta(s); await s.wait_for_timeout(900)
+        ok(await s.query_selector('#mapa .c3.fermo ' + CITTA) is not None and await s.evaluate("(()=>{const c=document.querySelector('#mapa canvas');return !!c.getContext('2d')})()"), 'su un tablet la città è una veduta, non un 3D da calcolare')
+        a = await s.evaluate("[window.__n,[...document.querySelectorAll('.c3p')].map(e=>e.style.transform).join()]"); await s.wait_for_timeout(2500); b = await s.evaluate("[window.__n,[...document.querySelectorAll('.c3p')].map(e=>e.style.transform).join()]"); ok(a == b and a[0] > 0, 'se nessuno la tocca sta ferma, e non disegna niente', a[0], b[0])
+        # le dita: il punto resta sotto il dito, e i segnalini cadono sulle case giuste
+        P = "n=>{const r=[...document.querySelectorAll('.c3p')].find(e=>e.textContent.includes(n)).getBoundingClientRect();return [r.left+r.width/2,r.bottom]}"
+        await s.mouse.move(640, 300); await s.mouse.wheel(0, -500); await s.wait_for_timeout(900); a = await s.evaluate(P, 'Locanda'); await s.mouse.move(640, 300); await s.mouse.down(); await s.mouse.move(600, 280, steps=3); await s.mouse.move(560, 260, steps=3); await s.mouse.up(); await s.wait_for_timeout(500); b = await s.evaluate(P, 'Locanda'); ok(abs(a[0] - b[0] - 80) < 9 and abs(a[1] - b[1] - 40) < 7, 'si trascina e il punto resta sotto il dito', a, b)
+        await s.click('[data-c3=centro]'); await s.wait_for_timeout(1500); q = await s.evaluate("(()=>{const r=document.querySelector('#mapa canvas').getBoundingClientRect();return [r.width,r.height]})()"); ok(q == [1280, 800], 'riempie lo schermo', q)
+        # il disegno
+        await m.bring_to_front(); await m.click('[data-mtab="2d"]'); await s.bring_to_front(); await s.wait_for_selector('#mapa ' + DISEGNO); await pronta(s); await s.wait_for_timeout(700)
+        r = await s.evaluate("(()=>{const a=[...document.querySelectorAll('.c3p')].map(e=>e.getBoundingClientRect()),c=document.querySelector('#mapa canvas').getBoundingClientRect(),p=document.getElementById('party').getBoundingClientRect();return [c.width,c.height,p.height,document.querySelector('#mapa .c3').className]})()"); ok(r[0] == 1280 and r[1] == 800 and r[2] < 110, 'il disegno a schermo intero, col gruppo in una striscia bassa', r)
+        ok((await leggi(m, 'mappa/d3')).get('on') in (None, 0), 'i telefoni non c’entrano: sono un’altra scelta'); L = await s.evaluate(SEGNI); ok(len(L) == 3 and not any('Covo' in x for x in L), 'coi segnalini svelati, mai le bozze', L)
+        # i segnalini
+        await m.bring_to_front(); await m.click('[data-msgt="0"]'); await m.wait_for_timeout(400); ok(await s.evaluate(SEGNI) == [], '«Senza»: resta solo la mappa'); ok(len(await m.evaluate(SEGNI)) == 4, 'ma il master continua a vedere i suoi')
+        await scrivi(m, 'codex/l9', {'t': 'Pozzo di prova', 'c': 'luoghi', 'st': 'pub', 'mp': dove(.5, .5), 'rv': int(time.time() * 1000), 'at': 1}); await s.bring_to_front(); await s.wait_for_timeout(900); L = await s.evaluate(SEGNI); ok(len(L) == 1 and 'Pozzo' in L[0], 'un luogo appena scoperto si accende lo stesso', L)
+        await m.bring_to_front(); await m.click('[data-msgt="1"]'); await m.click('[data-mpk=attivita]'); await m.wait_for_timeout(400); L = await s.evaluate(SEGNI); ok(L and not any('Locanda' in x for x in L), 'una categoria spenta sparisce anche dal tablet', L)
+        await m.click('[data-mpk="*"]'); await m.wait_for_timeout(300); ok(await m.evaluate(SEGNI) == [], '«Nascondi tutti» li toglie dal suo schermo'); await m.click('[data-mpk="*"]'); await m.wait_for_timeout(300); ok(len(await m.evaluate(SEGNI)) == 5 and len(await s.evaluate(SEGNI)) == 4, '«Mostra tutti» li rimette', await s.evaluate(SEGNI))
+        # schermo intero dal master, spento e riacceso, telefoni a parte
+        await m.click('[data-mpieno]'); await m.wait_for_timeout(500); q = await m.evaluate("(()=>{const r=document.querySelector('.c3').getBoundingClientRect();return [r.width,r.height,innerWidth,innerHeight]})()"); ok(q[0] >= q[2] - 2 and q[1] >= q[3] - 2, 'anche il master la apre a schermo intero', q); await m.click('[data-c3=pieno]'); await m.wait_for_timeout(300); ok(await m.evaluate("document.querySelector('.c3').getBoundingClientRect().height") < 800, 'e la richiude')
+        await m.click('[data-mtab="0"]'); await s.bring_to_front(); await s.wait_for_function("!document.querySelector('#mapa').classList.contains('on')", timeout=15000); ok((await leggi(m, 'mappa/meta'))['vis'], 'spegnere il tablet non tocca i telefoni'); await m.bring_to_front(); await m.click('[data-mtel="0"]'); await m.click('[data-mtab="3d"]'); await m.wait_for_timeout(900); ok(await s.is_visible('#mapa ' + CITTA) and not (await leggi(m, 'mappa/meta'))['vis'], 'e nascosta ai telefoni resta sul tablet')
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+async def lenti(ok):
+    """Un dispositivo che non regge il 3D dal vivo passa da solo alla veduta; se manca anche quella, resta il disegno."""
+    async with Tavolo(args=GL, init="window.__grafica=null;if(!localStorage.getItem('gia')){localStorage.setItem('gia','1');localStorage.setItem('eco-c3-vivo','1')}") as t:
+        p = await t.master(); R = await rif(p); u, dove, W, H = foglio(R); await semina(p, u, dove, W, H); await scrivi(p, 'stato/mappa', {'on': True, 'mid': 'main', 'v': '3d', 'at': 1})
+        s = await t.schermo(1280, 800); await s.bring_to_front(); await s.wait_for_function("document.querySelector('.c3h')&&/a scatti/.test(document.querySelector('.c3h').textContent)", timeout=120000); await pronta(s); ok(await s.query_selector('.c3.fermo ' + CITTA) is not None, 'dal vivo andava a scatti: è diventata una veduta ferma, e lo dice')
+        ok(await s.evaluate("localStorage.getItem('eco-c3-vivo')") is None and await s.is_visible('[data-c3=vivo]'), 'se ne ricorda, e il tasto per riprovare c’è'); await s.close()
+        s = await t.schermo(1280, 800); await pronta(s); ok(await s.query_selector('.c3.fermo') is not None, 'la volta dopo parte già ferma'); await s.close()
+        await t.c.route('**/vedute/**', lambda r: r.abort()); s = await t.schermo(1280, 800); await s.wait_for_selector('#mapa ' + DISEGNO, timeout=20000); await pronta(s); ok(True, 'senza rete e senza veduta, il disegno')
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+async def quadro(ok):
+    """La veduta e il 3D parlano la stessa lingua: un punto della città cade nello stesso posto, andata e ritorno."""
+    async with Tavolo() as t:
+        p = await t.pagina('vuota', 'versione.json', 1280, 800, attesa=100)
+        r = await p.evaluate("""async()=>{const V=await import('/veduta.js'),F=await import('/veduta-dorea.js'),Q=await import('/dorea.js');document.body.innerHTML='<canvas style="position:fixed;left:0;top:0;width:1280px;height:800px"></canvas><div></div>';
+          const alt=(x,y)=>Q.alt(Math.max(0,Math.min(Q.W,x)),Math.max(0,Math.min(Q.H,y))),D=V.veduta(document.querySelector('canvas'),{foto:F.FOTO,W:Q.W,H:Q.H,alt,sopra:document.querySelector('div'),img:o=>F.IMG[o]});const e=(L)=>Math.max(...L.map(([x,y])=>{const q=D.proietta(x,alt(x,y),y),t=D.tocca(q[0],q[1]);return Math.hypot(t.x-x,t.y-y)})),L=[[48,30],[20,12],[80,60],[60,20],[52,45]],o={};
+          const a=D.adatta();D.guarda({x:a.x,y:a.z,d:a.d,subito:true});await new Promise(r=>setTimeout(r,300));o.tutta=e(L);const A=[[1,1],[Q.W-1,1],[1,Q.H-1],[Q.W-1,Q.H-1]].map(([x,y])=>D.proietta(x,0,y));o.dentro=A.every(q=>q[0]>0&&q[0]<1280&&q[1]>0&&q[1]<800);
+          D.zooma(2.5,900,500);await new Promise(r=>setTimeout(r,200));o.vicino=e(L);const b=D.tocca(900,500);D.zooma(1.5,900,500);await new Promise(r=>setTimeout(r,200));const c=D.tocca(900,500);o.dito=Math.hypot(b.x-c.x,b.y-c.y);for(let i=0;i<40;i++)D.trascina(400,300);await new Promise(r=>setTimeout(r,200));const z=[D.proietta(0,0,Q.H)[0],D.proietta(0,0,0)[1]];o.bordo=z[0]>-1&&z[0]<60&&z[1]>-1&&z[1]<120;o.z=z;D.zooma(.01,600,400);await new Promise(r=>setTimeout(r,200));o.min=D.grafica().zoom;D.guarda({x:a.x,y:a.z,d:a.d,subito:true});await new Promise(r=>setTimeout(r,200));o.min2=D.grafica().zoom;
+          o.img=(await Promise.all(Object.values(F.IMG).map(u=>fetch('/'+u).then(r=>r.ok&&r.arrayBuffer()).then(b=>b?b.byteLength:0)))).map(n=>Math.round(n/1024));o.chiavi=['giorno','tramonto','notte'].every(h=>['','-nebbia','-pioggia','-neve'].every(m=>F.IMG[h+m]));D.libera();return o}""")
+        ok(r['tutta'] < .25 and r['vicino'] < .2, 'dal punto allo schermo e ritorno', r['tutta'], r['vicino']); ok(r['dentro'], 'all’inizio si vede tutta la città'); ok(r['dito'] < .3, 'ingrandendo, il punto sotto le dita non scappa', r['dito']); ok(r['bordo'] and abs(r['min'] - r['min2']) < 1e-3, 'non si esce dal foglio e non si rimpicciolisce più di così', r); ok(r['chiavi'] and len(r['img']) == 12 and min(r['img']) > 80 and max(r['img']) < 900, 'dodici vedute, leggere', r['img'])
+    ok(not t.errs, 'nessun errore', t.errs)
+
+PROVE = [citta, posti, quadro, insieme, tavolo, comoda, lenti, senza]

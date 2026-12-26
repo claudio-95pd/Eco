@@ -153,17 +153,16 @@ body.narr #npc,body.narr #rolls{opacity:0;visibility:hidden}
 /* i momenti a schermo intero: titolo di scena, turno, critici, fine dello scontro */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:20}
 /* la mappa: sopra la scena, sotto il gruppo */
-#mapa{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:22px 26px 0;background:radial-gradient(ellipse at 50% 40%,rgba(14,13,11,.9),rgba(6,6,7,.97));opacity:0;transition:opacity .9s ease}
+#mapa{position:fixed;inset:0;background:#0b0a0e;opacity:0;transition:opacity .9s ease}
 #mapa.on{opacity:1}#mapa[hidden]{display:none}
-#mapa .mcap{padding:8px 22px 9px;text-align:center}#mapa .mcap small{display:block;font-size:15px;color:var(--gold);letter-spacing:.05em}#mapa .mcap small:empty{display:none}
-#mapa .mcap b{display:block;font:700 30px/1.1 "Alegreya SC",Georgia,serif}
-#mapa .mbox{width:100%;display:flex;justify-content:center}#mapa.tre{padding:0}#mapa.tre .mbox{position:absolute;inset:0}#mapa.tre .c3host{width:100%;height:100%;border-radius:0}#mapa.tre .c3{border-radius:0}#mapa.tre .mcap{z-index:5}#mapa.tre .c3p{font-size:17px}
-#mapa .mpz{overflow:hidden;border:0;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-#mapa .mpz::after{content:'';position:absolute;inset:0;z-index:3;border:1px solid transparent;border-image:url(arte/dorea-cornice.webp) 114/42px round;pointer-events:none}
-#mapa .mpi{width:min(calc(100vw - 52px),calc((100vh - 300px)*var(--ar,1.33)))}
-#mapa .mpp{font:700 16px/1.15 "Alegreya Sans",sans-serif}#mapa .mpp i{width:32px;height:32px}#mapa .mpp i .ci{width:22px;height:22px}#mapa .mpp.k-missioni i{width:27px;height:27px}#mapa .mpp.k-missioni i .ci{width:20px;height:20px}
-#mapa.disc .mpp.nw i{animation:mpnew 1.2s ease-in-out infinite,mpdrop .9s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes mpdrop{from{transform:translateY(-40px) scale(1.6);opacity:0}}
+#mapa .mbox{position:absolute;inset:0}#mapa .c3{border-radius:0}#mapa .c3p{font-size:17px}#mapa .c3b{right:14px;top:14px}
+#mapa .mcap{position:absolute;left:14px;top:12px;z-index:5;padding:7px 20px 8px;max-width:46vw;pointer-events:none}#mapa .mcap small{display:block;font-size:15px;color:var(--gold);letter-spacing:.05em}#mapa .mcap small:empty{display:none}
+#mapa .mcap b{display:block;font:700 25px/1.1 "Alegreya SC",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* con la mappa aperta il gruppo si stringe in una striscia, e la mappa si prende lo schermo */
+body.mappa #party{padding:0 14px 10px;gap:12px}
+body.mappa .pc{grid-template-columns:46px minmax(0,1fr);gap:11px;min-height:0;padding:7px 14px 7px 8px}body.mappa .pc .pn{font-size:18px}body.mappa .pc .hp{margin-top:1px}body.mappa .pc .hv{font-size:23px}body.mappa .pc .hm{font-size:15px}body.mappa .pc .bar{height:15px;margin-top:3px}
+body.mappa .pc .cd,body.mappa .pc .aw{display:none}body.mappa .pc.now{box-shadow:0 0 0 4px var(--a),0 0 30px 4px color-mix(in srgb,var(--a) 55%,transparent);transform:translateY(-3px)}body.mappa #npc,body.mappa #rolls{bottom:112px}
+@media (orientation:portrait){body.mappa #npc,body.mappa #rolls{bottom:200px}}
 /* il falò: il fuoco al centro, il gruppo resta in basso e si vede recuperare */
 #falo{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:150px;background:radial-gradient(ellipse at 50% 58%,rgba(90,38,8,.82),rgba(7,6,5,.94) 62%);opacity:0;transition:opacity 1.2s ease}
 #falo.on{opacity:1}#falo[hidden]{display:none}
