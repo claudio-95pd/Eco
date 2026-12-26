@@ -1,6 +1,9 @@
 // le novità dell'app, una volta sola per dispositivo: una riga discreta, mai durante uno scontro. Chi apre l'app per la prima volta non le vede.
 // In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
 export const NOVITA=[
+{id:'2026-12-26b',
+ pg:[['Dorea da vicino','Case, alberi, statue, cattedrale e bastioni sono stati rimodellati: finestre con le imposte, tetti con i colmi, vetrate, gente riconoscibile. Avvicinati e guarda.']],
+ master:[['Dorea da vicino','Case, alberi, statue, cattedrale, torri, bastioni e passanti sono rimodellati da capo, con una luce più da plastico. Se un dispositivo fatica, l’app toglie da sola gli effetti più pesanti.']]},
 {id:'2026-12-26',
  pg:[['Dorea ha preso vita','Ogni posto si riconosce dalla sua insegna: la locanda ha i tavoli fuori, il fabbro la forgia accesa, il cantiere una barca sui cavalletti. Per le strade cammina gente, sul lago passano le vele. Tocca una casa per aprirne la scheda, o premi «Luoghi» in alto e scegli dove andare.']],
  master:[['Dorea ha preso vita','Davanti a ogni segnalino compaiono le cose giuste per quel posto, uguali su tablet e telefoni; quelle delle bozze le vedi solo tu. In giro c’è gente, di notte quasi nessuno e le guardie con la torcia.'],

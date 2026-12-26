@@ -1,9 +1,9 @@
 // Dorea in 3D dentro la mappa: la città del disegno, con sopra i segnalini del Codex e il gruppo che cammina per le strade.
 // Una tela sola, che passa da un ridisegno all'altro della pagina senza ricominciare. La usano il master, i telefoni e il tablet.
 // tavoli/{t}/mappa/d3 {on,ora,meteo,velo,T:[6 numeri]}: se il gruppo la vede, che ora è, i quartieri in ombra, come il foglio caricato combacia col mio.
-import {icon} from './codex.js?v=893e2b307d';
-import {iconaInsegna} from './insegne.js?v=893e2b307d';
-import {porta,rovescia} from './combacia.js?v=893e2b307d';
+import {icon} from './codex.js?v=3514e59376';
+import {iconaInsegna} from './insegne.js?v=3514e59376';
+import {porta,rovescia} from './combacia.js?v=3514e59376';
 const {PI,abs,min,max,hypot,atan2,sin,cos,tan,round,floor,sqrt}=Math,cl=(x,a,b)=>max(a,min(b,x)),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const CSS=`
 .c3{position:relative;width:100%;height:100%;min-height:300px;overflow:hidden;border-radius:10px;background:#0b0a0e;touch-action:none;user-select:none;-webkit-user-select:none}.c3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;cursor:grab}.c3 canvas:active{cursor:grabbing}.c3.pick canvas{cursor:crosshair}
@@ -36,11 +36,11 @@ export function citta(O){if(!css){css=1;const s=document.createElement('style');
   const T=()=>S.d3&&Array.isArray(S.d3.T)&&S.d3.T.length===6?S.d3.T:[1,0,0,0,(861/1184)/(S.ar||.727),0];
   // da un punto della mappa caricata (0–1) alla città, e ritorno
   const dove=mp=>Q.daLarg(porta(T(),[mp[0],mp[1]*(S.ar||.727)])),foglio=(x,y)=>{const p=porta(rovescia(T()),Q.aLarg([x,y]));return [+cl(p[0],0,1).toFixed(4),+cl(p[1]/(S.ar||.727),0,1).toFixed(4)]};
-  async function avvia(){if(D3||va||morto)return va;va=(async()=>{const [a,b]=await Promise.all([import('./diorama.js?v=893e2b307d'),import('./dorea.js?v=893e2b307d')]);Q=b;D3=await a.diorama(tela,{sopra:sop,qualita:O.qualita||'alta',griglia:0,incl:.86,riposo:O.ruolo==='tavolo'?0:62,quadro:posa,fps:O.fps||0,foto:O.foto,perso:()=>{if(!morto)rinasci()},lento:O.qualita==='bassa'||!O.lento?null:()=>{O.qualita='bassa';O.lento();rinasci()}});
+  async function avvia(){if(D3||va||morto)return va;va=(async()=>{const [a,b]=await Promise.all([import('./diorama.js?v=3514e59376'),import('./dorea.js?v=3514e59376')]);Q=b;D3=await a.diorama(tela,{sopra:sop,qualita:O.qualita||'alta',bello:true,dpr:window.__c3dpr||0,griglia:0,incl:.86,riposo:O.ruolo==='tavolo'?0:62,quadro:posa,fps:O.fps||0,foto:O.foto,perso:()=>{if(!morto)rinasci()},lento:O.qualita==='bassa'||!O.lento?null:()=>{O.qualita='bassa';O.lento();rinasci()}});
       if(!D3||morto){if(D3)D3.libera();D3=null;velo.textContent='Questo dispositivo non riesce a mostrare la città in 3D.';if(O.ko)O.ko();return}
-      await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20)));C=Q.dorea(S.d3.ora,S.d3.meteo);D3.margini(O.margini?O.margini():[0,0,0,0]);D3.campo(C,{nuovo:true,monta:O.monta!==false&&!fermo,segni:[],neb:false});tutta(true);aggiorna();D3.anima(true);velo.classList.add('via');aiuto();vive()})().catch(e=>{console.warn('città',e);velo.textContent='La città non si è caricata: controlla la linea e riapri la mappa.'}).then(()=>{va=null});return va}
+      await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20)));C=Q.dorea(S.d3.ora,S.d3.meteo,O.qualita==='bassa');D3.margini(O.margini?O.margini():[0,0,0,0]);D3.campo(C,{nuovo:true,monta:O.monta!==false&&!fermo,segni:[],neb:false});tutta(true);aggiorna();D3.anima(true);velo.classList.add('via');aiuto();vive()})().catch(e=>{console.warn('città',e);velo.textContent='La città non si è caricata: controlla la linea e riapri la mappa.'}).then(()=>{va=null});return va}
   // la gente e le cose dei posti arrivano un attimo dopo la città, così l'attesa non si allunga
-  function vive(){const D=D3;import('./dorea-vita.js?v=893e2b307d').then(v=>setTimeout(()=>{if(D3!==D||!D3||!C)return;V=v;D3.vita(V.vita(C,{poca:O.qualita==='bassa',ferma:fermo}));arreda();if(scelto)vaiA(scelto)},O.monta===false?0:260)).catch(e=>console.warn('vita',e))}
+  function vive(){const D=D3;import('./dorea-vita.js?v=3514e59376').then(v=>setTimeout(()=>{if(D3!==D||!D3||!C)return;V=v;D3.vita(V.vita(C,{poca:O.qualita==='bassa',ferma:fermo}));arreda();if(scelto)vaiA(scelto)},O.monta===false?0:260)).catch(e=>console.warn('vita',e))}
   // davanti a ogni segnalino le sue cose: si rifanno solo quando un segnalino cambia posto o insegna
   function arreda(){if(!V||!D3)return;const L=S.P.map(p=>{const [x,y]=dove(p.mp);return {id:p.id,x:+x.toFixed(2),y:+y.toFixed(2),t:p.ins||'cartello',c:p.kc,fine:/^(conclusa|fallita)$/.test(p.ss||'')}}).filter(p=>p.x>.3&&p.y>.3&&p.x<Q.W-.3&&p.y<Q.H-.3).sort((a,b)=>a.id<b.id?-1:1),k=JSON.stringify(L);if(k===postiK)return;postiK=k;clearTimeout(agT);agT=setTimeout(()=>{if(!D3||!V)return;DV=V.posti(L);D3.aggiunte(DV);anello()},DV?120:0)}
   // la prima volta: come ci si muove

@@ -36,8 +36,8 @@ async def citta(ok):
         p = await t.pagina('vuota', 'versione.json', 600, 400, attesa=100)
         r = await p.evaluate("""async()=>{const Q=await import('/dorea.js');const C=Q.dorea('notte','pioggia'),M=C.costruisci(),f=new Float32Array(M.malla.dati().buffer,0,M.malla.n*8);let no=0,a=1e9,b=-1e9;for(let i=0;i<M.malla.n;i++)for(let k=0;k<3;k++){const v=f[i*8+k];if(!Number.isFinite(v))no++;if(k===1){a=Math.min(a,v);b=Math.max(b,v)}}
           const I=C.fondi(10),mat=new Set();for(let i=0;i<I.length;i+=2)mat.add(I[i]);const pt=[Q.daLarg([.5017,.3623]),Q.daLarg([.6351,.5059]),Q.daLarg([.2855,.4392])],v=Q.cammino(Q.davanti(...pt[0]),Q.davanti(...pt[1]));let salti=0;for(let i=1;i<v.length;i++)salti=Math.max(salti,Math.hypot(v[i][0]-v[i-1][0],v[i][1]-v[i-1][1]));
-          const gi=[.2,.9].map(u=>Q.aFoglio(...Q.daFoglio(u,.4)));return {n:M.malla.n,no,a,b,luci:M.lumi.length,mat:[...mat].sort(),z:pt.map(q=>Q.zona(...q)).concat(Q.zona(72,60),Q.zona(3,60),Q.zona(85,10)),passi:v.length,salti,arriva:Math.hypot(v[v.length-1][0]-pt[1][0],v[v.length-1][1]-pt[1][1]),gi}}""")
-        ok(r['no'] == 0 and 200000 < r['n'] < 460000 and -1.5 < r['a'] and 6 < r['b'] < 14, 'le case ci sono tutte e niente è rotto', r['n'], r['no'], r['a'], r['b']); ok(r['z'] == ['piazza', 'vicoli', 'moli', 'foresta', 'canneto', 'strada'], 'ogni punto sa che posto è', r['z'])
+          const gi=[.2,.9].map(u=>Q.aFoglio(...Q.daFoglio(u,.4)));const np=Q.dorea('giorno','',true).costruisci().malla.n;return {n:M.malla.n,np,no,a,b,luci:M.lumi.length,mat:[...mat].sort(),z:pt.map(q=>Q.zona(...q)).concat(Q.zona(72,60),Q.zona(3,60),Q.zona(85,10)),passi:v.length,salti,arriva:Math.hypot(v[v.length-1][0]-pt[1][0],v[v.length-1][1]-pt[1][1]),gi}}""")
+        ok(r['no'] == 0 and 500000 < r['n'] < 900000 and r['np'] < 600000 and r['np'] < r['n'] * .75 and -1.5 < r['a'] and 6 < r['b'] < 14, 'le case ci sono tutte, niente è rotto, sui telefoni pesa meno', r['n'], r['np'], r['no'], r['a'], r['b']); ok(r['z'] == ['piazza', 'vicoli', 'moli', 'foresta', 'canneto', 'strada'], 'ogni punto sa che posto è', r['z'])
         ok(5 < r['passi'] <= 43 and r['salti'] < 3 and r['arriva'] < 4, 'dalla piazza alla locanda si passa per le strade', r['passi'], r['salti'], r['arriva']); ok(abs(r['gi'][0][0] - .2) < 1e-6 and abs(r['gi'][1][1] - .4) < 1e-6, 'dal foglio alla città e ritorno non si perde niente')
         R = await rif(p); prova = """async([u,R,Q])=>{const im=new Image();await new Promise(r=>{im.onload=r;im.src=u});const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);const K=await import('/combacia.js');const r=K.combacia(K.macchie(c),R);return r&&{n:r.n,q:Q.map(p=>K.porta(r.T,p))}}"""
         Q = [[.25, .2], [.5, .36], [.68, .5], [.29, .44]]
@@ -50,7 +50,7 @@ async def citta(ok):
 
 async def insieme(ok):
     """Il master la vede, la mostra al gruppo, sposta i quattro; telefoni e tablet lo seguono; da lì si prepara uno scontro."""
-    async with Tavolo(args=GL) as t:
+    async with Tavolo(args=GL, init='window.__c3dpr=.4;') as t:
         m = await t.master(); R = await rif(m); u, dove, W, H = foglio(R); await semina(m, u, dove, W, H); await m.evaluate("location.hash='mappa'"); await pronta(m); await m.wait_for_timeout(900)
         d = await leggi(m, 'mappa/d3'); ok(d and d['tv'] == 5 and d['tn'] >= 12, 'il foglio del master si riconosce alla prima apertura', d); ok(await m.evaluate("document.querySelectorAll('.c3p').length") == 4 and await m.evaluate("document.querySelectorAll('.c3p.dr').length") == 1, 'segnalini e bozze al loro posto per il master')
         CASA = "async([n,x,y])=>{const Q=await import('/dorea.js');const e=[...document.querySelectorAll('.c3p')].find(b=>b.textContent.includes(n));return !!e}"; ok(await m.evaluate(CASA, ['Covo', 0, 0]), 'la bozza la vede lui')
@@ -86,7 +86,7 @@ async def posti(ok):
           const K=I.INSEGNE.map(v=>v[0]).concat('missione','persona','fazione','pericolo','oggetto','cartello','servizi');const L=[];cs.forEach((c,i)=>{const q=cen(c.p[0]);L.push({id:'c'+i,x:q[0],y:q[1],t:K[i%K.length],c:'#e3c77a'})});[[...D.DATI.statua],[...D.DATI.abside],[16,52],[66,57],[2,2],[95,70],cen(D.DATI.bastioni[0].p),cen(D.DATI.moli[0])].forEach((q,i)=>K.slice(0,6).forEach((k,j)=>L.push({id:'d'+i+j,x:q[0],y:q[1],t:k,c:'x'})));
           const uno=[];for(const k of K){const o=V.posti([{id:'a',x:L[4].x,y:L[4].y,t:k,c:'#e3c77a'}]),z=V.posti([]);uno.push([k,o.malla.n-z.malla.n])}
           const o=V.posti(L),f=new Float32Array(o.malla.dati().buffer,0,o.malla.n*8);let no=0;for(let i=0;i<o.malla.n;i++)for(let k=0;k<3;k++)if(!Number.isFinite(f[i*8+k]))no++;const o2=V.posti(L);const den=Object.values(o.dove).filter(w=>{const c=Q.casaA(w.o[0],w.o[1],0);return c&&typeof c.c!=='string'}).length;
-          const v=V.vita({ora:'giorno',meteo:''},{}),g=v.gente;let q=0,mu=0,salto=0,pr=[];for(let i=0;i<1500;i++){const B=v.passo(i*.05,30)[0];for(let j=0;j<B.n;j++){const x=B.d[j*12],z=B.d[j*12+2];if(pr[j])salto=Math.max(salto,Math.hypot(x-pr[j][0],z-pr[j][1]));pr[j]=[x,z];if(i%50===0){q++;const c=Q.casaA(x,z,0);if(c&&typeof c.c!=='string')mu++;if(D.riva(x,z)<-.05&&!D.sulPonte(x,z))mu++}}}
+          const v=V.vita({ora:'giorno',meteo:''},{}),g=v.gente;let q=0,mu=0,salto=0,pr=[];for(let i=0;i<1500;i++){const T3=v.passo(i*.05,30);for(let g3=0;g3<3;g3++)for(let j=g3*100,B=T3[g3];j-g3*100<B.n;j++){const J=j-g3*100,x=B.d[J*12],z=B.d[J*12+2];if(pr[j])salto=Math.max(salto,Math.hypot(x-pr[j][0],z-pr[j][1]));pr[j]=[x,z];if(i%50===0){q++;const c=Q.casaA(x,z,0);if(c&&typeof c.c!=='string')mu++;if(D.riva(x,z)<-.05&&!D.sulPonte(x,z))mu++}}}
           const di=g(),nn=V.vita({ora:'notte',meteo:'pioggia'},{});nn.passo(3,30);const lont=V.vita({ora:'giorno',meteo:''},{poca:true});lont.passo(3,100);const f1=V.vita({ora:'giorno',meteo:''},{ferma:true});const a=Array.from(f1.passo(1,30)[0].d.slice(0,120)),b=Array.from(f1.passo(9,30)[0].d.slice(0,120));
           return {uno,no,n:o.malla.n,ug:o2.malla.n===o.malla.n,den,tot:L.length,mu:mu/q,salto,di,notte:nn.gente(),lont:lont.gente(),ferma:JSON.stringify(a)===JSON.stringify(b)}}""")
         ok(all(n > 60 for _, n in r['uno']), 'ogni tipo di posto ha qualcosa da mostrare', [k for k, n in r['uno'] if n <= 60]); ok(r['no'] == 0 and r['ug'], 'le cose dei posti sono intere, e sempre le stesse', r['no'], r['n']); ok(r['den'] <= 4, 'stanno in strada, non dentro le case', r['den'], r['tot'])
@@ -96,7 +96,7 @@ async def posti(ok):
 
 async def comoda(ok):
     """Si tocca una casa e si apre il suo posto; l'elenco e le frecce portano ovunque; l'insegna si può cambiare."""
-    async with Tavolo(args=GL) as t:
+    async with Tavolo(args=GL, init='window.__c3dpr=.4;') as t:
         m = await t.master(); R = await rif(m); u, dove, W, H = foglio(R); await semina(m, u, dove, W, H); await m.evaluate("location.hash='mappa'"); await pronta(m); ok(await m.is_visible('.c3h') and 'rotella' in await m.inner_text('.c3h'), 'la prima volta spiega come muoversi'); await m.wait_for_timeout(2500)
         POP = "(document.querySelector('.mpop b')||{}).textContent||''"
         async def pin(n):

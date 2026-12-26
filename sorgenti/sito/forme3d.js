@@ -3,7 +3,7 @@
 import {FONDI,BORDI,COSE,caso} from './campo.js';
 const {PI,cos,sin,abs,min,max,floor,ceil,hypot,sqrt}=Math,TAU=PI*2;
 export const PASSO=32,F_SUOLO=1,F_ALTO=2,F_COSA=4,F_FIN=8,F_MURO=16;
-const MAT={legno:12,muro:9,mattoni:10,intonaco:11,tegole:13,metallo:14,stoffa:15,foglie:16,corteccia:17,roccia:8,lastre:1,pontile:3,assi:2,terra:4,erba:5,cripta:18,marmo:19,ghiaia:7,fango:6};
+const MAT={legno:12,muro:9,mattoni:10,intonaco:11,tegole:13,metallo:14,stoffa:15,foglie:16,corteccia:17,roccia:8,lastre:1,pontile:3,assi:2,terra:4,erba:5,cripta:18,marmo:19,ghiaia:7,fango:6,finestra:20,arcata:21,imposta:22,porta:23,vetrata:24,rosone:25,fogliame:26,ramo:27,fiori:28,ciuffo:29,rame:30,paglia:31};
 export class Malla{
   constructor(n=1<<14){this.n=0;this.cap=n;this.b=new ArrayBuffer(n*PASSO);this.viste();this.mat=0;this.c=[1,1,1];this.em=0;this.fl=0;this.cx=0;this.cy=0;this.sw=0;this.pa=0;this.o=[0,0,0];this.co=1;this.si=0;this.k=1}
   viste(){this.f=new Float32Array(this.b);this.i8=new Int8Array(this.b);this.u8=new Uint8Array(this.b)}
@@ -53,7 +53,7 @@ const libri=(m,w,y,z,R)=>{let x=-w/2;while(x<w/2-.03){const t=.022+R()*.03,h=.13
 // ogni cosa: m è la malla già messa al suo posto, R il caso. Le fiamme si segnano con m.fiamma
 export const FARE={
   barile:(m,R)=>{botte(m,.27+R()*.03,.62)},botte:(m,R)=>{m.m('legno',L0);m.box(0,0,-.2,.8,.12,.12,{});m.box(0,0,.2,.8,.12,.12,{});const r=.36;const n=14,P=[[r*.86,-.4],[r,-.15],[r,.15],[r*.86,.4]];m.m('legno',L1);for(let j=0;j<3;j++)for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,p=(e,[q,z])=>[cos(e)*q,.48+sin(e)*q,z];m.q(p(a,P[j]),p(b,P[j]),p(b,P[j+1]),p(a,P[j+1]),[j*.3,i/n*2,j*.3+.3,(i+1)/n*2],[.85,.85,.85,.85])}for(const s of [-1,1]){m.m('legno',L0);for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,A=[cos(a)*r*.86,.48+sin(a)*r*.86,s*.38],B=[cos(b)*r*.86,.48+sin(b)*r*.86,s*.38],C=[0,.48,s*.38];s>0?m.tri(C,A,B,[.5,.5],[.5+cos(a)*.5,.5+sin(a)*.5],[.5+cos(b)*.5,.5+sin(b)*.5]):m.tri(C,B,A,[.5,.5],[.5,.6],[.6,.5])}}m.m('metallo',OT).asta([0,.3,.38],[0,.3,.5],.03,.025,5)},
-  cassa:(m,R)=>legato(m,.62,.5+R()*.1,.62),casse:(m,R)=>{legato(m,.84,.62,.84);const o=m.o,c=m.co,s=m.si,k=m.k;m.a(o[0]+(R()-.5)*.12,o[1]+.62,o[2]+(R()-.5)*.12,R()*.8-.4+Math.atan2(s,c));legato(m,.6,.5,.6);m.o=o;m.co=c;m.si=s;m.k=k},
+  cassa:(m,R)=>legato(m,.62,.5+R()*.1,.62),casse:(m,R)=>{legato(m,.84,.62,.84);const o=m.o,c=m.co,s=m.si,k=m.k;m.a(o[0]+(R()-.5)*.12*k,o[1]+.62*k,o[2]+(R()-.5)*.12*k,R()*.8-.4+Math.atan2(s,c),k);legato(m,.6,.5,.6);m.o=o;m.co=c;m.si=s;m.k=k},
   sacchi:(m,R)=>{sacco(m,-.18,.08,1.05,R);sacco(m,.2,.1,.95,R);sacco(m,.03,-.2,1.1,R)},cesta:(m,R)=>{m.m('legno',CO).tornio([[.2,0],[.27,.12],[.26,.22],[.29,.25]],10,{s:3});m.m('stoffa',[[1,.35,.2],[.8,.7,.3],[.5,.7,.3]][floor(R()*3)]);for(let i=0;i<7;i++)m.blob((R()-.5)*.3,.23+R()*.05,(R()-.5)*.3,.065,.065,.065,R,{liscio:1,a:.05,s:2})},
   rete:(m,R)=>{m.m('stoffa',[.72,.66,.5]).blob(0,.08,0,.4,.17,.34,R,{s:5,piatto:1,a:.35});m.m('legno',L2);for(let i=0;i<6;i++){const a=i+R();m.blob(cos(a)*.3,.14,sin(a)*.27,.05,.05,.05,R,{a:.03,liscio:1})}},
   forziere:m=>{m.m('legno',L1).box(0,0,0,.66,.28,.42,{s:1.6});m.m('legno',L0);for(let i=0;i<6;i++){const a=i/6*PI,b=(i+1)/6*PI;m.q([.33,.28+sin(a)*.17,cos(a)*.21],[.33,.28+sin(b)*.17,cos(b)*.21],[-.33,.28+sin(b)*.17,cos(b)*.21],[-.33,.28+sin(a)*.17,cos(a)*.21],[0,i*.1,.1,i*.1+.1]);}m.m('metallo',OT);for(const x of [-.24,.24])m.box(x,0,0,.05,.47,.45,{b:.8});m.box(0,.2,.21,.1,.13,.04,{b:1})},
