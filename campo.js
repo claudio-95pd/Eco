@@ -1,6 +1,6 @@
 // il campo di battaglia: la griglia, i muri, chi si muove e chi vede. Solo regole, niente grafica: la usano la pagina del master, il tablet, i telefoni e le prove.
 // Una casella è 1,5 metri. Un campo è una mappa di lettere (il fondo), una di altezze, i bordi delle caselle (muri, porte, finestre) e una lista di cose.
-// Si salva come testo: {v,w,h,p:fondi,q:altezze,n:bordi a nord,o:bordi a ovest,a:[cose],ora,meteo,neb,muro,tipo,nome,seme,ig:dove entra il gruppo,in:dove stanno i nemici}
+// Si salva come testo: {v,w,h,p:fondi,q:altezze,n:bordi a nord,o:bordi a ovest,a:[cose],ora,meteo,neb,muro,tipo,nome,te:dove c'è un tetto,seme,ig:dove entra il gruppo,in:dove stanno i nemici}
 export const M=1.5;
 // i fondi. m: materiale del diorama · d: terreno difficile · x: non ci si cammina · s: massa piena, blocca anche la vista · nat: i bordi si mescolano
 export const FONDI={c:{n:'Ciottoli',m:0},l:{n:'Lastre',m:1},a:{n:'Assi',m:2},p:{n:'Pontile',m:3},t:{n:'Terra',m:4,nat:1},e:{n:'Erba',m:5,nat:1},f:{n:'Fango',m:6,nat:1,d:1},g:{n:'Ghiaia',m:7,nat:1},r:{n:'Roccia',m:8,nat:1},k:{n:'Lastre antiche',m:18},m:{n:'Marmo',m:19},
@@ -20,21 +20,45 @@ export const COSE={
 export const GRUPPI=[['luci','Luci'],['casa','In casa'],['merci','Merci'],['fuori','All’aperto'],['pietra','Pietra'],['grandi','Grandi']];
 export const ORE={giorno:{n:'Giorno',l:2},tramonto:{n:'Tramonto',l:2},notte:{n:'Notte',l:1},buio:{n:'Buio',l:0}};
 export const METEO={'':{n:'Sereno'},pioggia:{n:'Pioggia'},nebbia:{n:'Nebbia'},neve:{n:'Neve'}};
+// sotto terra è tutto al coperto; i luoghi già pronti si leggono dalle loro stanze; per gli altri aiuta il nome («La taverna del porto» sì, «Il cortile della taverna» no)
+const SOTTO=/^(cripta|fogne)$/,RICETTA=/^(taverna|piazza|vicoli|moli|canneto|strada|foresta|monti|magazzino|palazzo|aeronave)$/,DENTRO='amk',FUORI='etfgrbwvp';
+const AL_CHIUSO=/\b(tavern|locand|osteri|birreri|cantin|distiller|magazzin|deposit|granai|stall[ae]\b|palazz|vill[ae]\b|manier|cas[ae]\b|casett|capann|bottega|negozi|emporio|laborator|fucin|forgia|officin|bibliotec|archivi|tempi[oe]\b|chies|cappell|cattedral|santuari|mausole|cript|tomb|sepolcr|catacomb|sotterran|dungeon|segret[ae]\b|prigion|cell[ae]\b|carcer|grott|cavern|minier|galleri|tunnel|fogn|cisterna|torre\b|interno|dentro|sala\b|salone|stanz|cucin|camer|teatro|arena coperta|castell|fortezz|inn\b|tavern|house|hall\b|cave|crypt|sewer|cellar|temple|church|library|warehouse|mine\b|prison|interior|indoor)/i,ALL_APERTO=/\b(cortil|esterno|estern[ai]|fuori|davanti|piazz|strad|viale|vicol|giardin|bosc|forest|selva|radura|prat[oi]\b|camp[oi]\b|collin|mont[ei]\b|montagn|passo\b|valic|ponte\b|port[oi]\b|mol[oi]\b|banchin|spiaggi|riva\b|lago|laghi|fium|palud|cannet|tett[oi]\b|accampament|cimiter|rovin|outside|outdoor|courtyard|street|road|forest|bridge|camp\b|yard)/i;
+// che cosa dice il nome: 1 al coperto, 0 all'aperto, null niente. Conta la prima parola che si riconosce
+export const alCoperto=n=>{const a=String(n||'').search(AL_CHIUSO),b=String(n||'').search(ALL_APERTO);return a<0&&b<0?null:b<0||a>=0&&a<b?1:0};
 const {abs,min,max,floor,ceil,round,hypot,atan2,cos,sin}=Math;
 export const metri=c=>{const m=c*M;return String(Number.isInteger(m)?m:m.toFixed(1)).replace('.',',')+' m'};
 
+// ogni cambiamento ha un numero suo, anche fra un campo appena riletto e quello di prima: così gli schermi capiscono che c'è da ridisegnare
+let VERS=0;
 export class Campo{
-  constructor(o){Object.assign(this,{v:1,w:0,h:0,p:'',q:'',n:'',o:'',a:[],ora:'giorno',meteo:'',neb:0,mb:0,muro:'1',tipo:'',nome:'',seme:0,ig:[],in:[]},o);this.P=[...this.p];this.Q=[...this.q].map(Number);this.N=[...this.n];this.O=[...this.o];this.cambiato()}
+  constructor(o){Object.assign(this,{v:1,w:0,h:0,p:'',q:'',n:'',o:'',a:[],ora:'giorno',meteo:'',neb:0,mb:0,muro:'1',tipo:'',nome:'',te:'',seme:0,ig:[],in:[]},o);this.P=[...this.p];this.Q=[...this.q].map(Number);this.N=[...this.n];this.O=[...this.o];this.cambiato()}
   static vuoto(w,h,f){return new Campo({w,h,p:(f||'e').repeat(w*h),q:'4'.repeat(w*h),n:'.'.repeat(w*(h+1)),o:'.'.repeat((w+1)*h)})}
   // le cose come liste non stanno in Firestore: si salva tutto come testo
-  testo(){return JSON.stringify({v:1,w:this.w,h:this.h,p:this.P.join(''),q:this.Q.join(''),n:this.N.join(''),o:this.O.join(''),a:this.a.map(c=>[c[0],round(c[1]*100)/100,round(c[2]*100)/100,round((c[3]||0)*100)/100].concat(c[4]?[c[4]]:[])),ora:this.ora,meteo:this.meteo,neb:this.neb?1:0,mb:this.mb?1:0,muro:this.muro,tipo:this.tipo,nome:this.nome,seme:this.seme,ig:this.ig,in:this.in})}
+  testo(){return JSON.stringify({v:1,w:this.w,h:this.h,p:this.P.join(''),q:this.Q.join(''),n:this.N.join(''),o:this.O.join(''),a:this.a.map(c=>[c[0],round(c[1]*100)/100,round(c[2]*100)/100,round((c[3]||0)*100)/100].concat(c[4]?[c[4]]:[])),ora:this.ora,meteo:this.meteo,neb:this.neb?1:0,mb:this.mb?1:0,muro:this.muro,tipo:this.tipo,nome:this.nome,te:this.te||undefined,seme:this.seme,ig:this.ig,in:this.in})}
   static da(t){let o=t;try{if(typeof t==='string')o=JSON.parse(t)}catch(e){return null}
     if(!o||!(o.w>=6&&o.w<=100&&o.h>=6&&o.h<=100))return null;const S=(x,n,d)=>{x=String(x||'');return x.length===n?x:x.slice(0,n).padEnd(n,d)};
     return new Campo(Object.assign({},o,{p:S(o.p,o.w*o.h,'t').replace(/./g,c=>FONDI[c]?c:'t'),q:S(o.q,o.w*o.h,'4').replace(/\D/g,'4'),n:S(o.n,o.w*(o.h+1),'.').replace(/./g,c=>BORDI[c]?c:'.'),o:S(o.o,(o.w+1)*o.h,'.').replace(/./g,c=>BORDI[c]?c:'.'),
-      a:(Array.isArray(o.a)?o.a:[]).filter(c=>c&&COSE[c[0]]&&c[1]>=0&&c[2]>=0&&c[1]<=o.w&&c[2]<=o.h).slice(0,400),ora:ORE[o.ora]?o.ora:'giorno',meteo:METEO[o.meteo]?o.meteo:''}))}
+      a:(Array.isArray(o.a)?o.a:[]).filter(c=>c&&COSE[c[0]]&&c[1]>=0&&c[2]>=0&&c[1]<=o.w&&c[2]<=o.h).slice(0,400),ora:ORE[o.ora]?o.ora:'giorno',meteo:METEO[o.meteo]?o.meteo:'',te:/^[caf]$/.test(o.te)?o.te:''}))}
   // quando qualcosa cambia: chi occupa che cosa, che cosa ferma lo sguardo
-  cambiato(){this.ver=(this.ver||0)+1;this._s=null;this._g=null;const n=this.w*this.h;this.B=new Uint8Array(n);this.Di=new Uint8Array(n);this.Co=new Uint8Array(n);this.Sc=new Uint8Array(n);this.V=new Uint8Array(n);
+  cambiato(){this.ver=++VERS;this._s=null;this._g=null;this._t=null;const n=this.w*this.h;this.B=new Uint8Array(n);this.Di=new Uint8Array(n);this.Co=new Uint8Array(n);this.Sc=new Uint8Array(n);this.V=new Uint8Array(n);
     this.a.forEach(c=>{const K=COSE[c[0]];if(!K)return;this.orma(c).forEach(i=>{if(K.b)this.B[i]=1;if(K.d)this.Di[i]=1;if(K.c)this.Co[i]=max(this.Co[i],K.c);if(K.scala)this.Sc[i]=1;if(K.s)this.V[i]=1})})}
+  // ---- dove c'è un tetto: lì non piove, non nevica e non entra la nebbia. 1 al coperto, 0 a cielo aperto.
+  // te: '' lo capisce da solo · 'c' tutto al coperto · 'f' tutto a cielo aperto · 'a' le stanze sì, il resto no
+  tetto(){if(this._t)return this._t;const {w,h}=this,n=w*h,T=new Uint8Array(n),te=this.te||'';if(te==='f')return this._t=T;if(te==='c'||!te&&SOTTO.test(this.tipo))return this._t=T.fill(1);
+    // un varco di una o due caselle in un muro è un'apertura della stanza, non un pezzo di cielo
+    const mN=new Uint8Array(w*(h+1)),mO=new Uint8Array((w+1)*h),chi=k=>{const b=BORDI[k];return !b.bas&&(!!b.x||!!b.porta)};for(let i=0;i<mN.length;i++)mN[i]=chi(this.N[i])?1:0;for(let i=0;i<mO.length;i++)mO[i]=chi(this.O[i])?1:0;
+    for(let y=0;y<=h;y++)for(let x=1;x<w-1;x++)if(!mN[y*w+x]&&mN[y*w+x-1]===1){if(mN[y*w+x+1]===1)mN[y*w+x]=2;else if(x<w-2&&mN[y*w+x+2]===1)mN[y*w+x]=mN[y*w+x+1]=2}
+    for(let x=0;x<=w;x++)for(let y=1;y<h-1;y++){const i=y*(w+1)+x,v=w+1;if(!mO[i]&&mO[i-v]===1){if(mO[i+v]===1)mO[i]=2;else if(y<h-2&&mO[i+2*v]===1)mO[i]=mO[i+v]=2}}
+    // le zone: quella che tocca il bordo della mappa è fuori, a meno che il pavimento o il nome non dicano il contrario
+    const Z=new Int32Array(n).fill(-1),zone=[];for(let i0=0;i0<n;i0++){if(Z[i0]>=0||FONDI[this.P[i0]].s)continue;const z={i:[],b:0,muro:0,casa:0,roccia:0,dentro:0,aperto:0,erba:0},id=zone.push(z)-1,q=[i0];Z[i0]=id;while(q.length){const i=q.pop(),x=i%w,y=(i-x)/w,p=this.P[i];z.i.push(i);if(DENTRO.includes(p))z.dentro++;else if(FUORI.includes(p)){z.aperto++;if(p==='e')z.erba++}
+        for(const [dx,dy,m] of [[0,-1,mN[i]],[0,1,mN[i+w]],[-1,0,mO[y*(w+1)+x]],[1,0,mO[y*(w+1)+x+1]]]){const X=x+dx,Y=y+dy;if(m){z.muro++;continue}if(!this.dentro(X,Y)){z.b++;continue}const j=Y*w+X,f=FONDI[this.P[j]];if(f.s){if(this.P[j]==='C')z.casa++;else z.roccia++;continue}if(Z[j]<0){Z[j]=id;q.push(j)}}}}
+    const dice=alCoperto(this.nome),nm=!te&&!RICETTA.test(this.tipo)&&dice===1,libero=RICETTA.test(this.tipo)||te==='a';
+    zone.forEach(z=>{const l=z.i.length,cop=nm||(z.b?!libero&&z.aperto<l*.1&&(z.muro+z.roccia>z.b*2||z.dentro>l*.6)&&dice!==0:z.casa<=(z.muro+z.roccia)*.6&&(z.aperto<l*.5||z.muro>z.casa&&l<40||z.roccia>z.muro&&z.erba<l*.3));z.c=cop?1:0;if(cop)z.i.forEach(i=>T[i]=1)});
+    // roccia e muratura seguono quello che hanno intorno: in un sotterraneo stanno al coperto anche loro
+    if(zone.length&&zone.every(z=>z.c)){for(let i=0;i<n;i++)T[i]=1}return this._t=T}
+  coperta(x,y){return this.dentro(x,y)&&!!this.tetto()[y*this.w+x]}
+  // 'fuori', 'dentro' o 'misto'
+  riparo_(){const T=this.tetto();let k=0;for(let i=0;i<T.length;i++)k+=T[i];return k===T.length?'dentro':k?'misto':'fuori'}
   // le caselle sotto una cosa
   orma(c){const K=COSE[c[0]],z=K.z||[1,1],r=c[3]||0,g=abs(cos(r))>.7,W=max(1,g?z[0]:z[1]),D=max(1,g?z[1]:z[0]),x0=round(c[1]-W/2),y0=round(c[2]-D/2),o=[];if(!K.z)return this.dentro(floor(c[1]),floor(c[2]))?[floor(c[2])*this.w+floor(c[1])]:[];
     for(let y=y0;y<y0+D;y++)for(let x=x0;x<x0+W;x++)if(this.dentro(x,y))o.push(y*this.w+x);return o}

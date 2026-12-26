@@ -1,9 +1,9 @@
 // il campo di battaglia sul telefono di un giocatore: vederlo, muovere la propria miniatura, prendere la mira, posare l'area di un incantesimo.
 // Si carica solo quando il master mostra un campo.
-import {posti,tintaDa} from './posti.js?v=3514e59376';
-import {areaDa} from './campo.js?v=3514e59376';
-import {gi} from './icone.js?v=3514e59376';
-import {galleria} from './volti.js?v=3514e59376';
+import {posti,tintaDa} from './posti.js?v=8831624042';
+import {areaDa} from './campo.js?v=8831624042';
+import {gi} from './icone.js?v=8831624042';
+import {galleria} from './volti.js?v=8831624042';
 const CSS=`
 #cmp{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#0b0a0f;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}#cmp.on{opacity:1;visibility:visible;transition:opacity .25s}
 #cmp .cmh{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(9px + env(safe-area-inset-top)) 12px 9px 16px;background:linear-gradient(var(--a-velo),var(--a-velo)),var(--a-fondo) 0 0/256px;box-shadow:0 3px 16px rgba(0,0,0,.6)}
@@ -26,14 +26,13 @@ export function start({F,db,code,E,LS,snd,vib,stato,ridisegna,sposta}){
   const mio=()=>{const t=dati.diTurno();return !!t&&t.id===id&&!dati.libero()};
   function testa(){if(!aperto)return;const c=dati.campo(),s=stato(),b=O.querySelector('.cmh b'),q=O.querySelector('.cmh small');if(!c)return;b.textContent=c.nome||'Il campo';const o=s&&s.on&&s.order||[],t=o[s&&s.turn];q.textContent=t?'Round '+(s.round||1)+' · '+(t.id===id?'tocca a te':'agisce '+t.n):'fuori dallo scontro: muoviti quando vuoi'}
   const margini=()=>{const b=O.querySelector('.abar'),v=document.getElementById('tv'),t=v&&v.innerHTML?v.offsetHeight+10:0;return [Math.min(t,190)+8,4,b&&!b.hidden?b.offsetHeight+6:12,4]};
-  function suono(k,x){if(k==='passo'){const n=performance.now();if(n-passo<230||LS.g('eco-suoni')!=='1')return;passo=n;import('./suoni.js?v=3514e59376').then(m=>m.passo(PASSI[x]||'p-pietra',.5)).catch(()=>{})}else if(k==='mossa')vib(18)}
+  function suono(k,x){if(k==='passo'){const n=performance.now();if(n-passo<230||LS.g('eco-suoni')!=='1')return;passo=n;import('./suoni.js?v=8831624042').then(m=>m.passo(PASSI[x]||'p-pietra',.5)).catch(()=>{})}else if(k==='mossa')vib(18)}
   async function apri(){clearTimeout(libT);aperto=true;O.hidden=false;void O.offsetWidth;O.classList.add('on');document.documentElement.style.overflow='hidden';testa();ridisegna();if(A){A.fermo=false;A.anima(true);A.misura();A.aggiorna('mosse');A.segui(true);if(mira)A.mira(true);if(area)daArea();return}
-    if(va)return;va=true;try{const m=await import('./arena.js?v=3514e59376');if(!dati.campo()){va=false;return}A=await m.arena({box:O.querySelector('.abox'),ruolo:'pg',me,PG,dati,F,D,scontro:stato,schede,volto,qualita:'bassa',monta:false,incl:1.02,margini,suono,
+    if(va)return;va=true;try{const m=await import('./arena.js?v=8831624042');if(!dati.campo()){va=false;return}A=await m.arena({box:O.querySelector('.abox'),ruolo:'pg',me,PG,dati,F,D,scontro:stato,schede,volto,qualita:'bassa',monta:false,incl:1.02,margini,suono,
         comando:k=>{if(k==='fine'){E.ACT.finturno();if(A){A.scegli(null);A.avviso('Turno finito.')}ridisegna()}},ritratto:p=>'ritratti/'+encodeURIComponent(p)+'.webp',mira:{testo:()=>mira?mira.t:'',dai:x=>{const f=mira;mira=null;if(f)f.dai(x);ridisegna()},via:()=>{mira=null;ridisegna()}},
         // l'area posata la vedono tutti mentre la si sposta; «Scatena» la fa esplodere e tiene il conto di chi c'è dentro
         area:z=>{F.setDoc(D('stato','aree'),{[me]:z?Object.assign({},netta(z),{at:Date.now()}):{via:1,at:Date.now()}},{merge:true}).catch(()=>{})},
-        scatena:(z,p)=>{dentro={at:Date.now(),l:p.map(q=>q.id),n:z.nome||''};area=null;setTimeout(()=>F.setDoc(D('stato','aree'),{[me]:Object.assign(netta(z),{at:Date.now(),fatto:Date.now(),pr:p.map(q=>q.id)})},{merge:true}).catch(()=>{}),40);if(A)A.scoppio(z);snd('incantesimo');vib([40,30,90]);ridisegna();E.say({rows:[{big:String(p.length),cls:'acc',l:p.length===1?'dentro l’area':'dentro l’area',s:p.map(q=>q.nome).join(', ')||'nessuno'}],ms:4500})},
-        perso:()=>{if(A){A.libera();A=null}if(aperto)setTimeout(()=>{if(aperto)apri()},900)}})}catch(e){console.warn('campo',e);chiudi()}va=false;if(!aperto){fra();return}if(A){if(mira)A.mira(true);if(area)daArea()}}
+        scatena:(z,p)=>{dentro={at:Date.now(),l:p.map(q=>q.id),n:z.nome||''};area=null;setTimeout(()=>F.setDoc(D('stato','aree'),{[me]:Object.assign(netta(z),{at:Date.now(),fatto:Date.now(),pr:p.map(q=>q.id)})},{merge:true}).catch(()=>{}),40);if(A)A.scoppio(z);snd('incantesimo');vib([40,30,90]);ridisegna();E.say({rows:[{big:String(p.length),cls:'acc',l:p.length===1?'dentro l’area':'dentro l’area',s:p.map(q=>q.nome).join(', ')||'nessuno'}],ms:4500})}})}catch(e){console.warn('campo',e);chiudi()}va=false;if(!aperto){fra();return}if(A){if(mira)A.mira(true);if(area)daArea()}}
   const netta=z=>{const o={t:z.t,x:z.x,y:z.y,r:z.r,d:z.d||0,tinta:z.tinta||'forza',nome:z.nome||''};if(z.w)o.w=z.w;return o};
   const daArea=()=>{const a=area;area=null;A.area(a)};
   // chiuso, la grafica resta pronta per un minuto e poi lascia libera la memoria del telefono

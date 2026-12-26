@@ -1,6 +1,11 @@
 // le novità dell'app, una volta sola per dispositivo: una riga discreta, mai durante uno scontro. Chi apre l'app per la prima volta non le vede.
 // In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
 export const NOVITA=[
+{id:'2026-12-26c',
+ pg:[['Campi di battaglia più nitidi e fluidi','La grafica resta nitida anche a lungo e si adatta da sola al tuo dispositivo. Se vuoi scegliere tu, sul campo c’è il tasto «Grafica».']],
+ master:[['Dentro non nevica più','Neve, pioggia e nebbia restano fuori dalle stanze: il campo capisce da solo dove c’è un tetto, anche sulle mappe importate. Se sbaglia, in «Campo» lo correggi con «Dove c’è un tetto».'],
+  ['Niente più immagine sgranata','La grafica non si abbassa più da sola quando il campo resta fermo, e se il dispositivo fatica scende di poco e poi risale. Il tasto «Grafica» sul campo fa scegliere fra più bella e più fluida.'],
+  ['Ora e tempo cambiano ovunque','Se cambi ora, tempo o muri a un campo già mostrato, tablet e telefoni si aggiornano subito. E le fiamme delle stanze non ancora esplorate non si vedono più.']]},
 {id:'2026-12-26b',
  pg:[['Dorea da vicino','Case, alberi, statue, cattedrale e bastioni sono stati rimodellati: finestre con le imposte, tetti con i colmi, vetrate, gente riconoscibile. Avvicinati e guarda.']],
  master:[['Dorea da vicino','Case, alberi, statue, cattedrale, torri, bastioni e passanti sono rimodellati da capo, con una luce più da plastico. Se un dispositivo fatica, l’app toglie da sola gli effetti più pesanti.']]},

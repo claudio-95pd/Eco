@@ -38,6 +38,7 @@ class Tavolo:
         seme = {('tavoli/%s/%s' % (CODE, k)): v for k, v in self.store.items()}
         await c.add_init_script("sessionStorage.setItem('eco-splash','1');localStorage.setItem('eco-splash',new Date().toISOString().slice(0,10));"
                                 "if(!localStorage.getItem('eco-parola'))localStorage.setItem('eco-parola','" + PAROLA + "');"
+                                "window.__grafica=2;"  # la grafica 3D qui sta ferma sul gradino leggero: senza scheda grafica si metterebbe a cambiare da sola a metà prova. Chi la vuole viva mette init='window.__grafica=null;'
                                 "window.__MOCK={offline:false,store:" + json.dumps(seme) + ",ls:[],pend:[],writes:0};" + self.init)
 
     async def __aexit__(self, *a):

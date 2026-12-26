@@ -16,17 +16,13 @@ body.campo #nar{bottom:calc(var(--pie,104px) + 12px)}
 const PASSI={a:'p-legno',p:'p-legno',t:'p-terra',f:'p-terra',e:'p-erba',g:'p-ghiaia',b:'p-acqua',n:'p-neve'};
 export function schermo({F,D,PG,VISTA,scontro,schede,volto,SND,fx,pausa}){
   const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);const T=document.createElement('div');T.id='campo';T.innerHTML='<div class="abox"></div>';document.getElementById('shade').before(T);if(VISTA)T.style.pointerEvents='none';
-  let A=null,va=false,passo=0,dati=null,prove=0;
-  // un tablet che non ce la fa passa da solo alla grafica leggera, e se lo ricorda
-  const LK='eco-campo-leggero';let leg=VISTA;try{leg=leg||localStorage.getItem(LK)==='1'||(navigator.deviceMemory||8)<=3}catch(e){}
+  let A=null,va=false,passo=0,dati=null;
   // quanto spazio lasciano i turni in alto e le carte in basso
   const margini=()=>{const t=document.getElementById('tl'),p=document.getElementById('party'),tr=t&&!t.hidden&&t.getBoundingClientRect(),pr=p&&p.getBoundingClientRect(),pie=pr&&pr.height?Math.round(innerHeight-pr.top)+10:20;document.documentElement.style.setProperty('--pie',pie+'px');return [tr&&tr.height?Math.round(tr.bottom)+6:64,14,pie,14]};
   const misura=()=>{if(A)A.misura()};
   function suono(k,x){if(VISTA||!fx())return;if(k==='passo'){const n=performance.now();if(n-passo<230)return;passo=n;SND.passo(PASSI[x]||'p-pietra',.55)}else if(k==='porta')SND.play('porta-apre',{v:.8});else if(k==='colpo')SND.sfx('colpo')}
   async function accendi(k){document.body.classList.add('campo');if(A){A.aggiorna(k);return}if(va)return;va=true;await new Promise(r=>requestAnimationFrame(r));
-    try{const m=await import('./arena.js');A=await m.arena({box:T.querySelector('.abox'),ruolo:'tavolo',PG,dati,F,D,scontro,schede,volto,suono,margini,qualita:leg?'bassa':'alta',lento:leg?null:()=>{leg=true;try{localStorage.setItem(LK,'1')}catch(e){}if(A){const a=A;A=null;a.libera();accendi('nuovo')}},fps:VISTA?8:0,riposo:62,monta:!VISTA,incl:.95,
-      // se il dispositivo stacca la grafica (memoria, schermo spento) si ricomincia da capo, qualche volta
-      perso:()=>{if(prove++<4)setTimeout(()=>{if(A){A.libera();A=null}accendi('nuovo')},1500)}})}catch(e){console.warn('campo',e)}va=false;if(A&&!dati.campo())spegni()}
+    try{const m=await import('./arena.js');A=await m.arena({box:T.querySelector('.abox'),ruolo:'tavolo',PG,dati,F,D,scontro,schede,volto,suono,margini,qualita:VISTA?'bassa':'alta',fps:VISTA?8:0,riposo:42,monta:!VISTA,incl:.95})}catch(e){console.warn('campo',e)}va=false;if(A&&!dati.campo())spegni()}
   function spegni(){document.body.classList.remove('campo');if(A){const a=A;A=null;setTimeout(()=>a.libera(),1200)}}
   dati=posti({F,D,PG,scontro,schede,cambia:k=>{if(k==='via'){spegni();return}if(dati&&dati.campo())accendi(k)}});
   // sotto la mappa, un indovinello o il falò il campo si ferma: non serve e consuma

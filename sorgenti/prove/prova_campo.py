@@ -198,4 +198,57 @@ async def mappe(ok):
         await m.click('#cam [data-c=mostra]'); await m.wait_for_timeout(700); await n.bring_to_front(); await n.click('#nav .ncm'); await pronto(n); await n.wait_for_timeout(800); ok((await leggi(m, 'stato/campo'))['img'] == (await leggi(m, 'stato/campoimg'))['id'], 'i telefoni ricevono la mappa')
     ok(not t.errs, 'nessun errore', t.errs)
 
-PROVE = [regole, serata, colpi, ritocchi, ovunque, mappe]
+
+async def tempo(ok):
+    """Pioggia, neve e nebbia restano dove si vede il cielo: nei luoghi già pronti, in quelli dello Scriba, nelle mappe importate, e su ogni schermo."""
+    async with Tavolo(args=GL) as t:
+        p = await t.pagina('vuota', 'versione.json', 400, 300, attesa=100)
+        r = await p.evaluate("""async()=>{const K=await import('/campo.js'),L=await import('/luoghi.js'),o={male:[],n:0};
+          for(const [k] of L.LUOGHI)for(const m of ['p','m','g'])for(let s=1;s<13;s++){const c=L.costruisci(k,{seme:s*7919,misura:m}),T=c.tetto(),q=c.riparo_(),att=/cripta|fogne/.test(k)?'dentro':/taverna|magazzino|palazzo|canneto/.test(k)?'misto':'fuori';o.n++;if(q!==att)o.male.push(k+m+s+' '+q);
+            const D={taverna:'al',magazzino:'la',palazzo:'am'}[k];if(D)for(let i=0;i<T.length;i++)if(!!T[i]!==D.includes(c.P[i])){o.male.push(k+m+s+' casella '+i);break}}
+          const S=x=>L.daDisegno(x).riparo_(),st=(f,m)=>[{x:3,y:3,larga:10,alta:8,fondo:f,muro:m}];o.scriba=[S({nome:'La cantina',fondo:'pieno',stanze:st('terra','pietra')}),S({nome:'Il casolare',fondo:'erba',stanze:st('assi','legno')}),S({nome:'Il cortile dei Vetrai',fondo:'casa',stanze:st('lastre')}),S({nome:'La fossa',fondo:'terra',stanze:st('terra','pietra')}),S({nome:'La fossa',fondo:'terra',tetto:'tutto',stanze:[]})];
+          const im=(n,te)=>{const c=K.Campo.vuoto(20,14,'l');c.mb=1;c.nome=n;c.te=te||'';c.cambiato();return c.riparo_()};o.nomi=[im('La taverna del porto'),im('Il cortile della locanda'),im('Tavern 1st floor'),im('Bosco'),im('Mappa'),im('Bosco','c'),im('La taverna','f')];
+          const c=L.costruisci('taverna',{seme:3}),v=c.ver;c.te='f';c.cambiato();const d=c.constructor.da(c.testo());o.salva=[d.te,d.riparo_(),d.ver>v&&c.ver>v&&d.ver!==c.ver];return o}""")
+        ok(not r['male'], 'nei %d luoghi generati il tetto sta sulle stanze e solo lì' % r['n'], r['male'][:6]); ok(r['scriba'] == ['dentro', 'misto', 'fuori', 'fuori', 'dentro'], 'nei luoghi dello Scriba si capisce dai muri, dal pavimento e da quello che dice lui', r['scriba'])
+        ok(r['nomi'] == ['dentro', 'fuori', 'dentro', 'fuori', 'fuori', 'dentro', 'fuori'], 'in una mappa senza muri decide il nome, e la scelta del master vince', r['nomi']); ok(r['salva'] == ['f', 'fuori', True], 'la scelta si salva, e ogni versione ha il suo numero', r['salva'])
+        # quello che si vede davvero: il pavimento della sala non si imbianca, la strada davanti sì
+        q = await p.evaluate("""async()=>{document.body.innerHTML='<canvas id=c style="position:fixed;inset:0;width:400px;height:300px"></canvas>';const D=(await import('/diorama.js')).diorama,L=await import('/luoghi.js'),e=document.getElementById('c'),d=await D(e,{foto:1,qualita:'bassa',dpr:1,griglia:0}),c=L.costruisci('taverna',{seme:77,misura:'p'}),T=c.tetto(),k=document.createElement('canvas');k.width=400;k.height=300;const g=k.getContext('2d',{willReadFrequently:true}),o={};c.ora='notte';
+          const pt=[];for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++)if(!c.a.some(a=>Math.hypot(a[1]-x-.5,a[2]-y-.5)<1.6)&&'ac'.includes(c.P[y*c.w+x])&&(T[y*c.w+x]||y>=c.h-2))pt.push([x,y,T[y*c.w+x]]);
+          for(const w of ['','neve','pioggia','nebbia']){c.meteo=w;c.cambiato();d.campo(c,{nuovo:true,monta:false,segni:[]});d.foto();d.foto();g.drawImage(e,0,0);const I=g.getImageData(0,0,400,300).data,s=[[0,0],[0,0]];for(const [x,y,t] of pt){const q=d.proietta(x+.5,d.quota(x+.5,y+.5),y+.5),i=(Math.round(q[1])*400+Math.round(q[0]))*4;s[t][0]+=I[i]+I[i+1]+I[i+2];s[t][1]+=3}o[w||'sereno']=s.map(a=>Math.round(a[0]/a[1]))}o.n=pt.length;return o}""")
+        S, N, P, B = q['sereno'], q['neve'], q['pioggia'], q['nebbia']; ok(q['n'] > 20 and N[0] - S[0] > 45, 'la neve imbianca la strada davanti alla taverna', q); ok(all(abs(w[1] - S[1]) < 12 for w in (N, P, B)), 'dentro la sala non arrivano né neve, né pioggia, né nebbia', q)
+        z = await p.evaluate("""async()=>{const D=(await import('/diorama.js')).diorama,L=await import('/luoghi.js'),t=document.createElement('canvas');document.body.appendChild(t);const d=await D(t,{foto:1,qualita:'bassa',dpr:1}),c=L.costruisci('taverna',{seme:93,misura:'m',ora:'notte'}),o=[];d.campo(c,{nuovo:true,monta:false,segni:[]});for(const neb of [false,true]){d.sguardo({neb,occhi:c.ig.slice(0,4).map(g=>({x:g[0],y:g[1],s:1.5})),luci:[],subito:true});o.push(d.grafica().scintille)}d.libera();return o}""")
+        ok(0 < z[1] < z[0], 'le fiamme delle stanze che il gruppo non ha visto restano nascoste', z)
+        # al tavolo: il master prende una taverna da una Dorea innevata, poi cambia tempo e tetto: tutti gli schermi seguono
+        s = await t.schermo(1000, 640); m = await t.master(); await m.click('#rail [data-p=campo]'); await m.wait_for_timeout(300); await m.evaluate("window.__campo.proponi('taverna','Il Gatto Nero','notte','neve')"); await m.wait_for_timeout(400)
+        x = await m.inner_text('#cam'); ok('Dentro è asciutto: la neve resta fuori dalle stanze' in x, 'mentre lo prepara, il master sa che dentro non nevica', x[:260]); await m.click('#cam [data-c=usa]'); await pronto(m); await m.click('#cam [data-i=neb]'); await m.wait_for_timeout(300); await m.click('#cam [data-c=mostra]'); await m.wait_for_timeout(500); ok(await m.get_attribute('#cam [data-te=a]', 'aria-pressed') == 'true', 'il tetto sta sulle stanze')
+        await s.bring_to_front(); await pronto(s); await s.wait_for_timeout(4200); chiaro = "(()=>{const D=" + A + ".D(),c=document.querySelector('.arena canvas'),k=document.createElement('canvas');k.width=c.width;k.height=c.height;const K=D.camera();D.guarda({x:3,y:15,d:9,subito:true});D.foto();const g=k.getContext('2d');g.drawImage(c,0,0);const q=D.proietta(2.5,D.quota(2.5,15.5),15.5),f=c.width/c.clientWidth,I=g.getImageData(q[0]*f-6,q[1]*f-6,12,12).data;let s=0;for(let i=0;i<I.length;i+=4)s+=I[i]+I[i+1]+I[i+2];return Math.round(s/I.length*4/3)})()"
+        a = await s.evaluate(chiaro); await m.bring_to_front(); await m.click('#cam [data-w=""]'); await m.wait_for_timeout(500); await s.bring_to_front(); await s.wait_for_timeout(900); b = await s.evaluate(chiaro); ok(json.loads((await leggi(m, 'stato/campo'))['b'])['meteo'] == '' and a - b > 25, 'se il master toglie la neve, il tablet la toglie subito', a, b)
+        await m.bring_to_front(); ok(not await m.query_selector('#cam [data-te]'), 'col sereno il tetto non si chiede'); await m.click('#cam [data-w=pioggia]'); await m.wait_for_timeout(200); c0 = await m.evaluate("(()=>{const K=" + A + ".D().camera();K.td=K.d=12;return K.d})()"); await m.click('#cam [data-te=f]'); await m.wait_for_timeout(500)
+        ok(json.loads((await leggi(m, 'stato/campo'))['b']).get('te') == 'f' and not (await m.query_selector_all('#cam .nt:has-text("asciutto")')), 'il master può scoperchiare tutto', c0); ok(await m.evaluate(A + ".D().camera().td") == 12, 'cambiare tempo non sposta la vista')
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+LENTA = """(()=>{window.__peso=5;const P=WebGL2RenderingContext.prototype,f=P.fenceSync;P.fenceSync=function(...a){const s=f.apply(this,a);if(s)s.__t=performance.now();return s};P.clientWaitSync=function(s){return performance.now()-s.__t<window.__peso?this.TIMEOUT_EXPIRED:this.ALREADY_SIGNALED};const g=P.getParameter;P.getParameter=function(k){return k===37446?'Scheda di prova':g.call(this,k)}})();window.__grafica=null;"""
+async def grafica(ok):
+    """La nitidezza: a riposo non cala mai, se il dispositivo fatica si scende a gradini e poi si risale, e se la grafica cade si riprende da sola."""
+    async with Tavolo(args=GL, init=LENTA) as t:
+        p = await t.pagina('vuota', 'versione.json', 160, 120, attesa=100)
+        await p.evaluate("""async()=>{document.body.innerHTML='<canvas id=c style="position:fixed;inset:0;width:160px;height:120px"></canvas>';const D=(await import('/diorama.js')).diorama,K=await import('/campo.js');window.__L=0;const f=()=>{const d=window.__d;d.guarda({giro:(window.__g=(window.__g||0)+.02)});window.__r=requestAnimationFrame(f)};window.__muovi=si=>{cancelAnimationFrame(window.__r);if(si)f()};
+          window.__d=await D(document.getElementById('c'),{qualita:'alta',riposo:100,grado:0,lento:()=>window.__L++});window.__d.campo(K.Campo.vuoto(8,8,'l'),{nuovo:true,monta:false,segni:[]});window.__d.anima(true)}""")
+        st = lambda: p.evaluate("({...window.__d.grafica(),L:window.__L})")
+        a = await st(); await p.wait_for_timeout(24000); b = await st(); ok(a['grado'] == 0 and b['grado'] == 0 and a['punti'] == b['punti'] and not b['L'], 'fermo per mezzo minuto resta nitido', a, b)
+        await p.evaluate("window.__peso=90;window.__muovi(1)"); await p.wait_for_function("window.__d.grafica().grado===2", timeout=20000); b = await st(); ok(b['nitido'] >= .8 and b['punti'][0] >= 128, 'se fatica scende, ma la nitidezza ha un fondo', b)
+        await p.wait_for_function("window.__L>0", timeout=20000); await p.wait_for_timeout(1500); ok((await st())['L'] == 1, 'e se non basta chiede il motore leggero, una volta sola')
+        await p.evaluate("window.__peso=3"); await p.wait_for_function("window.__d.grafica().grado<2", timeout=30000); ok(True, 'quando torna a respirare risale')
+        ok(await p.evaluate("(()=>{const d=window.__d;d.grafica('bella');const a=d.grafica().grado;d.grafica('fluida');const b=d.grafica().grado;d.libera();return [a,b]})()") == [0, 2], 'e chi vuole decide da sé')
+        await p.close(); m = await t.master(); b = await m.evaluate("async()=>{const K=await import('/campo.js');return " + DUE + "}"); await campo(m, b, False); await m.wait_for_timeout(600)
+        L = await m.evaluate(A + ".lista().map(p=>[p.id,p.x,p.y])"); await m.click('#campo [data-v=graf]'); x = await m.inner_text('#campo .agr'); ok('Automatica' in x and 'Più bella' in x and 'nitidezza' in x or 'scheda grafica' in x, 'il tasto della grafica dice com’è adesso', x)
+        await m.click('#campo [data-gra=fluida]'); await m.wait_for_function(A + ".D().grafica&&" + A + ".D().grafica().leggera", timeout=30000); await m.wait_for_timeout(500); ok(await m.evaluate(A + ".lista().map(p=>[p.id,p.x,p.y])") == L and await m.evaluate("localStorage.getItem('eco-grafica')") == 'fluida' and not await m.is_visible('#campo .agr'), 'passa alla grafica leggera senza perdere niente')
+        await tocca(m, *(await dove(m, 'pg:nerian'))); ok(await m.evaluate(A + ".sel()") == 'pg:nerian', 'e il campo risponde come prima')
+        # il browser stacca la grafica: si riparte da soli
+        await m.evaluate("(()=>{window.__c0=document.querySelector('.arena canvas');window.__c0.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()})()"); await m.wait_for_function("(()=>{const c=document.querySelector('.arena canvas');return c&&c!==window.__c0&&document.querySelector('.arena .velo').classList.contains('via')})()", timeout=30000); await m.wait_for_timeout(500)
+        ok(await m.evaluate(A + ".lista().length") == len(L) and await m.evaluate(A + ".D().grafica().grado>=0"), 'se il browser stacca la grafica, il campo si riprende da solo')
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+PROVE = [regole, serata, colpi, ritocchi, ovunque, mappe, tempo, grafica]

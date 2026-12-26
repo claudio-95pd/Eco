@@ -2,6 +2,7 @@
 // Sta nel pannello dei Collegamenti. «Copia il resoconto» mette insieme versioni, dispositivi ed errori: niente testi, niente chiavi, niente codice del tavolo.
 import {errori,rifiutate,inViaggio,resti} from './guardia.js';
 import {latestV,APPV,devInfo,devTxt} from './sync.js';
+import {scheda,COME_ACCENDERLA} from './grafica.js';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s',tardi=(p,ms,m)=>Promise.race([p,new Promise((ok,ko)=>setTimeout(()=>ko(new Error(m||'non risponde')),ms))]);
 const quanto=t=>{const g=Math.floor((Date.now()-t)/864e5);return g<1?'oggi':g===1?'ieri':g+' giorni fa'},ora=t=>new Date(t).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -11,8 +12,9 @@ export const CSS=`
 .ctr h4{margin:10px 0 2px;font:700 18px "Alegreya SC",Georgia,serif;color:var(--gold)}.ctr .cf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.ctr .cf span{color:var(--muted);font-size:14.5px}@container cassa (max-width:480px){.ctr .cr{grid-template-columns:22px 1fr}.ctr .cr span{grid-column:2}}`;
 const SEGNO={ok:'✓',mid:'!',ko:'✕',no:'–',wait:'…'};
 export function crea({F,D,PG,table,getKey,pg,SCR,appello,draw}){let R=null,copiato='';const riga=(k,n)=>{const x={k,n,s:'wait',t:'provo…'};R.push(x);return x},pone=(x,s,t)=>{x.s=s;x.t=t;draw()};
-  async function prova(){copiato='';R=[];const app=riga('app','Questa pagina'),rete=riga('rete','Il tavolo'),salva=riga('salva','Salvataggi'),tab=riga('tab','Tablet'),tel=riga('tel','Telefoni'),ia=riga('ia','Lo Scriba'),tr=riga('tr','Trascrizione'),co=riga('co','Copia di sicurezza'),er=riga('er','Errori');draw();
+  async function prova(){copiato='';R=[];const app=riga('app','Questa pagina'),rete=riga('rete','Il tavolo'),salva=riga('salva','Salvataggi'),tab=riga('tab','Tablet'),tel=riga('tel','Telefoni'),gr=riga('gr','Grafica 3D'),ia=riga('ia','Lo Scriba'),tr=riga('tr','Trascrizione'),co=riga('co','Copia di sicurezza'),er=riga('er','Errori');draw();
     const v=latestV();pone(app,v===APPV?'ok':'mid',v===APPV?'versione aggiornata':'c’è una versione nuova: ricarica la pagina');
+    {const g=scheda();pone(gr,!g.ok?'mid':g.finta&&window.__grafica==null?'mid':'ok',!g.ok?'questo browser non fa il 3D: i campi si vedono in pianta':g.finta?'il browser disegna senza la scheda grafica e va piano: '+COME_ACCENDERLA:g.nome||'attiva')}
     const t0=Date.now(),a=appello();
     tardi(a.p,9000).then(()=>{const ms=Date.now()-t0;pone(rete,ms>3000?'mid':'ok',ms>3000?'risponde, ma è lento ('+sec(ms)+'): controlla il Wi‑Fi':'risponde in '+sec(ms))},e=>pone(rete,'ko',/permission/i.test(e.code||e.message)?'rifiuta le scritture: il codice del tavolo non è quello giusto':'non risponde: controlla la rete'));
     const ko=rifiutate().length,in_=inViaggio(1500,true).length,re=resti().length;pone(salva,ko||re?'ko':in_?'mid':'ok',ko?ko+' non salvat'+(ko===1?'a':'e')+': tocca la spia in alto':re?re+' rimast'+(re===1?'a':'e')+' indietro: tocca la spia in alto':in_?in_+' in partenza':'tutto salvato');

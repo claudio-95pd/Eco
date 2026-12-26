@@ -1,8 +1,8 @@
 // Che posto è: dal nome e dal tipo della voce del Codex si ricava l'insegna, uguale sulla mappa disegnata e su Dorea in 3D.
 // Si guarda solo quello che la voce mostra (nome, tipo, sezione): gli appunti segreti del master non cambiano mai l'insegna. Il master può sceglierne un'altra (campo sg).
-import {icon,kindIcon} from './codex.js?v=3514e59376';
-import {gi,G} from './icone.js?v=3514e59376';
-import {M} from './icone-mappa.js?v=3514e59376';
+import {icon,kindIcon} from './codex.js?v=8831624042';
+import {gi,G} from './icone.js?v=8831624042';
+import {M} from './icone-mappa.js?v=8831624042';
 for(const k in M)G['p_'+k]=M[k];
 // [chiave, nome, icona, parole nel nome della voce]
 export const INSEGNE=[

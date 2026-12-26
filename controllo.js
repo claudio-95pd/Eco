@@ -1,7 +1,8 @@
 // il controllo prima di giocare: prova davvero quello che serve in serata e dice che cosa non va, e che cosa farci.
 // Sta nel pannello dei Collegamenti. «Copia il resoconto» mette insieme versioni, dispositivi ed errori: niente testi, niente chiavi, niente codice del tavolo.
-import {errori,rifiutate,inViaggio,resti} from './guardia.js?v=3514e59376';
-import {latestV,APPV,devInfo,devTxt} from './sync.js?v=3514e59376';
+import {errori,rifiutate,inViaggio,resti} from './guardia.js?v=8831624042';
+import {latestV,APPV,devInfo,devTxt} from './sync.js?v=8831624042';
+import {scheda,COME_ACCENDERLA} from './grafica.js?v=8831624042';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s',tardi=(p,ms,m)=>Promise.race([p,new Promise((ok,ko)=>setTimeout(()=>ko(new Error(m||'non risponde')),ms))]);
 const quanto=t=>{const g=Math.floor((Date.now()-t)/864e5);return g<1?'oggi':g===1?'ieri':g+' giorni fa'},ora=t=>new Date(t).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -11,8 +12,9 @@ export const CSS=`
 .ctr h4{margin:10px 0 2px;font:700 18px "Alegreya SC",Georgia,serif;color:var(--gold)}.ctr .cf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.ctr .cf span{color:var(--muted);font-size:14.5px}@container cassa (max-width:480px){.ctr .cr{grid-template-columns:22px 1fr}.ctr .cr span{grid-column:2}}`;
 const SEGNO={ok:'✓',mid:'!',ko:'✕',no:'–',wait:'…'};
 export function crea({F,D,PG,table,getKey,pg,SCR,appello,draw}){let R=null,copiato='';const riga=(k,n)=>{const x={k,n,s:'wait',t:'provo…'};R.push(x);return x},pone=(x,s,t)=>{x.s=s;x.t=t;draw()};
-  async function prova(){copiato='';R=[];const app=riga('app','Questa pagina'),rete=riga('rete','Il tavolo'),salva=riga('salva','Salvataggi'),tab=riga('tab','Tablet'),tel=riga('tel','Telefoni'),ia=riga('ia','Lo Scriba'),tr=riga('tr','Trascrizione'),co=riga('co','Copia di sicurezza'),er=riga('er','Errori');draw();
+  async function prova(){copiato='';R=[];const app=riga('app','Questa pagina'),rete=riga('rete','Il tavolo'),salva=riga('salva','Salvataggi'),tab=riga('tab','Tablet'),tel=riga('tel','Telefoni'),gr=riga('gr','Grafica 3D'),ia=riga('ia','Lo Scriba'),tr=riga('tr','Trascrizione'),co=riga('co','Copia di sicurezza'),er=riga('er','Errori');draw();
     const v=latestV();pone(app,v===APPV?'ok':'mid',v===APPV?'versione aggiornata':'c’è una versione nuova: ricarica la pagina');
+    {const g=scheda();pone(gr,!g.ok?'mid':g.finta&&window.__grafica==null?'mid':'ok',!g.ok?'questo browser non fa il 3D: i campi si vedono in pianta':g.finta?'il browser disegna senza la scheda grafica e va piano: '+COME_ACCENDERLA:g.nome||'attiva')}
     const t0=Date.now(),a=appello();
     tardi(a.p,9000).then(()=>{const ms=Date.now()-t0;pone(rete,ms>3000?'mid':'ok',ms>3000?'risponde, ma è lento ('+sec(ms)+'): controlla il Wi‑Fi':'risponde in '+sec(ms))},e=>pone(rete,'ko',/permission/i.test(e.code||e.message)?'rifiuta le scritture: il codice del tavolo non è quello giusto':'non risponde: controlla la rete'));
     const ko=rifiutate().length,in_=inViaggio(1500,true).length,re=resti().length;pone(salva,ko||re?'ko':in_?'mid':'ok',ko?ko+' non salvat'+(ko===1?'a':'e')+': tocca la spia in alto':re?re+' rimast'+(re===1?'a':'e')+' indietro: tocca la spia in alto':in_?in_+' in partenza':'tutto salvato');
@@ -25,7 +27,7 @@ export function crea({F,D,PG,table,getKey,pg,SCR,appello,draw}){let R=null,copia
     const k=getKey();let keys={};if(k)try{const d=await tardi(F.getDoc(D('quaderni',k,'meta','reg')),8000);keys=d.exists()&&d.data()||{}}catch(e){}
     if(!k)pone(ia,'no','serve la parola del master');else if(!window.__scriba||!keys.gemini)pone(ia,'no','manca la chiave Gemini (Sessioni → Registrazione)');else{const t=Date.now();window.__scriba.prova().then(m=>pone(ia,'ok','risponde in '+sec(Date.now()-t)+' ('+m+')'),e=>pone(ia,/richieste gratuite|sovraccarico/.test(e.message)?'mid':'ko',e.message))}
     if(!k)pone(tr,'no','serve la parola del master');else if(keys.groq){tardi(fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+keys.groq}}),12000).then(async r=>{if(r.status===401)return pone(tr,'ko','la chiave Groq non è valida');const j=await r.json().catch(()=>({})),c=(j.data||[]).some(m=>m.id==='whisper-large-v3');pone(tr,r.ok&&c?'ok':'mid',r.ok&&c?'Groq risponde':r.ok?'Groq non offre più il modello che usiamo: trascriverà Gemini':'Groq ha risposto '+r.status+': riprova fra poco')}).catch(()=>pone(tr,'mid','Groq non risponde: se resta così, trascrive Gemini'))}else pone(tr,keys.gemini?'ok':'no',keys.gemini?'la fa Gemini':'manca una chiave (Sessioni → Registrazione)');
-    import('./archivio.js?v=3514e59376').then(m=>m.listLocal(m.impronta(table))).then(l=>{const u=l[0];pone(co,!u?'mid':Date.now()-u.at>7*864e5?'mid':'ok',!u?'nessuna su questo dispositivo: falla dal menu in alto a destra':'l’ultima è di '+quanto(u.at)+(u.q?'':', senza il quaderno'))}).catch(()=>pone(co,'no','non si può leggere'));
+    import('./archivio.js?v=8831624042').then(m=>m.listLocal(m.impronta(table))).then(l=>{const u=l[0];pone(co,!u?'mid':Date.now()-u.at>7*864e5?'mid':'ok',!u?'nessuna su questo dispositivo: falla dal menu in alto a destra':'l’ultima è di '+quanto(u.at)+(u.q?'':', senza il quaderno'))}).catch(()=>pone(co,'no','non si può leggere'));
     const E=recenti();pone(er,E.length?'mid':'ok',E.length?(E.length===1?'uno':E.length)+' nelle ultime 24 ore: copia il resoconto e mandalo a chi cura l’app':'nessuno nelle ultime 24 ore');
     try{const q=await navigator.storage.estimate();if(q&&q.quota&&q.usage/q.quota>.9)pone(riga('mem','Spazio'),'mid','il browser ha quasi finito lo spazio per l’app su questo dispositivo')}catch(e){}}
   const recenti=()=>{const g=Date.now()-864e5,L=errori().filter(x=>x.at>g).map(x=>({chi:'master',...x}));PG.forEach(p=>{const e=pg()[p.id]&&pg()[p.id].err;if(e&&e.at>g)L.push({chi:p.short,...e})});const s=SCR()&&SCR().err;if(s&&s.at>g)L.push({chi:'tablet',...s});return L};

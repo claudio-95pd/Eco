@@ -117,9 +117,12 @@ def ghiaia():
 
 
 def roccia():
-    w = np.stack([rumore(71, 2, 1, 16), rumore(72, 2, 1, 16)], -1) * 110 - 55; b, d, i = celle(sparsi(73, 74, .5), w); b2, d2, i2 = celle(sparsi(74, 30, .5), w * .5); k = caso(75, i); f = rumore(76, 1.7, 4, 220); g = rumore(77, 2.2, 1, 12); st = rumore(78, 1.7, 3, 90, (.35, 1))
-    pi = (caso(79, i) - .5) * 2; pj = (caso(80, i) - .5) * 2; h = .45 + .28 * (k - .5) + .0035 * d * pi + f * .18 + st * .16 + (caso(81, i2) - .5) * .12 - (1 - liscia(0, 5, b)) * .3 - (1 - liscia(0, 2.5, b2)) * .07
-    c = tavola(np.clip(h * .9 + (g - .5) * .3, 0, 1), '2f2d2b', '4e4a45', '6c665d', '8b8374'); c = mesc(c, tavola(f, '3d4630', '5a6140'), liscia(.62, .85, g) * .4); return finisci(c, h, .7)
+    # pietra viva spaccata: facce piane inclinate ognuna per conto suo, grandi e piccole, con le crepe solo dove si toccano due facce diverse
+    def facce(seme, passo, storta):
+        P = sparsi(seme, passo, .48); b, d, i = celle(P, storta); C = P[i]; q = np.stack([XX, YY], -1) + storta; v = (q - C + N / 2) % N - N / 2; a = caso(seme + 1, i, 0, 6.283); return b, i, (v[..., 0] * np.cos(a) + v[..., 1] * np.sin(a)) / passo
+    w = np.stack([rumore(71, 2.4, 2, 40), rumore(72, 2.4, 2, 40)], -1) * 17 - 8.5; b, i, p = facce(73, 118, w); b2, i2, p2 = facce(174, 46, w * .6); f = rumore(76, 1.5, 6, 230); g = rumore(77, 2.2, 1, 9); m = rumore(78, 2.4, 3, 40)
+    cr = (1 - liscia(0, 3.2, b)) * liscia(.35, .7, m) * .8; h = .5 + p * .34 + (caso(75, i) - .5) * .16 + p2 * .16 + (caso(80, i2) - .5) * .07 + (m - .5) * .16 + (f - .5) * .16 - cr * .3 - (1 - liscia(0, 1.8, b2)) * .05
+    c = tavola(np.clip(.5 + (h - .5) * .75 + (g - .5) * .3 + (f - .5) * .3, 0, 1), '474542', '5f5c57', '736f68', '89847a'); c = mesc(c, tavola(f, '4c5140', '666a52'), liscia(.62, .9, g) * liscia(.45, .7, m) * .45); return finisci(c, h, .5, .13)
 
 
 def muro():
