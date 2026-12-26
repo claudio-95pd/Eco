@@ -102,7 +102,7 @@ async def leggerezza(ok):
         ok(await n.evaluate("document.documentElement.classList.contains('lieve')&&!!localStorage.getItem('eco-leggerau-')"), 'se scorrendo va a scatti, la scheda si alleggerisce da sola e se ne ricorda'); ok(not t.errs, 'nessun errore', t.errs[:4])
 
 
-def ULTIMA(chi): return re.search(chi + r":\[\['([^']+)'", open(os.path.join(ROOT, 'sorgenti/sito/novita.js'), encoding='utf8').read()).group(1)
+def ULTIMA(chi): return re.search(chi + r":\s*\[\s*\[\s*'([^']+)'", open(os.path.join(ROOT, 'sorgenti/sito/novita.js'), encoding='utf8').read()).group(1)
 
 
 async def novita(ok):

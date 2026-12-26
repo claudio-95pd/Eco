@@ -1,0 +1,10 @@
+# librerie di altri, disegni e dati: non li legge nessuno
+node_modules/
+schede/out/
+sito/qrcode.js
+sito/icone.js
+sito/icone-mappa.js
+sito/dorea-dati.js
+sito/veduta-dorea.js
+sito/*.json
+*.html

@@ -11,11 +11,7 @@ ORE, TEMPI = ('giorno', 'tramonto', 'notte'), ('', 'nebbia', 'pioggia', 'neve')
 W, H = 3000, 1875
 FONDO = (11, 10, 14)  # il colore dietro la veduta (.c3 in citta.js): ai bordi la luce sul tavolo si spegne in quello
 SCATTO = """async([W,H,ora,meteo])=>{if(!window.__d){document.body.innerHTML='<canvas id=c style="position:fixed;left:0;top:0;width:'+W+'px;height:'+H+'px"></canvas>';
-  // niente sfocatura ai bordi: la foto si ingrandisce, e deve essere nitida dappertutto
-  let t=await (await fetch('/diorama.js')).text();t=t.replace(/from '\\.\\//g,"from '"+location.origin+"/");const a='cl((1.32-K.p)/.3)*mix(.7,.92,vi)';if(!t.includes(a))throw new Error('sfocatura');t=t.replace(a,'0.');
-  // la neve e la pioggia che cadono, ferme in una foto, sembrano macchie
-  for(const q of ["me==='pioggia'&&!chiuso","me==='neve'&&!chiuso"]){if(!t.includes(q))throw new Error('gocce');t=t.replace(q,'false')}
-  const M=await import(URL.createObjectURL(new Blob([t],{type:'text/javascript'}))),Q=await import('/dorea.js'),V=await import('/dorea-vita.js');window.__q=Q;window.__d=await M.diorama(document.getElementById('c'),{foto:1,griglia:0,qualita:'alta',bello:true,dpr:1,incl:.94});window.__c=Q.dorea('giorno','');window.__d.campo(window.__c,{nuovo:true,monta:false,segni:[]});window.__d.vita(V.vita(window.__c,{ferma:true}))}
+  const M=await import('/diorama.js'),Q=await import('/dorea.js'),V=await import('/dorea-vita.js');window.__q=Q;window.__d=await M.diorama(document.getElementById('c'),{foto:1,veduta:1,griglia:0,qualita:'alta',bello:true,dpr:1,incl:.94});window.__c=Q.dorea('giorno','');window.__d.campo(window.__c,{nuovo:true,monta:false,segni:[]});window.__d.vita(V.vita(window.__c,{ferma:true}))}
   const d=window.__d,c=window.__c;c.ora=ora;c.meteo=meteo;c.ver++;d.campo(c,{nuovo:false});const A=d.adatta(0,.94,[[2,0,1],[c.w-2,0,1],[2,0,c.h-1],[c.w-2,0,c.h-1]],1.15);d.guarda({x:A.x,y:A.z,d:A.d,giro:0,incl:.94,subito:true});await new Promise(r=>setTimeout(r,900));d.foto();const u=d.foto();
   return [document.getElementById('c').toDataURL('image/png'),d.matrice(),{x:A.x,z:A.z,d:A.d,p:.94},[c.w,c.h]]}"""
 def spegni(im):

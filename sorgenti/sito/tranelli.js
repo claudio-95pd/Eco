@@ -6,7 +6,7 @@
 // 1 leggera, 2 invalidante, 3 letale: tiro|danni|che cosa succede|condizione. Tiro: car (½ = metà danni se riesce), att (per colpire), att>cos (chi è colpito fa anche il tiro salvezza), - (nessuno).
 //   danni: il tipo (quanti, dipende da livello e gravità), «caduta», dadi già scritti, oppure ~tipo per quelli che si ripetono
 // {cop} con che cosa è coperta, {peso} che cosa cade, {filo} con che cosa è tesa, {fondo} che cosa c'è sotto, {bestie}, {alt} metri di caduta, {cd} CD del tiro salvezza, {cf} CD per liberarsi, {cs} CD per disinnescarla
-const TESTI=`
+const TESTI = `
 # Fossa coperta|x|*|udga|ct|mu|0|u
 V Il passaggio è libero e silenzioso. Di impronte, in mezzo, non ce n’è nemmeno una.
 C Una buca, coperta con {cop}. Il bordo si vede, se ci si china.
@@ -698,12 +698,18 @@ F Si guarda l’ora della marea prima di entrare: Natura CD {cs}. Più in alto c
 2 for|contundenti|La corrente spinge chi fallisce sotto una sporgenza e lo tiene lì. Per uscire: un’azione e Atletica CD {cf}.|Trattenuto
 3 cos|~da soffocamento|L’uscita è sott’acqua, 18 metri più in là. A ogni round passato sotto si rifà il tiro.|
 `;
-const AMB='ckfmdpsg';
+const AMB = 'ckfmdpsg';
 // {cosa}: per i luoghi chiusi conta il luogo, all'aperto l'ambiente. Due modi per ognuno.
-const righe=s=>s.trim().split('\n').map(l=>l.split('|').map(x=>x.trim()));
-const SLOT=(()=>{const o={};const k=['U','D','G'].concat([...AMB]);
-  for(const [n,t] of Object.entries({
-cop:`assi marce e un tappeto|una stuoia e un dito di polvere
+const righe = s =>
+  s
+    .trim()
+    .split('\n')
+    .map(l => l.split('|').map(x => x.trim()));
+const SLOT = (() => {
+  const o = {};
+  const k = ['U', 'D', 'G'].concat([...AMB]);
+  for (const [n, t] of Object.entries({
+    cop: `assi marce e un tappeto|una stuoia e un dito di polvere
 una lastra sottile, uguale alle altre|assi dipinte a finta pietra
 una pelle tesa e ghiaia|rami e terriccio
 assi e terra battuta|un telo e fango secco
@@ -714,7 +720,7 @@ una stuoia e un palmo di sabbia|una vela da carro e sabbia
 canne e fango|giunchi e foglie marce
 una vela vecchia e sabbia|una rete e alghe
 una stuoia e neve fresca|pelli e un dito di neve`,
-peso:`travi, tegole e calcinacci|mattoni e mezzo solaio
+    peso: `travi, tegole e calcinacci|mattoni e mezzo solaio
 blocchi di pietra|pietre squadrate e polvere
 massi e stalattiti|rocce grandi come barili
 mattoni e travi|tegole e un pezzo di cornicione
@@ -725,7 +731,7 @@ blocchi di arenaria|sassi e sabbia
 tronchi fradici|fango e radici
 sassi e casse piene|scogli e un relitto
 lastroni di ghiaccio|neve dura e pietre`,
-filo:`uno spago nero|un filo di seta
+    filo: `uno spago nero|un filo di seta
 un filo di ferro sottile|un cavo sottile, senza polvere
 un tendine secco|una corda annerita col fumo
 uno spago color polvere|un filo da calzolaio
@@ -736,7 +742,7 @@ un crine intrecciato|un filo color sabbia
 una radice sfilacciata|un giunco intrecciato
 una lenza da pesca|una cima sottile, chiara di sale
 un filo coperto di brina|un nervo teso, bianco di neve`,
-fondo:`acqua di scolo|il pavimento di sotto
+    fondo: `acqua di scolo|il pavimento di sotto
 ossa vecchie|acqua ferma e nera
 acqua nera e gelida|un cumulo di pietre
 macerie|acqua di fogna
@@ -747,7 +753,7 @@ sabbia dura|una grotta asciutta
 acqua torbida|fango fino al ginocchio
 acqua di mare|scogli bagnati
 ghiaccio vivo|acqua che ghiaccia in fretta`,
-bestie:`ragni neri|scarafaggi col pungiglione
+    bestie: `ragni neri|scarafaggi col pungiglione
 scorpioni|ragni bianchi
 millepiedi lunghi un braccio|ragni ciechi
 ragni neri|scorpioni di cantina
@@ -757,19 +763,93 @@ serpentelli|scorpioni grigi
 scorpioni|ragni color sabbia
 serpentelli d’acqua|millepiedi rossi
 serpentelli di scoglio|insetti di mare
-ragni pallidi|vermi del ghiaccio`}))o[n]=Object.fromEntries(righe(t).map((r,i)=>[k[i],r]));return o})();
-export const AMBIENTI=[['c','Città','in città'],['k','Campagna','in campagna'],['f','Foresta','in una foresta'],['m','Montagna','in montagna'],['d','Deserto','nel deserto'],['p','Palude','in una palude'],['s','Costa e mare','sulla costa'],['g','Ghiacci','fra i ghiacci']];
-export const LUOGHI=[['u','Urbano'],['d','Dungeon'],['g','Grotta'],['a','All’aperto']];
-export const PUNTI=[['c','Corridoio o sentiero'],['p','Passerella o ponte'],['s','Porta o passaggio'],['l','Scala o pendio'],['t','Stanza o spiazzo'],['o','Forziere o oggetto']];
-export const GRAVI=[['1','Leggera'],['2','Invalidante'],['3','Letale']];
-export const CHI=[['m','Mostri'],['u','Umani e altri popoli'],['n','L’ambiente']];
-export const MODI=[['x','Meccanica'],['g','Magica'],['n','Naturale']];
+ragni pallidi|vermi del ghiaccio`
+  }))
+    o[n] = Object.fromEntries(righe(t).map((r, i) => [k[i], r]));
+  return o;
+})();
+export const AMBIENTI = [
+  ['c', 'Città', 'in città'],
+  ['k', 'Campagna', 'in campagna'],
+  ['f', 'Foresta', 'in una foresta'],
+  ['m', 'Montagna', 'in montagna'],
+  ['d', 'Deserto', 'nel deserto'],
+  ['p', 'Palude', 'in una palude'],
+  ['s', 'Costa e mare', 'sulla costa'],
+  ['g', 'Ghiacci', 'fra i ghiacci']
+];
+export const LUOGHI = [
+  ['u', 'Urbano'],
+  ['d', 'Dungeon'],
+  ['g', 'Grotta'],
+  ['a', 'All’aperto']
+];
+export const PUNTI = [
+  ['c', 'Corridoio o sentiero'],
+  ['p', 'Passerella o ponte'],
+  ['s', 'Porta o passaggio'],
+  ['l', 'Scala o pendio'],
+  ['t', 'Stanza o spiazzo'],
+  ['o', 'Forziere o oggetto']
+];
+export const GRAVI = [
+  ['1', 'Leggera'],
+  ['2', 'Invalidante'],
+  ['3', 'Letale']
+];
+export const CHI = [
+  ['m', 'Mostri'],
+  ['u', 'Umani e altri popoli'],
+  ['n', 'L’ambiente']
+];
+export const MODI = [
+  ['x', 'Meccanica'],
+  ['g', 'Magica'],
+  ['n', 'Naturale']
+];
 // dove sta: luogo e punto insieme
-export const DOVE={u:{c:'In un vicolo o in un corridoio',p:'Su una passerella fra due edifici',s:'Su una porta',l:'Su una scala',t:'In una stanza',o:'In un baule o in un mobile'},d:{c:'In un corridoio del dungeon',p:'Su una passerella del dungeon',s:'Su una porta del dungeon',l:'Su una scala del dungeon',t:'In una sala del dungeon',o:'Su un forziere, nel dungeon'},
-  g:{c:'In una strettoia della grotta',p:'Su un ponte di roccia, in grotta',s:'All’ingresso di una grotta',l:'Su una discesa, in grotta',t:'In una caverna',o:'In una nicchia della grotta'},a:{c:'Su un sentiero',p:'Su un ponte',s:'In un punto dove si passa per forza',l:'Su un pendio',t:'In uno spiazzo',o:'Accanto a qualcosa che fa gola'}};
+export const DOVE = {
+  u: {
+    c: 'In un vicolo o in un corridoio',
+    p: 'Su una passerella fra due edifici',
+    s: 'Su una porta',
+    l: 'Su una scala',
+    t: 'In una stanza',
+    o: 'In un baule o in un mobile'
+  },
+  d: {
+    c: 'In un corridoio del dungeon',
+    p: 'Su una passerella del dungeon',
+    s: 'Su una porta del dungeon',
+    l: 'Su una scala del dungeon',
+    t: 'In una sala del dungeon',
+    o: 'Su un forziere, nel dungeon'
+  },
+  g: {
+    c: 'In una strettoia della grotta',
+    p: 'Su un ponte di roccia, in grotta',
+    s: 'All’ingresso di una grotta',
+    l: 'Su una discesa, in grotta',
+    t: 'In una caverna',
+    o: 'In una nicchia della grotta'
+  },
+  a: {
+    c: 'Su un sentiero',
+    p: 'Su un ponte',
+    s: 'In un punto dove si passa per forza',
+    l: 'Su un pendio',
+    t: 'In uno spiazzo',
+    o: 'Accanto a qualcosa che fa gola'
+  }
+};
 // chi l'ha messa: da che cosa si capisce, e perché
-const R=s=>s.trim().split('\n').map(x=>x.trim());
-export const MANO={m:R(`Nodi grossi, stretti coi denti.
+const R = s =>
+  s
+    .trim()
+    .split('\n')
+    .map(x => x.trim());
+export const MANO = {
+  m: R(`Nodi grossi, stretti coi denti.
 Puzza di grasso rancido, e c’è un’impronta a tre dita.
 È fatta con pezzi rubati: un chiodo di nave, una fibbia, un cucchiaio.
 Accanto c’è un mucchietto di ossa rosicchiate: ha già funzionato.
@@ -777,7 +857,8 @@ I segni di artigli hanno un giorno, non di più.
 È montata bassa: chi l’ha messa arriva alla cintola di un uomo.
 È montata alta: chi l’ha messa non pensava ai piccoli. Chi è alto meno di 1,2 metri ha vantaggio.
 Un ciuffo di pelo è rimasto impigliato.
-Qualcuno ci ha fatto intorno dei disegni: omini che cadono, e altri che ballano.`),u:R(`Tagli netti e legno nuovo: chi l’ha montata sa il mestiere.
+Qualcuno ci ha fatto intorno dei disegni: omini che cadono, e altri che ballano.`),
+  u: R(`Tagli netti e legno nuovo: chi l’ha montata sa il mestiere.
 È vecchia di secoli, ma qualcuno l’ha oliata da poco.
 C’è un marchio piccolo: un’iniziale e un numero.
 È copiata da un libro, errore compreso. Chi ha letto lo stesso libro ha vantaggio per disinnescarla.
@@ -785,7 +866,8 @@ Materiali buoni, lavoro frettoloso: chi l’ha messa aveva paura.
 È stata montata da un mancino.
 Lì vicino c’è un segno col gesso, per avvisare gli amici.
 Accanto c’è un mozzicone di candela, ancora morbido.
-È un lavoro fatto a metà: due arnesi sono rimasti lì.`),n:R(`Anni di intemperie, e nessuno che aggiusti.
+È un lavoro fatto a metà: due arnesi sono rimasti lì.`),
+  n: R(`Anni di intemperie, e nessuno che aggiusti.
 È così da una scossa di qualche mese fa.
 Qualcuno ci è già passato: è rimasto uno stivale, uno solo.
 Gli animali girano al largo. Il giro che fanno si vede per terra.
@@ -793,61 +875,76 @@ Con più luce si vedrebbe subito.
 Chi vive da queste parti lo sa, e di solito avvisa. Di solito.
 Peggiora: fra una settimana di qui non si passerà più.
 Un incantesimo finito male ha lasciato il segno.
-Un cartello c’era. È caduto a faccia in giù.`),ms:R(`Impronte a tre dita, tante, tutte fresche.
+Un cartello c’era. È caduto a faccia in giù.`),
+  ms: R(`Impronte a tre dita, tante, tutte fresche.
 Puzza di grasso rancido.
 Un mucchietto di ossa rosicchiate: aspettano spesso, qui.
 Qualcuno ha fatto dei disegni lì accanto: omini che cadono, e altri che ballano.
-Un ciuffo di pelo è rimasto impigliato.`),us:R(`Lì vicino c’è un segno col gesso, per avvisare gli amici.
+Un ciuffo di pelo è rimasto impigliato.`),
+  us: R(`Lì vicino c’è un segno col gesso, per avvisare gli amici.
 Accanto c’è un mozzicone di candela, ancora morbido.
 Impronte di stivali buoni. Sono almeno in due.
 Una bottiglia vuota e un mazzo di carte: aspettavano da ore.
-Un’iniziale incisa col coltello, per noia.`),t:R(`Fra i fili c’è un bozzolo grande come un uomo.
+Un’iniziale incisa col coltello, per noia.`),
+  t: R(`Fra i fili c’è un bozzolo grande come un uomo.
 Fra i fili c’è uno stivale.
 Ci sono fili vecchi e fili nuovi: ci lavorano in tanti.
 Il disegno è troppo regolare per un ragno qualunque.
-Potrebbero essere i Disgregatori: i ragni del manuale di Eco, vicino alla Valle del Grifone, tendono proprio reti così.`),ug:R(`Il segno è tracciato con mano sicura, in una volta sola.
+Potrebbero essere i Disgregatori: i ragni del manuale di Eco, vicino alla Valle del Grifone, tendono proprio reti così.`),
+  ug: R(`Il segno è tracciato con mano sicura, in una volta sola.
 È vecchia di anni, ma la magia è ancora viva.
 È opera di uno studente: un simbolo è cancellato e riscritto.
 Intorno c’è polvere d’argento, spazzata male.
 In un angolo c’è una firma, piccolissima.
 È stata rinnovata da poco: qualcuno torna a controllarla.
-Per terra c’è cera di candela: chi l’ha fatta ci ha messo una notte.`),mg:R(`Intorno c’è sangue, ancora lucido.
+Per terra c’è cera di candela: chi l’ha fatta ci ha messo una notte.`),
+  mg: R(`Intorno c’è sangue, ancora lucido.
 Offerte marce tutto intorno: frutta, piume, un dente.
 È roba vecchia, di un altro popolo: loro la usano e basta.
 Le tracce di chi l’ha fatta arrivano fin qui e tornano indietro, sempre uguali.
-Chi l’ha fatta si è tagliato: c’è un filo di sangue che si allontana.`),ng:R(`Un incantesimo finito male, chissà quando.
+Chi l’ha fatta si è tagliato: c’è un filo di sangue che si allontana.`),
+  ng: R(`Un incantesimo finito male, chissà quando.
 Qualcuno ha provato a studiarla: c’è un quaderno, bruciato a metà.
 Gli animali girano al largo. Il giro che fanno si vede per terra.
 Ieri era un po’ più in là.
-Chi vive da queste parti lo sa, e di solito avvisa. Di solito.`),mn:R(`Chi ci vive è uscito a cercare da mangiare.
+Chi vive da queste parti lo sa, e di solito avvisa. Di solito.`),
+  mn: R(`Chi ci vive è uscito a cercare da mangiare.
 Ci sono resti di almeno tre animali diversi. Uno portava gli stivali.
 È qui da una stagione, non di più.
 Qualcuno se ne prende cura: ci sono tracce tutto intorno.
-Un cacciatore ha lasciato un avviso: tre graffi su una pietra.`),un:R(`Un sacco rotto, trascinato fin qui da qualcuno.
+Un cacciatore ha lasciato un avviso: tre graffi su una pietra.`),
+  un: R(`Un sacco rotto, trascinato fin qui da qualcuno.
 È rimasta dopo un lavoro finito in fretta.
-Qualcuno l’ha sparsa apposta: ci sono impronte di scarpe dappertutto.`)};
+Qualcuno l’ha sparsa apposta: ci sono impronte di scarpe dappertutto.`)
+};
 // ogni trappola prende gli indizi del suo genere: chi la mette, e se è un congegno, una magia o una cosa viva
-export const genere=(t,chi)=>t.po==='t'?'t':t.po==='s'?chi+'s':t.m==='x'||chi+t.m==='nn'?chi:chi+t.m;
-export const PERCHE={m:R(`Difende la tana: i piccoli sono vicini.
+export const genere = (t, chi) => (t.po === 't' ? 't' : t.po === 's' ? `${chi}s` : t.m === 'x' || chi + t.m === 'nn' ? chi : chi + t.m);
+export const PERCHE = {
+  m: R(`Difende la tana: i piccoli sono vicini.
 Serve a cenare senza fare fatica.
 L’hanno messa per gioco, e da qualche parte stanno guardando.
 Tiene lontano un altro branco.
 Tiene chiuso qualcosa che fa paura anche a loro.
 Qualcuno più furbo li paga per tenerla pronta.
 Quando scatta, si muovono tutti.
-Era per la selvaggina.`),u:R(`Protegge un nascondiglio di contrabbandieri.
+Era per la selvaggina.`),
+  u: R(`Protegge un nascondiglio di contrabbandieri.
 Serve a guadagnare tempo: di là qualcuno sta scappando.
 È una prova: chi la supera è degno di entrare.
 Doveva fermare i ladri, e il padrone se n’è dimenticato.
 Serve a tenere dentro qualcosa, non fuori qualcuno.
 È per una persona precisa, che passa di qui tutti i giorni.
 L’ha messa una guardia, ed è perfino legale.
-Chi ci cade paga per uscire: è un pedaggio.`),n:[''],mn:[''],t:R(`Protegge le uova.
+Chi ci cade paga per uscire: è un pedaggio.`),
+  n: [''],
+  mn: [''],
+  t: R(`Protegge le uova.
 Serve a cenare senza fare fatica.
-Quando vibra, si muovono tutti.`)};
-export const motivi=(t,chi)=>PERCHE[genere(t,chi)]||PERCHE[chi];
+Quando vibra, si muovono tutti.`)
+};
+export const motivi = (t, chi) => PERCHE[genere(t, chi)] || PERCHE[chi];
 // un imprevisto in più: testo, genere (x meccanica, c congegno vero, g magica, n naturale, s gente che aspetta), luoghi, chi, punti
-export const INPIU=`Fa rumore: chi è lì vicino arriva in 1d4 round.|xn|udga|mun|cpslto
+export const INPIU = `Fa rumore: chi è lì vicino arriva in 1d4 round.|xn|udga|mun|cpslto
 Scatta con un round di ritardo: prende chi chiude la fila, non chi la apre.|cg|udga|mun|cpsl
 Ce n’è una seconda, uguale, tre metri più avanti.|xg|udga|mu|ctl
 Qualcuno l’ha già fatta scattare, ed è mezza rotta: vantaggio per notarla.|x|udga|mu|cpslto
@@ -866,11 +963,71 @@ Quando scatta, si apre anche un passaggio che prima non si vedeva.|cg|ud|u|cpslt
 Un animale ci è finito dentro, e ne attira altri.|n|ga|n|cpslto
 Chi l’ha messa ci ha lasciato un biglietto: «Ve l’avevo detto».|xs|udga|u|cpslto
 Chi l’ha preparata è ancora lì vicino, nascosto.|st|udga|mu|cpslto
-Sono in pochi: se va male, scappano.|s|udga|mu|cpslto`.split('\n').map(l=>l.split('|'));
+Sono in pochi: se va male, scappano.|s|udga|mu|cpslto`
+  .split('\n')
+  .map(l => l.split('|'));
 // quali imprevisti vanno bene; un semplice allarme non ne ha
-export const imprevisti=(t,x)=>{if(Object.values(t.e).every(e=>e.ts==='-'&&!e.d))return [];const k=t.po||t.m,c=k==='x'&&!t.lu.includes('a');return INPIU.map((r,i)=>i).filter(i=>{const r=INPIU[i];return (r[1].includes(k)||c&&r[1].includes('c'))&&r[2].includes(x.lu)&&r[3].includes(x.chi)&&r[4].includes(x.pu)&&!(t.k==='bocca-nera'&&r[1]==='g')})};
-export const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-export const TRAPPOLE=TESTI.trim().split(/\n\s*\n/).map(b=>{const L=b.trim().split('\n'),h=L[0].slice(2).split('|'),o={n:h[0],k:slug(h[0]),m:h[1],am:h[2]==='*'?AMB:h[2],spec:h[2]!=='*',lu:h[3],pu:h[4],chi:h[5],oc:+h[6],u:h[7]==='u',po:h[8]||'',e:{}};
-  L.slice(1).forEach(l=>{const c=l[0],t=l.slice(2);if(/[123]/.test(c)){const p=t.split('|');const ts=p[0].replace('½','').split('>');o.e[c]={ts:ts[0],poi:ts[1]||'',half:p[0].includes('½'),d:p[1],t:p[2],c:p[3]||''}}else o[c]=t});return o});
-const alto=s=>s?s[0].toUpperCase()+s.slice(1):s;
-export const riempi=(t,x,v)=>{const k=x.lu==='a'?x.am:x.lu.toUpperCase();return t.replace(/\{([a-zA-Z]+)\}/g,(m,n)=>{const l=n.toLowerCase();if(v&&v[l]!=null)return v[l];const s=SLOT[l]&&SLOT[l][k];if(!s)return m;const w=s[(x.v||0)%s.length];return n[0]!==l[0]?alto(w):w})};
+export const imprevisti = (t, x) => {
+  if (Object.values(t.e).every(e => e.ts === '-' && !e.d)) return [];
+  const k = t.po || t.m,
+    c = k === 'x' && !t.lu.includes('a');
+  return INPIU.map((r, i) => i).filter(i => {
+    const r = INPIU[i];
+    return (
+      (r[1].includes(k) || (c && r[1].includes('c'))) &&
+      r[2].includes(x.lu) &&
+      r[3].includes(x.chi) &&
+      r[4].includes(x.pu) &&
+      !(t.k === 'bocca-nera' && r[1] === 'g')
+    );
+  });
+};
+const slug = s =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+export const TRAPPOLE = TESTI.trim()
+  .split(/\n\s*\n/)
+  .map(b => {
+    const L = b.trim().split('\n'),
+      h = L[0].slice(2).split('|'),
+      o = {
+        n: h[0],
+        k: slug(h[0]),
+        m: h[1],
+        am: h[2] === '*' ? AMB : h[2],
+        spec: h[2] !== '*',
+        lu: h[3],
+        pu: h[4],
+        chi: h[5],
+        oc: +h[6],
+        u: h[7] === 'u',
+        po: h[8] || '',
+        e: {}
+      };
+    L.slice(1).forEach(l => {
+      const c = l[0],
+        t = l.slice(2);
+      if (/[123]/.test(c)) {
+        const p = t.split('|');
+        const ts = p[0].replace('½', '').split('>');
+        o.e[c] = {ts: ts[0], poi: ts[1] || '', half: p[0].includes('½'), d: p[1], t: p[2], c: p[3] || ''};
+      } else o[c] = t;
+    });
+    return o;
+  });
+const alto = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
+export const riempi = (t, x, v) => {
+  const k = x.lu === 'a' ? x.am : x.lu.toUpperCase();
+  return t.replace(/\{([a-zA-Z]+)\}/g, (m, n) => {
+    const l = n.toLowerCase();
+    if (v && v[l] != null) return v[l];
+    const s = SLOT[l] && SLOT[l][k];
+    if (!s) return m;
+    const w = s[(x.v || 0) % s.length];
+    return n[0] !== l[0] ? alto(w) : w;
+  });
+};

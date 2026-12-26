@@ -1,125 +1,249 @@
-# costruisce il sito del tavolo a partire dalle schede in v2/out
-import re,json,base64,io,os,shutil,hashlib
-from PIL import Image,ImageDraw
-HERE=os.path.dirname(os.path.abspath(__file__));SRC=HERE;OUT=os.path.join(HERE,'..','schede','out');DST=os.path.join(HERE,'..','..')
-os.makedirs(DST,exist_ok=True)
-FF=re.search(r"const V='([\d.]+)'",open(f'{SRC}/sync.js').read()).group(1)
-def webp(im,dst,q):
-    os.makedirs(os.path.dirname(dst),exist_ok=True);im.convert('RGB').save(dst,'WEBP',quality=q,method=6)
-# il codice che una pagina usa appena aperta, preso dagli import: si chiede tutto insieme, senza scoprirlo un file alla volta
-def catena(roots):
-    out=[];coda=list(roots)
+"""Costruisce il sito nella radice del repo: le schede già montate (schede/out), le pagine del master, del tablet e d'ingresso, i moduli, le immagini.
+Ogni file porta nell'indirizzo la sua impronta, così un dispositivo non mescola mai pezzi vecchi e nuovi. Il codice pubblicato lo stringe strumenti/comprimi.mjs."""
+import base64, hashlib, io, json, os, re, shutil, subprocess
+from PIL import Image, ImageDraw, ImageFilter, ImageStat
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+SORGENTI, SITO = os.path.dirname(QUI), os.path.dirname(os.path.dirname(QUI))
+SCHEDE = os.path.join(SORGENTI, 'schede')
+ORDINE = ['johan', 'shamat', 'coco', 'nerian']
+VESTE = ('cornice', 'fondo', 'tasto', 'acceso', 'tubo', 'gettone', 'ritratto', 'velo', 'inchiostro', 'clip')
+
+
+def leggi(*p):
+    with open(os.path.join(*p), encoding='utf8') as f:
+        return f.read()
+
+
+def scrivi(nome, testo):
+    with open(os.path.join(SITO, nome), 'w', encoding='utf8') as f:
+        f.write(testo)
+
+
+def impronta(*p):
+    with open(os.path.join(*p), 'rb') as f:
+        return hashlib.sha1(f.read()).hexdigest()[:8]
+
+
+def webp(im, nome, qualita):
+    os.makedirs(os.path.dirname(os.path.join(SITO, nome)), exist_ok=True)
+    im.convert('RGB').save(os.path.join(SITO, nome), 'WEBP', quality=qualita, method=6)
+
+
+def stringi(dove):
+    subprocess.run(['node', os.path.join(SORGENTI, 'strumenti', 'comprimi.mjs'), dove], check=True)
+
+
+def cerca(schema, testo):
+    return re.search(schema, testo, re.S)[1]
+
+
+def in_pagina(dati):
+    """JSON che si può scrivere dentro una pagina senza chiudere lo <script> per sbaglio."""
+    return json.dumps(dati, ensure_ascii=False).replace('<', '\\u003c')
+
+
+def con_stile(pagina):
+    """I fogli di stile stanno in file a parte nei sorgenti e dentro la pagina in quello che si pubblica: si vede subito vestita."""
+    return re.sub(r'<link rel="stylesheet" href="([\w-]+\.css)">', lambda m: '<style>\n' + leggi(QUI, m[1]) + '</style>', pagina)
+
+
+# ---------------------------------------------------------------- che cosa si chiede subito
+MODULI = sorted(f for f in os.listdir(QUI) if f.endswith('.js'))
+FIREBASE = cerca(r"const V\s*=\s*'([\d.]+)'", leggi(QUI, 'sync.js'))
+
+
+def catena(radici):
+    """Il codice che una pagina usa appena aperta, preso dagli import: si chiede tutto insieme, senza scoprirlo un file alla volta.
+    Gli import('…') no: quelli sono per dopo, quando servono."""
+    fatti, coda = [], list(radici)
     while coda:
-        f=coda.pop(0)
-        if f in out:continue
-        out.append(f);coda+=re.findall(r"""^\s*(?:import|export)\b[^;'"]*?['"]\./([\w-]+\.js)['"]""",open(f'{SRC}/{f}').read(),re.M)
-    return out
-def subito(roots,fb=True):
-    u=[f'{f}' for f in catena(roots)]
-    return ''.join(f'<link rel="modulepreload" href="{f}">\n' for f in u)+(''.join(f'<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/{FF}/firebase-{x}.js" crossorigin>\n' for x in('app','firestore')) if fb else '')
-ORDER=['johan','shamat','coco','nerian'];PG=[];fonts=[];SHEETS={}
-for k in ORDER:
-    h=open(f'{OUT}/{k}.html').read()
-    tok=lambda n:re.search(r'--'+n+r':([^;]+);',h).group(1)
-    fam=re.search(r'css2\?family=([^&"]+)',h).group(1);fonts.append('family='+fam)
-    data=open(os.path.join(HERE,'..','schede',f'{k}.data.js')).read()
-    name=re.search(r"name:'([^']+)'",data).group(1);line=re.search(r"line:'([^']+)'",data).group(1)
-    th=re.search(r'--thumb:url\((data:[^)]+)\);',h)
-    PG.append(dict(id=k,name=name,short=re.search(r'<meta name="apple-mobile-web-app-title" content="([^"]+)"',h).group(1),line=line,
-        font="'"+fam.split(':')[0].replace('+',' ')+"'",accent=tok('accent'),surface=tok('surface'),s2=tok('s2'),line_c=tok('line'),muted=tok('muted'),thumb=th.group(1) if th else 'none'))
-    SHEETS[k]=h
-for p in PG:p['line_t']=p.pop('line');p['line']=p.pop('line_c')
-pj=json.dumps([dict(id=p['id'],name=p['name'],short=p['short'],line=p['line_t'],font=p['font'],accent=p['accent'],surface=p['surface'],s2=p['s2'],muted=p['muted'],thumb=p['thumb']) for p in PG],ensure_ascii=False).replace('<','\\u003c')
-# nelle pagine la chiave "line" serve per il colore dei bordi: la passo a parte
-pj=json.loads(pj)
-for q,p in zip(pj,PG):q['line']=p['line'];q['role']=p['line_t']
-# i volti piccoli (il gruppo sulla scheda, le carte del master) sono file: le pagine pesano meno e i volti sono più nitidi
-VOLTI={}
-for p in PG:
-    if p['thumb']=='none':VOLTI[p['id']]='none';continue
-    im=Image.open(io.BytesIO(base64.b64decode(p['thumb'].split(',',1)[1])));im.thumbnail((180,225),Image.LANCZOS);webp(im,f"{DST}/volti/{p['id']}.webp",80)
-    VOLTI[p['id']]=f"volti/{p['id']}.webp?h="+hashlib.sha1(open(f"{DST}/volti/{p['id']}.webp",'rb').read()).hexdigest()[:8]
-for q in pj:q['thumb']=VOLTI[q['id']]
-mini=json.dumps([dict(id=p['id'],short=p['short'],name=p['name'],accent=p['accent'],thumb=VOLTI[p['id']]) for p in PG],ensure_ascii=False).replace('<','\\u003c')
-SPL=open(os.path.join(SRC,'splash.html')).read()
-_G=json.load(open(os.path.join(HERE,'..','arte','icone.json')))
-gi=lambda n,cls='':f'<svg class="gi{cls}" viewBox="0 0 512 512" style="fill:currentColor;stroke:none" aria-hidden="true">{_G[n]}</svg>'
-webp(Image.open(os.path.join(SRC,'dorea.jpg')),f'{DST}/dorea.webp',74)
-for k,h in SHEETS.items():
-    h=re.sub(r'<link rel="icon" href="data:[^"]+">','<link rel="icon" href="icon-192.png">',h,1)
-    h=re.sub(r'<link rel="apple-touch-icon" href="data:[^"]+">','<link rel="apple-touch-icon" href="apple-touch-icon.png">',h,1)
-    # i pezzi che si vedono per primi si chiedono subito, così la scheda nasce già vestita
-    h=h.replace('</head>',''.join(f'<link rel="preload" as="image" href="arte/{k}-{x}.webp">\n' for x in ('cornice','fondo','tasto','listello'))+subito(['sync.js','guardia.js','diario.js','inventario.js','scena.js','tavolo.js'])+'</head>',1)
-    h=re.sub(r'(fonts\.googleapis\.com/css2\?[^"]*?)&display=swap',r'\1&family=Alegreya+SC:wght@700&display=swap',h,1)
-    h=h.replace('</head>','<link rel="manifest" href="manifest.webmanifest">\n<script>window.ECO_PG='+mini+';</script>\n</head>',1).replace('</body>','<script type="module" src="sync.js"></script>\n</body>',1)
-    h=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,h,1)
-    open(f'{DST}/{k}.html','w').write(h)
-# la materia di ogni personaggio (cornice, tasti, gettoni…), presa dal suo tema: la usano le carte del master e del tavolo
+        f = coda.pop(0)
+        if f not in fatti:
+            fatti.append(f)
+            coda += re.findall(r"""^(?:import|export)\b[^;'"()]*?['"]\./([\w-]+\.js)['"]""", leggi(QUI, f), re.M)
+    return fatti
+
+
+def subito(*radici):
+    righe = [f'<link rel="modulepreload" href="{f}">' for f in catena(radici)]
+    righe += [f'<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/{FIREBASE}/firebase-{x}.js" crossorigin>' for x in ('app', 'firestore')]
+    return ''.join(r + '\n' for r in righe)
+
+
+def immagini(*nomi):
+    return ''.join(f'<link rel="preload" as="image" href="{n}">\n' for n in nomi)
+
+
+# ---------------------------------------------------------------- i personaggi, presi dalle loro schede
+PG, CARATTERI, schede = [], [], {k: leggi(SCHEDE, 'out', f'{k}.html') for k in ORDINE}
+for k, h in schede.items():
+    def colore(nome):
+        return cerca(rf'--{nome}:([^;]+);', h)
+    dati, carattere = leggi(SCHEDE, f'{k}.data.js'), cerca(r'css2\?family=([^&"]+)', h)
+    CARATTERI.append('family=' + carattere)
+    # i volti piccoli (il gruppo sulla scheda, le carte del master) sono file: le pagine pesano meno
+    volto = Image.open(os.path.join(SCHEDE, 'img', f'{k}-volto.jpg'))
+    volto.thumbnail((180, 225), Image.LANCZOS)
+    webp(volto, f'volti/{k}.webp', 80)
+    PG.append({
+        'id': k, 'name': cerca(r"\bname:\s*'([^']+)'", dati), 'short': cerca(r'<meta name="apple-mobile-web-app-title" content="([^"]+)"', h),
+        'line': colore('line'), 'font': "'" + carattere.split(':')[0].replace('+', ' ') + "'",
+        **{c: colore(c) for c in ('accent', 'surface', 's2', 'muted')},
+        'thumb': f'volti/{k}.webp?h=' + impronta(SITO, 'volti', f'{k}.webp'), 'role': cerca(r"\bline:\s*'([^']+)'", dati),
+    })
+
+
 def veste(k):
-    c=open(os.path.join(HERE,'..','schede',f'{k}.css')).read();d=dict(re.findall(r'(--a-[\w]+):([^;}]+)',c))
-    return f'[data-pg="{k}"]{{'+';'.join(f'{n}:{d[n]}' for n in ('--a-cornice','--a-fondo','--a-tasto','--a-acceso','--a-tubo','--a-gettone','--a-ritratto','--a-velo','--a-inchiostro','--a-clip') if n in d)+'}'
-VESTE='\n'.join(veste(k) for k in ORDER)
-for page in ['index.html','master.html','schermo.html']:
-    t=open(f'{SRC}/{page}').read()
-    t=t.replace('/*__VESTE__*/',VESTE)
-    t=t.replace('</head>',{'index.html':'<link rel="preload" as="image" href="arte/dorea-titolo.webp">\n<link rel="preload" as="image" href="dorea.webp">\n',
-        'master.html':subito(['sync.js','guardia.js','invito.js','regia.js','controllo.js','nemici.js','bestiario.js','inventario.js','incanti.js','oggetti.js','regole.js','cerca.js','generatore.js','scena.js','registro.js','codex.js','moduli.js','banco.js','mappa.js']),
-        'schermo.html':subito(['schermo.js'])}[page]+'</head>',1)
-    if page!='schermo.html':t=re.sub(r'<body([^>]*)>',lambda m:m.group(0)+'\n'+SPL,t,1)
-    t=t.replace('__FONTS__','&'.join(fonts)).replace('__PG__',json.dumps(pj if page=='master.html' else [{k:v for k,v in q.items() if k!='thumb'} for q in pj],ensure_ascii=False).replace('<','\\u003c'))
-    t=re.sub(r'__I_(\w+?)__',lambda m:gi(m[1]),t)
-    open(f'{DST}/{page}','w').write(t)
-for f in ['qrcode.js','invito.js','documenti.js','clessidra.js','dadi3d.js','dadipg.js','icone.js','archivio.js','novita.js','importa.js','dorea.js','dorea-dati.js','dorea-vita.js','insegne.js','icone-mappa.js','combacia.js','citta.js','veduta.js','veduta-dorea.js','guardia.js','controllo.js','volti.js','fonti.js','memoria.js','sync.js','sw.js','config.js','tavolo.js','cripta.js','regia.js','codex.js','diario.js','inventario.js','penna.js','moduli.js','registro.js','scena.js','schermo.js','condizioni.js','biblioteca.js','scriba.js','serata.js','mappa.js','suoni.js','suonilib.js','banco.js','nemici.js','bestie.js','mostro.js','bestiario.js','forma.js','vista.js','prova.js','bilancia.js','incanti.js','oggetti.js','regole.js','cerca.js','campo.js','luoghi.js','forme3d.js','diorama.js','posti.js','arena.js','grafica.js','quiete.js','attrezzi.js','campomas.js','campotav.js','campopg.js','negozi.js','tranelli.js','trappole.js','generatore.js','generi.js','bestiario.json','incantesimi.json','oggetti.json','codex-bozze.json']:shutil.copy(f'{SRC}/{f}',f'{DST}/{f}')
-# la versione dell'app: un'impronta dei sorgenti. Le pagine la confrontano con versione.json e, se è cambiata, propongono «Aggiorna»
-_h=hashlib.sha1()
-for _f in sorted(os.listdir(SRC)):
-  _p=os.path.join(SRC,_f)
-  if os.path.isfile(_p) and _f.endswith(('.js','.html','.css')):_h.update(_f.encode());_h.update(open(_p,'rb').read())
-for _f in sorted(os.listdir(OUT)) if os.path.isdir(OUT) else []:
-  _p=os.path.join(OUT,_f)
-  if os.path.isfile(_p) and _f.endswith('.html'):_h.update(_f.encode());_h.update(open(_p,'rb').read())
-for _f in sorted(os.listdir(os.path.join(SRC,'arte'))):_h.update(open(os.path.join(SRC,'arte',_f),'rb').read())
-# le vedute di Dorea pesano: si scaricano una alla volta, quando servono, e poi restano sul dispositivo
-_ved={f:hashlib.sha1(open(os.path.join(SRC,'vedute',f),'rb').read()).hexdigest()[:8] for f in sorted(os.listdir(os.path.join(SRC,'vedute'))) if f.endswith('.webp')}
-_h.update(json.dumps(_ved).encode())
-APPV=_h.hexdigest()[:10]
-# ogni pezzo della veste porta la sua impronta nell'indirizzo: quando cambia, si riscarica
-_art={f:hashlib.sha1(open(os.path.join(SRC,'arte',f),'rb').read()).hexdigest()[:8] for f in os.listdir(os.path.join(SRC,'arte')) if f.endswith('.webp')}
-_dati={n:n+'?h='+hashlib.sha1(open(os.path.join(SRC,n),'rb').read()).hexdigest()[:8] for n in('bestiario.json','incantesimi.json','oggetti.json')}
-_arte=lambda t:re.sub(r'(arte|vedute)/([\w-]+\.webp)(?!\?)',lambda m:f'{m[1]}/{m[2]}?h={(_art if m[1]=="arte" else _ved)[m[2]]}' if m[2] in (_art if m[1]=='arte' else _ved) else m[0],t).replace("'bestiario.json'",f"'{_dati['bestiario.json']}'").replace("'incantesimi.json'",f"'{_dati['incantesimi.json']}'").replace("'oggetti.json'",f"'{_dati['oggetti.json']}'")
-# ogni file di codice è chiamato con la sua versione (sync.js?v=…): così una pagina non mescola mai file vecchi e nuovi
-_js=sorted(f for f in os.listdir(SRC) if f.endswith('.js') and f!='sw.js');_names='|'.join(re.escape(f) for f in _js)
-def _ver(t):
-    t=re.sub(r'''(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])\./('''+_names+r''')\2''',lambda m:f'{m[1]}{m[2]}./{m[3]}?v={APPV}{m[2]}',t)
-    return re.sub(r'(<script type="module" src="|<link rel="modulepreload" href=")('+_names+r')"',lambda m:f'{m[1]}{m[2]}?v={APPV}"',t)
-for _f in _js+[p+'.html' for p in ORDER]+['index.html','master.html','schermo.html']:
-    _s=open(f'{DST}/{_f}').read();_t=_arte(_ver(_s)).replace("'__APPV__'",f"'{APPV}'")
-    if _t!=_s:open(f'{DST}/{_f}','w').write(_t)
-_s=open(f'{DST}/sw.js').read().replace('__APPV__',APPV).replace('__MODS__',json.dumps(_js)).replace('__ARTE__',json.dumps([f'arte/{k}?h={v}' for k,v in sorted(_art.items(),key=lambda x:(x[0].startswith('campo-'),x[0]))]+[v for v in VOLTI.values() if v!='none'])).replace('__VEDUTE__',json.dumps([f'vedute/{k}?h={v}' for k,v in _ved.items()])).replace('__FOTO__',json.dumps(sorted(set(re.findall(r'img/[\w-]+\.webp\?h=\w+',''.join(SHEETS.values())))|set(_dati.values()))));open(f'{DST}/sw.js','w').write(_s)
-json.dump({'v':APPV},open(f'{DST}/versione.json','w'))
-for d in ['scene','suoni','arte','vedute']:shutil.copytree(f'{SRC}/{d}',f'{DST}/{d}',dirs_exist_ok=True)
+    """La materia di un personaggio (cornice, tasti, gettoni…), presa dal suo tema: la usano le carte del master e del tavolo."""
+    pezzi = {n: ' '.join(v.split()) for n, v in re.findall(r'--a-(\w+):([^;}]+)', leggi(SCHEDE, f'{k}.css'))}
+    return f'[data-pg="{k}"]{{' + ';'.join(f'--a-{n}:{pezzi[n]}' for n in VESTE if n in pezzi) + '}'
+
+
+ICONE = json.loads(leggi(SORGENTI, 'arte', 'icone.json'))
+
+
+def icona(m):
+    return f'<svg class="gi" viewBox="0 0 512 512" style="fill:currentColor;stroke:none" aria-hidden="true">{ICONE[m[1]]}</svg>'
+
+
+# ---------------------------------------------------------------- le pagine
+pagine = {}
+APERTURA = con_stile(leggi(QUI, 'splash.html'))
+
+
+def con_apertura(pagina):
+    return re.sub(r'<body([^>]*)>', lambda m: m[0] + '\n' + APERTURA, pagina, count=1)
+
+
+mini = in_pagina([{c: p[c] for c in ('id', 'short', 'name', 'accent', 'thumb')} for p in PG])
+for k, h in schede.items():
+    h = re.sub(r'<link rel="icon" href="data:[^"]+">', '<link rel="icon" href="icon-192.png">', h, count=1)
+    h = re.sub(r'<link rel="apple-touch-icon" href="data:[^"]+">', '<link rel="apple-touch-icon" href="apple-touch-icon.png">', h, count=1)
+    h = re.sub(r'(fonts\.googleapis\.com/css2\?[^"]*?)&display=swap', r'\1&family=Alegreya+SC:wght@700&display=swap', h, count=1)
+    # i pezzi che si vedono per primi si chiedono subito, così la scheda nasce già vestita
+    testa = immagini(*(f'arte/{k}-{x}.webp' for x in ('cornice', 'fondo', 'tasto', 'listello'))) + subito('sync.js', 'guardia.js', 'diario.js', 'inventario.js', 'scena.js', 'tavolo.js')
+    testa += f'<link rel="manifest" href="manifest.webmanifest">\n<script>window.ECO_PG={mini};</script>\n'
+    h = h.replace('</head>', testa + '</head>', 1).replace('</body>', '<script type="module" src="sync.js"></script>\n</body>', 1)
+    pagine[f'{k}.html'] = con_apertura(h)
+
+TESTE = {
+    'index.html': immagini('arte/dorea-titolo.webp', 'dorea.webp'),
+    'master.html': subito('master.js', 'sync.js', 'guardia.js', 'invito.js', 'regia.js', 'controllo.js', 'nemici.js', 'bestiario.js', 'inventario.js', 'incanti.js', 'oggetti.js', 'regole.js',
+                          'cerca.js', 'generatore.js', 'scena.js', 'registro.js', 'codex.js', 'moduli.js', 'banco.js', 'mappa.js'),
+    'schermo.html': subito('schermo.js'),
+}
+for nome, testa in TESTE.items():
+    h = con_stile(leggi(QUI, nome)).replace('/*__VESTE__*/', '\n'.join(map(veste, ORDINE))).replace('</head>', testa + '</head>', 1)
+    if nome != 'schermo.html':
+        h = con_apertura(h)
+    # le miniature servono solo alle carte del master
+    pg = PG if nome == 'master.html' else [{c: v for c, v in p.items() if c != 'thumb'} for p in PG]
+    h = h.replace('__FONTS__', '&'.join(CARATTERI)).replace('__PG__', in_pagina(pg))
+    pagine[nome] = re.sub(r'__I_(\w+?)__', icona, h)
+
+# ---------------------------------------------------------------- le impronte
+ARTE, VEDUTE = ({f: impronta(QUI, d, f) for f in sorted(os.listdir(os.path.join(QUI, d))) if f.endswith('.webp')} for d in ('arte', 'vedute'))
+DATI = {n: f'{n}?h={impronta(QUI, n)}' for n in ('bestiario.json', 'incantesimi.json', 'oggetti.json')}
+
+
+def versione():
+    """L'impronta di tutti i sorgenti. Le pagine la confrontano con versione.json e, se è cambiata, propongono «Aggiorna»."""
+    h = hashlib.sha1()
+    for d, tipi in ((QUI, ('.js', '.html', '.css')), (os.path.join(SCHEDE, 'out'), ('.html',)), (os.path.join(QUI, 'arte'), ('.webp',)), (os.path.join(QUI, 'vedute'), ('.webp',))):
+        for f in sorted(os.listdir(d)):
+            if f.endswith(tipi):
+                h.update((f + impronta(d, f)).encode())
+    return h.hexdigest()[:10]
+
+
+VERSIONE = versione()
+NOMI = '|'.join(re.escape(f) for f in MODULI if f != 'sw.js')
+
+
+def timbra(t):
+    # il codice si chiama con la versione dell'app (sync.js?v=…), le immagini e i dati con la loro impronta (arte/…?h=…)
+    t = re.sub(rf'''(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])\./({NOMI})\2''', rf'\1\2./\3?v={VERSIONE}\2', t)
+    t = re.sub(rf'(<script type="module" src="|<link rel="modulepreload" href=")({NOMI})"', rf'\1\2?v={VERSIONE}"', t)
+    for cartella, impronte in (('arte', ARTE), ('vedute', VEDUTE)):
+        t = re.sub(rf'{cartella}/([\w-]+\.webp)(?!\?)', lambda m: f'{m[0]}?h={impronte[m[1]]}' if m[1] in impronte else m[0], t)
+    for nome, indirizzo in DATI.items():
+        t = t.replace(f"'{nome}'", f"'{indirizzo}'")
+    return t.replace("'__APPV__'", f"'{VERSIONE}'")
+
+
+for nome, h in pagine.items():
+    scrivi(nome, timbra(h))
+for f in MODULI:
+    if f != 'sw.js':
+        scrivi(f, timbra(leggi(QUI, f)))
+stringi(SITO)
+# l'impronta di ogni modulo senza il timbro della versione: dice al dispositivo che cosa è cambiato davvero (sw.js)
+IMPRONTE = {f: hashlib.sha1(leggi(SITO, f).replace(VERSIONE, '').encode()).hexdigest()[:8] for f in MODULI if f != 'sw.js'}
+
+# il lavoro senza rete: che cosa tenere sul dispositivo. Prima le cornici, poi gli sfondi dei campi di battaglia, che pesano
+elenchi = {
+    'MODS': IMPRONTE,
+    'ARTE': [f'arte/{f}?h={ARTE[f]}' for f in sorted(ARTE, key=lambda f: (f.startswith('campo-'), f))] + [p['thumb'] for p in PG],
+    'FOTO': sorted(set(re.findall(r'img/[\w-]+\.webp\?h=\w+', ''.join(schede.values()))) | set(DATI.values())),
+    'VEDUTE': [f'vedute/{f}?h={h}' for f, h in VEDUTE.items()],
+}
+sw = leggi(QUI, 'sw.js').replace('__APPV__', VERSIONE)
+for nome, elenco in elenchi.items():
+    sw = sw.replace(f'__{nome}__', json.dumps(elenco))
+scrivi('sw.js', sw)
+stringi(os.path.join(SITO, 'sw.js'))
+scrivi('versione.json', json.dumps({'v': VERSIONE}))
+scrivi('moduli.json', json.dumps({'v': VERSIONE, 'm': IMPRONTE}))
+
+# ---------------------------------------------------------------- immagini, suoni e dati
+for f in os.listdir(QUI):
+    if f.endswith('.json'):
+        shutil.copy(os.path.join(QUI, f), SITO)
+for d in ('scene', 'suoni', 'arte', 'vedute'):
+    shutil.copytree(os.path.join(QUI, d), os.path.join(SITO, d), dirs_exist_ok=True)
+shutil.copytree(os.path.join(SCHEDE, 'out', 'img'), os.path.join(SITO, 'img'), dirs_exist_ok=True)
+webp(Image.open(os.path.join(QUI, 'dorea.jpg')), 'dorea.webp', 74)
 # ritratti e scene in WebP; le scene .jpg restano nel sito perché una scena già aperta può ancora chiamarle
-for d,q in(('ritratti',76),('scene',74)):
-    for f in sorted(os.listdir(f'{SRC}/{d}')):
-        if f.endswith('.jpg'):webp(Image.open(f'{SRC}/{d}/{f}'),f'{DST}/{d}/{f[:-4]}.webp',q)
-shutil.copytree(f'{OUT}/img',f'{DST}/img',dirs_exist_ok=True)
-open(f'{DST}/.nojekyll','w').write('')
-json.dump({'name':'I segreti di Dorea','short_name':'Dorea','start_url':'./','scope':'./','display':'standalone','background_color':'#0b0d10','theme_color':'#0b0d10',
-  'icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'},{'src':'icon-maskable-192.png','sizes':'192x192','type':'image/png','purpose':'maskable'},{'src':'icon-maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open(f'{DST}/manifest.webmanifest','w'),ensure_ascii=False)
-# icona: l'immagine scelta dal master; per Android una versione con lo stemma dentro la zona sicura
-from PIL import ImageFilter,ImageStat
-src=Image.open(os.path.join(SRC,'icona.png')).convert('RGB')
-full=src.resize((1024,1024),Image.LANCZOS)
-w=src.size[0];bw=max(8,w//30)
-strips=[src.crop((0,0,w,bw)),src.crop((0,w-bw,w,w)),src.crop((0,0,bw,w)),src.crop((w-bw,0,w,w))]
-c=tuple(int(sum(ImageStat.Stat(x).median[i] for x in strips)/4) for i in range(3))
-mk=Image.new('RGB',(1024,1024),c)
-noise=Image.effect_noise((1024,1024),22).convert('L').filter(ImageFilter.GaussianBlur(1.2))
-mk=Image.composite(Image.new('RGB',(1024,1024),tuple(min(255,x+14) for x in c)),mk,noise.point(lambda v:int(max(0,v-118)*1.6)))
-f=int(1024*.9);fg=src.resize((f,f),Image.LANCZOS);m=Image.new('L',(f,f),0)
-ImageDraw.Draw(m).rectangle((int(f*.04),int(f*.04),int(f*.96),int(f*.96)),fill=255);m=m.filter(ImageFilter.GaussianBlur(f*.03))
-mk.paste(fg,((1024-f)//2,(1024-f)//2),m)
-for n,im,sz in [('icon-512.png',full,512),('icon-192.png',full,192),('apple-touch-icon.png',full,180),('icon-maskable-512.png',mk,512),('icon-maskable-192.png',mk,192)]:
-    # 256 colori bastano a un'icona e pesa un terzo
-    im.resize((sz,sz),Image.LANCZOS).quantize(256,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.FLOYDSTEINBERG).save(os.path.join(DST,n),optimize=True)
+for d, qualita in (('ritratti', 76), ('scene', 74)):
+    for f in sorted(os.listdir(os.path.join(QUI, d))):
+        if f.endswith('.jpg'):
+            webp(Image.open(os.path.join(QUI, d, f)), f'{d}/{f[:-4]}.webp', qualita)
+
+# ---------------------------------------------------------------- l'app installata
+scrivi('.nojekyll', '')
+scrivi('manifest.webmanifest', json.dumps({
+    'name': 'I segreti di Dorea', 'short_name': 'Dorea', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#0b0d10', 'theme_color': '#0b0d10',
+    'icons': [{'src': f'icon-{m}{s}.png', 'sizes': f'{s}x{s}', 'type': 'image/png', 'purpose': scopo} for m, scopo in (('', 'any'), ('maskable-', 'maskable')) for s in (192, 512)],
+}, ensure_ascii=False))
+
+
+def icona_tonda(im):
+    """Per Android: lo stemma dentro la zona sicura, su un fondo dello stesso colore dei suoi bordi, con la stessa grana."""
+    lato, n = im.size[0], 1024
+    b = max(8, lato // 30)
+    bordi = [im.crop(r) for r in ((0, 0, lato, b), (0, lato - b, lato, lato), (0, 0, b, lato), (lato - b, 0, lato, lato))]
+    fondo = tuple(int(sum(ImageStat.Stat(x).median[i] for x in bordi) / 4) for i in range(3))
+    grana = Image.effect_noise((n, n), 22).convert('L').filter(ImageFilter.GaussianBlur(1.2)).point(lambda v: int(max(0, v - 118) * 1.6))
+    tonda = Image.composite(Image.new('RGB', (n, n), tuple(min(255, x + 14) for x in fondo)), Image.new('RGB', (n, n), fondo), grana)
+    f = int(n * .9)
+    sfumata = Image.new('L', (f, f), 0)
+    ImageDraw.Draw(sfumata).rectangle((int(f * .04), int(f * .04), int(f * .96), int(f * .96)), fill=255)
+    tonda.paste(im.resize((f, f), Image.LANCZOS), ((n - f) // 2, (n - f) // 2), sfumata.filter(ImageFilter.GaussianBlur(f * .03)))
+    return tonda
+
+
+def icone():
+    # si rifanno solo se cambia il disegno: la grana è casuale, e a ogni giro sembrerebbero nuove
+    origine, segno = os.path.join(QUI, 'icona.png'), os.path.join(SITO, 'icon-512.png')
+    if os.path.exists(segno) and os.path.getmtime(segno) >= os.path.getmtime(origine):
+        return
+    im = Image.open(origine).convert('RGB')
+    piena, tonda = im.resize((1024, 1024), Image.LANCZOS), icona_tonda(im)
+    for nome, disegno, lato in (('icon-512', piena, 512), ('icon-192', piena, 192), ('apple-touch-icon', piena, 180), ('icon-maskable-512', tonda, 512), ('icon-maskable-192', tonda, 192)):
+        # 256 colori bastano a un'icona e pesa un terzo
+        disegno.resize((lato, lato), Image.LANCZOS).quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(os.path.join(SITO, nome + '.png'), optimize=True)
+
+
+icone()
 print('ok')

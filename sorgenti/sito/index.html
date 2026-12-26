@@ -24,42 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500&__FONTS__&display=swap" rel="stylesheet">
-<style>
-/* la facciata della cattedrale: quattro nicchie con un ritratto ciascuna, e due targhe per il master e per il tavolo. Si sceglie il proprio posto una volta sola */
-:root{--bg:#100f15;--ink:#efe5d1;--muted:#ab9f8d;--gold:#e3c77a;--gold2:#f4dfa0;color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{background:var(--bg)}
-html,body{margin:0;min-height:100%;color:var(--ink);font:16px/1.4 "Alegreya Sans","Segoe UI",Roboto,Arial,sans-serif}
-/* Dorea sul lago, che sfuma nella pietra */
-body{position:relative;min-height:100vh;background:var(--bg) url(arte/dorea-fondo.webp) 0 0/256px}
-body::before{content:"";position:absolute;left:0;right:0;top:0;height:max(600px,56.25vw);background:radial-gradient(420px 150px at 50% 128px,rgba(10,8,16,.6),transparent),linear-gradient(180deg,rgba(16,15,21,.18),rgba(16,15,21,.62) 260px),url(dorea.webp) center top/cover no-repeat;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent);pointer-events:none}
-main{position:relative;max-width:1060px;margin:0 auto;padding:max(3.4vh,22px) 16px 40px;display:flex;flex-direction:column;gap:20px}
-h1{margin:0 auto;width:min(330px,84vw);line-height:0}
-@media(min-width:761px){h1{width:400px}}
-h1 img{width:100%;height:auto;aspect-ratio:340/188}
-.sub{margin:-6px 0 2px;text-align:center;color:var(--ink);font:500 17px "Alegreya SC",Georgia,serif;letter-spacing:.06em;text-shadow:0 1px 6px rgba(0,0,0,.9)}
-.pgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-@media(max-width:760px){.pgs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
-.pg{position:relative;display:block;aspect-ratio:172/276;text-decoration:none;color:inherit;filter:drop-shadow(0 14px 16px rgba(0,0,0,.6));transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .28s}
-.pg .pic{position:absolute;left:6%;right:6%;top:3%;height:74%;background:#0c0b10 50% 12%/118% auto no-repeat;transition:background-size .5s cubic-bezier(.2,.8,.2,1),filter .3s;filter:brightness(.86)}
-.pg::after{content:"";position:absolute;inset:0;background:url(arte/dorea-nicchia.webp) 0 0/100% 100% no-repeat}
-.pg .nm{position:absolute;z-index:1;left:9%;right:9%;top:77.6%;height:18.4%;display:flex;align-items:center;justify-content:center;text-align:center}
-.pg b{font:600 clamp(16px,4.7vw,22px)/1.04 var(--f),Georgia,serif;color:var(--a);text-shadow:0 2px 4px #000;text-wrap:balance}
-@media(min-width:761px){.pg b{font-size:clamp(18px,1.9vw,23px)}}
-.pg:hover,.pg:focus-visible{transform:translateY(-4px);outline:none;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--a) 55%,transparent)) drop-shadow(0 16px 18px rgba(0,0,0,.7))}
-.pg:hover .pic,.pg:focus-visible .pic,.pg:active .pic{filter:brightness(1.08);background-size:124% auto}
-.due{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
-@media(max-width:560px){.due{grid-template-columns:1fr;gap:10px}}
-.ms{display:flex;align-items:center;justify-content:center;gap:14px;min-height:66px;padding:12px 18px;border:1px solid transparent;border-image:url(arte/dorea-tasto.webp) 42 fill/14px round;color:var(--ink);text-decoration:none;font:700 20px "Alegreya SC",Georgia,serif;letter-spacing:.04em;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5));transition:filter .2s}
-.ms:hover,.ms:focus-visible{outline:none;filter:drop-shadow(0 0 10px rgba(227,199,122,.4)) brightness(1.18)}
-.ms svg{width:30px;height:30px;color:var(--gold);flex:none}
-.cr{margin:6px 0 0;text-align:center;font-size:13.5px;color:var(--muted)}.cr a{color:inherit;text-underline-offset:3px;display:inline-block;padding:6px 2px}
-.aviso{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin:-6px auto 4px;max-width:640px;padding:12px 16px;border:1px solid transparent;border-image:url(arte/dorea-tasto.webp) 42 fill/14px round;text-align:center;font-size:15px;color:var(--ink)}
-.aviso.al{color:#f3b3a6}
-.aviso button{font:700 15px "Alegreya Sans",system-ui,sans-serif;color:#231806;background:none;border:1px solid transparent;border-image:url(arte/dorea-acceso.webp) 42 fill/12px round;padding:10px 17px;cursor:pointer}
-.aviso[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){.pg,.ms,.pg .pic{transition:none}}
-</style>
+<link rel="stylesheet" href="index.css">
 </head>
 <body>
 <main>

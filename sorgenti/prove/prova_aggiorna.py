@@ -5,6 +5,7 @@ from base import ROOT, CHROME, CODE
 from playwright.async_api import async_playwright
 
 VB = 'bbbbbbbbbb'
+CAMBIATI = ('schermo.js', 'tavolo.js')
 
 
 class Sito:
@@ -15,15 +16,21 @@ class Sito:
         for f in os.listdir(self.b):  # la versione B: stesso codice, altra impronta e un segno in ogni file
             if f.endswith(('.js', '.html', '.json')):
                 p = os.path.join(self.b, f); s = open(p, encoding='utf8').read().replace(self.va, VB)
-                if f in ('schermo.js', 'tavolo.js'): s += "\nwindow.__segno=(window.__segno||'')+'B';"
+                if f in CAMBIATI: s += "\nwindow.__segno=(window.__segno||'')+'B';"
                 open(p, 'w', encoding='utf8').write(s); t = os.path.getmtime(p) + 60; os.utime(p, (t, t))
-        self.root = self.a; me = self
+        # i due file cambiati hanno anche un'altra impronta nell'elenco dei moduli
+        for f in ('sw.js', 'moduli.json'):
+            p = os.path.join(self.b, f); s = open(p, encoding='utf8').read()
+            for x in CAMBIATI: s, n = re.subn(r'("%s"\s*:\s*")\w{8}"' % re.escape(x), r'\g<1>00000000"', s); assert n == 1, (f, x, n)
+            open(p, 'w', encoding='utf8').write(s)
+        self.root = self.a; self.chiesti = []; me = self
 
         class H(http.server.SimpleHTTPRequestHandler):
             def translate_path(s, p): return os.path.join(me.root, p.split('?')[0].lstrip('/') or 'index.html')
             def end_headers(s): s.send_header('Cache-Control', 'max-age=600'); super().end_headers()
             def do_GET(s):
                 if me.giu: s.connection.close(); return
+                if '.js?v=' in s.path: me.chiesti.append(s.path.split('/')[-1])
                 super().do_GET()
             def log_message(s, *a): pass
         self.srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=self.srv.serve_forever, daemon=True).start()
@@ -53,7 +60,12 @@ async def riapertura(ok):
             s.root = s.a; p = await c.new_page(); u = s.U + pag + '?t=' + CODE; await p.goto(u); await p.wait_for_timeout(2500); await p.reload(); await p.wait_for_timeout(1500)
             v = await p.evaluate(STATO); ok(v['codice'] == [s.va] and v['pagina'] == s.va, pag + ': versione A', v)
             s.root = s.b; await p.goto('about:blank'); await p.goto(u); await p.wait_for_timeout(2500); v = await p.evaluate(STATO)
-            ok(v['codice'] == [VB] and v['pagina'] == VB and not v['barra'], pag + ': riaperta subito dopo la pubblicazione è tutta nuova', v); await p.close()
+            ok(v['codice'] == [VB] and v['pagina'] == VB and not v['barra'], pag + ': riaperta subito dopo la pubblicazione è tutta nuova', v)
+            # la prima pagina porta sul dispositivo la versione B: viaggiano solo i file cambiati, gli altri si ritimbrano qui
+            if pag == 'schermo.html':
+                nuovi = {x.split('?')[0] for x in s.chiesti if VB in x}; ok(nuovi == set(CAMBIATI), 'si riscarica solo quello che è cambiato', nuovi)
+                ok(await p.evaluate("window.__segno==='B'"), 'e quello cambiato è davvero il nuovo')
+            await p.close()
     await _prova(ok, f)
 
 
