@@ -1,14 +1,14 @@
 // le forme del diorama: dal Campo (campo.js) alla malla di triangoli. Terreno, muri tagliati a mezza altezza come in una casa di bambola, tetti, e tutte le cose.
 // Una casella è un'unità; y è l'altezza. Ogni vertice porta posizione, normale (e quanto si muove al vento), coordinate del materiale, tinta (e quanto brilla), materiale, tipo e casella d'origine.
-import {FONDI,BORDI,COSE,caso} from './campo.js?v=4489d14bd1';
+import {FONDI,BORDI,COSE,caso} from './campo.js?v=893e2b307d';
 const {PI,cos,sin,abs,min,max,floor,ceil,hypot,sqrt}=Math,TAU=PI*2;
 export const PASSO=32,F_SUOLO=1,F_ALTO=2,F_COSA=4,F_FIN=8,F_MURO=16;
 const MAT={legno:12,muro:9,mattoni:10,intonaco:11,tegole:13,metallo:14,stoffa:15,foglie:16,corteccia:17,roccia:8,lastre:1,pontile:3,assi:2,terra:4,erba:5,cripta:18,marmo:19,ghiaia:7,fango:6};
 export class Malla{
-  constructor(n=1<<14){this.n=0;this.cap=n;this.b=new ArrayBuffer(n*PASSO);this.viste();this.mat=0;this.c=[1,1,1];this.em=0;this.fl=0;this.cx=0;this.cy=0;this.sw=0;this.o=[0,0,0];this.co=1;this.si=0;this.k=1}
+  constructor(n=1<<14){this.n=0;this.cap=n;this.b=new ArrayBuffer(n*PASSO);this.viste();this.mat=0;this.c=[1,1,1];this.em=0;this.fl=0;this.cx=0;this.cy=0;this.sw=0;this.pa=0;this.o=[0,0,0];this.co=1;this.si=0;this.k=1}
   viste(){this.f=new Float32Array(this.b);this.i8=new Int8Array(this.b);this.u8=new Uint8Array(this.b)}
   v(x,y,z,nx,ny,nz,u,v,s){if(this.n>=this.cap){this.cap*=2;const b=new ArrayBuffer(this.cap*PASSO);new Uint8Array(b).set(this.u8);this.b=b;this.viste()}
-    const K=this.k,X=x*K,Z=z*K,q=this.n*8,p=this.n*PASSO;this.f[q]=this.o[0]+X*this.co+Z*this.si;this.f[q+1]=this.o[1]+y*K;this.f[q+2]=this.o[2]-X*this.si+Z*this.co;this.i8[p+12]=(nx*this.co+nz*this.si)*127;this.i8[p+13]=ny*127;this.i8[p+14]=(-nx*this.si+nz*this.co)*127;this.i8[p+15]=min(127,max(0,(this.sw?this.sw*max(0,y):0)*127));
+    const K=this.k,X=x*K,Z=z*K,q=this.n*8,p=this.n*PASSO;this.f[q]=this.o[0]+X*this.co+Z*this.si;this.f[q+1]=this.o[1]+y*K;this.f[q+2]=this.o[2]-X*this.si+Z*this.co;this.i8[p+12]=(nx*this.co+nz*this.si)*127;this.i8[p+13]=ny*127;this.i8[p+14]=(-nx*this.si+nz*this.co)*127;this.i8[p+15]=this.pa?this.pa*127:min(127,max(0,(this.sw?this.sw*max(0,y):0)*127));
     this.f[q+4]=u;this.f[q+5]=v;const c=this.c,t=(s==null?1:s)*127.5;this.u8[p+24]=min(255,c[0]*t);this.u8[p+25]=min(255,c[1]*t);this.u8[p+26]=min(255,c[2]*t);this.u8[p+27]=this.em*255;this.u8[p+28]=this.mat;this.u8[p+29]=this.fl;this.u8[p+30]=this.cx;this.u8[p+31]=this.cy;this.n++}
   // dove si costruisce: posizione, rotazione, scala
   a(x,y,z,r=0,k=1){this.o=[x,y,z];this.co=cos(r);this.si=sin(r);this.k=k;return this}

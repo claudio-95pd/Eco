@@ -1,6 +1,11 @@
 // le novità dell'app, una volta sola per dispositivo: una riga discreta, mai durante uno scontro. Chi apre l'app per la prima volta non le vede.
 // In cima la più recente. id: la data; pg: per i giocatori; master: per il master. Solo cose che cambiano quello che si può fare.
 export const NOVITA=[
+{id:'2026-12-26',
+ pg:[['Dorea ha preso vita','Ogni posto si riconosce dalla sua insegna: la locanda ha i tavoli fuori, il fabbro la forgia accesa, il cantiere una barca sui cavalletti. Per le strade cammina gente, sul lago passano le vele. Tocca una casa per aprirne la scheda, o premi «Luoghi» in alto e scegli dove andare.']],
+ master:[['Dorea ha preso vita','Davanti a ogni segnalino compaiono le cose giuste per quel posto, uguali su tablet e telefoni; quelle delle bozze le vedi solo tu. In giro c’è gente, di notte quasi nessuno e le guardie con la torcia.'],
+  ['Le insegne','L’app le sceglie dal nome e dal tipo della voce. Se sbaglia, tocca il posto e premi «Insegna»: ne scegli un’altra e cambia per tutti, anche sul disegno.'],
+  ['Muoversi in città','Clic su una casa per aprire il suo posto. In alto «Luoghi» li elenca tutti, le frecce passano dall’uno all’altro, due clic avvicinano. Sul tablet in mezzo al tavolo, chi tocca un posto lo mostra a tutti per qualche secondo.']]},
 {id:'2026-12-25b',
  pg:[['Dorea in 3D','Quando il master la mostra, la mappa nel Codex diventa la città vera e propria: la giri con le dita, tocchi i luoghi che avete scoperto e vedi il gruppo camminare per le strade. «Disegno» riporta la mappa di sempre.']],
  master:[['Dorea in 3D','In «Mappa»: è il tuo disegno, casa per casa, con i tuoi segnalini già al loro posto. La vedi solo tu finché non premi «Mostrala in 3D anche al gruppo». Trascini le miniature e il gruppo cammina per le strade su tutti gli schermi.'],

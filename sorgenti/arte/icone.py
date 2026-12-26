@@ -19,9 +19,12 @@ NOMI = dict(
 # le armi e gli incantesimi negli attacchi: servono solo alle schede, le altre pagine non le caricano
 SOLO_SCHEDE = dict(a_spadone='broadsword', a_ascia='war-axe', a_lancia='stone-spear', a_calcio='bo', a_giavellotto='barbed-spear', a_punizione='winged-sword', a_campana='ringing-bell', a_armasp='spinning-sword', a_dardo='comet-spark',
     a_balestra='crossbow', a_mazza='flanged-mace', a_guardiani='angel-wings', a_raggio='sinusoidal-beam', a_pugnale='plain-dagger', a_sussurri='psychic-waves', a_marchio='evil-eyes', a_sortilegio='cursed-star')
+# i posti della città: le usano solo la mappa e Dorea in 3D (sito/insegne.js)
+SOLO_MAPPA = dict(molo='anchor', pesce='double-fish', cantiere='sailboat', legno='hand-saw', forno='bread', macello='meat-cleaver', tempio='church', cimitero='tombstone', guardia='stone-tower', porta='medieval-gate', piazza='well', bosco='pine-tree', casa='family-house', covo='cave-entrance', cripta='crypt-entrance', soldi='two-coins', acqua='waves', ponte='bridge', quartiere='village', libri='book-pile', cartello='direction-signs', campi='windmill', bottega='flat-hammer')
 def corto(b): return re.sub(r'(?<=\d)\.(\d)\d+', r'.\1', b.replace(' fill="currentColor"', '').replace('fill="currentColor" ', ''))
-manca = [v for v in list(NOMI.values()) + list(SOLO_SCHEDE.values()) if v not in d]; assert not manca, manca
+manca = [v for v in list(NOMI.values()) + list(SOLO_SCHEDE.values()) + list(SOLO_MAPPA.values()) if v not in d]; assert not manca, manca
 G = {k: corto(d[v]['body']) for k, v in NOMI.items()}
 json.dump(dict(G, **{k: corto(d[v]['body']) for k, v in SOLO_SCHEDE.items()}), open(os.path.join(QUI, 'icone.json'), 'w'), ensure_ascii=False, indent=0)
 open(os.path.join(QUI, '..', 'sito', 'icone.js'), 'w').write('// le icone dell\'app, da game-icons.net (CC BY 3.0, crediti in arte/CREDITI.md); si rigenera con sorgenti/arte/icone.py\nexport const G=' + json.dumps(G, ensure_ascii=False, separators=(',', ':')) + ";\n// cls: classi in più; sz: lato in punti, se non lo decide lo stile\nexport const gi=(n,cls,sz)=>'<svg class=\"gi'+(cls?' '+cls:'')+'\" viewBox=\"0 0 512 512\"'+(sz?' width=\"'+sz+'\" height=\"'+sz+'\"':'')+' style=\"fill:currentColor;stroke:none\" aria-hidden=\"true\">'+(G[n]||G.altro)+'</svg>';\n")
+open(os.path.join(QUI, '..', 'sito', 'icone-mappa.js'), 'w').write('// le icone dei posti, da game-icons.net (CC BY 3.0, crediti in arte/CREDITI.md); si rigenera con sorgenti/arte/icone.py\nexport const M=' + json.dumps({k: corto(d[v]['body']) for k, v in SOLO_MAPPA.items()}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print(len(G), 'icone', os.path.getsize(os.path.join(QUI, '..', 'sito', 'icone.js')) // 1024, 'KB')

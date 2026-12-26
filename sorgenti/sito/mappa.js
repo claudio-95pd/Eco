@@ -5,6 +5,7 @@
 // tavoli/{t}/stato/mappa {on,at}: la mappa sullo schermo del tavolo.
 import {CN,icon,summary,kindIcon,MAPC} from './codex.js';
 import {citta,haGl} from './citta.js';
+import {insegna,iconaInsegna,INSEGNE} from './insegne.js';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // da posizionare: luoghi, attività e missioni; sulla mappa può stare qualunque voce che il master vi abbia messo
 export const PLACE=c=>c==='luoghi'||c==='attivita'||c==='missioni';
@@ -29,7 +30,7 @@ export function watchMap(F,db,table,mid,cb){const D=(...p)=>F.doc(db,'tavoli',ta
 export const KC={luoghi:'#e3c77a',attivita:'#eaa25c',missioni:'#e3604f',personaggi:'#b99ae8',fazioni:'#80a9e6',mostri:'#a9c06c',oggetti:'#7fcbd2',fede:'#f2e4b4',altro:'#c9c2b4'};
 export const KN={luoghi:'Luoghi',attivita:'Negozi e attività',missioni:'Missioni',personaggi:'Personaggi',fazioni:'Fazioni',mostri:'Creature',oggetti:'Oggetti',fede:'Fede',altro:'Altro'};
 const kc=c=>KC[c]?c:'altro';
-export const pinOf=(e,x)=>Object.assign({id:e.id,t:e.t||'Senza titolo',mp:e.mp,c:kc(e.c),k:kindIcon(e),ss:String(e.ss||'').toLowerCase()},x||{});
+export const pinOf=(e,x)=>Object.assign({id:e.id,t:e.t||'Senza titolo',mp:e.mp,c:kc(e.c),k:kindIcon(e),ins:insegna(e),ss:String(e.ss||'').toLowerCase()},x||{});
 const pc=v=>(Math.max(0,Math.min(1,+v||0))*100).toFixed(2)+'%';
 const SHIELD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.4 7.5 10 4.4-1.6 7.5-5.4 7.5-10V5.4z" fill="currentColor"/><path d="M12 6.2v12.1M7.8 9.6h8.4" stroke="rgba(0,0,0,.55)" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
 
@@ -43,8 +44,9 @@ export function grpPos(meta,scena,pins){const a=meta&&meta.grp&&typeof meta.grp.
 
 // Dorea si può vedere anche in 3D: è la città del disegno, quindi vale solo per quella mappa
 export const eDorea=(mid,nome)=>(!mid||mid===MAIN)&&/dorea/i.test(nome||'Dorea');
-export const spille=(L,hide)=>L.filter(p=>p.mp&&!(hide&&hide.has(p.c||'luoghi'))).map(p=>Object.assign({},p,{kc:KC[p.c]||KC.altro}));
+export const spille=(L,hide)=>L.filter(p=>p.mp&&!(hide&&hide.has(p.c||'luoghi'))).map(p=>Object.assign({},p,{kc:KC[p.c]||KC.altro,cn:KN[p.c]||KN.altro}));
 export const MAP_CSS=`
+.mpins{flex:1 0 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px;margin-top:4px}.mpop .mpb .mpins button{min-height:42px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(227,199,122,.28);background:rgba(255,255,255,.04);color:#ecd9a4;font-size:14.5px}.mpop .mpb .mpins button:first-child{grid-column:1/-1}.mpins .ci{width:23px;height:23px}.mpop .mpb .mpins button.on{background:#e3c77a;color:#1b140a;border-color:#e3c77a}.mpop .mpb .mpins button.au{border-color:#e3c77a}
 .c3host{height:var(--c3h,calc(100vh - 250px));min-height:360px;border-radius:10px;overflow:hidden}
 .m3s{display:inline-flex;border:1px solid rgba(227,199,122,.45);border-radius:9px;overflow:hidden}.m3s button{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:6px 15px;border:0;background:none;color:inherit;cursor:pointer}.m3s button.on{background:linear-gradient(#f0d58c,#c89a44);color:#231806}.m3s button:focus-visible{outline:2px solid #fff3cf;outline-offset:-3px}
 .mpz{position:relative;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:10px;background:#0c0d0f}
@@ -53,7 +55,7 @@ export const MAP_CSS=`
 .mpp{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;color:#f6ecd2;font:700 13.5px/1.15 "Alegreya Sans",system-ui,sans-serif;cursor:pointer;z-index:2;--k:#e3c77a}
 .mpp i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--k) 55%,#fff),var(--k) 52%,color-mix(in srgb,var(--k) 62%,#000));border:2px solid #1d160c;box-shadow:0 0 0 2px color-mix(in srgb,var(--k) 55%,transparent),0 3px 9px rgba(0,0,0,.75);transition:transform .15s}
 .mpp i .ci{width:18px;height:18px;color:#1a1309}
-.mpp.k-missioni i{border-radius:5px;transform:rotate(45deg);width:24px;height:24px}.mpp.k-missioni i .ci{transform:rotate(-45deg)}
+.mpp.k-attivita i{border-radius:8px}.mpp.k-missioni i{border-radius:5px;transform:rotate(45deg);width:24px;height:24px}.mpp.k-missioni i .ci{transform:rotate(-45deg)}
 .mpp:hover i,.mpp:focus-visible i{transform:scale(1.15)}.mpp.k-missioni:hover i,.mpp.k-missioni:focus-visible i{transform:rotate(45deg) scale(1.15)}
 .mpp:focus-visible{outline:none}.mpp:focus-visible span{outline:2px solid var(--k)}
 .mpp span{padding:2px 7px;border-radius:9px;background:rgba(10,9,7,.8);white-space:nowrap;text-shadow:0 1px 2px #000;max-width:180px;overflow:hidden;text-overflow:ellipsis;border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}
@@ -92,7 +94,7 @@ export function stage(meta,pins,grp,o){o=o||{};const w=meta&&meta.w||4,h=meta&&m
   let s='<div class="mpw">'+(o.zoom?'<div class="mpzb"><button type="button" data-mpz="1" aria-label="Ingrandisci">+</button><button type="button" data-mpz="-1" aria-label="Rimpicciolisci">−</button></div>':'')+'<div class="mpz"'+(o.id?' id="'+o.id+'"':'')+'>';
   s+='<div class="mpi" style="aspect-ratio:'+w+'/'+h+';--z:'+(o.z||1)+'"><img alt="" data-mapimg>';
   const hide=o.hide||new Set();
-  pins.filter(p=>p.mp&&!hide.has(p.c||'luoghi')).forEach(p=>{const c=p.c||'luoghi';s+='<button type="button" class="mpp k-'+c+(p.dr?' dr':'')+(p.nw?' nw':'')+(p.on?' on':'')+(p.ss?' s-'+esc(p.ss):'')+'" style="left:'+pc(p.mp[0])+';top:'+pc(p.mp[1])+';--k:'+(KC[c]||KC.altro)+'" aria-label="'+esc(p.t)+'" '+(o.act?o.act(p):'')+'><i>'+icon(p.k||c)+'</i><span>'+esc(p.t)+'</span></button>'});
+  pins.filter(p=>p.mp&&!hide.has(p.c||'luoghi')).forEach(p=>{const c=p.c||'luoghi';s+='<button type="button" class="mpp k-'+c+(p.dr?' dr':'')+(p.nw?' nw':'')+(p.on?' on':'')+(p.ss?' s-'+esc(p.ss):'')+'" style="left:'+pc(p.mp[0])+';top:'+pc(p.mp[1])+';--k:'+(KC[c]||KC.altro)+'" aria-label="'+esc(p.t)+'" '+(o.act?o.act(p):'')+'><i>'+(p.ins?iconaInsegna(p.ins,p):icon(p.k||c))+'</i><span>'+esc(p.t)+'</span></button>'});
   if(grp)s+='<div class="mpg" style="left:'+pc(grp.x)+';top:'+pc(grp.y)+'" title="Il gruppo"><i>'+SHIELD+'</i></div>';
   s+='</div></div>';if(o.pop)s+=o.pop;return s+'</div>'}
 // la legenda: tocca una categoria per nasconderla o rimostrarla
@@ -101,7 +103,7 @@ export function legend(pins,hide){const n={};pins.filter(p=>p.mp).forEach(p=>{co
 // la scheda che si apre toccando un segnalino: i dati principali della voce, senza cambiare pagina
 export function popHTML(e,btns,secret){if(!e)return '';const c=kc(e.c),S=summary(e),sub=[CN[e.c]||'Altro'].concat(e.c==='attivita'&&e.tp?[e.tp]:[]).concat(e.g?[e.g]:[]).join(' · ');
   return '<div class="mpop" role="dialog" aria-label="'+esc(e.t)+'" style="--k:'+KC[c]+'"><button type="button" class="mpx" data-mpx aria-label="Chiudi">×</button>'+
-    '<div class="mph2"><i>'+icon(kindIcon(e))+'</i><div><small>'+esc(sub)+'</small><b>'+esc(e.t||'Senza titolo')+'</b></div></div>'+
+    '<div class="mph2"><i>'+(ONMAP(e)||e.mp?iconaInsegna(insegna(e),e):icon(kindIcon(e)))+'</i><div><small>'+esc(sub)+'</small><b>'+esc(e.t||'Senza titolo')+'</b></div></div>'+
     (e.img&&/^data:image\//.test(e.img)?'<img class="mpim" alt="" src="'+e.img+'">':'')+
     (S.facts.length?'<dl>'+S.facts.map(f=>'<div><dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd></div>').join('')+'</dl>':'')+
     (S.txt?'<p>'+esc(S.txt)+'</p>':'')+(secret&&String(secret).trim()?'<div class="mpsec"><b>Segreto</b>'+esc(String(secret).trim().split('\n').slice(0,3).join(' · ')).slice(0,260)+'</div>':'')+(btns?'<div class="mpb">'+btns+'</div>':'')+'</div>'}
@@ -126,7 +128,7 @@ async function shrinkMap(f){const b=await createImageBitmap(f);let m=2400,q=.82,
 /* ---------------------------------------------------------------- il master */
 export function master({F,db,table,getKey,onKey,root}){
   const D=(...p)=>F.doc(db,'tavoli',table,...p),C=(...p)=>F.collection(db,'tavoli',table,...p);
-  let T3=null,C3=null,in3=true,agg=null,terra=null,d3n='',d3v=false,rinvio=0;try{in3=localStorage.getItem('eco-map-3d-m')!=='0'}catch(x){}
+  let scIns='',T3=null,C3=null,in3=true,agg=null,terra=null,d3n='',d3v=false,rinvio=0;try{in3=localStorage.getItem('eco-map-3d-m')!=='0'}catch(x){}
   let meta=null,src='',sel=null,moving=false,busy='',SC=null,TAB=null,olds=[],pop=null,hide=new Set(),IDX=null,mainMeta=null,vm=MAIN,unW=null,armDel=0;
   try{hide=new Set(JSON.parse(localStorage.getItem('eco-map-hide-m')||'[]'))}catch(x){}
   try{vm=localStorage.getItem('eco-map-vm')||MAIN}catch(x){}
@@ -178,7 +180,7 @@ export function master({F,db,table,getKey,onKey,root}){
   // la prima volta (e quando cambia l'immagine) il foglio caricato si confronta col mio, guardando le macchie di colore
   async function combacia3(forza){if(d3n||!src||!meta||!T3&&!d3v||T3&&T3.tv===meta.v&&!forza)return;d3n='…';const v=meta.v;try{const [K,Q]=await Promise.all([import('./combacia.js'),import('./dorea.js')]),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=src});const c=document.createElement('canvas'),k=Math.min(1,1600/im.naturalWidth);c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const r=K.combacia(K.macchie(c),Q.RIF);d3n='';if(meta&&meta.v===v)scrivi3(r?{T:r.T.map(x=>+x.toFixed(6)),tv:v,tn:r.n}:{T:null,tv:v,tn:0})}catch(e){d3n='';console.warn('combacia',e)}}
   const LUOGO=[[/tavern|locand|osteri|birr|ostell/i,'taverna'],[/molo|moli|porto|ascia|barc|pesc/i,'moli'],[/catacomb|cripta|cimiter|tomb|sotterran/i,'cripta'],[/fogn|cunicol/i,'fogne'],[/piazza|mercat/i,'piazza'],[/magazz|deposit|falegn|fucina|fabbr|bottega/i,'magazzino'],[/bosc|forest/i,'foresta'],[/fattori|campi|strada|sentier/i,'strada'],[/palazz|villa|residenz|cattedral|torre|bastion|caserm/i,'palazzo'],[/lago|canne|palud/i,'canneto'],[/vicol/i,'vicoli']],NL={taverna:'una taverna',moli:'i moli',cripta:'una cripta',fogne:'i cunicoli',piazza:'una piazza',magazzino:'un magazzino',foresta:'la foresta',strada:'una strada di campagna',palazzo:'un palazzo',canneto:'la riva del lago',vicoli:'i vicoli'};
-  const luogoDi=(e,mp)=>{const t=e?[e.t,e.tp,e.g,e.k].join(' '):'',m=e&&LUOGO.find(l=>l[0].test(t));if(m)return m[1];const p=C3&&C3.pronta()&&C3.dove(mp);return p?C3.zona(p[0],p[1]):'vicoli'};
+  const LINS={locanda:'taverna',cantiere:'moli',molo:'moli',pesce:'moli',cripta:'cripta',cimitero:'cripta',piazza:'piazza',bosco:'foresta',acqua:'canneto',porta:'strada',campi:'strada',tempio:'palazzo',casa:'palazzo'},luogoDi=(e,mp)=>{const t=e?[e.t,e.tp,e.g,e.k].join(' '):'',m=e&&LUOGO.find(l=>l[0].test(t))||e&&LINS[insegna(e)]&&[0,LINS[insegna(e)]];if(m)return m[1];const p=C3&&C3.pronta()&&C3.dove(mp);return p?C3.zona(p[0],p[1]):'vicoli'};
   function draw(){if(C3&&C3.occupata()){clearTimeout(rinvio);rinvio=setTimeout(draw,220);return}const L=places(),k=getKey(),M=maps(),cm=cur(),tre=puo3()&&in3;if(!tre){terra=null;agg=null}
     const pins=pinsOn(L,vm).map(e=>pinOf(e,{dr:e.st!=='pub',on:e.id===sel||e.id===pop,nw:false}));
     if(pop&&!pins.some(p=>p.id===pop))pop=null;const pe=pop&&L.find(e=>e.id===pop);
@@ -190,11 +192,12 @@ export function master({F,db,table,getKey,onKey,root}){
     if(meta)h+='<button class="bt'+(vis?' gold':'')+'" type="button" data-mvis>'+(vis?'Visibile ai giocatori':'Nascosta ai giocatori')+'</button><button class="bt'+(tab?' gold':'')+'" type="button" data-mtab>'+(tab?'Sul tablet':'Mostra sul tablet')+'</button><button class="bt'+(moving?' gold':'')+'" type="button" data-mgrp>'+(moving?'Tocca dove si trova il gruppo':'Il gruppo è qui')+'</button>'+(vm!==MAIN?'<button class="bt mdel" type="button" data-mdel>Elimina mappa</button>':'');
     h+='<span class="sp"></span><span class="mbz">'+esc(busy)+'</span></div>';
     if(!meta||!src){R.innerHTML=h+(meta&&!src?'<p class="m0">La mappa si sta caricando…</p>':'<p class="m0">Carica una mappa: i luoghi del Codex si posizionano con un tocco e si accendono per i giocatori quando li sveli.</p>');return}
-    const pb=pe?'<button type="button" data-mgo="'+esc(pe.id)+'">Apri nel Codex</button><button type="button" class="g" data-mmove="'+esc(pe.id)+'">Sposta</button>'+(pe.st==='pub'?'':'<span class="mbz" style="align-self:center">bozza: la vedi solo tu</span>'):'';
+    const pb=pe?'<button type="button" data-mgo="'+esc(pe.id)+'">Apri nel Codex</button><button type="button" class="g" data-mmove="'+esc(pe.id)+'">Sposta</button><button type="button" class="g" data-msgn aria-expanded="'+(scIns===pe.id)+'">Insegna</button>'+(pe.st==='pub'?'':'<span class="mbz" style="align-self:center">bozza: la vedi solo tu</span>'):'';
     if(puo3()){const d=T3||{},ck=(a,on,t)=>'<button type="button" class="bt ck3'+(on?' on':'')+'" aria-pressed="'+!!on+'" '+a+'>'+t+'</button>';h+='<div class="mbar m3bar"><span class="m3s" role="group" aria-label="Come guardarla"><button type="button" data-m3="0" class="'+(tre?'':'on')+'">Disegno</button><button type="button" data-m3="1" class="'+(tre?'on':'')+'">In 3D</button></span>'+(tre?'<button class="bt'+(d.on?' gold':'')+'" type="button" data-m3on>'+(d.on?'Il gruppo la vede in 3D':'Mostrala in 3D anche al gruppo')+'</button>'+[['giorno','Giorno'],['tramonto','Tramonto'],['notte','Notte']].map(([v,n])=>ck('data-m3o="'+v+'"',(d.ora||'giorno')===v,n)).join('')+[['','Sereno'],['nebbia','Nebbia'],['pioggia','Pioggia'],['neve','Neve']].map(([v,n])=>ck('data-m3w="'+v+'"',(d.meteo||'')===v,n)).join('')+ck('data-m3v',d.velo,'Quartieri mai visti in ombra')+ck('data-m3a',agg,agg?'Fatto':'Sistema i segnalini'):'')+'</div>';
       if(tre)h+='<p class="m3n">'+(agg?'Trascina un segnalino sulla casa giusta: con due al loro posto, gli altri si sistemano da soli. <button type="button" class="lnkb" data-m3auto>Riprova da solo</button>':d.tn===0?'Non riconosco questo disegno: se i segnalini non cadono sulle case giuste, premi «Sistema i segnalini».':!d.on?'Per ora la vedi solo tu. Strade, case e luoghi sono quelli del tuo disegno; altezze, tetti e finestre li ha immaginati l’app.':'Trascina le miniature per spostare il gruppo: cammina per le strade su tutti gli schermi. Tocca un punto della città per prepararci uno scontro.')+'</p>'}
     const zt=pe?luogoDi(pe,posOn(pe,vm)):terra?terra.z:'',cb=zt&&window.__campo&&window.__campo.proponi?'<button type="button" class="g" data-mcampo="'+zt+'" data-mcn="'+esc(pe?pe.t:'')+'">Prepara qui il campo di battaglia</button>':'';
-    const popH=pe?popHTML(pe,pb+(puo3()?cb:''),window.__cxSec&&window.__cxSec(pe.id)):tre&&terra&&cb?'<div class="mpop mpt" role="dialog" aria-label="Questo punto della città"><button type="button" class="mpx" data-mpx aria-label="Chiudi">×</button><div class="mph2"><div><small>Questo punto della città</small><b>'+esc(NL[terra.z].replace(/^./,c=>c.toUpperCase()))+'</b></div></div><div class="mpb">'+cb+'<button type="button" class="g" data-mqui>Il gruppo è qui</button></div></div>':'';
+    const gri=pe&&scIns===pe.id?'<div class="mpins" role="group" aria-label="Scegli l’insegna"><button type="button" class="'+(pe.sg?'':'on')+'" data-msg="" title="La sceglie l’app dal nome">Automatica</button>'+INSEGNE.map(v=>'<button type="button" class="'+(insegna(pe)===v[0]?pe.sg?'on':'au':'')+'" data-msg="'+v[0]+'" title="'+esc(v[1])+'" aria-label="'+esc(v[1])+'">'+iconaInsegna(v[0])+'</button>').join('')+'</div>':'';
+    const popH=pe?popHTML(pe,pb+(puo3()?cb:'')+gri,window.__cxSec&&window.__cxSec(pe.id)):tre&&terra&&cb?'<div class="mpop mpt" role="dialog" aria-label="Questo punto della città"><button type="button" class="mpx" data-mpx aria-label="Chiudi">×</button><div class="mph2"><div><small>Questo punto della città</small><b>'+esc(NL[terra.z].replace(/^./,c=>c.toUpperCase()))+'</b></div></div><div class="mpb">'+cb+'<button type="button" class="g" data-mqui>Il gruppo è qui</button></div></div>':'';
     h+='<div class="mwrap"><div>'+legend(pins,hide)+(tre?'<div class="mpw"><div class="c3host"></div>'+popH+'</div>':stage(meta,pins,grp,{act:p=>'data-mpin="'+esc(p.id)+'"',zoom:true,hide,pop:popH}))+'</div><aside class="mside">';
     const s=sel&&L.find(e=>e.id===sel),sp=s&&posOn(s,vm);
     if(s)h+='<div class="msel"><b>'+esc(s.t)+'</b>'+(sp?'Tocca la mappa per spostarlo.':'Tocca la mappa dove si trova.')+'<br>'+(s.st==='pub'?'Svelato: i giocatori lo vedono sulla mappa.':'Bozza: lo vedi solo tu finché non lo sveli.')+'<div>'+(sp?'<button class="bt ghost" type="button" data-mrm>Togli da questa mappa</button> ':'')+'<button class="bt ghost" type="button" data-mx>Fatto</button></div></div>';
@@ -214,9 +217,10 @@ export function master({F,db,table,getKey,onKey,root}){
     const ps=t.closest('[data-msel]');if(ps){sel=sel===ps.dataset.msel?null:ps.dataset.msel;moving=false;pop=null;draw();return}
     const pk=t.closest('[data-mpk]');if(pk){const c=pk.dataset.mpk;hide.has(c)?hide.delete(c):hide.add(c);try{localStorage.setItem('eco-map-hide-m',JSON.stringify([...hide]))}catch(x){}draw();return}
     if(t.closest('[data-mpx]')){pop=null;terra=null;draw();return}
+    if(t.closest('[data-msgn]')){scIns=scIns===pop?'':pop;draw();return}const sg=t.closest('[data-msg]');if(sg&&pop){if(window.__cxSg)window.__cxSg(pop,sg.dataset.msg);setTimeout(draw,60);return}
     const m3=t.closest('[data-m3]');if(m3){in3=m3.dataset.m3==='1';try{localStorage.setItem('eco-map-3d-m',in3?'1':'0')}catch(x){}pop=null;terra=null;draw();return}
     if(t.closest('[data-m3on]')){scrivi3({on:T3&&T3.on?0:1});return}const mo=t.closest('[data-m3o]');if(mo){scrivi3({ora:mo.dataset.m3o});return}const mw=t.closest('[data-m3w]');if(mw){scrivi3({meteo:mw.dataset.m3w});return}
-    if(t.closest('[data-m3v]')){scrivi3({velo:T3&&T3.velo?0:1});return}if(t.closest('[data-m3a]')){agg=agg?null:{};pop=null;terra=null;draw();return}if(t.closest('[data-m3auto]')){agg={};d3v=true;combacia3(true);return}
+    if(t.closest('[data-m3v]')){scrivi3({velo:T3&&T3.velo?0:1});return}if(t.closest('[data-m3a]')){agg=agg?null:{};pop=null;terra=null;draw();if(agg&&C3)C3.tutta(false,true);return}if(t.closest('[data-m3auto]')){agg={};d3v=true;combacia3(true);return}
     if(t.closest('[data-mqui]')&&terra){const p=terra.mp;terra=null;metti3(p);return}
     const mc=t.closest('[data-mcampo]');if(mc){const d=T3||{},z=mc.dataset.mcampo;pop=null;terra=null;draw();window.__campo.proponi(z,mc.dataset.mcn||'',/^(cripta|fogne)$/.test(z)?'':d.ora||'',d.meteo||'');return}
     const go=t.closest('[data-mgo]');if(go){pop=null;location.hash='codex/'+encodeURIComponent(go.dataset.mgo);return}

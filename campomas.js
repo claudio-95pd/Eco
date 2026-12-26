@@ -1,13 +1,13 @@
 // il campo di battaglia, dalla parte del master: sceglierlo o farlo descrivere allo Scriba, ritoccarlo, mostrarlo, muovere i nemici.
 // Tutto sta nel quaderno (quaderni/{k}/meta/campo: anche porte segrete e nemici nascosti); ai giocatori arriva solo quello che possono vedere.
 // stato/campo, stato/mosse e stato/visto sono pubblici; stato/gesti porta i colpi dei nemici a tablet e telefoni; stato/aree le aree degli incantesimi.
-import {Campo,FONDI,COSE,GRUPPI,ORE,METEO,taglia,inBit,daBit,metri,distanza} from './campo.js?v=4489d14bd1';
-import {costruisci,daDisegno,LUOGHI,MISURE,DA_SCONTRO,LEGENDA,pianta} from './luoghi.js?v=4489d14bd1';
-import {posti,tintaDa} from './posti.js?v=4489d14bd1';
-import {arena,aPezzi} from './arena.js?v=4489d14bd1';
-import {griglia,ritaglio,daLarghezza,allinea,misura,pareti,eVtt,leggiVtt,paretiVtt,campoDa,ingressi,comprimi,pezzi,anteprima} from './importa.js?v=4489d14bd1';
-import {gi} from './icone.js?v=4489d14bd1';
-import {leggiFile,ricevi} from './forma.js?v=4489d14bd1';
+import {Campo,FONDI,COSE,GRUPPI,ORE,METEO,taglia,inBit,daBit,metri,distanza} from './campo.js?v=893e2b307d';
+import {costruisci,daDisegno,LUOGHI,MISURE,DA_SCONTRO,LEGENDA,pianta} from './luoghi.js?v=893e2b307d';
+import {posti,tintaDa} from './posti.js?v=893e2b307d';
+import {arena,aPezzi} from './arena.js?v=893e2b307d';
+import {griglia,ritaglio,daLarghezza,allinea,misura,pareti,eVtt,leggiVtt,paretiVtt,campoDa,ingressi,comprimi,pezzi,anteprima} from './importa.js?v=893e2b307d';
+import {gi} from './icone.js?v=893e2b307d';
+import {leggiFile,ricevi} from './forma.js?v=893e2b307d';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),{floor,min,max,round,random}=Math;
 const CSS=`
 #campo{position:relative;margin:0 30px 20px;border:1px solid transparent;border-image:url(arte/dorea-cornice.webp?h=465d5aeb) 114/30px round;height:calc(100vh - var(--testa,80px) - 128px);min-height:360px}#campo[hidden]{display:none}#campo .arena{position:absolute;inset:7px;border-radius:3px}
