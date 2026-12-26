@@ -81,14 +81,25 @@ async def leggerezza(ok):
         r = await n.evaluate("performance.getEntriesByType('resource').map(x=>x.name.replace(/^.*?\\/\\/[^/]+\\//,'').replace(/\\?.*/,''))")
         ok(not [x for x in r if x.endswith('.jpg') or 'dorea.webp' in x or 'titolo' in x], 'niente copertina se non si vede', [x for x in r if 'dorea' in x or x.endswith('.jpg')])
         F = "new Promise(k=>{const c=document.querySelector('#amb').getContext('2d'),o=c.clearRect;let n=0;c.clearRect=function(){n++;return o.apply(c,arguments)};setTimeout(()=>{c.clearRect=o;k(n)},1500)})"
-        a = await n.evaluate(F); ok(20 <= a <= 60, 'lo sfondo si muove a circa trenta fotogrammi al secondo', a)
+        a = await n.evaluate(F); ok(15 <= a <= 40, 'lo sfondo si muove a una ventina di fotogrammi al secondo', a)
         await n.evaluate("window.__eco.ACT.diario()"); await n.wait_for_timeout(800); b = await n.evaluate(F); ok(b == 0, 'sotto il diario sta fermo', b)
         await n.evaluate("window.__eco.ACT.dclose()"); await n.wait_for_timeout(600); ok(await n.evaluate(F) > 10, 'e poi riprende')
         # un telefono dimenticato sul tavolo: come se l'ultimo tocco fosse di quasi due minuti fa
         q = await t.scheda('shamat', attesa=2500, init="(()=>{const o=performance.now.bind(performance);window.__sp=-95000;performance.now=()=>o()+window.__sp})()")
-        ok(await q.evaluate(F) == 0 and await q.evaluate("document.querySelector('#amb').style.opacity") == '0', 'senza tocchi da un minuto e mezzo lo sfondo si spegne')
+        ok(await q.evaluate(F) == 0 and await q.evaluate("document.querySelector('#amb').style.opacity") == '0', 'senza tocchi da più di mezzo minuto lo sfondo si spegne')
         await q.evaluate("window.__sp=0;window.__eco.ACT.hp('dmg',null,3)"); await q.wait_for_timeout(200); ok(await q.evaluate(F) > 10, 'e si riaccende appena succede qualcosa')
+        # chi sceglie «Più fluida»: niente sfondo animato, e niente si muove per sempre
+        await n.evaluate("window.__eco.ACT.tab?0:0;document.querySelector('#nav [data-v=storia]').click()"); await n.wait_for_timeout(500); T = "document.querySelector('[data-a=grafica]').textContent"; ok('automatica' in await n.evaluate(T), 'nella carta «Il tavolo» si sceglie la grafica', await n.evaluate(T))
+        await n.click('[data-a=grafica]'); await n.click('[data-a=grafica]'); ok('fluida' in await n.evaluate(T) and await n.evaluate("document.documentElement.classList.contains('lieve')&&getComputedStyle(document.querySelector('#amb')).display==='none'"), '«Più fluida» toglie gli sfondi animati', await n.evaluate(T))
+        await n.evaluate("(()=>{const s=document.createElement('style');s.textContent='@keyframes zz{50%{opacity:.5}}#zz{animation:zz 1s infinite}';document.head.appendChild(s);const d=document.createElement('div');d.id='zz';document.body.appendChild(d)})()")
+        A = "document.querySelector('#zz').getAnimations()[0].playState"; prima = await n.evaluate(A); await n.wait_for_timeout(6500); dopo = await n.evaluate(A); await n.mouse.click(200, 5); await n.wait_for_timeout(100); ok((prima, dopo, await n.evaluate(A)) == ('running', 'paused', 'running'), 'dopo un po’ senza tocchi le animazioni senza fine si fermano, e ripartono al primo tocco', prima, dopo, await n.evaluate(A))
+        await n.click('[data-a=grafica]'); ok('automatica' in await n.evaluate(T) and not await n.evaluate("document.documentElement.classList.contains('lieve')"), 'e si torna indietro')
         ok(not t.errs, 'nessun errore', t.errs[:4])
+    # un telefono che arranca: i quadri arrivano ogni quaranta millesimi
+    async with Tavolo(init="window.__grafica=null;window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),40);") as t:
+        n = await t.scheda('coco', attesa=1500); ok(not await n.evaluate("document.documentElement.classList.contains('lieve')"), 'si parte con la grafica piena')
+        for i in range(30): await n.evaluate("i=>{document.querySelector('main').scrollTop=i%2?400:0}", i); await n.wait_for_timeout(230)
+        ok(await n.evaluate("document.documentElement.classList.contains('lieve')&&!!localStorage.getItem('eco-leggerau-')"), 'se scorrendo va a scatti, la scheda si alleggerisce da sola e se ne ricorda'); ok(not t.errs, 'nessun errore', t.errs[:4])
 
 
 def ULTIMA(chi): return re.search(chi + r":\[\['([^']+)'", open(os.path.join(ROOT, 'sorgenti/sito/novita.js'), encoding='utf8').read()).group(1)

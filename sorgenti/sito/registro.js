@@ -5,7 +5,8 @@
 // e la riscrive. Le correzioni fatte a mano restano: la volta dopo le voci si riconoscono meglio.
 // Tutto sotto la parola del master: tavoli/{t}/quaderni/{chiave}/meta/reg (chiavi), voci/{chi}, reg/{sessione}/pz|au.
 // Ai giocatori arriva solo tavoli/{t}/stato/reg, per sapere che si sta registrando.
-import {esc,paras,TPL} from './codex.js';
+import {LS, esc} from './attrezzi.js';
+import {paras,TPL} from './codex.js';
 
 const CHUNK=()=>window.__regChunkMs||300000,SLICE=15000,SAMPLE=()=>window.__regSampleMs||10000,PART=600000;
 const QUIET=()=>window.__regQuietMs||20*60e3,MAXREC=10*3600e3,LOUD=.012,LOUDN=8;
@@ -113,7 +114,6 @@ function ogg(packets,pre){const serial=(Math.random()*0xffffffff)>>>0,out=[];let
 
 export function start({F,db,table,PG,getKey,onKey,SES,headless}){
   const $=s=>document.querySelector(s);
-  const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
   let dev=LS.g('eco-dev');if(!dev){dev=Math.random().toString(36).slice(2,12);LS.s('eco-dev',dev)}
   const Q=(...p)=>F.doc(db,'tavoli',table,'quaderni',getKey(),...p),QC=(...p)=>F.collection(db,'tavoli',table,'quaderni',getKey(),...p);
   const PZ=(sid,n)=>Q('reg',sid,'pz',pid(n)),AU=(sid,n,i)=>Q('reg',sid,'au',pid(n)+'-'+i);
@@ -137,7 +137,7 @@ export function start({F,db,table,PG,getKey,onKey,SES,headless}){
 .rgclock{font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
 .rglv{width:90px;height:6px;border-radius:4px;background:rgba(var(--m-lr,255,255,255),.08);overflow:hidden}.rglv i{display:block;height:100%;width:0;background:var(--good);transition:width .2s}
 .rgmut{font-size:14px;color:var(--muted)}
-.rgrec{color:#ef5b4c;animation:rgp 1.4s ease-in-out infinite}@keyframes rgp{50%{opacity:.3}}
+.rgrec{color:#ef5b4c}.rgrec:not(.sta){animation:rgp 1.4s ease-in-out infinite}@keyframes rgp{50%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.rgrec{animation:none}}
 .bt.rgstop{border-color:#ef5b4c;color:#ffb4aa}
 .rgsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -515,7 +515,7 @@ export function start({F,db,table,PG,getKey,onKey,SES,headless}){
   // il tasto in alto, su ogni pagina del master
   function paintTop(){if(headless)return;const top=$('.top');if(!top)return;let b=$('#regtop');
     if(!b){b=document.createElement('button');b.id='regtop';b.type='button';b.className='bt';top.insertBefore(b,$('#lock'))}
-    const o=otherRec();b.hidden=!getKey()||R.on;b.disabled=!!o;put(b,o?'<b class="rgrec">●</b> Si registra':'<b class="rgrec">●</b> Registra');
+    const o=otherRec();b.hidden=!getKey()||R.on;b.disabled=!!o;put(b,o?'<b class="rgrec">●</b> Si registra':'<b class="rgrec sta">●</b> Registra');
     b.title=o?'Si sta registrando da un altro dispositivo':'Registra la sessione di oggi; se non c’è, la crea'}
   // il pannello «Registrazione»: chiavi e voci del tavolo
   function head(){if(headless)return;const sh=$('#ses .sh');if(!sh||$('#regbtn'))return;const b=document.createElement('button');b.className='bt';b.id='regbtn';b.type='button';b.textContent='Registrazione';sh.insertBefore(b,$('#nuova'));

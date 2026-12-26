@@ -1,5 +1,5 @@
 // i campi dei moduli del master: gli stessi per un mostro, un oggetto e una regola. data-k è il percorso del dato nella bozza, data-re dice di ridisegnare
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+import {esc} from './attrezzi.js';
 export const campo=(k,l,v,c,o)=>{o=o||{};const at=' data-k="'+k+'"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.max?' maxlength="'+o.max+'"':'');return '<label style="--c:'+(c||12)+'"'+(o.num?' class="num"':'')+'>'+l+(o.area?'<textarea'+at+' rows="'+(o.righe||2)+'">'+esc(v)+'</textarea>':'<input'+at+' value="'+esc(v)+'"'+(o.num?' type="number"':'')+'>')+'</label>'};
 export const scelta=(k,l,v,c,op)=>'<label style="--c:'+c+'">'+l+'<select data-k="'+k+'"'+(/tipo$|\.ts$/.test(k)?' data-re':'')+'>'+op.map(([a,b])=>'<option value="'+esc(a)+'"'+(String(a)===String(v)?' selected':'')+'>'+esc(b)+'</option>').join('')+'</select></label>';
 export const spunta=(k,v,t,c)=>'<label class="bzk" style="--c:'+(c||6)+'"><input type="checkbox" data-k="'+k+'"'+(v?' checked':'')+'>'+t+'</label>';

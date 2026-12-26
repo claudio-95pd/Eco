@@ -1,5 +1,6 @@
 // i mostri del master: il bestiario dell'SRD 5.1 in italiano (bestiario.json, si carica solo quando serve), quelli ritoccati e quelli improvvisati
 // un mostro: {n,i:tipo,gs,ca,pf,v,c:[FOR…CAR],ts:{des:4},az:[{n,k:1 mischia|2 distanza|3 tutt'e due|'s' senza tiro per colpire,b:bonus,p:portata,d:[[dadi,tipo]],dc:[car,CD,metà],dd:danni dietro al TS,u:usi,t:testo}],mm:[[azione,volte]],mu,tr,re,le}
+import {alfa} from './attrezzi.js';
 const AB=['for','des','cos','int','sag','car'];
 export const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 let DB=null,P=null;
@@ -28,7 +29,7 @@ export function riga(b){const T=turno(b),n=T.reduce((t,x)=>t+x[1],0),a=T[0]&&b.a
 const ALIAS={brigante:'bandito',ladro:'spia',ladra:'spia',pirata:'bandito',teppista:'malvivente',soldato:'guardia',milite:'guardia',contadino:'popolano',paesano:'popolano',ratto:'topo',ratti:'topi',strega:'megera',demone:'immondo',diavolo:'diavolo',capitano:'capo dei banditi',generale:'cavaliere',orco:'orco',statua:'golem',pianta:'vegetale',spirito:'fantasma',spettri:'spettro',zombie:'zombi',vampira:'vampiro',serpe:'serpente',verme:'verme',lombrico:'verme',mercenario:'veterano',monaco:'accolito',prete:'sacerdote',stregone:'mago',cinghiale:'cinghiale',blob:'melma'};
 export const TIPI=[['umanoid','Umanoidi'],['besti','Bestie'],['non morto','Non morti'],['mostruosita','Mostruosità'],['immondo','Immondi'],['gigante','Giganti'],['drago','Draghi'],['elementale','Elementali'],['folletto','Folletti'],['altro','Altro']];
 const ofTipo=(b,t)=>t==='altro'?!TIPI.some(x=>x[0]!=='altro'&&b._i.startsWith(x[0]))&&!/^sciame/.test(b._i):t==='besti'?/^(besti|sciame)/.test(b._i):b._i.startsWith(t);
-export const diTipo=(t,max)=>DB?DB.m.filter(b=>ofTipo(b,t)&&(max==null||b.gs<=max)).sort((x,y)=>x.gs-y.gs||x._.localeCompare(y._)):[];
+export const diTipo=(t,max)=>DB?DB.m.filter(b=>ofTipo(b,t)&&(max==null||b.gs<=max)).sort((x,y)=>x.gs-y.gs||alfa(x._,y._)):[];
 export function cerca(q,max){if(!DB)return [];const k=norm(q).replace(/\s+\d+$/,'');if(!k)return [];const S=[],al=Object.keys(ALIAS).filter(a=>k.length>=4&&a.startsWith(k)||a===k).map(a=>ALIAS[a]);
   DB.m.forEach(b=>{const w=(' '+b._).indexOf(' '+k);let p=b._===k?0:b._.startsWith(k)?1:w>=0?2:k.length>2&&b._.includes(k)?3:al.some(a=>b._===a)?2.2:al.some(a=>b._.startsWith(a)||b._i.startsWith(a))?4:k.length>3&&b._i.includes(k)?5:9;if(p<9)S.push([p,b])});
   return S.sort((x,y)=>x[0]-y[0]||x[1].gs-y[1].gs||x[1]._.length-y[1]._.length).slice(0,max||40).map(x=>x[1])}

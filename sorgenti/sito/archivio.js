@@ -3,7 +3,7 @@
 // Dentro: le voci del Codex e le cronache, le mappe, l'inventario, le schede, il manuale, i suoni caricati, i messaggi e i documenti;
 // con la parola del master anche il quaderno (preparazione, segreti, PNG, indovinelli, trascrizioni). Le chiavi dei servizi e l'audio no.
 // Il file: {app,tipo,v,at,t:impronta del tavolo,q:con il quaderno,n:{gruppo:quanti},d:[[percorso,dati]]}; «~/…» sta sotto il quaderno.
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+import {esc} from './attrezzi.js';
 export const GROUPS=[
   {id:'codex',n:'Codex e cronache',pub:['codex','sessioni'],q:['codex','segreti','meta']},
   {id:'mappe',n:'Mappe e segnalini',pub:['mappa'],sub:[['mappe','img']]},

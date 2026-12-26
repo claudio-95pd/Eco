@@ -1,6 +1,6 @@
 // il campo di battaglia sullo schermo del tavolo: prende il posto dell'illustrazione, le carte del gruppo si fanno piccole.
 // Si tocca una miniatura per sapere come sta; quella di chi è di turno si può muovere anche da qui.
-import {posti,tintaDa} from './posti.js?v=524da32c33';
+import {posti,tintaDa} from './posti.js?v=91fdcaa5fd';
 export const CSS=`
 #campo{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity 1.1s,visibility 0s 1.1s}body.campo #campo{opacity:1;visibility:visible;transition:opacity 1.1s}
 #campo .arena{position:absolute;inset:0}#campo .acmd{right:auto;left:16px;top:46%}#campo .abar{bottom:var(--pie,104px)}
@@ -22,7 +22,7 @@ export function schermo({F,D,PG,VISTA,scontro,schede,volto,SND,fx,pausa}){
   const misura=()=>{if(A)A.misura()};
   function suono(k,x){if(VISTA||!fx())return;if(k==='passo'){const n=performance.now();if(n-passo<230)return;passo=n;SND.passo(PASSI[x]||'p-pietra',.55)}else if(k==='porta')SND.play('porta-apre',{v:.8});else if(k==='colpo')SND.sfx('colpo')}
   async function accendi(k){document.body.classList.add('campo');if(A){A.aggiorna(k);return}if(va)return;va=true;await new Promise(r=>requestAnimationFrame(r));
-    try{const m=await import('./arena.js?v=524da32c33');A=await m.arena({box:T.querySelector('.abox'),ruolo:'tavolo',PG,dati,F,D,scontro,schede,volto,suono,margini,qualita:VISTA?'bassa':'alta',fps:VISTA?8:0,riposo:42,monta:!VISTA,incl:.95})}catch(e){console.warn('campo',e)}va=false;if(A&&!dati.campo())spegni()}
+    try{const m=await import('./arena.js?v=91fdcaa5fd');A=await m.arena({box:T.querySelector('.abox'),ruolo:'tavolo',PG,dati,F,D,scontro,schede,volto,suono,margini,qualita:VISTA?'bassa':'alta',fps:VISTA?8:0,monta:!VISTA,incl:.95})}catch(e){console.warn('campo',e)}va=false;if(A&&!dati.campo())spegni()}
   function spegni(){document.body.classList.remove('campo');if(A){const a=A;A=null;setTimeout(()=>a.libera(),1200)}}
   dati=posti({F,D,PG,scontro,schede,cambia:k=>{if(k==='via'){spegni();return}if(dati&&dati.campo())accendi(k)}});
   // sotto la mappa, un indovinello o il falò il campo si ferma: non serve e consuma

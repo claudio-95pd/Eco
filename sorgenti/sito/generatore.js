@@ -1,5 +1,6 @@
 // il generatore del master: persone, cianfrusaglie, effetti del Kaos e bottino. I materiali stanno in generi.js.
 // Quello che esce resta qui finché il master non lo usa: in campo, nel Codex (come bozza), nell'inventario di qualcuno o in un messaggio.
+import {esc} from './attrezzi.js';
 import * as B from './bestie.js';
 import {gi} from './icone.js';
 import {ABN} from './condizioni.js';
@@ -40,7 +41,7 @@ export const CSS=`
 @container cassa (max-width:470px){.gns{grid-template-columns:repeat(3,1fr)}.gns button:nth-child(4){border-left:0}.gns button:nth-child(n+4){border-top:1px solid rgba(227,199,122,.2)}.gns button{font-size:14px;padding:7px 2px 6px}.gnr{grid-template-columns:70px minmax(0,1fr) 30px}}`;
 const INT=[['lieve','Lieve'],['forte','Forte'],['violento','Violento']],TAG=[['tasche','Tasche'],['forziere','Forziere'],['tesoro','Tesoro']];
 export function master({PG,getKey}){
-  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),short=id=>(PG.find(p=>p.id===id)||{short:id}).short,X=()=>window.__regia;
+  const short=id=>(PG.find(p=>p.id===id)||{short:id}).short,X=()=>window.__regia;
   const css=document.createElement('style');css.textContent=CSS;document.head.appendChild(css);
   const S=document.createElement('section');S.id='gen';S.hidden=true;let tab='pers',err=false,H='',nt='';
   const TAB=[['pers','personaggi','Persone'],['cian','negozio','Cianfrusaglie'],['kaos','kaos','Kaos'],['bott','bottino','Bottino'],['nego','attivita','Negozio'],['trap','trappola','Trappola']];

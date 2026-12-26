@@ -3,11 +3,10 @@
 // effetti che tornano da soli ogni tanto, scene salvate, preferiti sui tasti 1–0 e suoni caricati dal master.
 // tavoli/{t}/stato/atmo: cosa suona di continuo (vedi suoni.js) · stato/sfx: gli effetti lanciati · stato/banco {fav,scene,user}
 // tavoli/{t}/suonifile/{id}-{i} {s,v}: i suoni caricati dal master, a pezzi
-import {CAT,LIB} from './suonilib.js?v=524da32c33';
-import * as SND from './suoni.js?v=524da32c33';
-import {gi} from './icone.js?v=524da32c33';
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+import {LS, esc, rid} from './attrezzi.js?v=91fdcaa5fd';
+import {CAT,LIB} from './suonilib.js?v=91fdcaa5fd';
+import * as SND from './suoni.js?v=91fdcaa5fd';
+import {gi} from './icone.js?v=91fdcaa5fd';
 const ROOMS=[['aperto','All’aperto'],['stanza','Stanza'],['cripta','Cripta'],['caverna','Caverna'],['cattedrale','Cattedrale']];
 const DISTS=[['vicino','Vicino'],['porta','Dietro una porta'],['lontano','Lontano']];
 const PASSI=[['cammina','Camminata'],['corsa','Di corsa'],['avvicina','Si avvicinano'],['allontana','Si allontanano']];
@@ -64,7 +63,6 @@ const STY=`
 
 export function master({F,db,table}){
   const D=(...p)=>F.doc(db,'tavoli',table,...p);
-  const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
   let AT={},BK={fav:[],scene:[],user:[]},SCR=null,Q=[],FT=null,cat=LS.g('eco-sb-cat')||'ambienti',q='',dist='vicino',pm='cammina',drag=false,upf=null,busy='',scn='';
   const mine=new Set();let bkOk=false,lastAt=Date.now(),here=LS.g('eco-sb-qui')==='1';
   const st=document.createElement('style');st.textContent=STY;document.head.appendChild(st);

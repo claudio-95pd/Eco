@@ -1,6 +1,6 @@
 // la memoria della campagna: poche righe che lo Scriba rilegge prima di ogni risposta. La tiene il master, nel suo quaderno (meta/memoria);
 // quando esce una cronaca lo Scriba propone che cosa aggiungere, cambiare o togliere, e il master decide riga per riga.
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+import {esc} from './attrezzi.js?v=91fdcaa5fd';
 export const SEZ=[['pg','I personaggi','Chi sono i protagonisti, che cosa vogliono, a chi tengono.','P'],['trame','Trame aperte','Che cosa è in sospeso e chi c’è dietro.','T'],['sanno','Chi sa che cosa','Che cosa il gruppo ha scoperto, e che cosa ancora non sa.','S'],
   ['fatti','Fatti da non contraddire','Morti, promesse, date, decisioni prese.','F'],['tono','Come deve scrivere','Il tono, le parole da usare o da evitare, quello che ti piace.','C']];
 const righe=t=>String(t||'').split('\n').map(x=>x.replace(/^\s*[-•]\s+/,'').trim()).filter(Boolean),MAX=5000;

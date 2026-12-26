@@ -71,9 +71,10 @@ export function screen({F,D,fxs}){
   const now=()=>Date.now()-off;
   const vis=id=>{const e=document.getElementById(id);return !!e&&!e.hidden&&getComputedStyle(e).display!=='none'};
   function place(){const big=!!C.big&&!vis('tl')&&!vis('en')&&!vis('mapa');el.classList.toggle('big',big)}
-  function stop(){clearInterval(iv);iv=0}
+  function stop(){clearTimeout(iv);iv=0}
   function hide(){el.classList.remove('on');shown=null;stop()}
-  function tick(){if(!C||!C.on)return hide();const r=remaining(C,now()),fin=r<=0&&!C.pause;
+  // la sabbia si ridisegna fitta solo mentre scende, e di più nelle clessidre brevi, dove corre; ferma o finita basta uno sguardo al secondo
+  function tick(){stop();if(!C||!C.on)return hide();const r=remaining(C,now()),fin=r<=0&&!C.pause;iv=setTimeout(tick,r<=0||C.pause?1000:C.dur>240e3?250:100);
     if(fin&&now()-(C.end||0)>10*60e3)return hide();
     update(svg,C.dur?r/C.dur:0,!C.pause&&r>0);
     if(fin){cg.classList.add('done');if(doneId!==C.id){doneId=C.id;cg.classList.add('ring');fxs('scaduto');setTimeout(()=>cg.classList.remove('ring'),5400)}}
@@ -84,7 +85,7 @@ export function screen({F,D,fxs}){
     if(shown!==C.id){shown=C.id;doneId=remaining(C,now())<=0&&!C.pause?C.id:null;cg.classList.remove('done','ring','flip');
       if(now()-(C.t0||0)<8000){void cg.offsetWidth;cg.classList.add('flip');fxs('clessidra')}
       el.classList.add('on')}
-    if(!iv)iv=setInterval(tick,100);tick()}
+    tick()}
   F.onSnapshot(D('stato','clessidra'),d=>{const o=d.exists()?d.data():null;
     if(o&&o.at&&!first&&(!C||o.at!==C.at)&&Math.abs(Date.now()-o.at)<10*60e3)off=Date.now()-o.at;
     first=false;C=o;apply()},()=>{});
@@ -136,8 +137,8 @@ export function master({F,D,rid,redraw,note}){
   // i minuti scritti a mano: si accende la scelta rapida uguale, se c'è
   document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.f;if(f!=='clm'&&f!=='cls')return;const R=e.target.closest('.clp');if(!R)return;readDur(R);
     R.querySelectorAll('[data-cld]').forEach(b=>b.classList.toggle('on',+b.dataset.cld===dur))});
-  // ogni quarto di secondo: il tempo sul tasto e nel riquadro, la sabbia della clessidra piccola
-  function tick(R,B){const b=B&&B.querySelector('[data-p="cles"] span');if(b){const l=label();if(b.textContent!==l)b.textContent=l}
+  // il tempo sul tasto e nel riquadro, la sabbia della clessidra piccola: ogni quarto di secondo, ma solo mentre scorre
+  let batte=0;function tick(R,B){clearTimeout(batte);if(live()&&!C.pause&&!fin())batte=setTimeout(()=>tick(R,B),250);const b=B&&B.querySelector('[data-p="cles"] span');if(b){const l=label();if(b.textContent!==l)b.textContent=l}
     if(!live())return;const r=rem(),t=R.querySelector('[data-clt]');if(t)t.textContent=mmss(r);
     const sv=R.querySelector('.clmini svg');if(sv)update(sv,C.dur?r/C.dur:0,!C.pause&&r>0);
     if(fin()&&ended!==C.id){ended=C.id;redraw()}}

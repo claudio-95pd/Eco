@@ -2,18 +2,15 @@
 // tavoli/{t}/inventario/{id}: {o:'comune'|pg, n, q, d, vis:'g'|'m', ev, ms, qs, by:'m'|pg, via, k:'monete', p:[r,a,o,i], at, c}
 // tavoli/{t}/cassa/comune: {p:[r,a,o,i]} · tavoli/{t}/semi/{pg}: lo zaino iniziale è già stato creato
 // tavoli/{t}/quaderni/{chiave}/oggetti/{id}: {seg} le proprietà nascoste, solo per il master
-import {esc} from './codex.js';
+import {alfa, esc, rid, riduci} from './attrezzi.js';
 export const COINS=[['Rame','M.R.'],['Argento','M.A.'],['Oro','M.O.'],['Imperio','M.I.']];
 export const purseTxt=p=>{p=p||[];const t=COINS.map((c,i)=>(+p[i]||0)?(+p[i])+' '+c[1]:'').filter(Boolean);return t.join(' · ')};
-const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // le illustrazioni degli oggetti: rimpicciolite prima di salvarle, così l'inventario resta leggero
-export async function shrink(f,max=900,lim=220000,fondo){const b=await createImageBitmap(f);let m=max,q=.74,out='';
-  for(let i=0;i<6;i++){const s=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);const x=c.getContext('2d');if(fondo){x.fillStyle=fondo;x.fillRect(0,0,c.width,c.height)}x.drawImage(b,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<lim)break;m*=.82;q-=.05}
-  return out}
+const piccola=async f=>(await riduci(f,{lato:900,q:.74,peso:220000})).url;
 const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
 function zoom(src){const v=document.createElement('div');v.className='ivzoom';v.innerHTML='<img alt="">';v.querySelector('img').src=src;v.addEventListener('click',()=>v.remove());document.body.appendChild(v)}
 document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img[data-zoom]');if(im){e.preventDefault();e.stopPropagation();zoom(im.src)}},true);
-const ord=(a,b)=>(b.ev?1:0)-(a.ev?1:0)||(b.qs?1:0)-(a.qs?1:0)||String(a.n||'').localeCompare(String(b.n||''),'it');
+const ord=(a,b)=>(b.ev?1:0)-(a.ev?1:0)||(b.qs?1:0)-(a.qs?1:0)||alfa(a.n,b.n);
 const paras=t=>window.__cxRich?window.__cxRich(t):String(t||'').trim().split(/\n\s*\n/).filter(Boolean).map(p=>'<p>'+esc(p.trim()).replace(/\n/g,'<br>')+'</p>').join('');
 // «Cotta di maglia, 5 giavellotti, scudo (simbolo sacro)» → un oggetto per voce, con la quantità davanti
 export function parseGear(txt){const out=[];let d=0,cur='';
@@ -158,7 +155,7 @@ export function giocatore({E,LS,code,ready}){
   E.ACT.zcoin=id=>{const i=IT[id];if(!i||i.via)return;const S=E.S();S.purse=S.purse||[0,0,0,0];(i.p||[]).forEach((x,k)=>{S.purse[k]=(+S.purse[k]||0)+(+x||0)});
     put(id,{via:true,at:Date.now()});E.refresh();E.say({rows:[{big:'✓',cls:'acc',l:esc(purseTxt(i.p)),s:'nella tua borsa'}],ms:3500})};
   document.addEventListener('change',async e=>{const t=e.target;
-    if(t.dataset&&t.dataset.zimg&&t.files&&t.files[0]){try{const img=await shrink(t.files[0]);put(t.dataset.zimg,{img,at:Date.now()})}catch(x){E.say({rows:[{big:'',l:'Immagine non valida'}],ms:3000})}return}
+    if(t.dataset&&t.dataset.zimg&&t.files&&t.files[0]){try{const img=await piccola(t.files[0]);put(t.dataset.zimg,{img,at:Date.now()})}catch(x){E.say({rows:[{big:'',l:'Immagine non valida'}],ms:3000})}return}
     if(t.classList.contains('zgive')&&t.value){const o=t.value,id=t.dataset.id;put(id,{o,at:Date.now()});open=null;
       E.say({rows:[{big:'✓',cls:'acc',l:esc((IT[id]||{}).n||''),s:'l’hai dato a '+esc(nameOf(o))}],ms:3500});return}
     if(t.classList.contains('zren')){const n=t.value.trim();if(n)put(t.dataset.id,{n,at:Date.now()});return}
@@ -250,7 +247,7 @@ body #inv .ivc.com{grid-column:1/-1;border-color:rgba(227,199,122,.38);backgroun
   addEventListener('eco-regia',e=>{const R=$('#regia');if(R&&S.parentNode!==R.parentNode)R.after(S);const on=e.detail&&e.detail.panel==='inv';S.hidden=!on;if(on)draw()});
 
   const put=(id,o)=>{IT[id]=Object.assign({},IT[id]||{},o);return F.setDoc(D('inventario',id),o,{merge:true}).catch(()=>{})};
-  const ordAll=(a,b)=>(a.via?1:0)-(b.via?1:0)||(b.ev?1:0)-(a.ev?1:0)||(b.qs?1:0)-(a.qs?1:0)||String(a.n||'').localeCompare(String(b.n||''),'it');
+  const ordAll=(a,b)=>(a.via?1:0)-(b.via?1:0)||(b.ev?1:0)-(a.ev?1:0)||(b.qs?1:0)-(a.qs?1:0)||alfa(a.n,b.n);
   // speciale: quello che il master ha dato, da ricordare, da scoprire o con un segreto; il resto è equipaggiamento
   const spec=i=>!!(i.ev||i.ms||i.qs||i.k==='monete'||i.by==='m'||(SEC[i.id]&&SEC[i.id].seg));
   function rowHTML(i){const b=[];if(i.k==='monete')b.push('<i class="y">da ritirare</i>');if(i.ms)b.push('<i class="y">da scoprire</i>');if(i.qs)b.push('<i class="y">missione</i>');
@@ -290,8 +287,8 @@ body #inv .ivc.com{grid-column:1/-1;border-color:rgba(227,199,122,.38);backgroun
   addEventListener('pagehide',flushEd);
   S.addEventListener('input',e=>{const t=e.target;if(t.id==='ivq'){q=t.value.trim();draw();return}if(t.closest('#ive')&&t.dataset.e){dirty=1;saveEd()}});
   S.addEventListener('change',async e=>{const t=e.target;
-    if(t.id==='gimg'&&t.files[0]){try{gImg=await shrink(t.files[0]);$('#gimp').innerHTML='<img alt="" data-zoom="1" src="'+gImg+'">';$('#gimx').hidden=false}catch(x){note('#gnote','Immagine non valida')}t.value='';return}
-    if(t.dataset.edimg&&t.files[0]&&sel){const id=sel;try{const img=await shrink(t.files[0]);put(id,{img,at:Date.now()});$('#ive').dataset.id='';draw()}catch(x){}t.value='';return}
+    if(t.id==='gimg'&&t.files[0]){try{gImg=await piccola(t.files[0]);$('#gimp').innerHTML='<img alt="" data-zoom="1" src="'+gImg+'">';$('#gimx').hidden=false}catch(x){note('#gnote','Immagine non valida')}t.value='';return}
+    if(t.dataset.edimg&&t.files[0]&&sel){const id=sel;try{const img=await piccola(t.files[0]);put(id,{img,at:Date.now()});$('#ive').dataset.id='';draw()}catch(x){}t.value='';return}
     if(t.closest('#ive')&&t.dataset.e&&(t.tagName==='SELECT'||t.type==='checkbox')){dirty=1;saveEd();return}
     if(t.dataset.cassa!=null){if(!casOk){draw();return}cassa=cassa.slice();cassa[+t.dataset.cassa]=Math.max(0,parseInt(t.value,10)||0);F.setDoc(D('cassa','comune'),{p:cassa,at:Date.now()}).catch(()=>{})}});
   const note=(id,t)=>{const n=$(id);if(n){n.textContent=t;setTimeout(()=>{if(n.textContent===t)n.textContent=''},4000)}};

@@ -1,5 +1,6 @@
 // una ricerca sola per il master: regole, incantesimi, oggetti, mostri, Codex, manuale, quaderno, cronache, inventario e comandi. Ctrl K o / da qualunque pagina.
 // La risposta si legge lì; Invio porta al suo posto. Ogni fonte cerca con la sua funzione, qui si decide solo l'ordine: prima chi si chiama così, poi chi ne parla.
+import {esc} from './attrezzi.js';
 import {gi} from './icone.js';
 import * as MG from './incanti.js';
 import * as OG from './oggetti.js';
@@ -8,7 +9,7 @@ import * as B from './bestie.js';
 import * as MS from './mostro.js';
 import {CATS,entryHTML,kindIcon} from './codex.js';
 import {md,snippet} from './biblioteca.js';
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ap=s=>esc(String(s||'').replace(/'/g,'’'));
+const ap=s=>esc(String(s||'').replace(/'/g,'’'));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+]+/g,' ').trim();
 // 0 si chiama così · 1 comincia così · 2 una parola del nome · 3 un altro nome · 6 ne parla il testo
 const grado=(t,n,altri)=>{const N=norm(n),w=t.split(' ');return N===t?0:N.startsWith(t)?1:w.every(x=>(' '+N).includes(' '+x))?2:(altri||[]).some(a=>w.every(x=>(' '+norm(a)).includes(' '+x)))?3:6};

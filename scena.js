@@ -5,8 +5,8 @@
 // cx è l'id della voce del Codex solo se è già svelata: così un luogo in bozza si può mostrare senza svelarne la voce.
 // La risposta di un indovinello non è mai pubblica finché non viene risolto: i telefoni la verificano confrontando un'impronta.
 // L'archivio degli indovinelli sta sotto la parola del master: tavoli/{t}/quaderni/{chiave}/enigmi/{id}.
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // le scene pronte messe in scena prima di dicembre 2026 puntano ai vecchi .jpg: si mostra la copia leggera
+import {alfa, esc, rid, riduci} from './attrezzi.js?v=91fdcaa5fd';
 export const leggera=u=>String(u||'').replace(/^scene\/([\w-]+)\.jpg$/,'scene/$1.webp');
 export const PRONTE=[
   {k:'piazza',t:'Piazza dell’Ordine del Padre',s:'Dorea',img:'scene/piazza.webp'},
@@ -22,13 +22,6 @@ export const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-�
 export async function impronta(k,s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('enigma|'+k+'|'+norm(s)));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32)}
 export const left=e=>e&&e.dur?Math.max(0,e.t0+e.dur*1000-Date.now()):null;
 const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const rid=()=>Math.random().toString(36).slice(2,10);
-// l'immagine di un indovinello: rimpicciolita su fondo pergamena (le parti trasparenti non diventano nere)
-async function shrinkImg(f,max=1600,lim=430000){const b=await createImageBitmap(f);let m=max,q=.82,out='';
-  for(let i=0;i<7;i++){const s=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);
-    const x=c.getContext('2d');x.fillStyle='#efe3c5';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<lim)break;m*=.84;q=Math.max(.6,q-.05)}
-  return out}
-
 /* ---------------- il master ---------------- */
 export function master({F,db,table,PG,getKey,onKey}){
   const D=n=>F.doc(db,'tavoli',table,'stato',n),QK=(...p)=>getKey&&getKey()?F.doc(db,'tavoli',table,'quaderni',getKey(),...p):null;
@@ -129,7 +122,7 @@ export function master({F,db,table,PG,getKey,onKey}){
       .concat(all.filter(e=>PLACE(e.c)&&e.img&&hit(e.t)&&!PRONTE.some(p=>p.t===e.t)).map(e=>({k:'scena',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?'':'bozza',id:e.id}))),
       faces=all.filter(e=>FACE(e.c)&&hit(e.t)).sort((a,b)=>(b.img?1:0)-(a.img?1:0)).map(e=>({k:'png',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?'':'bozza',id:e.id})),
       // il resto del Codex con un'immagine (fazioni, oggetti, magia…): si mostra come una scena, ma sta nel suo gruppo
-      other=all.filter(e=>!PLACE(e.c)&&!FACE(e.c)&&e.c!=='missioni'&&e.img&&hit(e.t)).sort((a,b)=>String(a.c).localeCompare(String(b.c))||String(a.t).localeCompare(String(b.t),'it')).map(e=>({k:'scena',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?(CATN[e.c]||''):'bozza',id:e.id}));
+      other=all.filter(e=>!PLACE(e.c)&&!FACE(e.c)&&e.c!=='missioni'&&e.img&&hit(e.t)).sort((a,b)=>alfa(String(a.c),String(b.c))||alfa(String(a.t),String(b.t))).map(e=>({k:'scena',t:e.t,s:e.g,img:e.img,b:e.st==='pub'?(CATN[e.c]||''):'bozza',id:e.id}));
     S.__L=places.concat(faces,other);
     const tile=(o,i)=>'<button type="button" class="sct'+(o.k==='png'?' face':'')+((o.k==='png'?pn:sc)&&(o.k==='png'?pn:sc).t===o.t?' cur':'')+'" data-si="'+i+'"'+bg(o.img)+'>'+(o.img?'':'<b class="sci">'+esc(String(o.t).trim().charAt(0))+'</b>')+'<span>'+esc(o.t)+'</span>'+(o.b?'<em>'+o.b+'</em>':'')+'</button>';
     P.innerHTML='<div class="snow"><div class="scc'+(sc?'':' empty')+'"><i'+bg(sc&&sc.img)+'></i><div><small>In scena</small><b>'+(sc?esc(sc.t):'Nessuna scena')+'</b>'+(sc&&sc.s?'<span>'+esc(sc.s)+'</span>':'')+'</div>'+(sc?'<div class="ac"><button type="button" class="bt ghost" data-sx="scena">Togli</button></div>':'')+'</div>'+
@@ -186,7 +179,7 @@ export function master({F,db,table,PG,getKey,onKey}){
     '<div class="eib"><label class="bt">'+(fimg?'Cambia immagine':'Scegli un’immagine')+'<input type="file" accept="image/*" name="eimgf" hidden></label>'+(fimg?'<button type="button" class="bt ghost" data-eimx>Togli l’immagine</button>':'')+'<span class="eimm note" style="margin:0"></span></div>'}
   function setImg(v){fimg=v||'';const b=S.querySelector('.fi .eim');if(b)b.innerHTML=eimHTML();dirty=true;later()}
   async function takeImg(f){if(!f||!/^image\//.test(f.type||''))return;const m=S.querySelector('.fi .eimm');if(m)m.textContent='preparo l’immagine…';
-    try{setImg(await shrinkImg(f))}catch(x){const m2=S.querySelector('.fi .eimm');if(m2)m2.textContent='Questa immagine non si apre.'}}
+    try{setImg((await riduci(f,{lato:1600,q:.82,peso:430000,fondo:'#efe3c5'})).url)}catch(x){const m2=S.querySelector('.fi .eimm');if(m2)m2.textContent='Questa immagine non si apre.'}}
   function scr(P){if(!window.__scriba)return;P.querySelectorAll('[data-scr]').forEach(ph=>{const k=ph.dataset.scr;let el=SCR[k];if(!el){el=SCR[k]=document.createElement('div');const c=SCFG[k]();if(c.img)window.__scriba.imgBox(el,c);else window.__scriba.box(el,c)}
     const key=k==='desc'||k==='dimg'?SC&&SC.t:k==='bat'||k==='pimg'?PN&&PN.t:'';if(el.__k!==key){el.__k=key;const o=el.querySelector('.scrout');if(o)o.innerHTML=''}ph.replaceWith(el)})}
   async function fillRiddle(r){await flush();tab='enigmi';sel='new';dirty=false;draw();const fi=S.querySelector('.fi');if(!fi)return;const set=(n,v)=>{const e=fi.querySelector('[name="'+n+'"]');if(e)e.value=v};

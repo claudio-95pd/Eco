@@ -1,5 +1,6 @@
 // le regole in breve: lo schermo del master, e quello che i giocatori trovano con la lente della scheda. Dall'SRD 5.1 in italiano (CC BY 4.0), regole 2014, riassunte; i numeri sono quelli del documento.
 // una regola: {n:nome,c:gruppo,a:altri modi di chiamarla,b:in una riga,x:[righe, «• » per i punti],tb:[{h:[intestazioni],r:[[celle]]}]}
+import {alfa, esc} from './attrezzi.js';
 import {CSS as FORMA,campo} from './forma.js';
 // quelle scritte dal master (c:'casa') stanno con le altre: private nel suo quaderno (meta/regole) o condivise con tutti (stato/regole)
 export const GRUPPI=[['casa','Della casa'],['turno','Il turno'],['attacchi','Attacchi'],['ferite','Ferite e morte'],['cond','Condizioni'],['prove','Prove'],['mov','Movimento'],['mondo','Viaggio e ambiente'],['magia','Magia'],['cose','Oggetti e trappole'],['veleni','Veleni e malattie'],['prezzi','Prezzi']];
@@ -69,7 +70,6 @@ export const REGOLE=[
 ];
 
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const diCasa=r=>({id:r.id,n:r.n,c:'casa',a:r.a||'',b:r.b||'',x:(r.x||[]).slice()});
 const pronte=l=>l.map(r=>r._?r:Object.assign(r,{_:norm(r.n),_a:norm(r.a),_x:norm([r.b].concat(r.x||[],(r.tb||[]).flatMap(t=>t.r.flat())).join(' '))}));
 // prima il nome, poi gli altri modi di chiamarla, poi il testo
@@ -95,7 +95,7 @@ export function master(o){
   const S=document.createElement('section');S.id='reg';S.hidden=true;let g='',q='',open='',H='',T=REGOLE;
   S.innerHTML='<div class="rel"><div class="cph"><h2>Regole</h2><div class="mgf"><input class="mgq" type="search" autocomplete="off" placeholder="Copertura, cadere, veleno, quanto costa…" aria-label="Cerca una regola"><button type="button" class="bt gold" data-rn>Nuova regola</button></div></div><div class="mgl" role="group" aria-label="Argomento"></div><div class="mgs"></div></div><div class="ree" hidden></div>';
   const LE=S.querySelector('.rel'),ED=S.querySelector('.ree'),L=S.querySelector('.mgs'),C=S.querySelector('.mgl');C.innerHTML=[['','Tutte']].concat(GRUPPI).map(([k,n])=>'<button type="button" class="ck'+(k===''?' on':'')+'" data-rg="'+k+'">'+n+'</button>').join('');
-  let UFF=REGOLE;const unisci=()=>{T=PUB.map(r=>Object.assign(diCasa(r),{pub:1})).concat(PRI.map(diCasa)).sort((a,b)=>a.n.localeCompare(b.n)).concat(UFF);H='';if(!E)draw()};
+  let UFF=REGOLE;const unisci=()=>{T=PUB.map(r=>Object.assign(diCasa(r),{pub:1})).concat(PRI.map(diCasa)).sort((a,b)=>alfa(a.n,b.n)).concat(UFF);H='';if(!E)draw()};
   // ---- quelle della casa: lette, scritte, condivise
   const LS='eco-regole',ls=v=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(LS)||'null');localStorage.setItem(LS,JSON.stringify(v))}catch(e){return null}},rif=()=>{const k=getKey&&getKey();return k&&F?F.doc(db,'tavoli',table,'quaderni',k,'meta','regole'):null},pulita=r=>({id:r.id,n:r.n,a:r.a||'',b:r.b||'',x:r.x||[],at:r.at||0});
   let un=null;function keyed(){if(un)un();un=null;PRI=ls()||[];const r=rif();if(r)un=F.onSnapshot(r,d=>{const l=d.exists()&&d.data().l||[];PRI=l.concat((ls()||[]).filter(x=>!l.some(y=>y.id===x.id)&&!PUB.some(y=>y.id===x.id)));unisci()},()=>{});unisci()}

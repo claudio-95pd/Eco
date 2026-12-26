@@ -1,9 +1,9 @@
 // il controllo prima di giocare: prova davvero quello che serve in serata e dice che cosa non va, e che cosa farci.
 // Sta nel pannello dei Collegamenti. «Copia il resoconto» mette insieme versioni, dispositivi ed errori: niente testi, niente chiavi, niente codice del tavolo.
+import {esc} from './attrezzi.js';
 import {errori,rifiutate,inViaggio,resti} from './guardia.js';
 import {latestV,APPV,devInfo,devTxt} from './sync.js';
 import {scheda,COME_ACCENDERLA} from './grafica.js';
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s',tardi=(p,ms,m)=>Promise.race([p,new Promise((ok,ko)=>setTimeout(()=>ko(new Error(m||'non risponde')),ms))]);
 const quanto=t=>{const g=Math.floor((Date.now()-t)/864e5);return g<1?'oggi':g===1?'ieri':g+' giorni fa'},ora=t=>new Date(t).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 export const CSS=`

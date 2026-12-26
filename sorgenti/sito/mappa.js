@@ -4,10 +4,10 @@
 // Il gruppo sta dove l'ha messo il master, oppure nell'ultimo luogo mostrato al tavolo, se è sulla mappa.
 // tavoli/{t}/stato/mappa {on,mid,at,v:'2d'|'3d',sg:'no' senza segnalini,hd:[categorie spente]}: la mappa sul tablet del tavolo.
 // Tablet e telefoni sono due cose separate: il tablet segue stato/mappa, i telefoni meta.vis (la vedono?) e mappa/d3.on (in 3D?).
+import {alfa, esc, riduci} from './attrezzi.js';
 import {CN,icon,summary,kindIcon,MAPC} from './codex.js';
 import {citta} from './citta.js';
 import {insegna,iconaInsegna,INSEGNE} from './insegne.js';
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // da posizionare: luoghi, attività e missioni; sulla mappa può stare qualunque voce che il master vi abbia messo
 export const PLACE=c=>c==='luoghi'||c==='attivita'||c==='missioni';
 export const ONMAP=e=>!!e&&Array.isArray(e.mp)&&(MAPC.has(e.c)||PLACE(e.c));
@@ -84,12 +84,6 @@ export function popHTML(e,btns,secret){if(!e)return '';const c=kc(e.c),S=summary
 // un tocco su una categoria (o su «tutti») della legenda
 export function spegni(hide,k){if(k==='*'){if(hide.size&&Object.keys(KC).every(c=>hide.has(c)))hide.clear();else Object.keys(KC).forEach(c=>hide.add(c))}else if(hide.has(k))hide.delete(k);else hide.add(k);return hide}
 
-// rimpicciolita prima di salvarla: al massimo 2400 punti sul lato lungo, e non più di un paio di mega
-async function shrinkMap(f){const b=await createImageBitmap(f);let m=2400,q=.82,out='',W=0,H=0;
-  for(let i=0;i<7;i++){const s=Math.min(1,m/Math.max(b.width,b.height));W=Math.round(b.width*s);H=Math.round(b.height*s);const c=document.createElement('canvas');c.width=W;c.height=H;
-    c.getContext('2d').drawImage(b,0,0,W,H);out=c.toDataURL('image/jpeg',q);if(out.length<2.6e6)break;m=Math.round(m*.85);q=Math.max(.6,q-.05)}
-  return {url:out,w:W,h:H}}
-
 /* ---------------------------------------------------------------- il master */
 export function master({F,db,table,getKey,onKey,root}){
   const D=(...p)=>F.doc(db,'tavoli',table,...p);
@@ -125,7 +119,7 @@ export function master({F,db,table,getKey,onKey,root}){
 #mapm .mdel.armed{border-color:var(--danger);color:var(--danger)}
 @media (max-width:900px){#mapm .mwrap{grid-template-columns:1fr}#mapm .mside{max-height:none}}@media (max-width:640px){#mapm .mchi{grid-template-columns:1fr}}`;document.head.appendChild(st);
   root.innerHTML='<section id="mapm"></section>';const R=root.querySelector('#mapm');
-  const places=()=>(window.__cxAll?window.__cxAll():[]).filter(e=>PLACE(e.c)||ONMAP(e)||posOn(e,vm)).sort((a,b)=>String(a.t).localeCompare(String(b.t),'it'));
+  const places=()=>(window.__cxAll?window.__cxAll():[]).filter(e=>PLACE(e.c)||ONMAP(e)||posOn(e,vm)).sort((a,b)=>alfa(String(a.t),String(b.t)));
   const maps=()=>mapList(IDX,mainMeta),cur=()=>maps().find(m=>m.id===vm)||maps()[0];
   const metaRef=mid=>mid===MAIN?D('mappa','meta'):D('mappe',mid);
   // l'indice tiene nome e visibilità di ogni mappa: lo leggono anche i telefoni
@@ -210,7 +204,7 @@ export function master({F,db,table,getKey,onKey,root}){
   R.addEventListener('focusout',e=>{const n=e.target.closest&&e.target.closest('[data-mname]');if(n)setTimeout(draw,0)});
   // carica un'immagine: sulla mappa che stai guardando, oppure come mappa nuova (nascosta ai giocatori finché non la mostri)
   async function upload(file,mid,fresh){busy='Preparo la mappa…';draw();
-    try{const m=await shrinkMap(file),v=Date.now(),parts=[];for(let i=0;i<m.url.length;i+=700000)parts.push(m.url.slice(i,i+700000));
+    try{const m=await riduci(file,{lato:2400,q:.82,peso:2.6e6}),v=Date.now(),parts=[];for(let i=0;i<m.url.length;i+=700000)parts.push(m.url.slice(i,i+700000));
       const put=(i,d)=>mid===MAIN?F.setDoc(D('mappa','img-'+i),d):F.setDoc(D('mappe',mid,'img',String(i)),d);
       for(let i=0;i<parts.length;i++){busy='Carico la mappa: '+(i+1)+' di '+parts.length+'…';draw();await put(i,{s:parts[i],v})}
       const nome=fresh?(String(file.name||'').replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').trim().slice(0,40)||'Nuova mappa'):null;

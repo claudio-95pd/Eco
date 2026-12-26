@@ -1,5 +1,6 @@
 // il bestiario del master: leggere la scheda di un mostro, ritoccarla, inventarne una (a mano, con lo Scriba, da un testo o da una foto) e tenerla.
 // Quelli del master stanno nel suo quaderno (quaderni/{k}/meta/bestie, li conserva nemici.js) e si trovano anche nello scontro, nella ricerca e nel Codex.
+import {alfa, esc} from './attrezzi.js';
 import * as B from './bestie.js';
 import * as MG from './incanti.js';
 import * as MS from './mostro.js';
@@ -7,7 +8,7 @@ import {gsDaPf} from './prova.js';
 import {CSS as FORMA,campo as F,scelta as Sl,spunta,leggiFile,ricevi} from './forma.js';
 import {vesti,illustra,okI,nuovoId,blobDi} from './volti.js';
 import {ABN} from './condizioni.js';
-const AB=['for','des','cos','int','sag','car'],esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AB=['for','des','cos','int','sag','car'];
 const FASCE=[['','Tutti'],['mio','Tuoi'],['0','GS fino a 1',0,1],['2','2–4',2,4],['5','5–10',5,10],['11','11 e oltre',11,99]];
 const CSS=MS.CSS+FORMA+`
 #bes{padding:14px 0 10px}#bes[hidden]{display:none}
@@ -23,7 +24,7 @@ export function master({getKey}){
   const LE=S.querySelector('.bel'),L=S.querySelector('.mgs'),ED=S.querySelector('.bee'),cassa=()=>S.closest('#cass')||document.scrollingElement;
   // ---------------------------------------------------------------- la lista
   const cerca=()=>{const F=FASCE.find(f=>f[0]===fa)||FASCE[0],k=B.norm(q),in_=b=>F[2]==null||b.gs!=null&&b.gs>=F[2]&&b.gs<=F[3],M=Object.entries(mie()).map(([id,x])=>({id:'mio|'+id,b:corpo(x),at:x.at||0,fx:x.fx})).filter(x=>(!k||(' '+B.norm(x.b.n+' '+(x.b.i||''))).includes(' '+k))&&in_(x.b)&&(!ti||(x.b.i&&B.norm(x.b.i).startsWith(ti)))).sort((a,b)=>(b.fx||0)-(a.fx||0)||b.at-a.at);
-    let R=[];if(fa!=='mio'&&B.ready()){R=k?B.cerca(q,80):ti?B.diTipo(ti):B.ready().m.slice().sort((a,b)=>a.gs-b.gs||a._.localeCompare(b._));R=R.filter(b=>in_(b)&&(!ti||B.diTipo(ti).includes(b))).map(b=>({id:'srd|'+b._,b}))}return [M,R]};
+    let R=[];if(fa!=='mio'&&B.ready()){R=k?B.cerca(q,80):ti?B.diTipo(ti):B.ready().m.slice().sort((a,b)=>a.gs-b.gs||alfa(a._,b._));R=R.filter(b=>in_(b)&&(!ti||B.diTipo(ti).includes(b))).map(b=>({id:'srd|'+b._,b}))}return [M,R]};
   // l'illustrazione di un mostro tuo, o quella della voce del Codex a cui è legato
   const volto=id=>{if(id[0]!=='m')return null;const x=mie()[id.slice(4)],A=best();if(!x||!A||!A.voce)return null;if(x.im)return {im:x.im};const e=A.voce(x.n,x.cx);return e&&okI(e.img)?{img:e.img}:null};
   function sotto(id,b){const mio=id.startsWith('mio'),k=id.slice(4),x=mio?mie()[k]:null,cx=x&&x.cx&&window.__cxAll&&window.__cxAll().find(e=>e.id===x.cx);

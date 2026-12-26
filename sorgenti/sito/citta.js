@@ -2,11 +2,12 @@
 // Una tela sola, che passa da un ridisegno all'altro della pagina senza ricominciare. La usano il master, i telefoni e il tablet.
 // Dove il 3D dal vivo è troppo (tablet, computer senza scheda grafica) la città è una veduta ferma, e una mappa qualunque è il suo disegno: le muove veduta.js.
 // tavoli/{t}/mappa/d3 {on,ora,meteo,velo,T:[6 numeri]}: se il gruppo la vede, che ora è, i quartieri in ombra, come il foglio caricato combacia col mio.
+import {alfa, esc} from './attrezzi.js';
 import {icon} from './codex.js';
 import {iconaInsegna} from './insegne.js';
 import {porta,rovescia} from './combacia.js';
 import * as Gra from './grafica.js';
-const {PI,min,max,hypot,atan2,sin,cos,tan,round}=Math,cl=(x,a,b)=>max(a,min(b,x)),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const {PI,min,max,hypot,atan2,sin,cos,tan,round}=Math,cl=(x,a,b)=>max(a,min(b,x));
 export const CSS=`
 .c3{position:relative;width:100%;height:100%;min-height:300px;overflow:hidden;border-radius:10px;background:#0b0a0e;touch-action:none;user-select:none;-webkit-user-select:none}.c3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;cursor:grab}.c3 canvas:active{cursor:grabbing}.c3.pick canvas{cursor:crosshair}
 .c3s{position:absolute;inset:0;overflow:hidden;pointer-events:none}.c3s .eti{position:absolute;left:0;top:0;font:700 13px/1 "Alegreya Sans",system-ui,sans-serif;color:#fff;background:rgba(12,10,14,.82);padding:4px 8px;border-radius:8px;white-space:nowrap;transform-origin:50% 100%;will-change:transform}
@@ -46,7 +47,7 @@ export function citta(O){if(!css){css=1;const s=document.createElement('style');
   async function avvia(){if(D3||va||morto||O.disegno&&!(S.fg&&S.fg.src))return va;quieta=!!(O.disegno||O.ferma)||!Gra.vivo(O.ruolo,haGl());el.classList.toggle('fermo',quieta);velo.textContent=O.disegno?'La mappa si sta aprendo…':quieta?'Dorea si sta aprendo…':'Dorea si sta costruendo…';
     const tv=el.querySelector('[data-c3=vivo]');if(tv){tv.hidden=quieta&&!haGl();tv.textContent=quieta?'Dal vivo':'Veduta ferma';tv.title=quieta?'La città che si gira e si anima: chiede di più al dispositivo':'Una sola immagine, leggera: non affatica il dispositivo'}
     va=(quieta?avviaFerma():avviaViva()).catch(e=>{console.warn('città',e);if(D3)pulisci();velo.textContent=O.disegno?'La mappa non si è aperta: riprova fra un momento.':'La città non si è caricata: controlla la linea e riapri la mappa.';if(O.ko&&quieta&&!O.disegno)O.ko()}).then(()=>{va=null});return va}
-  async function avviaViva(){const [a,b]=await Promise.all([import('./diorama.js'),import('./dorea.js')]);Q=b;const q=Gra.motore(O.qualita,'c-');D3=await a.diorama(tela,{sopra:sop,qualita:q,bello:true,dpr:window.__c3dpr||0,griglia:0,incl:.86,riposo:50,svelto:1,grafica:Gra.modo(),grado:Gra.grado('c-'+q),gradoNuovo:i=>{if(Gra.modo()==='auto'&&!O.fps)Gra.impara('c-'+q,i)},quadro:posa,fps:O.fps||0,foto:O.foto,perso:()=>{if(!morto)rinasci()},
+  async function avviaViva(){const [a,b]=await Promise.all([import('./diorama.js'),import('./dorea.js')]);Q=b;const q=Gra.motore(O.qualita,'c-');D3=await a.diorama(tela,{sopra:sop,qualita:q,bello:true,dpr:window.__c3dpr||0,griglia:0,incl:.86,svelto:1,grafica:Gra.modo(),grado:Gra.grado('c-'+q),gradoNuovo:i=>{if(Gra.modo()==='auto'&&!O.fps)Gra.impara('c-'+q,i)},quadro:posa,fps:O.fps||0,foto:O.foto,perso:()=>{if(!morto)rinasci()},
       // va a scatti: prima si alleggerisce, poi diventa una veduta ferma. Mai lasciare il dispositivo inchiodato
       lento:O.fps?null:subito=>{if(q==='alta'&&!subito)Gra.fatica('c-');else{Gra.troppo();avviso('Qui il 3D dal vivo andava a scatti: la città resta come veduta ferma.')}rinasci(60)}});
     if(!D3||morto){if(D3)D3.libera();D3=null;if(!morto){Gra.troppo();rinasci(60)}return}
@@ -83,7 +84,7 @@ export function citta(O){if(!css){css=1;const s=document.createElement('style');
   function anello(){if(!D3||tr)return;const b=scelto&&PN.get(scelto),w=b&&DV&&DV.dove[scelto],c=b&&(w?w.o:[b.x,b.y]);D3.zone(c?[{t:'sfera',x:c[0],y:c[1],r:1.5,tinta:'radioso',a:.8}]:[])}
   function spazio(){if(!D3||O.margini||!el.isConnected)return;const h=el.closest('.mpw'),p=h&&h.querySelector('.mpop'),w=el.clientWidth,a=el.clientHeight;let m=[0,0,0,0];if(p&&w&&a){const q=p.getBoundingClientRect(),e=el.getBoundingClientRect();m=q.width>w*.6?[.2,0,cl((e.bottom-q.top)/a,0,.6),0]:[0,0,0,cl((q.right-e.left)/w,0,.45)]}if(JSON.stringify(m)!==JSON.stringify(PM)){PM=m;D3.margini(m,true)}}
   // ---- l'elenco dei luoghi: un tocco e ci sei; le frecce fanno il giro
-  const GRUPPI=['luoghi','fede','attivita','missioni','personaggi','fazioni','mostri','oggetti','altro'],ordine=()=>S.P.slice().sort((a,b)=>GRUPPI.indexOf(a.c)-GRUPPI.indexOf(b.c)||a.t.localeCompare(b.t,'it')),segno=p=>p.ins?iconaInsegna(p.ins,p):icon(p.k||p.c);
+  const GRUPPI=['luoghi','fede','attivita','missioni','personaggi','fazioni','mostri','oggetti','altro'],ordine=()=>S.P.slice().sort((a,b)=>GRUPPI.indexOf(a.c)-GRUPPI.indexOf(b.c)||alfa(a.t,b.t)),segno=p=>p.ins?iconaInsegna(p.ins,p):icon(p.k||p.c);
   function scrivi(){if(!barra)return;barra.hidden=!S.P.length||el.classList.contains('pick');const t=barra.querySelector('.t'),p=scelto&&S.P.find(q=>q.id===scelto),h=p?segno(p)+'<span>'+esc(p.t)+'</span>':icon('luoghi')+'<span>Luoghi</span><small>'+S.P.length+'</small>';if(t.__h!==h){t.__h=h;t.innerHTML=h}barra.querySelectorAll('.f').forEach(b=>{b.hidden=S.P.length<2;b.style.display=b.hidden?'none':''});if(!foglio_.hidden)elenco()}
   function elenco(){let g='',h='';ordine().forEach(p=>{if(p.c!==g){g=p.c;h+='<h4>'+esc(p.cn||'')+'</h4>'}h+='<button type="button" data-c3v="'+esc(p.id)+'" class="'+(p.on?'on ':'')+(p.dr?'dr ':'')+(/^(conclusa|fallita)$/.test(p.ss||'')?'fi':'')+'" style="--k:'+(p.kc||'#e3c77a')+'"><i>'+segno(p)+'</i><span>'+esc(p.t)+(p.dr?'<small>bozza, la vedi solo tu</small>':p.nw?'<small>appena scoperto</small>':'')+'</span></button>'});if(foglio_.__h!==h){foglio_.__h=h;foglio_.innerHTML=h}}
   // la pagina si ridisegna sotto l'elenco aperto: resta dov'era

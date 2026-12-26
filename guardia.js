@@ -2,7 +2,7 @@
 // Tutte le scritture e le letture del tavolo passano di qui. Una scrittura che il server non conferma subito finisce in un registro sul dispositivo:
 // se la pagina si chiude prima che arrivi, alla riapertura il master la ritrova e decide se rimandarla. Una scrittura rifiutata lo dice.
 // Una lettura che si interrompe si riattacca da sola. Gli errori della pagina restano annotati, per il resoconto dei Collegamenti.
-const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+import {LS, esc} from './attrezzi.js?v=91fdcaa5fd';
 const RUN=Date.now().toString(36)+Math.random().toString(36).slice(2,6),avvisa=()=>dispatchEvent(new Event('eco-guardia'));
 const codice=e=>String(e&&e.code||'').replace(/^firestore\//,'')||(/permission|insufficient/i.test(e&&e.message)?'permission-denied':/longer than|troppo grande|exceeds the maximum/i.test(e&&e.message)?'troppo-grande':'');
 export const PERCHE={'permission-denied':'il tavolo non lo permette','troppo-grande':'è troppo grande: togli un’immagine o accorcia il testo','invalid-argument':'è troppo grande o contiene qualcosa che non si può salvare','resource-exhausted':'il database ha finito le operazioni gratuite di oggi','not-found':'non c’è più','unauthenticated':'il tavolo non ti riconosce'};
@@ -97,7 +97,7 @@ let barra=null;export function manca(nome,e){try{console.warn(nome,e)}catch(x){}
   barra.innerHTML='<span>Una parte della pagina non si è caricata.</span><button type="button" style="font:700 15px inherit;color:#231806;background:#e3c77a;border:0;border-radius:8px;padding:9px 15px;cursor:pointer">Ricarica</button>';barra.querySelector('button').addEventListener('click',()=>location.reload());document.body.appendChild(barra)}
 
 // ---------------------------------------------------------------- sulla pagina del master: la spia accanto alla lente, e che cosa c'è sotto
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ora=t=>{const d=new Date(t),h=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?'alle '+h:'il '+d.toLocaleDateString('it-IT',{day:'numeric',month:'long'})+' alle '+h};
+const ora=t=>{const d=new Date(t),h=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?'alle '+h:'il '+d.toLocaleDateString('it-IT',{day:'numeric',month:'long'})+' alle '+h};
 const CSS=`
 #net{white-space:nowrap;appearance:none;background:none;border:0;font:inherit;cursor:pointer;border-radius:8px;padding:7px 9px;margin:0 -9px!important}#net:hover,#net[aria-expanded=true]{background:rgba(var(--m-lr),.08)}#net:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 #net[data-s=salvo] i{background:#e8c76a!important;box-shadow:0 0 8px rgba(232,199,106,.7)!important;animation:guaP 1.1s ease-in-out infinite}#net[data-s=male]{color:#ffb3a3}#net[data-s=male] i,#net[data-s=via] i{background:#ef7d6c!important;box-shadow:0 0 8px rgba(239,125,108,.7)!important}@keyframes guaP{50%{opacity:.35}}

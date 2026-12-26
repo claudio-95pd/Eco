@@ -3,9 +3,9 @@
 // tavoli/{t}/documenti/{id} {to:[pg]|'tutti', enc, pub:{tit,tx,img,k,fi,se}, sh:{by,at}, op:{pg:at}, at}
 // tavoli/{t}/quaderni/{chiave}/documenti/{id} {tit,tx,img,k,fi,se,to,at}: la copia del master, per i telefoni che arrivano dopo
 // tavoli/{t}/stato/documento {id,by,on,at}: il documento sullo schermo del tavolo
+import {esc, riduci} from './attrezzi.js';
 import {seal,can} from './cripta.js';
 import {paras,rich,index} from './codex.js';
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const KINDS=[['lettera','Lettera'],['pergamena','Pergamena'],['appunto','Appunto'],['avviso','Avviso pubblico'],['disegno','Disegno o mappa']];
 export const KN={};KINDS.forEach(k=>{KN[k[0]]=k[1]});
 const keep=o=>({tit:String(o.tit||''),tx:String(o.tx||''),img:o.img||null,k:KN[o.k]?o.k:'lettera',fi:String(o.fi||''),se:!!o.se});
@@ -84,7 +84,7 @@ export function master({F,db,table,PG,getKey,pg,short,ago,note,redraw}){
     sealing.add(d.id);try{const enc=await seal(keep(c),pks);await F.setDoc(D('documenti',d.id),{enc},{merge:true})}catch(e){}finally{setTimeout(()=>sealing.delete(d.id),5000)}}}
   return {
     pgChanged:reseal,keyChanged:watchCopies,
-    async file(f,shrink){try{img=await shrink(f,420000);const p=document.getElementById('dprev');if(p){p.innerHTML='<img alt="">';p.querySelector('img').src=img}}catch(x){note('Questa immagine non si apre.',1)}},
+    async file(f){try{img=(await riduci(f,{q:.76,peso:420000})).url;const p=document.getElementById('dprev');if(p){p.innerHTML='<img alt="">';p.querySelector('img').src=img}}catch(x){note('Questa immagine non si apre.',1)}},
     html(){const k=getKey();
       let h='<div class="frm"><span class="lab">A chi</span>'+PG.map(p=>'<span class="ck'+(toSel.has(p.id)?' on':'')+'" data-dto="'+p.id+'">'+esc(p.short)+'</span>').join('')+'<span class="ck'+(toSel.has('tutti')?' on':'')+'" data-dto="tutti">Tutto il gruppo</span></div>';
       h+='<div class="frm"><select data-f="dk" aria-label="Tipo di documento">'+KINDS.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select><input class="grow" data-f="dt" placeholder="Titolo (si legge sul foglio)"><label class="ckb"><input type="checkbox" data-f="dse"> sigillata</label></div>';

@@ -2,7 +2,7 @@
 // Ogni scheda tiene il proprio registro in tavoli/{t}/eventi/{pg} {ev:[{t,e,…}]}; il master tiene il suo in eventi/_m (gli scontri).
 // Il master calcola il riepilogo e lo mette in tavoli/{t}/stato/serata {on,da,fine,r,at}: telefoni e schermo lo mostrano così com'è.
 // Il falò: tavoli/{t}/stato/falo {id,long,a:[pg],at}. Ogni scheda riposa da sola, lo schermo accende il fuoco.
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+import {esc} from './attrezzi.js?v=91fdcaa5fd';
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 export const dayTxt=t=>{const d=new Date(t);return d.getDate()+' '+MESI[d.getMonth()]};
 const NUM=['zero','un','due','tre','quattro','cinque','sei','sette','otto','nove','dieci'];

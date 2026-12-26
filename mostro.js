@@ -1,10 +1,11 @@
 // la scheda di un mostro: come si legge, come si scrive a mano o con lo Scriba, e che cosa fanno le azioni leggendarie e quelle di tana.
 // Il formato compatto è quello di bestie.js, con in più: le:[[nome,testo,{dc,d,az}]], ln: quante a round, ta:[[nome,testo,{dc,d}]] azioni di tana, mio:1 scritto dal master.
 // La «bozza» è lo stesso mostro con le chiavi in chiaro: è quella che si modifica nel bestiario e che risponde lo Scriba.
-import * as B from './bestie.js?v=524da32c33';
-import * as MG from './incanti.js?v=524da32c33';
-import {ABN} from './condizioni.js?v=524da32c33';
-const AB=['for','des','cos','int','sag','car'],esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ap=s=>esc(String(s||'').replace(/'/g,'’'));
+import {esc} from './attrezzi.js?v=91fdcaa5fd';
+import * as B from './bestie.js?v=91fdcaa5fd';
+import * as MG from './incanti.js?v=91fdcaa5fd';
+import {ABN} from './condizioni.js?v=91fdcaa5fd';
+const AB=['for','des','cos','int','sag','car'],ap=s=>esc(String(s||'').replace(/'/g,'’'));
 const T=(s,n)=>String(s==null?'':s).replace(/\r/g,'').trim().slice(0,n||80),N=(v,a,b,d)=>{const x=parseInt(String(v==null?'':v).replace('−','-').replace(/[^\d-]/g,''),10);return isNaN(x)?d:Math.max(a,Math.min(b,x))};
 // ---- i dadi scritti come si parla: «2d6 + 3 taglienti + 1d6 fuoco» ↔ [['2d6+3','taglienti'],['1d6','fuoco']]
 export function inDadi(s){const o=[],t=String(s||'').replace(/−/g,'-').replace(/\d+\s*\(\s*(\d+d\d+[^)]*)\)/g,' $1 ').replace(/\s*([+-])\s*/g,'$1').replace(/\bdanni\b|\bda\b|\bdi\b/g,' '),R=/(\d+d\d+(?:[+-]\d+(?![d\d]))?|\d+)([^\d+]*)/g;let m;while((m=R.exec(t))&&o.length<4){const e=m[1],ty=m[2].replace(/[^a-zà-ù ]/gi,' ').replace(/^ *(e|più) +/i,' ').replace(/ +(e|più) *$/i,' ').trim().toLowerCase().slice(0,24),k=/^(\d+)d(\d+)/.exec(e);if(k&&(+k[1]>40||+k[2]>100||+k[1]<1||+k[2]<2))continue;o.push([e,ty])}return o}

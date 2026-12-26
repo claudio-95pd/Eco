@@ -3,7 +3,7 @@
 // I suoni registrati stanno in suoni/ (crediti in suoni/CREDITI.md); gli altri li sintetizza l'app al momento.
 // tavoli/{t}/stato/atmo {mix:{id:vol},rnd:{id:{v,d,a,b}},room,vol,sv,fx,auto,out,at}: cosa suona di continuo
 // tavoli/{t}/stato/sfx {q:[{i,s,v,d,m,at}]}: gli effetti lanciati dal master, gli ultimi dodici
-import {LIB} from './suonilib.js?v=524da32c33';
+import {LIB} from './suonilib.js?v=91fdcaa5fd';
 export const BY={};LIB.forEach(e=>{BY[e.id]=e});
 let AC=null,OUT=null,FXB=null,LB=null,SB=null,REV=null,RW=null,NB=null,OFF=false;
 function buses(){OUT=AC.createDynamicsCompressor();OUT.threshold.value=-14;OUT.ratio.value=4;OUT.connect(AC.destination);
@@ -122,15 +122,24 @@ const SY={
 };
 
 /* ---------------------------------------------------------------- i file */
-const BUF={},BUFD={};let userLoad=null;
+// un suono decodificato pesa venti volte il suo file: in memoria restano solo gli ultimi usati, fino a sedici mega. Gli altri si riaprono dal disco in un attimo
+const BUF=new Map(),TETTO=16*1048576;let userLoad=null;
 export function setUserLoader(fn){userLoad=fn}
-const files=e=>e.u?['u:'+e.id.slice(2)]:(e.f||[]);
-function getBuf(name){if(BUF[name])return BUF[name];
-  const p=(name.startsWith('u:')?(userLoad?userLoad(name.slice(2)):Promise.reject(new Error('nessun caricatore'))):fetch('suoni/'+name+'.ogg').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}))
-    .then(a=>new Promise((res,rej)=>AC.decodeAudioData(a,res,rej))).then(b=>{BUFD[name]=b;return b});
-  BUF[name]=p;p.catch(()=>{delete BUF[name]});return p}
-export function ensure(id){const e=BY[id];if(!e||!ac())return Promise.resolve();const ids=e.co?e.co.map(x=>x[0]).filter(x=>!x.startsWith('sy:')):[];
-  return Promise.all(files(e).map(getBuf).concat(ids.map(ensure))).catch(()=>{})}
+const files=e=>e.u?['u:'+e.id.slice(2)]:(e.f||[]),indirizzo=n=>'suoni/'+n+'.ogg',pesoDi=b=>b?b.length*b.numberOfChannels*4:0;
+function sfoltisci(tieni){let p=0;for(const v of BUF.values())p+=pesoDi(v.b);for(const [n,v] of BUF){if(p<=TETTO)return;if(!v.b||n===tieni)continue;p-=pesoDi(v.b);BUF.delete(n)}}
+function getBuf(name){const c=BUF.get(name);if(c){BUF.delete(name);BUF.set(name,c);return c.p}
+  const v={b:null,p:null};BUF.set(name,v);
+  v.p=(name.startsWith('u:')?(userLoad?userLoad(name.slice(2)):Promise.reject(new Error('nessun caricatore'))):fetch(indirizzo(name)).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}))
+    .then(a=>new Promise((res,rej)=>AC.decodeAudioData(a,res,rej))).then(b=>{v.b=b;sfoltisci(name);return b});
+  v.p.catch(()=>{BUF.delete(name)});return v.p}
+const compone=e=>e.co?e.co.map(x=>x[0]).filter(x=>!x.startsWith('sy:')):[];
+// pronto da suonare subito
+export function ensure(id){const e=BY[id];if(!e||!ac())return Promise.resolve();
+  return Promise.all(files(e).map(getBuf).concat(compone(e).map(ensure))).catch(()=>{})}
+const pronto=n=>{const v=BUF.get(n);return v&&v.b};
+// solo scaricato: resta sul dispositivo (sw.js), non in memoria
+export function scarica(id){const e=BY[id];if(!e||e.u)return Promise.resolve();
+  return Promise.all(files(e).map(n=>fetch(indirizzo(n)).then(r=>r.arrayBuffer())).concat(compone(e).map(scarica))).catch(()=>{})}
 function playBuf(b,out,t,rate,g){const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;const e=gn(g==null?1:g);s.connect(e);e.connect(out);s.start(t);return s}
 // i suoni dell'utente: entrano nella libreria come «u:<id>»
 export function setUser(list){Object.keys(BY).filter(k=>k.startsWith('u:')).forEach(k=>delete BY[k]);(list||[]).forEach(u=>{BY['u:'+u.id]={id:'u:'+u.id,n:u.n,c:u.c||'tuoi',loop:u.loop?1:0,u:1}})}
@@ -171,10 +180,10 @@ function loopRnd(st,fn,every){st.next=AC.currentTime+.2;
   const tick=()=>{if(st.off)return;const t=AC.currentTime;while(st.next<t+1.5){fn(Math.max(st.next,t+.05));st.next+=every()}};st.iv.push(setInterval(tick,400));tick()}
 function bed(out,{type='lowpass',f=800,q=.7,g=.2}={}){const s=nsrc(true),fl=flt(type,f,q),e=gn(g);chain(s,fl,e,out);s.start(0,R(0,1.9));return {s,fl,e}}
 // file a caso dentro un sottofondo (gocce, voci, tuoni); con i buffer già pronti va anche fuori dal tempo reale
-function rndFile(out,st,names,every,o){o=o||{};let bs=names.map(n=>BUFD[n]).filter(Boolean);if(bs.length<names.length)Promise.all(names.map(getBuf)).then(b=>{bs=b}).catch(()=>{});
+function rndFile(out,st,names,every,o){o=o||{};let bs=names.map(pronto).filter(Boolean);if(bs.length<names.length)Promise.all(names.map(getBuf)).then(b=>{bs=b}).catch(()=>{});
   loopRnd(st,t=>{if(!bs.length)return;playBuf(pick(bs),out,t,R(o.r0||.94,o.r1||1.06),R(o.g0==null?.6:o.g0,o.g1||1))},every)}
 function loopFile(out,st,name,g){const go=b=>{if(st.off)return;const s=AC.createBufferSource();s.buffer=b;s.loop=true;const e=gn(g==null?1:g);s.connect(e);e.connect(out);s.start(AC.currentTime+.02,R(0,b.duration*.9));st.n.push(s)};
-  if(BUFD[name])go(BUFD[name]);else getBuf(name).then(go).catch(()=>{})}
+  const b0=pronto(name);if(b0)go(b0);else getBuf(name).then(go).catch(()=>{})}
 const ATM={
   pioggia(out,st,heavy){bed(out,{type:'highpass',f:500,g:heavy?.22:.16});bed(out,{type:'lowpass',f:6000,g:.08});bed(out,{f:180,g:heavy?.26:.18});
     loopRnd(st,t=>burst(out,t,{f:R(2000,6000),q:3,dur:R(.01,.03),g:R(.03,.12)}),()=>R(.02,.08))},

@@ -234,7 +234,7 @@ async def grafica(ok):
     async with Tavolo(args=GL, init=LENTA) as t:
         p = await t.pagina('vuota', 'versione.json', 160, 120, attesa=100)
         await p.evaluate("""async()=>{document.body.innerHTML='<canvas id=c style="position:fixed;inset:0;width:160px;height:120px"></canvas>';const D=(await import('/diorama.js')).diorama,K=await import('/campo.js');window.__L=0;const f=()=>{const d=window.__d;d.guarda({giro:(window.__g=(window.__g||0)+.02)});window.__r=requestAnimationFrame(f)};window.__muovi=si=>{cancelAnimationFrame(window.__r);if(si)f()};
-          window.__d=await D(document.getElementById('c'),{qualita:'alta',riposo:100,grado:0,lento:()=>window.__L++});window.__d.campo(K.Campo.vuoto(8,8,'l'),{nuovo:true,monta:false,segni:[]});window.__d.anima(true)}""")
+          window.__d=await D(document.getElementById('c'),{qualita:'alta',grado:0,lento:()=>window.__L++});window.__d.campo(K.Campo.vuoto(8,8,'l'),{nuovo:true,monta:false,segni:[]});window.__d.anima(true)}""")
         st = lambda: p.evaluate("({...window.__d.grafica(),L:window.__L})")
         a = await st(); await p.wait_for_timeout(24000); b = await st(); ok(a['grado'] == 0 and b['grado'] == 0 and a['punti'] == b['punti'] and not b['L'], 'fermo per mezzo minuto resta nitido', a, b)
         await p.evaluate("window.__peso=90;window.__muovi(1)"); await p.wait_for_function("window.__d.grafica().grado===2", timeout=20000); b = await st(); ok(b['nitido'] >= .8 and b['punti'][0] >= 128, 'se fatica scende, ma la nitidezza ha un fondo', b)
@@ -251,4 +251,17 @@ async def grafica(ok):
     ok(not t.errs, 'nessun errore', t.errs)
 
 
-PROVE = [regole, serata, colpi, ritocchi, ovunque, mappe, tempo, grafica]
+async def riposo(ok):
+    """Un campo che nessuno tocca rallenta, e dopo tre minuti resta un quadro fermo: il tablet non lavora per una scena che non cambia."""
+    async with Tavolo(args=GL, init="(()=>{const o=performance.now.bind(performance);window.__sp=0;performance.now=()=>o()+window.__sp;const r=requestAnimationFrame;window.requestAnimationFrame=f=>r(()=>f(performance.now()))})();") as t:
+        p = await t.pagina('vuota', 'versione.json', 160, 120, attesa=100)
+        await p.evaluate("""async()=>{document.body.innerHTML='<canvas id=c style="position:fixed;inset:0;width:160px;height:120px"></canvas>';const D=(await import('/diorama.js')).diorama,K=await import('/campo.js');window.__q=0;
+          window.__d=await D(document.getElementById('c'),{qualita:'alta',quadro:()=>window.__q++});window.__d.campo(K.Campo.vuoto(8,8,'l'),{nuovo:true,monta:false,segni:[]});window.__d.anima(true);await new Promise(r=>setTimeout(r,1500))}""")
+        conta = lambda ms=2000: p.evaluate("async ms=>{const a=window.__q;await new Promise(r=>setTimeout(r,ms));return window.__q-a}", ms)
+        avanti = lambda s: p.evaluate("s=>{window.__sp=s*1000}", s)
+        a = await conta(); ok(20 <= a <= 75, 'appena toccato ardono le fiamme', a); await avanti(90); await p.wait_for_timeout(300); b = await conta(); ok(4 <= b <= 18, 'dopo un minuto e mezzo rallenta', b); await avanti(400); await p.wait_for_timeout(400); c = await conta(); ok(c == 0, 'dopo tre minuti è un quadro fermo', c)
+        await p.evaluate("window.__d.guarda({giro:.5})"); ok(await conta(1000) > 10, 'e al primo tocco riparte'); await p.evaluate("window.__d.libera()")
+    ok(not t.errs, 'nessun errore', t.errs)
+
+
+PROVE = [regole, serata, colpi, ritocchi, ovunque, mappe, tempo, grafica, riposo]

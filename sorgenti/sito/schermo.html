@@ -22,9 +22,11 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .win{background:linear-gradient(rgba(13,12,17,.5),rgba(13,12,17,.5)),url(arte/dorea-fondo.webp) 0 0/256px;border:1px solid transparent;border-image:url(arte/dorea-cornice.webp) 114/38px/6px round;border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
 
 #bg{position:fixed;inset:0;overflow:hidden}
-#bg .l{position:absolute;inset:-4%;background:#0b0d10 center/cover;opacity:0;transition:opacity 1.6s ease;animation:drift 80s ease-in-out infinite alternate}
+#bg .l{position:absolute;inset:-4%;background:#0b0d10 center/cover;opacity:0;transition:opacity 1.6s ease;animation:drift 40s ease-out both}
+/* una scena nuova si avvicina piano per quaranta secondi e poi si ferma: muoverla per tutta la serata terrebbe occupato il tablet */
 #bg .l.on{opacity:1}#bg .l:not(.on){animation-play-state:paused}#zoom:not(.on) img{animation:none}
-@keyframes drift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.1) translate(-1.5%,-1%)}}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.1) translate(-1.5%,-1%)}}
+.lieve #bg .l{animation:none;transition-duration:.4s}.lieve .win,.lieve .pc{background:#15131b;box-shadow:none}.lieve *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,8,11,.78) 0,rgba(7,8,11,0) 18%,rgba(7,8,11,0) 52%,rgba(7,8,11,.86) 84%),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
 
 #top{position:fixed;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:18px 26px 0}

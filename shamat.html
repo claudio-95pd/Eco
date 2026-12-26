@@ -36,6 +36,11 @@ p{margin:0}
 input,textarea{font:inherit;color:var(--ink)}
 
 #amb{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* «lieve»: per i dispositivi che faticano, o per chi ha scelto «Più fluida». Restano cornici e colori, via tutto quello che si ridipinge a ogni quadro */
+.lieve #amb{display:none}
+.lieve body{background-image:none}
+.lieve .card,.lieve header,.lieve nav{background:var(--surface);box-shadow:none}
+.lieve *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 header,main,nav{position:relative;z-index:1}
 
 /* ---------- intestazione ---------- */
@@ -864,18 +869,21 @@ body.fear #vig{opacity:1;box-shadow:inset 0 0 120px 50px rgba(0,0,0,.75)}
 <link rel="preload" as="image" href="arte/shamat-fondo.webp?h=0af9f63e">
 <link rel="preload" as="image" href="arte/shamat-tasto.webp?h=23a88f37">
 <link rel="preload" as="image" href="arte/shamat-listello.webp?h=fe855b51">
-<link rel="modulepreload" href="sync.js?v=524da32c33">
-<link rel="modulepreload" href="guardia.js?v=524da32c33">
-<link rel="modulepreload" href="diario.js?v=524da32c33">
-<link rel="modulepreload" href="inventario.js?v=524da32c33">
-<link rel="modulepreload" href="scena.js?v=524da32c33">
-<link rel="modulepreload" href="tavolo.js?v=524da32c33">
-<link rel="modulepreload" href="config.js?v=524da32c33">
-<link rel="modulepreload" href="codex.js?v=524da32c33">
-<link rel="modulepreload" href="documenti.js?v=524da32c33">
-<link rel="modulepreload" href="icone.js?v=524da32c33">
-<link rel="modulepreload" href="cripta.js?v=524da32c33">
-<link rel="modulepreload" href="volti.js?v=524da32c33">
+<link rel="modulepreload" href="sync.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="guardia.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="diario.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="inventario.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="scena.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="tavolo.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="attrezzi.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="config.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="grafica.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="quiete.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="codex.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="documenti.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="icone.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="cripta.js?v=91fdcaa5fd">
+<link rel="modulepreload" href="volti.js?v=91fdcaa5fd">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
@@ -2641,7 +2649,7 @@ const TABN={scheda:'Scheda',scontro:'Scontro',magia:'Magia',doti:'Privilegi',sto
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 let FIX=null,RGM=null,RGL=null;
 // le regole in breve, le stesse dello schermo del master: arrivano la prima volta che si apre la ricerca
-const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=524da32c33').then(m=>RGM=m).catch(()=>null);
+const regole=()=>RGM?Promise.resolve(RGM):import('./regole.js?v=91fdcaa5fd').then(m=>RGM=m).catch(()=>null);
 const REGSU=['Azioni in combattimento','Copertura','A 0 punti ferita','Lottare e afferrare','Riposo breve e riposo lungo','Quale abilità'];
 // il testo di un blocco con gli spazi tra un pezzo e l'altro
 const txtOf=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const a=[];let n;while((n=w.nextNode())){const s=n.textContent.trim();if(s)a.push(s)}return a.join(' ').replace(/\s+/g,' ').replace(/ ([·,.;:])/g,'$1')};
@@ -2905,21 +2913,25 @@ const hs=(location.hash||'').slice(1);if(TABS.indexOf(hs)>=0)S.tab=hs;
 derive();head();fitName();R[S.tab]();show();requestAnimationFrame(()=>{navOn(S.tab);requestAnimationFrame(()=>$('#nav').classList.add('ready'))});
 try{if(T.init)T.init(API)}catch(x){}
 if(T.draw){
- const cv=$('#amb'),ctx2=cv.getContext('2d');let w=0,h=0,lt=0,run=!document.hidden;
- const size=()=>{w=innerWidth;h=innerHeight;const d=Math.min(1.5,window.devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx2.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
- // l'animazione di sfondo lavora solo quando si vede: ferma sotto il diario, un foglio o i dadi; dopo venticinque secondi senza tocchi rallenta e dopo un minuto e mezzo
- // si dissolve e si spegne del tutto, così il telefono posato sul tavolo per quattro ore non consuma. Al primo tocco riprende
- let act0=performance.now(),giro=0;cv.style.transition='opacity 1.6s';
- const sotto=()=>{const d=document.getElementById('dia');return OV.length>0||(d&&!d.hidden)};
- const loop=t=>{giro=0;if(!run||still)return;const q=t-act0;if(q>90000){cv.style.opacity='0';if(q>92000)return}
-  const giu=rot||sotto();if(!giu){const dt=Math.min(80,lt?t-lt:33);lt=t;try{T.draw(ctx2,w,h,t,API,dt)}catch(x){}}
-  // un fotogramma ogni due (o ogni quattro) dello schermo: fra uno e l'altro il telefono non fa niente
-  giro=1;setTimeout(()=>{giro=requestAnimationFrame(loop)},giu?180:q>25000?58:26)};
- const via=()=>{if(!giro&&run)giro=requestAnimationFrame(loop)};
- document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run){act0=performance.now();cv.style.opacity='';via()}});
- sveglia=()=>{act0=performance.now();if(cv.style.opacity)cv.style.opacity='';via()};
+ // lo sfondo animato: una sfumatura che si muove appena, quindi venti quadri al secondo e un punto per punto bastano.
+ // Lavora solo quando si vede e nessuno sta facendo altro: fermo sotto il diario, un foglio o i dadi, fermo mentre si scorre.
+ // Dopo mezzo minuto senza tocchi si dissolve e si spegne: il telefono posato sul tavolo per quattro ore non consuma. Al primo tocco riprende
+ const PASSO=50,RIPOSO=30000,cv=$('#amb'),tela=cv.getContext('2d'),R=document.documentElement;
+ let w=0,h=0,prima=0,tocco=performance.now(),scorso=0,corre=0,attesa=0;
+ const misura=()=>{w=cv.width=innerWidth;h=cv.height=innerHeight};
+ const coperto=()=>{const d=document.getElementById('dia');return rot||OV.length>0||!!d&&!d.hidden};
+ const quadro=t=>{attesa=0;const fermo=t-tocco;cv.style.opacity=fermo>RIPOSO?'0':'';
+  if(document.hidden||still||R.classList.contains('lieve')||fermo>RIPOSO+2000)return;
+  const sotto=coperto();if(!sotto&&t-scorso>150){const dt=Math.min(100,t-prima);prima=t;try{T.draw(tela,w,h,t,API,dt)}catch(x){}}
+  prossimo(sotto?200:t<corre?16:PASSO)};
+ const prossimo=ms=>{attesa=setTimeout(()=>requestAnimationFrame(quadro),ms-10)};
+ // un tiro o un incantesimo hanno il loro effetto: per un secondo i quadri arrivano tutti
+ sveglia=ev=>{tocco=performance.now();if(!ev)corre=tocco+1200;if(!attesa)prossimo(10)};
+ misura();cv.style.transition='opacity 1.6s';addEventListener('resize',misura);
+ $('main').addEventListener('scroll',()=>{scorso=performance.now()},{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sveglia({})});
  ['pointerdown','touchstart','keydown','wheel'].forEach(ev=>addEventListener(ev,sveglia,{passive:true,capture:true}));
- via();
+ sveglia({});
 }
 /* ================= tavolo condiviso ================= */
 function syncState(){const o=Object.assign({},S);delete o.tab;return o}
@@ -2949,6 +2961,6 @@ window.__eco={hpCmd:(t,n,why,o)=>{o=o||{};if(t==='stab'){if(S.hp>0)return;t='hea
 })();
 
 </script>
-<script type="module" src="sync.js?v=524da32c33"></script>
+<script type="module" src="sync.js?v=91fdcaa5fd"></script>
 </body>
 </html>

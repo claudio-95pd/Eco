@@ -1,8 +1,10 @@
 // tavolo condiviso: le schede scrivono il proprio stato, il master le legge tutte
+import {LS, alfa} from './attrezzi.js';
 import cfg from './config.js';
+import * as Gra from './grafica.js';
+import './quiete.js';
 import {sorveglia,ascoltaErrori,guasto} from './guardia.js';
 const V='10.12.2';
-const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const q=new URLSearchParams(location.search);
 let code=q.get('t');
 if(code&&code.length>=20)LS.s('eco-tavolo',code);else code=LS.g('eco-tavolo');
@@ -106,13 +108,15 @@ if(E&&E.id){
   const netTxt=()=>({ok:'<span style="color:var(--good)">●</span> Collegato al tavolo',wait:'<span style="color:var(--muted)">●</span> Mi collego al tavolo…',off:'<span style="color:var(--danger)">●</span> Non collegato al tavolo',none:'<span style="color:var(--danger)">●</span> Nessun tavolo: apri il link del master'})[NET.st]||'';
   const instHTML=()=>INST.standalone()?'':INST.can()?'<button class="btn" data-a="installa" style="grid-column:1/-1">Installa l’app</button>':IOSDEV?'<button class="btn" data-a="installa" style="grid-column:1/-1">Come installare l’app</button>':'';
   const netHTML=()=>'<p class="note" style="margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+netTxt()+(NET.st==='off'?' <button class="btn" data-a="ricollega" style="margin-left:auto">Ricollega</button>':NET.st==='none'?' <button class="btn" data-a="entra" style="margin-left:auto">Entra al tavolo</button>':'')+'</p>';
-  const postoHTML=()=>E.card('Il tavolo',netHTML()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="diario" data-v="">Diario</button><button class="btn" data-a="posto">Cambia posto</button><button class="btn" data-a="suoni">'+(sOn()?'Suoni accesi':'Suoni spenti')+'</button><button class="btn" data-a="animazioni">'+({all:'Animazioni: tutte',crit:'Animazioni: 20 e 1',off:'Animazioni spente'}[fxM()])+'</button>'+(fxM()==='all'?'<button class="btn" data-a="dadi3d" style="grid-column:1/-1">Dadi che rotolano: '+d3Txt()+'</button>':'')+instHTML()+'</div>',{id:'posto'});
+  const postoHTML=()=>E.card('Il tavolo',netHTML()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="diario" data-v="">Diario</button><button class="btn" data-a="posto">Cambia posto</button><button class="btn" data-a="suoni">'+(sOn()?'Suoni accesi':'Suoni spenti')+'</button><button class="btn" data-a="animazioni">'+({all:'Animazioni: tutte',crit:'Animazioni: 20 e 1',off:'Animazioni spente'}[fxM()])+'</button>'+'<button class="btn" data-a="grafica" style="grid-column:1/-1">Grafica: '+Gra.nome()+'</button>'+(fxM()==='all'?'<button class="btn" data-a="dadi3d" style="grid-column:1/-1">Dadi che rotolano: '+d3Txt()+'</button>':'')+instHTML()+'</div>',{id:'posto'});
   // i suoni del telefono: spenti finché non li accendi tu, e valgono solo su questo dispositivo
   // le animazioni dei momenti: tutte, solo i 20 e gli 1 naturali, nessuna; anche questo vale solo su questo dispositivo
   const fxM=()=>{const v=LS.g('eco-fx');return v==='crit'||v==='off'?v:'all'};
+  // quanto è ricca la grafica, sulla scheda e nel 3D: automatica, più bella, più fluida
+  E.ACT.grafica=()=>{Gra.seguente();place('posto',postoHTML(),sec('storia'),'end')};
   E.ACT.animazioni=()=>{const n={all:'crit',crit:'off',off:'all'}[fxM()];LS.s('eco-fx',n);if(n==='all')d3Su();place('posto',postoHTML(),sec('storia'),'end')};
   // i dadi 3D sulla scheda: accesi, spenti a mano ('0') o spenti da soli perché il dispositivo non ce la fa ('l'); '2' li accende comunque
-  const D3K='eco-dadi3d',d3P=()=>LS.g(D3K),d3Deb=()=>(navigator.deviceMemory||8)<=2||matchMedia('(prefers-reduced-motion:reduce)').matches,d3Si=()=>d3P()==='2'||(!d3P()&&!d3Deb());
+  const D3K='eco-dadi3d',d3P=()=>LS.g(D3K),d3Deb=()=>Gra.lieve()||matchMedia('(prefers-reduced-motion:reduce)').matches,d3Si=()=>d3P()==='2'||(!d3P()&&!d3Deb());
   const d3Txt=()=>d3Si()?(window.__ecoD3no?'no, manca la grafica 3D':'sì'):d3P()==='l'?'no, qui vanno a scatti':'no';
   const d3Su=()=>d3Si()&&fxM()==='all'?import('./dadipg.js').then(m=>m.start({E,LS,K:D3K,cambia:()=>place('posto',postoHTML(),sec('storia'),'end')})).catch(e=>console.warn('dadi',e)):Promise.resolve();
   E.ACT.dadi3d=()=>{const on=!d3Si();LS.s(D3K,on?'2':'0');if(!on)window.__ecoDadi=null;d3Su().then(()=>{place('posto',postoHTML(),sec('storia'),'end');if(on&&window.__ecoDadi)window.__ecoDadi('20:20',E.id)})};
@@ -226,7 +230,7 @@ if(E&&E.id){
     const posa=()=>{const p=document.getElementById('recpill');if(!p||p.hidden)return;const d=document.getElementById('dia'),n=d&&!d.hidden?d.querySelector('.dn'):document.querySelector('nav');p.style.bottom=((n?n.getBoundingClientRect().height:0)+10)+'px'};
     addEventListener('click',()=>setTimeout(posa,80));addEventListener('resize',posa);
     // le regole della casa condivise dal master: le trovano la lente (engine.js) e il diario, alla voce Manuale
-    F.onSnapshot(F.doc(db,'tavoli',code,'stato','regole'),d=>{window.__casa=(d.exists()&&d.data().r||[]).map(r=>({id:r.id,n:r.n,c:'casa',a:r.a||'',b:r.b||'',x:r.x||[]})).sort((a,b)=>a.n.localeCompare(b.n));if(window.__diaBib)window.__diaBib()},()=>{});
+    F.onSnapshot(F.doc(db,'tavoli',code,'stato','regole'),d=>{window.__casa=(d.exists()&&d.data().r||[]).map(r=>({id:r.id,n:r.n,c:'casa',a:r.a||'',b:r.b||'',x:r.x||[]})).sort((a,b)=>alfa(a.n,b.n));if(window.__diaBib)window.__diaBib()},()=>{});
     F.onSnapshot(F.doc(db,'tavoli',code,'stato','reg'),d=>{rg=d.exists()?d.data():null;pill()},()=>{});setInterval(pill,60000);
   });
 }

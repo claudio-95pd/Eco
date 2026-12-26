@@ -1,5 +1,6 @@
 // il diario della campagna, sulla scheda di ogni giocatore: cronache, Codex e messaggi del master in uno spazio a sé
-import {CATS,CN,icon,esc,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS,entryHTML,hasBody,fieldText,summary,kindIcon} from './codex.js';
+import {alfa, esc} from './attrezzi.js';
+import {CATS,CN,icon,norm,index,cited,paras,first,hits,sesName,byTitle,timeline,firstSes,stamp,liveNotes,sesWhen,rich,plain,FXCSS,entryHTML,hasBody,fieldText,summary,kindIcon} from './codex.js';
 import {docHTML,DOC_CSS,KN} from './documenti.js';
 import {gi} from './icone.js';
 const SN={cron:'Cronache',codex:'Codex',msg:'Messaggi',inv:'Inventario',bib:'Manuale'};
@@ -253,7 +254,7 @@ header.slim #diar b{height:22px}header.slim #diar svg{width:21px;height:21px}
       [...G.values()].sort((a,b)=>(a.f?a.f.n:-1)-(b.f?b.f.n:-1)).forEach(g=>{
         h+='<h3 class="dg">'+(g.f?(g.f.s?esc(sesName(g.f.s)):'Sessione '+esc(g.f.n))+(g.f.s&&g.f.s.dm?'<small>'+esc(g.f.s.dm)+'</small>':''):'Conoscenze di partenza')+'</h3>'+g.r.map(e=>row(e)).join('')});
       return h}
-    const gs=[...new Set(l.map(e=>(e.g||'').trim()))].sort((a,b)=>a?b?a.localeCompare(b,'it'):1:-1);
+    const gs=[...new Set(l.map(e=>(e.g||'').trim()))].sort((a,b)=>a?b?alfa(a,b):1:-1);
     gs.forEach(g=>{if(gs.length>1||g)h+='<h3 class="dg">'+(g?esc(g):'Varie')+'</h3>';h+=l.filter(e=>(e.g||'').trim()===g).map(e=>row(e)).join('')});return h}
   // una tappa del diario della voce: gli appunti del master e le frasi della cronaca di quella sessione
   function tlBlock(b,prev,self){const s=b.s,lab=s?esc(sesName(s)):b.key==='_'?'Altri appunti':'Sessione '+esc(b.n||''),w=s?sesWhen(s):'',nw=prev>0&&b.notes.some(n=>(n.c||0)>prev);

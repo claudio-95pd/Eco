@@ -1305,21 +1305,25 @@ const hs=(location.hash||'').slice(1);if(TABS.indexOf(hs)>=0)S.tab=hs;
 derive();head();fitName();R[S.tab]();show();requestAnimationFrame(()=>{navOn(S.tab);requestAnimationFrame(()=>$('#nav').classList.add('ready'))});
 try{if(T.init)T.init(API)}catch(x){}
 if(T.draw){
- const cv=$('#amb'),ctx2=cv.getContext('2d');let w=0,h=0,lt=0,run=!document.hidden;
- const size=()=>{w=innerWidth;h=innerHeight;const d=Math.min(1.5,window.devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx2.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
- // l'animazione di sfondo lavora solo quando si vede: ferma sotto il diario, un foglio o i dadi; dopo venticinque secondi senza tocchi rallenta e dopo un minuto e mezzo
- // si dissolve e si spegne del tutto, così il telefono posato sul tavolo per quattro ore non consuma. Al primo tocco riprende
- let act0=performance.now(),giro=0;cv.style.transition='opacity 1.6s';
- const sotto=()=>{const d=document.getElementById('dia');return OV.length>0||(d&&!d.hidden)};
- const loop=t=>{giro=0;if(!run||still)return;const q=t-act0;if(q>90000){cv.style.opacity='0';if(q>92000)return}
-  const giu=rot||sotto();if(!giu){const dt=Math.min(80,lt?t-lt:33);lt=t;try{T.draw(ctx2,w,h,t,API,dt)}catch(x){}}
-  // un fotogramma ogni due (o ogni quattro) dello schermo: fra uno e l'altro il telefono non fa niente
-  giro=1;setTimeout(()=>{giro=requestAnimationFrame(loop)},giu?180:q>25000?58:26)};
- const via=()=>{if(!giro&&run)giro=requestAnimationFrame(loop)};
- document.addEventListener('visibilitychange',()=>{run=!document.hidden;if(run){act0=performance.now();cv.style.opacity='';via()}});
- sveglia=()=>{act0=performance.now();if(cv.style.opacity)cv.style.opacity='';via()};
+ // lo sfondo animato: una sfumatura che si muove appena, quindi venti quadri al secondo e un punto per punto bastano.
+ // Lavora solo quando si vede e nessuno sta facendo altro: fermo sotto il diario, un foglio o i dadi, fermo mentre si scorre.
+ // Dopo mezzo minuto senza tocchi si dissolve e si spegne: il telefono posato sul tavolo per quattro ore non consuma. Al primo tocco riprende
+ const PASSO=50,RIPOSO=30000,cv=$('#amb'),tela=cv.getContext('2d'),R=document.documentElement;
+ let w=0,h=0,prima=0,tocco=performance.now(),scorso=0,corre=0,attesa=0;
+ const misura=()=>{w=cv.width=innerWidth;h=cv.height=innerHeight};
+ const coperto=()=>{const d=document.getElementById('dia');return rot||OV.length>0||!!d&&!d.hidden};
+ const quadro=t=>{attesa=0;const fermo=t-tocco;cv.style.opacity=fermo>RIPOSO?'0':'';
+  if(document.hidden||still||R.classList.contains('lieve')||fermo>RIPOSO+2000)return;
+  const sotto=coperto();if(!sotto&&t-scorso>150){const dt=Math.min(100,t-prima);prima=t;try{T.draw(tela,w,h,t,API,dt)}catch(x){}}
+  prossimo(sotto?200:t<corre?16:PASSO)};
+ const prossimo=ms=>{attesa=setTimeout(()=>requestAnimationFrame(quadro),ms-10)};
+ // un tiro o un incantesimo hanno il loro effetto: per un secondo i quadri arrivano tutti
+ sveglia=ev=>{tocco=performance.now();if(!ev)corre=tocco+1200;if(!attesa)prossimo(10)};
+ misura();cv.style.transition='opacity 1.6s';addEventListener('resize',misura);
+ $('main').addEventListener('scroll',()=>{scorso=performance.now()},{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sveglia({})});
  ['pointerdown','touchstart','keydown','wheel'].forEach(ev=>addEventListener(ev,sveglia,{passive:true,capture:true}));
- via();
+ sveglia({});
 }
 /* ================= tavolo condiviso ================= */
 function syncState(){const o=Object.assign({},S);delete o.tab;return o}

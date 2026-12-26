@@ -1,15 +1,14 @@
 // il Codex: quello che i personaggi sanno del mondo. Il master lo scrive e lo svela un pezzo alla volta;
 // i nomi delle voci svelate diventano link nelle cronache, nei messaggi e nelle altre voci
-import {G,gi} from './icone.js?v=524da32c33';
+import {alfa, esc, rid, riduci} from './attrezzi.js?v=91fdcaa5fd';
+import {G,gi} from './icone.js?v=91fdcaa5fd';
 export const CATS=[['luoghi','Luoghi'],['attivita','Attività'],['personaggi','Personaggi'],['missioni','Missioni'],['mostri','Mostri e creature'],['fazioni','Fazioni'],['fede','Fede'],['magia','Magia'],['storia','Storia'],['oggetti','Oggetti'],['altro','Altro']];
 export const CN={};CATS.forEach(c=>{CN[c[0]]=c[1]});
 // le icone stanno in icone.js; qui solo i nomi che non coincidono con la categoria
 const IN={magia:'magie',tutto:'codex'},IP=c=>G[IN[c]||c];
 export const icon=c=>gi(IP(c)?IN[c]||c:'altro','ci');
-export const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const ART=/^(?:(?:il|lo|la|i|gli|le)\s+|l[’']\s*)/i;
 export const norm=s=>String(s||'').toLowerCase().replace(/’/g,"'").replace(/\s+/g,' ').trim();
-const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 
 // i nomi con cui una voce può comparire nel testo: titolo, altri nomi, e gli stessi senza articolo
@@ -144,7 +143,7 @@ export const sesName=s=>(s.titolo||('Sessione '+(s.n||''))).trim();
 export function cited(txt,ix){const out=[];if(!ix)return out;const add=id=>{if(id&&out.indexOf(id)<0)out.push(id)};
   refs(txt).forEach(r=>add(lookup(ix,r.t)));
   if(ix.re){let m;const p=plain(txt);ix.re.lastIndex=0;while((m=ix.re.exec(p)))add(ix.map.get(norm(m[2])))}return out}
-export const byTitle=(a,b)=>String(a.t||'').localeCompare(String(b.t||''),'it');
+export const byTitle=(a,b)=>alfa(a.t,b.t);
 // la data di una sessione: quella nel mondo e quella al tavolo
 export const fmtDate=d=>{if(!d)return '';const t=new Date(d+'T12:00:00');return isNaN(t)?'':t.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})};
 export const sesWhen=s=>[s&&s.dm?String(s.dm).trim():'',s&&s.dt?'giocata il '+fmtDate(s.dt):''].filter(Boolean).join(' · ');
@@ -446,7 +445,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
       const host=keep.find(h=>{const hw=h.w.split(/\s+/);return near(norm(h.w),k)||(ws.length===1&&hw.length>1&&(hw[0]===o.w||hw[hw.length-1]===o.w))});
       if(host){host.n+=o.n;o.src.forEach(z=>{if(!host.src.some(y=>y.sid===z.sid&&y.f===z.f))host.src.push(z)})}else keep.push(o)});
     keep.forEach(o=>{if(!/\s/.test(o.w)){const h=keep.find(x=>x!==o&&/\s/.test(x.w)&&(x.w.split(/\s+/)[0]===o.w||x.w.split(/\s+/).slice(-1)[0]===o.w));if(h){h.n+=o.n;o.n=0}}});
-    const by=(a,b)=>b.n-a.n||a.w.localeCompare(b.w,'it');
+    const by=(a,b)=>b.n-a.n||alfa(a.w,b.w);
     return {ex:[...EX.values()].sort(by),fd:keep.filter(o=>o.n>0).sort(by)}}
   const srcBtn=z=>'<button type="button" class="oj" data-jump="'+(z.k==='s'?'s|'+esc(z.sid)+'|'+z.f+'|'+z.i+'|'+z.len:'e|'+esc(z.id))+'" title="Vai al punto in cui compare">'+(z.k==='s'?'S'+esc(z.n)+(z.f==='rs'?'':' prep'):esc(z.tt||'voce'))+'</button>';
   const nameRow=(o,ex)=>'<div class="orow'+(ex?' ex':'')+'"><button type="button" class="on" data-orf="'+esc(o.w)+'" title="Crea una bozza con questo nome">'+esc(o.w)+(o.n>1?'<small>'+o.n+'</small>':'')+'</button><span class="ow">'+o.src.slice(0,4).map(srcBtn).join('')+'</span>'+(ex?'':'<button type="button" class="ox" data-ign="'+esc(o.w)+'" title="Non è un nome da Codex: non mostrarlo più" aria-label="Ignora '+esc(o.w)+'">×</button>')+'</div>';
@@ -478,10 +477,10 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
       [...G.values()].sort((a,b)=>(a.f?a.f.n:-1)-(b.f?b.f.n:-1)).forEach(g=>{h+='<h4 class="cxg"><span>'+(g.f?esc(g.f.s?sesName(g.f.s):'Sessione '+g.f.n):'Conoscenze di partenza')+'</span><span>'+g.r.length+'</span></h4>'+g.r.map(row).join('')});
       $('#cxlist').innerHTML=h;return}
     if(q||!cat){CATS.forEach(c=>{const g=l.filter(it=>(CN[it.e.c]?it.e.c:'altro')===c[0]);if(g.length)h+='<h4 class="cxg"><span>'+c[1]+'</span><span>'+g.length+'</span></h4>'+g.map(row).join('')})}
-    else{const gs=[...new Set(l.map(it=>(it.e.g||'').trim()))].sort((a,b)=>a?b?a.localeCompare(b,'it'):1:-1);
+    else{const gs=[...new Set(l.map(it=>(it.e.g||'').trim()))].sort((a,b)=>a?b?alfa(a,b):1:-1);
       gs.forEach(g=>{const r=l.filter(it=>(it.e.g||'').trim()===g);h+=(gs.length>1||g?'<h4 class="cxg"><span>'+(g?esc(g):'Senza gruppo')+'</span><span>'+r.length+'</span></h4>':'')+r.map(row).join('')})}
     $('#cxlist').innerHTML=h}
-  function byTitleE(a,b){return String(a.e.t||'').localeCompare(String(b.e.t||''),'it')}
+  function byTitleE(a,b){return alfa(a.e.t,b.e.t)}
   function preview(){const it=items().get(sel);if(!it)return;
     const e=Object.assign(collect(it),{id:sel}),ix=pubIx();
     const ax=index([...items().values()].map(asE));ED.querySelector('.pvt').innerHTML=entryHTML(e,p=>rich(p,ix,{skip:sel,all:ax}));
@@ -577,9 +576,6 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
     const cur=items().get(id),sx=ses.find(z=>z.id===sid),n={k:rid(),s:sid||'',x:String(x||''),at:Date.now(),c:Date.now()};if(sx)n.sn=sx.n;
     const nt=(cur.e.nt||[]).concat(n).sort((a,b)=>((ses.find(z=>z.id===a.s)||{}).n||a.sn||1e9)-((ses.find(z=>z.id===b.s)||{}).n||b.sn||1e9));
     return write(cur,clean(Object.assign({},cur.e,{nt}))).then(()=>{render()})};
-  async function shrink(f){const b=await createImageBitmap(f);let m=1000,qq=.74,out='';
-    for(let i=0;i<5;i++){const s=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',qq);if(out.length<300000)break;m*=.82;qq-=.05}
-    return out}
   function newEntry(t,c){const k=getKey();if(!k){const p=document.getElementById('parola');if(p)p.focus();return null}
     flush();const id='v'+rid(),o=clean({t:t||'',c:c||cat||'altro',al:[],x:''});touch(id);drafts[id]=o;
     F.setDoc(D('quaderni',k,'codex',id),o).catch(()=>{});if(st==='pub')st='';q='';$('#cxq').value='';if(cat&&cat!==o.c)cat=o.c;
@@ -595,7 +591,7 @@ textarea.flash{outline:2px solid #e3c77a;outline-offset:2px;transition:outline-c
   root.addEventListener('change',async e=>{const t=e.target;if(!ED.contains(t)||!sel)return;const id=sel;
     if(t.classList.contains('ca')){dirty=1;if(cat&&!q)cat=t.value;const it=items().get(id);if(it)renderTpl(Object.assign({},collect(it),{c:t.value}),true);flush();save();preview();return}
     if(t.classList.contains('fsel')){dirty=1;save();preview();return}
-    if(t.classList.contains('fi')&&t.files[0]){const it=items().get(id);if(!it)return;try{const img=await shrink(t.files[0]);t.value='';flush();
+    if(t.classList.contains('fi')&&t.files[0]){const it=items().get(id);if(!it)return;try{const img=(await riduci(t.files[0],{lato:1000,q:.74})).url;t.value='';flush();
       write(it,clean(Object.assign({},it.e,{img}))).then(()=>{mark('salvato');render()}).catch(()=>mark('non salvato'));render()}catch(x){mark('immagine non valida')}}});
   root.addEventListener('click',async e=>{const t=e.target,k=getKey();
     const sb=t.closest('.cxst button');if(sb){st=sb.dataset.st;render();return}

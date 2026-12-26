@@ -3,8 +3,8 @@
 // tavoli/{t}/biblioteca/manuale {v,n,c,src,at} + manuale-0…n {s,v}; tavoli/{t}/biblioteca/svelate {s}
 // tavoli/{t}/quaderni/{k}/biblioteca/quaderno {v,n,c,file,at} + quaderno-0…n {s,v}
 // Una sezione: {id,h:[capitolo,paragrafo],t:titolo,x:testo in markdown semplice}. I testi restano anche sul dispositivo (IndexedDB).
+import {esc} from './attrezzi.js?v=91fdcaa5fd';
 const crumb=s=>(s.h||[]).filter(x=>x&&x!==s.t);
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const HB_ID='2EU_dGhFYYHe';
 
 /* ---------------- dal testo alle sezioni ---------------- */

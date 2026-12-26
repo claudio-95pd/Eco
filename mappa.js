@@ -4,10 +4,10 @@
 // Il gruppo sta dove l'ha messo il master, oppure nell'ultimo luogo mostrato al tavolo, se è sulla mappa.
 // tavoli/{t}/stato/mappa {on,mid,at,v:'2d'|'3d',sg:'no' senza segnalini,hd:[categorie spente]}: la mappa sul tablet del tavolo.
 // Tablet e telefoni sono due cose separate: il tablet segue stato/mappa, i telefoni meta.vis (la vedono?) e mappa/d3.on (in 3D?).
-import {CN,icon,summary,kindIcon,MAPC} from './codex.js?v=524da32c33';
-import {citta} from './citta.js?v=524da32c33';
-import {insegna,iconaInsegna,INSEGNE} from './insegne.js?v=524da32c33';
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+import {alfa, esc, riduci} from './attrezzi.js?v=91fdcaa5fd';
+import {CN,icon,summary,kindIcon,MAPC} from './codex.js?v=91fdcaa5fd';
+import {citta} from './citta.js?v=91fdcaa5fd';
+import {insegna,iconaInsegna,INSEGNE} from './insegne.js?v=91fdcaa5fd';
 // da posizionare: luoghi, attività e missioni; sulla mappa può stare qualunque voce che il master vi abbia messo
 export const PLACE=c=>c==='luoghi'||c==='attivita'||c==='missioni';
 export const ONMAP=e=>!!e&&Array.isArray(e.mp)&&(MAPC.has(e.c)||PLACE(e.c));
@@ -84,12 +84,6 @@ export function popHTML(e,btns,secret){if(!e)return '';const c=kc(e.c),S=summary
 // un tocco su una categoria (o su «tutti») della legenda
 export function spegni(hide,k){if(k==='*'){if(hide.size&&Object.keys(KC).every(c=>hide.has(c)))hide.clear();else Object.keys(KC).forEach(c=>hide.add(c))}else if(hide.has(k))hide.delete(k);else hide.add(k);return hide}
 
-// rimpicciolita prima di salvarla: al massimo 2400 punti sul lato lungo, e non più di un paio di mega
-async function shrinkMap(f){const b=await createImageBitmap(f);let m=2400,q=.82,out='',W=0,H=0;
-  for(let i=0;i<7;i++){const s=Math.min(1,m/Math.max(b.width,b.height));W=Math.round(b.width*s);H=Math.round(b.height*s);const c=document.createElement('canvas');c.width=W;c.height=H;
-    c.getContext('2d').drawImage(b,0,0,W,H);out=c.toDataURL('image/jpeg',q);if(out.length<2.6e6)break;m=Math.round(m*.85);q=Math.max(.6,q-.05)}
-  return {url:out,w:W,h:H}}
-
 /* ---------------------------------------------------------------- il master */
 export function master({F,db,table,getKey,onKey,root}){
   const D=(...p)=>F.doc(db,'tavoli',table,...p);
@@ -125,7 +119,7 @@ export function master({F,db,table,getKey,onKey,root}){
 #mapm .mdel.armed{border-color:var(--danger);color:var(--danger)}
 @media (max-width:900px){#mapm .mwrap{grid-template-columns:1fr}#mapm .mside{max-height:none}}@media (max-width:640px){#mapm .mchi{grid-template-columns:1fr}}`;document.head.appendChild(st);
   root.innerHTML='<section id="mapm"></section>';const R=root.querySelector('#mapm');
-  const places=()=>(window.__cxAll?window.__cxAll():[]).filter(e=>PLACE(e.c)||ONMAP(e)||posOn(e,vm)).sort((a,b)=>String(a.t).localeCompare(String(b.t),'it'));
+  const places=()=>(window.__cxAll?window.__cxAll():[]).filter(e=>PLACE(e.c)||ONMAP(e)||posOn(e,vm)).sort((a,b)=>alfa(String(a.t),String(b.t)));
   const maps=()=>mapList(IDX,mainMeta),cur=()=>maps().find(m=>m.id===vm)||maps()[0];
   const metaRef=mid=>mid===MAIN?D('mappa','meta'):D('mappe',mid);
   // l'indice tiene nome e visibilità di ogni mappa: lo leggono anche i telefoni
@@ -139,7 +133,7 @@ export function master({F,db,table,getKey,onKey,root}){
   const nuova3=()=>C3||(C3=citta({ruolo:'master',PG:window.PG||[],qualita:'alta',pin:id=>{if(sel||moving)return;terra=null;pop=pop===id?null:id;draw()},gruppo:metti3,mobili:()=>!!agg,
     suolo:(mp,xy)=>{if(moving){metti3(mp);return}if(sel){if(window.__cxPin)window.__cxPin(sel,mp,vm);setTimeout(draw,60);return}if(agg)return;if(pop){pop=null;draw();return}terra=terra?null:{mp,z:C3.zona(xy[0],xy[1])};draw()},
     // un segnalino rimesso al suo posto insegna come il foglio combacia: con due, gli altri si sistemano da soli
-    segnalino:(id,xy)=>{const e=places().find(q=>q.id===id),p=e&&posOn(e,vm);if(!p||!agg)return;import('./combacia.js?v=524da32c33').then(K=>{agg[id]=[[p[0],p[1]*(meta.h||3)/(meta.w||4)],C3.citta().aLarg(xy)];const V=Object.values(agg),T=K.daPunti(V.map(v=>v[0]),V.map(v=>v[1]));if(T)scrivi3({T:T.map(v=>+v.toFixed(6)),tv:meta.v,tn:-1})})},
+    segnalino:(id,xy)=>{const e=places().find(q=>q.id===id),p=e&&posOn(e,vm);if(!p||!agg)return;import('./combacia.js?v=91fdcaa5fd').then(K=>{agg[id]=[[p[0],p[1]*(meta.h||3)/(meta.w||4)],C3.citta().aLarg(xy)];const V=Object.values(agg),T=K.daPunti(V.map(v=>v[0]),V.map(v=>v[1]));if(T)scrivi3({T:T.map(v=>+v.toFixed(6)),tv:meta.v,tn:-1})})},
     ko:()=>{no3=Date.now();draw()},pieno:()=>pieno()})),
     // il disegno, col suo zoom: le stesse mani e gli stessi segnalini della città in 3D
     nuova2=()=>C2||(C2=citta({ruolo:'master',PG:window.PG||[],disegno:true,pin:id=>{if(sel||moving)return;pop=pop===id?null:id;draw()},gruppo:metti3,pieno:()=>pieno(),suolo:mp=>{if(moving){metti3(mp);return}if(sel){if(window.__cxPin)window.__cxPin(sel,mp,vm);setTimeout(draw,60);return}if(pop){pop=null;draw()}}}));
@@ -147,7 +141,7 @@ export function master({F,db,table,getKey,onKey,root}){
   const tabl=o=>{TAB=Object.assign({on:false,mid:vm,v:T3&&T3.on?'3d':'2d'},TAB,{hd:[...hide]},o,{at:Date.now()});draw();F.setDoc(D('stato','mappa'),TAB).catch(()=>{})},tab3=()=>TAB&&TAB.v?TAB.v==='3d':!!(T3&&T3.on),
     svela=v=>{if((meta&&meta.vis!==false)===v)return;meta=Object.assign({},meta,{vis:v});if(vm===MAIN)mainMeta=meta;F.setDoc(metaRef(vm),{vis:v},{merge:true}).catch(()=>{});setIdx(vm,{vis:v})};
   // la prima volta (e quando cambia l'immagine) il foglio caricato si confronta col mio, guardando le macchie di colore
-  async function combacia3(forza){if(d3n||!src||!meta||!T3&&!d3v||T3&&T3.tv===meta.v&&!forza)return;d3n='…';const v=meta.v;try{const [K,Q]=await Promise.all([import('./combacia.js?v=524da32c33'),import('./dorea.js?v=524da32c33')]),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=src});const c=document.createElement('canvas'),k=Math.min(1,1600/im.naturalWidth);c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const r=K.combacia(K.macchie(c),Q.RIF);d3n='';if(meta&&meta.v===v)scrivi3(r?{T:r.T.map(x=>+x.toFixed(6)),tv:v,tn:r.n}:{T:null,tv:v,tn:0})}catch(e){d3n='';console.warn('combacia',e)}}
+  async function combacia3(forza){if(d3n||!src||!meta||!T3&&!d3v||T3&&T3.tv===meta.v&&!forza)return;d3n='…';const v=meta.v;try{const [K,Q]=await Promise.all([import('./combacia.js?v=91fdcaa5fd'),import('./dorea.js?v=91fdcaa5fd')]),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=src});const c=document.createElement('canvas'),k=Math.min(1,1600/im.naturalWidth);c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const r=K.combacia(K.macchie(c),Q.RIF);d3n='';if(meta&&meta.v===v)scrivi3(r?{T:r.T.map(x=>+x.toFixed(6)),tv:v,tn:r.n}:{T:null,tv:v,tn:0})}catch(e){d3n='';console.warn('combacia',e)}}
   const LUOGO=[[/tavern|locand|osteri|birr|ostell/i,'taverna'],[/molo|moli|porto|ascia|barc|pesc/i,'moli'],[/catacomb|cripta|cimiter|tomb|sotterran/i,'cripta'],[/fogn|cunicol/i,'fogne'],[/piazza|mercat/i,'piazza'],[/magazz|deposit|falegn|fucina|fabbr|bottega/i,'magazzino'],[/bosc|forest/i,'foresta'],[/fattori|campi|strada|sentier/i,'strada'],[/palazz|villa|residenz|cattedral|torre|bastion|caserm/i,'palazzo'],[/lago|canne|palud/i,'canneto'],[/vicol/i,'vicoli']],NL={taverna:'una taverna',moli:'i moli',cripta:'una cripta',fogne:'i cunicoli',piazza:'una piazza',magazzino:'un magazzino',foresta:'la foresta',strada:'una strada di campagna',palazzo:'un palazzo',canneto:'la riva del lago',vicoli:'i vicoli'};
   const LINS={locanda:'taverna',cantiere:'moli',molo:'moli',pesce:'moli',cripta:'cripta',cimitero:'cripta',piazza:'piazza',bosco:'foresta',acqua:'canneto',porta:'strada',campi:'strada',tempio:'palazzo',casa:'palazzo'},luogoDi=(e,mp)=>{const t=e?[e.t,e.tp,e.g,e.k].join(' '):'',m=e&&LUOGO.find(l=>l[0].test(t))||e&&LINS[insegna(e)]&&[0,LINS[insegna(e)]];if(m)return m[1];const p=C3&&C3.pronta()&&C3.dove(mp);return p?C3.zona(p[0],p[1]):'vicoli'};
   function draw(){if(C3&&C3.occupata()||C2&&C2.occupata()){clearTimeout(rinvio);rinvio=setTimeout(draw,220);return}const L=places(),k=getKey(),M=maps(),cm=cur(),tre=puo3()&&in3;if(!tre){terra=null;agg=null}
@@ -210,7 +204,7 @@ export function master({F,db,table,getKey,onKey,root}){
   R.addEventListener('focusout',e=>{const n=e.target.closest&&e.target.closest('[data-mname]');if(n)setTimeout(draw,0)});
   // carica un'immagine: sulla mappa che stai guardando, oppure come mappa nuova (nascosta ai giocatori finché non la mostri)
   async function upload(file,mid,fresh){busy='Preparo la mappa…';draw();
-    try{const m=await shrinkMap(file),v=Date.now(),parts=[];for(let i=0;i<m.url.length;i+=700000)parts.push(m.url.slice(i,i+700000));
+    try{const m=await riduci(file,{lato:2400,q:.82,peso:2.6e6}),v=Date.now(),parts=[];for(let i=0;i<m.url.length;i+=700000)parts.push(m.url.slice(i,i+700000));
       const put=(i,d)=>mid===MAIN?F.setDoc(D('mappa','img-'+i),d):F.setDoc(D('mappe',mid,'img',String(i)),d);
       for(let i=0;i<parts.length;i++){busy='Carico la mappa: '+(i+1)+' di '+parts.length+'…';draw();await put(i,{s:parts[i],v})}
       const nome=fresh?(String(file.name||'').replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').trim().slice(0,40)||'Nuova mappa'):null;

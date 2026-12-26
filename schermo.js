@@ -1,19 +1,22 @@
 // lo schermo del tavolo: il tablet al centro registra la serata e mostra a tutti la scena, il volto del PNG che parla,
 // l'ordine dei turni, i tiri appena fatti e lo stato del gruppo. Mostra solo quello che possono vedere tutti:
 // la parola del master qui serve soltanto per registrare, e la pagina del master su questo tablet la chiede comunque.
-import {ready,table,devInfo,reloadOnce} from './sync.js?v=524da32c33';
-import {plain,paras,rich,index} from './codex.js?v=524da32c33';
-import {left,leggera} from './scena.js?v=524da32c33';
-import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js?v=524da32c33';
-import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js?v=524da32c33';
-import {MAP_CSS,pinOf,pinsOn,watchMap,MAIN,grpPos,eDorea,spille} from './mappa.js?v=524da32c33';
-import {citta,prepara} from './citta.js?v=524da32c33';
-import * as SND from './suoni.js?v=524da32c33';
-import {qrSVG,joinURL,showInvite} from './invito.js?v=524da32c33';
-import {docHTML,DOC_CSS} from './documenti.js?v=524da32c33';
-import {screen as clScreen} from './clessidra.js?v=524da32c33';
-import * as D3 from './dadi3d.js?v=524da32c33';
-import {galleria} from './volti.js?v=524da32c33';
+import {esc} from './attrezzi.js?v=91fdcaa5fd';
+import {ready,table,devInfo,reloadOnce} from './sync.js?v=91fdcaa5fd';
+import {plain,paras,rich,index} from './codex.js?v=91fdcaa5fd';
+import {left,leggera} from './scena.js?v=91fdcaa5fd';
+import {RULE,SHEET,icon,colOf,durTxt} from './condizioni.js?v=91fdcaa5fd';
+import {SCREEN_CSS,FIRE_CSS,screenHTML,countUp,fireHTML,restTxt} from './serata.js?v=91fdcaa5fd';
+import {MAP_CSS,pinOf,pinsOn,watchMap,MAIN,grpPos,eDorea,spille} from './mappa.js?v=91fdcaa5fd';
+import {citta,prepara} from './citta.js?v=91fdcaa5fd';
+import * as SND from './suoni.js?v=91fdcaa5fd';
+import {qrSVG,joinURL,showInvite} from './invito.js?v=91fdcaa5fd';
+import {docHTML,DOC_CSS} from './documenti.js?v=91fdcaa5fd';
+import {screen as clScreen} from './clessidra.js?v=91fdcaa5fd';
+import * as D3 from './dadi3d.js?v=91fdcaa5fd';
+import {respira} from './quiete.js?v=91fdcaa5fd';
+import * as Gra from './grafica.js?v=91fdcaa5fd';
+import {galleria} from './volti.js?v=91fdcaa5fd';
 {const c=document.createElement('style');c.textContent=DOC_CSS+`
 #sdoc{position:fixed;inset:0;z-index:32;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:4vh 4vw;background:radial-gradient(ellipse at 50% 40%,rgba(30,22,12,.78),rgba(4,4,6,.94));cursor:pointer;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 #sdoc.on{opacity:1;visibility:visible;transition:opacity .6s}
@@ -25,7 +28,6 @@ import {galleria} from './volti.js?v=524da32c33';
 {const c=document.createElement('style');c.textContent=MAP_CSS;document.head.appendChild(c)}
 {const c=document.createElement('style');c.textContent=SCREEN_CSS+FIRE_CSS;document.head.appendChild(c)}
 const PG=window.PG||[],$=s=>document.querySelector(s);
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // «vista»: la stessa pagina nella casellina del master (vista.js). Riceve tutto, non scrive niente, non suona e non registra
 const VISTA=/[?&]vista=1/.test(location.search);
 const LS=VISTA?{g(){return null},s(){},d(){}}:{g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}},d(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -85,7 +87,7 @@ window.__regNote=note;
 /* ---------------- la scena ---------------- */
 let bgi=0;
 function setBg(u){const L=document.querySelectorAll('#bg .l'),nx=L[bgi^1],src=u||'dorea.webp';if(setBg.cur===src)return;setBg.cur=src;
-  const im=new Image();im.onload=im.onerror=()=>{if(setBg.cur!==src)return;nx.style.backgroundImage=url(src);L[bgi].classList.remove('on');nx.classList.add('on');bgi^=1};im.src=src}
+  const im=new Image();im.onload=im.onerror=()=>{if(setBg.cur!==src)return;nx.style.backgroundImage=url(src);nx.style.animation='none';void nx.offsetWidth;nx.style.animation='';respira();L[bgi].classList.remove('on');nx.classList.add('on');bgi^=1};im.src=src}
 function drawScene(){const s=SC&&SC.t?SC:null;$('#where b').textContent=s?s.t:'I segreti di Dorea';$('#where span').textContent=s?(s.s||''):'';setBg(s&&leggera(s.img))}
 // un volto nell'ombra mostra solo una sagoma e «???»: il nome arriva quando il master lo svela
 function drawNpc(){const box=$('#npc'),p=PN&&PN.on&&PN.t?PN:null;if(!p){box.classList.remove('on');box.__k='';drawZoom();return}
@@ -147,14 +149,14 @@ function drawEn(){const e=EN&&EN.on?EN:null;document.body.classList.toggle('enig
   else if(done&&e.ans){const b=EB.querySelector('.ans b');if(b&&b.textContent!==e.ans)b.textContent=e.ans}
   if(!done){const a=EB.querySelector('.ans');if(!a.hidden){a.hidden=true;a.innerHTML='';fit=true}}
   EB.querySelector('.cdl').hidden=!e.dur||done;enSt=e.st;tickEn();enImg(e);if(fit)fitEn();drawZoom()}
-function tickEn(){const e=EN&&EN.on?EN:null;if(!e||!e.dur||EB.hidden)return;const c=EB.querySelector('.cdl');if(!c||c.hidden)return;
+// mezzo secondo per volta, ma solo finché c'è una candela accesa
+let candela=0;function tickEn(){clearTimeout(candela);const e=EN&&EN.on?EN:null;if(!e||!e.dur||EB.hidden)return;if(left(e)>0)candela=setTimeout(tickEn,500);const c=EB.querySelector('.cdl');if(!c||c.hidden)return;
   const l=left(e),f=Math.max(0,Math.min(1,l/(e.dur*1000))),cd=c.querySelector('.cd'),pp=EB.querySelector('.pp');
   cd.style.setProperty('--h',(5+f*95)+'%');c.classList.toggle('low',l>0&&f<.2);c.classList.toggle('out',l<=0);pp.classList.toggle('late',l<=0);
   c.querySelector('.tm').textContent=mmss(l);
   if(l<=0&&!enOut){enOut=true;const k=document.createElement('i');k.className='smk';cd.appendChild(k);setTimeout(()=>k.remove(),2500);
     let lt=EB.querySelector('.lt');if(!lt){lt=document.createElement('p');lt.className='lt';lt.textContent='La candela si è spenta.';EB.querySelector('.tr').after(lt)}}
   else if(l>0&&enOut){enOut=false;const lt=EB.querySelector('.lt');if(lt)lt.remove()}}
-setInterval(tickEn,500);
 const offl=()=>{$('#offl').hidden=navigator.onLine};addEventListener('online',offl);addEventListener('offline',offl);offl();
 addEventListener('resize',()=>{if(EN&&EN.on)fitEn()});
 
@@ -247,7 +249,7 @@ function voice(){if(!('speechSynthesis' in window)||!recapOf)return;if(speechSyn
   u.onend=()=>{$('#voice').textContent='Leggi ad alta voce'};speechSynthesis.speak(u);$('#voice').textContent='Basta così'}
 function drawMenu(){const m=$('#menu .mb'),s=window.__reg&&window.__reg.state(),p=sesPrev();
   m.innerHTML=(qk?(s&&s.on?'<button type="button" data-m="stop">Ferma la registrazione</button>':'<button type="button" data-m="rec">Registra la serata</button>'):'<p>Per registrare serve la parola del master.</p><input type="password" id="pw2" placeholder="Parola del master" autocomplete="off" style="font:inherit;font-size:17px;color:var(--ink);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);border-radius:9px;padding:9px 12px"><button type="button" data-m="pw">Ricorda</button>')+
-    (p?'<button type="button" data-m="recap">Il riassunto della volta prima</button>':'')+'<button type="button" data-m="qr">Il QR per entrare al tavolo</button><button type="button" data-m="fs">Schermo intero</button>'+'<button type="button" data-m="dadi">Dadi che rotolano: '+(D3.ready()&&d3on()?'sì':'no')+'</button>'+(D3.ready()&&d3on()?'<button type="button" data-m="provadadi">Prova i dadi</button>':'')+(d3on()&&!D3.ready()&&D3.why()?'<p>'+(D3.why()==='animazioni'?'Questo dispositivo ha le animazioni ridotte (spesso è il risparmio energetico): tocca «Dadi che rotolano» per vederli lo stesso.':'Questo dispositivo non riesce a disegnare in 3D: i tiri compaiono comunque a destra.')+'</p>':'')+'<button type="button" data-m="end">Fine della serata</button>'+
+    (p?'<button type="button" data-m="recap">Il riassunto della volta prima</button>':'')+'<button type="button" data-m="qr">Il QR per entrare al tavolo</button><button type="button" data-m="fs">Schermo intero</button>'+'<button type="button" data-m="dadi">Dadi che rotolano: '+(D3.ready()&&d3on()?'sì':'no')+'</button>'+(D3.ready()&&d3on()?'<button type="button" data-m="provadadi">Prova i dadi</button>':'')+(d3on()&&!D3.ready()&&D3.why()?'<p>'+(D3.why()==='animazioni'?'Questo dispositivo ha le animazioni ridotte (spesso è il risparmio energetico): tocca «Dadi che rotolano» per vederli lo stesso.':'Questo dispositivo non riesce a disegnare in 3D: i tiri compaiono comunque a destra.')+'</p>':'')+'<button type="button" data-m="grafica">Grafica: '+Gra.nome()+'</button><button type="button" data-m="end">Fine della serata</button>'+
     (qk?'<button type="button" data-m="forget">Dimentica la parola su questo tablet</button>':'')+'<button type="button" data-m="seat">Cambia posto</button><button type="button" data-m="close">Chiudi</button>'}
 document.addEventListener('click',async e=>{const t=e.target;
   if(document.body.classList.contains('clean')&&!t.closest('#menu,#start,#recap')){document.body.classList.remove('clean');return}
@@ -275,6 +277,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(a==='pw'){await setWord($('#pw2').value);return}
   if(a==='recap'){$('#menu').hidden=true;showRecap(sesPrev());return}
   if(a==='fs'){try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(x){}$('#menu').hidden=true;return}
+  if(a==='grafica'){Gra.seguente();drawMenu();return}
   if(a==='dadi'){LS.s(D3K,D3.ready()&&d3on()?'0':'2');await d3init();drawMenu();return}
   // un lancio di prova, solo da vedere: non è il tiro di nessuno
   if(a==='provadadi'){$('#menu').hidden=true;PG.forEach((p,i)=>setTimeout(()=>dadi(p.id,'20:'+(1+Math.floor(Math.random()*20))),i*220));return}
@@ -339,8 +342,8 @@ function atmoApply(){if(VISTA)return;const a=AT||{},pc=a.out==='pc',au=a.auto!==
 // gli effetti lanciati dal master: suonano solo quelli appena arrivati, mai quelli di prima dell'accensione
 let sfxAt=Date.now(),BKU=[],preT=0;
 function onSfx(q){if(VISTA)return;if(!(AT&&AT.out==='pc'))q.filter(x=>x&&x.at>sfxAt&&Date.now()-x.at<8000).forEach(x=>SND.play(x.s,x));sfxAt=Math.max(sfxAt,...q.map(x=>x&&x.at||0))}
-// con l'audio sbloccato scarica piano tutta la libreria, così il primo tocco del master suona subito
-function preload(){if(preT||!SND.running())return;const ids=Object.keys(SND.BY);let i=0;preT=setInterval(()=>{if(i>=ids.length){clearInterval(preT);return}SND.ensure(ids[i++])},250)}
+// con l'audio sbloccato scarica piano tutta la libreria, un suono alla volta, così il primo tocco del master suona subito
+async function preload(){if(preT||!SND.running())return;preT=1;for(const id of Object.keys(SND.BY)){await SND.scarica(id);await new Promise(r=>setTimeout(r,150))}}
 function audioState(){if(VISTA)return;const ok=SND.running();if(ok===audioSaid||!F)return;audioSaid=ok;F.setDoc(F.doc(db,'tavoli',table,'stato','schermo'),{audio:ok,at:Date.now()},{merge:true}).catch(()=>{})}
 if(!VISTA)setInterval(()=>{audioState();preload()},5000);if(!VISTA)SND.unlockOnTouch(()=>{atmoApply();audioState();preload()});
 
@@ -366,7 +369,7 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   let appId=null;if(!VISTA)F.onSnapshot(D('stato','appello'),d=>{const o=d.exists()?d.data():null;if(!o||!o.id||o.id===appId||Date.now()-(o.at||0)>3*60e3)return;appId=o.id;F.setDoc(D('stato','schermo'),{app:{id:o.id,r:Date.now(),t:Date.now()}},{merge:true}).catch(()=>{})},()=>{});
   F.onSnapshot(C('sessioni'),q=>{for(const k in SES)delete SES[k];q.docs.forEach(d=>{SES[d.id]=Object.assign({id:d.id},d.data())});drawStart();if(vista.di_nuovo)vista.di_nuovo()},()=>{});
   // il campo di battaglia, se il master ne mostra uno
-  import('./campotav.js?v=524da32c33').then(m=>{CB=m.schermo({F,D,PG,VISTA,scontro:()=>FT,schede:()=>PGD,volto:n=>facciaDi(n),SND,fx:()=>!AT||AT.fx!==false,pausa:()=>document.body.matches('.enig,.rest')||!!$('#zoom.on')||!!$('#mapa.on')||!!$('#sdoc.on')||!$('#start').hidden||!$('#recap').hidden||!$('#fine').hidden})}).catch(e=>console.warn('campo',e));
+  import('./campotav.js?v=91fdcaa5fd').then(m=>{CB=m.schermo({F,D,PG,VISTA,scontro:()=>FT,schede:()=>PGD,volto:n=>facciaDi(n),SND,fx:()=>!AT||AT.fx!==false,pausa:()=>document.body.matches('.enig,.rest')||!!$('#zoom.on')||!!$('#mapa.on')||!!$('#sdoc.on')||!$('#start').hidden||!$('#recap').hidden||!$('#fine').hidden})}).catch(e=>console.warn('campo',e));
   // i colpi mandati dai telefoni entrano nella colonna dei tiri: chi, contro chi, quanto
   // quello che c'era già all'accensione non si mostra; da lì in poi conta il cambiamento, non l'ora: gli orologi dei telefoni non vanno sempre d'accordo
   const hitSeen=new Set();let hit0=true,pg0=true;F.onSnapshot(C('colpi'),q=>{q.docs.forEach(d=>{if(hitSeen.has(d.id))return;hitSeen.add(d.id);if(!hit0)feedHit(d.data())});hit0=false},()=>{});
@@ -407,5 +410,5 @@ ready.then(x=>{if(!x){drawStart();return}({F,db}=x);const D=(...p)=>F.doc(db,'ta
   F.onSnapshot(C('tentativi'),q=>{TEN=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));if(EN&&EN.on)drawEn()},()=>{});
   window.__ecoNewSes=()=>{const n=Math.max(0,...Object.values(SES).map(x=>x.n||0))+1,id='s'+Date.now().toString(36),o={n,titolo:'Sessione '+n,riassunto:'',dm:'',dt:ymd(new Date()),at:Date.now()};
     SES[id]=Object.assign({id},o);F.setDoc(D('sessioni',id),o).catch(()=>{});return id};
-  if(!VISTA)import('./registro.js?v=524da32c33').then(m=>{m.start({F,db,table,PG,getKey:()=>qk,onKey:cb=>kcbs.push(cb),SES,headless:true});
+  if(!VISTA)import('./registro.js?v=91fdcaa5fd').then(m=>{m.start({F,db,table,PG,getKey:()=>qk,onKey:cb=>kcbs.push(cb),SES,headless:true});
     recUI()}).catch(e=>console.warn('registro',e))});

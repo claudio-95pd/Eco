@@ -10,6 +10,11 @@ p{margin:0}
 input,textarea{font:inherit;color:var(--ink)}
 
 #amb{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* «lieve»: per i dispositivi che faticano, o per chi ha scelto «Più fluida». Restano cornici e colori, via tutto quello che si ridipinge a ogni quadro */
+.lieve #amb{display:none}
+.lieve body{background-image:none}
+.lieve .card,.lieve header,.lieve nav{background:var(--surface);box-shadow:none}
+.lieve *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 header,main,nav{position:relative;z-index:1}
 
 /* ---------- intestazione ---------- */

@@ -1,16 +1,17 @@
 // la regia del master: tiri da chiedere, turni di combattimento, messaggi ai giocatori
-import {gi} from './icone.js?v=524da32c33';
-import {seal,can} from './cripta.js?v=524da32c33';
-import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=524da32c33';
-import {calc,empty,dayTxt} from './serata.js?v=524da32c33';
-import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=524da32c33';
-import {crea as creaControllo,CSS as CTR_CSS} from './controllo.js?v=524da32c33';
-import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=524da32c33';
-import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=524da32c33';
-import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=524da32c33';
+import {esc, riduci} from './attrezzi.js?v=91fdcaa5fd';
+import {gi} from './icone.js?v=91fdcaa5fd';
+import {seal,can} from './cripta.js?v=91fdcaa5fd';
+import {CONDS,STATI,SHEET,PRESET,icon,colOf,durTxt,AB as CAB,ABN as CABN} from './condizioni.js?v=91fdcaa5fd';
+import {calc,empty,dayTxt} from './serata.js?v=91fdcaa5fd';
+import {latestV,devTxt,APPV,sendCmd} from './sync.js?v=91fdcaa5fd';
+import {crea as creaControllo,CSS as CTR_CSS} from './controllo.js?v=91fdcaa5fd';
+import {master as docMaster,DOC_CSS,docHTML} from './documenti.js?v=91fdcaa5fd';
+import {master as clMaster,MASTER_CSS as CL_CSS} from './clessidra.js?v=91fdcaa5fd';
+import {master as nemMaster,CSS as NEM_CSS} from './nemici.js?v=91fdcaa5fd';
 export function start({F,db,table,PG,getKey,onKey}){
   const $=s=>document.querySelector(s);
-  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  
   const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'ora':s<3600?Math.floor(s/60)+' min fa':s<86400?Math.floor(s/3600)+' h fa':Math.floor(s/86400)+' g fa'};
   const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const D=(...p)=>F.doc(db,'tavoli',table,...p),Cl=(...p)=>F.collection(db,'tavoli',table,...p);
@@ -450,20 +451,17 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
 
   // ------- azioni
   let img=null;
-  async function shrink(f,max){max=max||650000;const b=await createImageBitmap(f);let w=b.width,h=b.height,m=1280,q=.76,out='';
-    for(let i=0;i<6;i++){const s=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<max)break;m*=.8;q-=.06}
-    return out}
   // ------- i documenti: lettere, pergamene, appunti, avvisi e disegni
   let pmode='msg';
   const DOCM=docMaster({F,db,table,PG,getKey,pg:()=>pg,short,ago,note:(t,b)=>note(t,b),redraw:(w,f)=>{if(panel==='msg'&&(f||pmode==='doc'))draw()}});
   R.addEventListener('change',async e=>{
-    if(e.target.id==='dimg'&&e.target.files[0]){DOCM.file(e.target.files[0],shrink);return}
+    if(e.target.id==='dimg'&&e.target.files[0]){DOCM.file(e.target.files[0]);return}
     if(e.target.dataset.f==='tt')syncDet();
     if(e.target.dataset.f==='srfrom'){srFrom=e.target.value;draw();return}
     if(e.target.dataset.cdu&&comp){comp.du=e.target.dataset.cdu;draw();return}
     if(e.target.dataset.f==='cpre'){preset(e.target.value);return}
     if(e.target.dataset.f==='cby'&&getF('cts')&&!getF('ccd')){const s=sumOf(e.target.value);if(s&&s.dc)setF('ccd',s.dc)}
-    if(e.target.id==='mimg'&&e.target.files[0]){try{img=await shrink(e.target.files[0]);$('#mprev').innerHTML='<img alt="">';$('#mprev img').src=img}catch(x){note('Questa immagine non si apre.',1)}}
+    if(e.target.id==='mimg'&&e.target.files[0]){try{img=(await riduci(e.target.files[0],{q:.76,peso:650000})).url;$('#mprev').innerHTML='<img alt="">';$('#mprev img').src=img}catch(x){note('Questa immagine non si apre.',1)}}
     if(e.target.dataset.ini!==undefined&&stato){const o=stato.order.map(x=>x.id===e.target.dataset.ini?Object.assign({},x,{ini:e.target.value===''?null:+e.target.value},x.id.startsWith('pg:')&&iniAns(x.id.slice(3))?{ia:iniAns(x.id.slice(3)).at}:{}):x);setOrder(o)}});
   R.addEventListener('click',async e=>{const t=e.target.closest('button,.ck');if(!t)return;
     if(t.dataset.p){openP(t.dataset.p);return}
@@ -479,7 +477,7 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
     if(t.id==='fzgo'){if(!confirmed(t,fzL?'Conferma il riposo lungo':'Conferma il riposo breve','Accendi il falò'))return;
       lightFire();return}
     if(t.id==='srgo'){const r=serata(),w=window_();SER={on:true,da:w.da,fine:w.fine,r,at:Date.now()};draw();F.setDoc(D('stato','serata'),SER).catch(()=>note('Il riepilogo non è partito: riprova.',1));
-      setTimeout(()=>import('./archivio.js?v=524da32c33').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
+      setTimeout(()=>import('./archivio.js?v=91fdcaa5fd').then(m=>m.auto({F,db,table,getKey},'fine serata')).catch(()=>{}),8000);return}
     if(t.id==='srhide'){SER=Object.assign({},SER,{on:false});draw();F.setDoc(D('stato','serata'),{on:false},{merge:true}).catch(()=>{});return}
     if(t.dataset.t){tgt.has(t.dataset.t)?tgt.delete(t.dataset.t):tgt.add(t.dataset.t);t.classList.toggle('on');return}
     if(t.dataset.cnd){comp=comp&&comp.row===t.dataset.cnd?null:{row:t.dataset.cnd,t:new Set([t.dataset.cnd]),c:new Set(),du:'sem'};draw();return}
@@ -611,5 +609,5 @@ body #cass .pan>h3:first-child,#cass .rnd{position:sticky;top:-6px;z-index:3;mar
   function keyed(){const k=getKey();if(unNem)unNem();if(unCop)unCop();unNem=unCop=null;nemOK=false;
     if(k){unNem=F.onSnapshot(Cl('quaderni',k,'nemici'),q=>{q.docs.forEach(d=>{nem[d.id]=d.data()});nemOK=true;draw();flushC()},()=>{});
       unCop=F.onSnapshot(Cl('quaderni',k,'inviati'),q=>{q.docs.forEach(d=>{copie[d.id]=d.data()});draw();resealMsgs()},()=>{})}draw()}
-  onKey(keyed);keyed();onKey(()=>DOCM.keyChanged());setInterval(draw,30000);setInterval(()=>CLM.tick(R,RAIL),250);
+  onKey(keyed);keyed();onKey(()=>DOCM.keyChanged());setInterval(draw,30000);
 }

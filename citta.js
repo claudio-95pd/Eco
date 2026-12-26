@@ -2,11 +2,12 @@
 // Una tela sola, che passa da un ridisegno all'altro della pagina senza ricominciare. La usano il master, i telefoni e il tablet.
 // Dove il 3D dal vivo è troppo (tablet, computer senza scheda grafica) la città è una veduta ferma, e una mappa qualunque è il suo disegno: le muove veduta.js.
 // tavoli/{t}/mappa/d3 {on,ora,meteo,velo,T:[6 numeri]}: se il gruppo la vede, che ora è, i quartieri in ombra, come il foglio caricato combacia col mio.
-import {icon} from './codex.js?v=524da32c33';
-import {iconaInsegna} from './insegne.js?v=524da32c33';
-import {porta,rovescia} from './combacia.js?v=524da32c33';
-import * as Gra from './grafica.js?v=524da32c33';
-const {PI,min,max,hypot,atan2,sin,cos,tan,round}=Math,cl=(x,a,b)=>max(a,min(b,x)),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+import {alfa, esc} from './attrezzi.js?v=91fdcaa5fd';
+import {icon} from './codex.js?v=91fdcaa5fd';
+import {iconaInsegna} from './insegne.js?v=91fdcaa5fd';
+import {porta,rovescia} from './combacia.js?v=91fdcaa5fd';
+import * as Gra from './grafica.js?v=91fdcaa5fd';
+const {PI,min,max,hypot,atan2,sin,cos,tan,round}=Math,cl=(x,a,b)=>max(a,min(b,x));
 export const CSS=`
 .c3{position:relative;width:100%;height:100%;min-height:300px;overflow:hidden;border-radius:10px;background:#0b0a0e;touch-action:none;user-select:none;-webkit-user-select:none}.c3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;cursor:grab}.c3 canvas:active{cursor:grabbing}.c3.pick canvas{cursor:crosshair}
 .c3s{position:absolute;inset:0;overflow:hidden;pointer-events:none}.c3s .eti{position:absolute;left:0;top:0;font:700 13px/1 "Alegreya Sans",system-ui,sans-serif;color:#fff;background:rgba(12,10,14,.82);padding:4px 8px;border-radius:8px;white-space:nowrap;transform-origin:50% 100%;will-change:transform}
@@ -32,7 +33,7 @@ export const CSS=`
 const IC={centro:'<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.6"/>',alto:'<path d="M3 15l9 5 9-5-9-4z"/><path d="M12 10V2M8.5 5.5 12 2l3.5 3.5"/>',gira:'<path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/>',freccia:'<path d="M15 5l-7 7 7 7"/>',pieno:'<path d="M9 4H4v5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',gruppo:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'};
 export const haGl=()=>{if(haGl.v!=null)return haGl.v;if(window.__no3d)return haGl.v=false;try{const g=document.createElement('canvas').getContext('webgl2');haGl.v=!!g;const x=g&&g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){haGl.v=false}return haGl.v};
 // chi partirà dalla veduta ferma se la scarica prima, con calma: al tavolo si apre subito
-export function prepara(ruolo,d3){if(Gra.vivo(ruolo,haGl()))return;import('./veduta-dorea.js?v=524da32c33').then(v=>{const d=d3||{};new Image().src=v.IMG[(d.ora||'giorno')+(d.meteo?'-'+d.meteo:'')]||v.IMG.giorno;import('./veduta.js?v=524da32c33');import('./dorea.js?v=524da32c33')}).catch(()=>{})}
+export function prepara(ruolo,d3){if(Gra.vivo(ruolo,haGl()))return;import('./veduta-dorea.js?v=91fdcaa5fd').then(v=>{const d=d3||{};new Image().src=v.IMG[(d.ora||'giorno')+(d.meteo?'-'+d.meteo:'')]||v.IMG.giorno;import('./veduta.js?v=91fdcaa5fd');import('./dorea.js?v=91fdcaa5fd')}).catch(()=>{})}
 let css=0;
 // O: {ruolo:'master'|'pg'|'tavolo',PG,qualita,pin(id),suolo(mp,xy),gruppo(mp),segnalino(id,mp),disegno: mostra il disegno caricato (dati({fg:{src,v,w,h}})),ferma: sempre la veduta,pieno(): il tasto dello schermo intero}
 export function citta(O){if(!css){css=1;const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}
@@ -46,19 +47,19 @@ export function citta(O){if(!css){css=1;const s=document.createElement('style');
   async function avvia(){if(D3||va||morto||O.disegno&&!(S.fg&&S.fg.src))return va;quieta=!!(O.disegno||O.ferma)||!Gra.vivo(O.ruolo,haGl());el.classList.toggle('fermo',quieta);velo.textContent=O.disegno?'La mappa si sta aprendo…':quieta?'Dorea si sta aprendo…':'Dorea si sta costruendo…';
     const tv=el.querySelector('[data-c3=vivo]');if(tv){tv.hidden=quieta&&!haGl();tv.textContent=quieta?'Dal vivo':'Veduta ferma';tv.title=quieta?'La città che si gira e si anima: chiede di più al dispositivo':'Una sola immagine, leggera: non affatica il dispositivo'}
     va=(quieta?avviaFerma():avviaViva()).catch(e=>{console.warn('città',e);if(D3)pulisci();velo.textContent=O.disegno?'La mappa non si è aperta: riprova fra un momento.':'La città non si è caricata: controlla la linea e riapri la mappa.';if(O.ko&&quieta&&!O.disegno)O.ko()}).then(()=>{va=null});return va}
-  async function avviaViva(){const [a,b]=await Promise.all([import('./diorama.js?v=524da32c33'),import('./dorea.js?v=524da32c33')]);Q=b;const q=Gra.motore(O.qualita,'c-');D3=await a.diorama(tela,{sopra:sop,qualita:q,bello:true,dpr:window.__c3dpr||0,griglia:0,incl:.86,riposo:50,svelto:1,grafica:Gra.modo(),grado:Gra.grado('c-'+q),gradoNuovo:i=>{if(Gra.modo()==='auto'&&!O.fps)Gra.impara('c-'+q,i)},quadro:posa,fps:O.fps||0,foto:O.foto,perso:()=>{if(!morto)rinasci()},
+  async function avviaViva(){const [a,b]=await Promise.all([import('./diorama.js?v=91fdcaa5fd'),import('./dorea.js?v=91fdcaa5fd')]);Q=b;const q=Gra.motore(O.qualita,'c-');D3=await a.diorama(tela,{sopra:sop,qualita:q,bello:true,dpr:window.__c3dpr||0,griglia:0,incl:.86,svelto:1,grafica:Gra.modo(),grado:Gra.grado('c-'+q),gradoNuovo:i=>{if(Gra.modo()==='auto'&&!O.fps)Gra.impara('c-'+q,i)},quadro:posa,fps:O.fps||0,foto:O.foto,perso:()=>{if(!morto)rinasci()},
       // va a scatti: prima si alleggerisce, poi diventa una veduta ferma. Mai lasciare il dispositivo inchiodato
       lento:O.fps?null:subito=>{if(q==='alta'&&!subito)Gra.fatica('c-');else{Gra.troppo();avviso('Qui il 3D dal vivo andava a scatti: la città resta come veduta ferma.')}rinasci(60)}});
     if(!D3||morto){if(D3)D3.libera();D3=null;if(!morto){Gra.troppo();rinasci(60)}return}
     await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20)));C=Q.dorea(S.d3.ora,S.d3.meteo,q==='bassa');D3.margini(O.margini?O.margini():[0,0,0,0]);D3.campo(C,{nuovo:true,monta:O.monta!==false&&!fermo,segni:[],neb:false});tutta(true);aggiorna();D3.anima(true);velo.classList.add('via');aiuto();vive()}
-  async function avviaFerma(){const V_=await import('./veduta.js?v=524da32c33');let o;if(O.disegno){const f=S.fg,w=104,h=w*(f.h||3)/(f.w||4);foglioV=f.v;S.ar=(f.h||3)/(f.w||4);
+  async function avviaFerma(){const V_=await import('./veduta.js?v=91fdcaa5fd');let o;if(O.disegno){const f=S.fg,w=104,h=w*(f.h||3)/(f.w||4);foglioV=f.v;S.ar=(f.h||3)/(f.w||4);
         Q={W:w,H:h,alt:()=>0,casaA:()=>null,cima:()=>0,davanti:(x,y)=>[x,y],zona:()=>'',NOMI:[],daLarg:p=>[p[0]*w,p[1]*w],aLarg:p=>[p[0]/w,p[1]/w],dorea:()=>({w,h,ora:'',meteo:'',ver:1,velo:null,adombra(){}})};o={iw:f.w||4,ih:f.h||3,img:()=>f.src}}
-    else{const [b,v]=await Promise.all([import('./dorea.js?v=524da32c33'),import('./veduta-dorea.js?v=524da32c33')]);Q=b;o={foto:v.FOTO,alt:(x,y)=>b.alt(cl(x,0,b.W),cl(y,0,b.H)),img:(ora,meteo)=>v.IMG[(ora||'giorno')+(meteo?'-'+meteo:'')]||v.IMG.giorno}}
+    else{const [b,v]=await Promise.all([import('./dorea.js?v=91fdcaa5fd'),import('./veduta-dorea.js?v=91fdcaa5fd')]);Q=b;o={foto:v.FOTO,alt:(x,y)=>b.alt(cl(x,0,b.W),cl(y,0,b.H)),img:(ora,meteo)=>v.IMG[(ora||'giorno')+(meteo?'-'+meteo:'')]||v.IMG.giorno}}
     if(morto)return;D3=V_.veduta(tela,Object.assign(o,{W:Q.W,H:Q.H,sopra:sop,quadro:posa}));C=Q.dorea(O.disegno?'':S.d3.ora,O.disegno?'':S.d3.meteo);D3.margini(O.margini?O.margini():[0,0,0,0]);const D=D3;await D.mostra(o.img(C.ora,C.meteo));if(morto||D3!==D)return;D3.campo(C);tutta(true);aggiorna();velo.classList.add('via');aiuto()}
   // una riga che spiega, e poi se ne va
   function avviso(t){el.querySelectorAll('.c3h').forEach(e=>e.remove());const h=document.createElement('div');h.className='c3h';h.setAttribute('role','status');h.textContent=t;el.appendChild(h);clearTimeout(avT);avT=setTimeout(()=>{h.classList.add('via');setTimeout(()=>h.remove(),600)},9000)}
   // la gente e le cose dei posti arrivano un attimo dopo la città, così l'attesa non si allunga
-  function vive(){const D=D3;import('./dorea-vita.js?v=524da32c33').then(v=>setTimeout(()=>{if(D3!==D||!D3||!C)return;V=v;D3.vita(V.vita(C,{poca:O.qualita==='bassa',ferma:fermo}));arreda();if(scelto)vaiA(scelto)},O.monta===false?0:260)).catch(e=>console.warn('vita',e))}
+  function vive(){const D=D3;import('./dorea-vita.js?v=91fdcaa5fd').then(v=>setTimeout(()=>{if(D3!==D||!D3||!C)return;V=v;D3.vita(V.vita(C,{poca:O.qualita==='bassa',ferma:fermo}));arreda();if(scelto)vaiA(scelto)},O.monta===false?0:260)).catch(e=>console.warn('vita',e))}
   // davanti a ogni segnalino le sue cose: si rifanno solo quando un segnalino cambia posto o insegna
   function arreda(){if(!V||!D3)return;const L=S.P.map(p=>{const [x,y]=dove(p.mp);return {id:p.id,x:+x.toFixed(2),y:+y.toFixed(2),t:p.ins||'cartello',c:p.kc,fine:/^(conclusa|fallita)$/.test(p.ss||'')}}).filter(p=>p.x>.3&&p.y>.3&&p.x<Q.W-.3&&p.y<Q.H-.3).sort((a,b)=>a.id<b.id?-1:1),k=JSON.stringify(L);if(k===postiK)return;postiK=k;clearTimeout(agT);agT=setTimeout(()=>{if(!D3||!V)return;DV=V.posti(L);D3.aggiunte(DV);anello()},DV?120:0)}
   // la prima volta: come ci si muove
@@ -83,7 +84,7 @@ export function citta(O){if(!css){css=1;const s=document.createElement('style');
   function anello(){if(!D3||tr)return;const b=scelto&&PN.get(scelto),w=b&&DV&&DV.dove[scelto],c=b&&(w?w.o:[b.x,b.y]);D3.zone(c?[{t:'sfera',x:c[0],y:c[1],r:1.5,tinta:'radioso',a:.8}]:[])}
   function spazio(){if(!D3||O.margini||!el.isConnected)return;const h=el.closest('.mpw'),p=h&&h.querySelector('.mpop'),w=el.clientWidth,a=el.clientHeight;let m=[0,0,0,0];if(p&&w&&a){const q=p.getBoundingClientRect(),e=el.getBoundingClientRect();m=q.width>w*.6?[.2,0,cl((e.bottom-q.top)/a,0,.6),0]:[0,0,0,cl((q.right-e.left)/w,0,.45)]}if(JSON.stringify(m)!==JSON.stringify(PM)){PM=m;D3.margini(m,true)}}
   // ---- l'elenco dei luoghi: un tocco e ci sei; le frecce fanno il giro
-  const GRUPPI=['luoghi','fede','attivita','missioni','personaggi','fazioni','mostri','oggetti','altro'],ordine=()=>S.P.slice().sort((a,b)=>GRUPPI.indexOf(a.c)-GRUPPI.indexOf(b.c)||a.t.localeCompare(b.t,'it')),segno=p=>p.ins?iconaInsegna(p.ins,p):icon(p.k||p.c);
+  const GRUPPI=['luoghi','fede','attivita','missioni','personaggi','fazioni','mostri','oggetti','altro'],ordine=()=>S.P.slice().sort((a,b)=>GRUPPI.indexOf(a.c)-GRUPPI.indexOf(b.c)||alfa(a.t,b.t)),segno=p=>p.ins?iconaInsegna(p.ins,p):icon(p.k||p.c);
   function scrivi(){if(!barra)return;barra.hidden=!S.P.length||el.classList.contains('pick');const t=barra.querySelector('.t'),p=scelto&&S.P.find(q=>q.id===scelto),h=p?segno(p)+'<span>'+esc(p.t)+'</span>':icon('luoghi')+'<span>Luoghi</span><small>'+S.P.length+'</small>';if(t.__h!==h){t.__h=h;t.innerHTML=h}barra.querySelectorAll('.f').forEach(b=>{b.hidden=S.P.length<2;b.style.display=b.hidden?'none':''});if(!foglio_.hidden)elenco()}
   function elenco(){let g='',h='';ordine().forEach(p=>{if(p.c!==g){g=p.c;h+='<h4>'+esc(p.cn||'')+'</h4>'}h+='<button type="button" data-c3v="'+esc(p.id)+'" class="'+(p.on?'on ':'')+(p.dr?'dr ':'')+(/^(conclusa|fallita)$/.test(p.ss||'')?'fi':'')+'" style="--k:'+(p.kc||'#e3c77a')+'"><i>'+segno(p)+'</i><span>'+esc(p.t)+(p.dr?'<small>bozza, la vedi solo tu</small>':p.nw?'<small>appena scoperto</small>':'')+'</span></button>'});if(foglio_.__h!==h){foglio_.__h=h;foglio_.innerHTML=h}}
   // la pagina si ridisegna sotto l'elenco aperto: resta dov'era

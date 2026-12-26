@@ -1,8 +1,9 @@
 // gli incantesimi: l'elenco dell'SRD 5.1 in italiano (incantesimi.json, si carica solo quando serve), con in più i riassunti di quelli del gruppo che lì non ci sono.
 // Un incantesimo: {n,e:nome inglese,a:[altri nomi],l:livello,s:scuola,r:rituale,t:tempo,g:gittata,c:componenti,d:durata,x:testo,u:ai livelli superiori,k:classi,ts:[car,metà],at:1 mischia|2 distanza,dm:[[tipo,[dadi per livello dello slot]]],cu:[cure],br:solo riassunto}
+import {alfa, esc} from './attrezzi.js';
 import {ABN} from './condizioni.js';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9/]+/g,' ').trim();
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ap=s=>esc(String(s||'').replace(/'/g,'’'));
+const ap=s=>esc(String(s||'').replace(/'/g,'’'));
 let DB=null,P=null,IX=null;
 export const ready=()=>DB;
 export function load(){return P||(P=fetch('incantesimi.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{IX=new Map();x.forEach(s=>{s._=norm(s.n);s._a=(s.a||[]).map(norm).concat(norm(s.e));s._x=norm(s.x);IX.set(s._,s)});x.forEach(s=>s._a.forEach(a=>{if(a&&!IX.has(a))IX.set(a,s)}));DB=x;return x}).catch(e=>{P=null;throw e}))}
@@ -14,7 +15,7 @@ export const conc=s=>/^concentrazione/i.test(s.d);
 export function cerca(q,f){if(!DB)return [];f=f||{};const w=norm(q).split(' ').filter(Boolean),ok=s=>(f.l==null||s.l===f.l)&&(!f.k||s.k.includes(f.k)),out=[];
   DB.forEach(s=>{if(!ok(s))return;if(!w.length){out.push([s.l,s]);return}const N=' '+s._,A=s._a.map(a=>' '+a).join('|');
     const p=s._===w.join(' ')?0:N.startsWith(' '+w.join(' '))?1:w.every(x=>N.includes(' '+x))?2:w.every(x=>(N+A).includes(' '+x))?3:w.every(x=>x.length>2&&(N+A).includes(x))?4:w.every(x=>x.length>3)&&w.every(x=>(' '+s._x).includes(' '+x))?6:9;if(p<9)out.push([p,s])});
-  const nel=out.some(x=>x[0]<6);return out.filter(x=>!w.length||!nel||x[0]<6).sort((a,b)=>a[0]-b[0]||a[1].l-b[1].l||a[1]._.localeCompare(b[1]._)).map(x=>x[1])}
+  const nel=out.some(x=>x[0]<6);return out.filter(x=>!w.length||!nel||x[0]<6).sort((a,b)=>a[0]-b[0]||a[1].l-b[1].l||alfa(a[1]._,b[1]._)).map(x=>x[1])}
 const mod=e=>e.replace('+MOD',' + mod').replace(/(\d)([+])(\d)/g,'$1 + $3');
 // che cosa fa in una riga: il tiro, i danni, o l'inizio del testo
 export function breve(s){const o=[];if(s.at)o.push(s.at===1?'attacco in mischia':'attacco a distanza');if(s.ts)o.push('TS '+ABN[s.ts[0]]);

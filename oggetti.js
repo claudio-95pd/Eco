@@ -1,12 +1,13 @@
 // gli oggetti: quelli ufficiali dell'SRD 5.1 in italiano, le dotazioni con i prezzi, le misture e le reliquie del manuale di Eco (oggetti.json, si carica solo quando serve).
 // Un oggetto: {n,e:nome inglese,a:[altri nomi],r:[rarità: -1 senza magia, 0 comune … 4 leggendario, 5 di Eco],c:tipo,z:di che tipo,s:sintonia (1 o «con un…»),b:che cosa fa,v:come si presenta,x:testo,tb:[{t,h,r}],
 //  rg:[Regni dove un piatto è di casa],va:[[rarità,nome,che cosa fa,sottotitolo,come si presenta]] se sotto un nome ce ne sono di più,pz:prezzo,kg:peso,o:'eli'|'rel' dal manuale di Eco,'inv' inventato}
-import {nome} from './generatore.js?v=524da32c33';
-import * as MG from './incanti.js?v=524da32c33';
-import {CSS as FORMA,campo,scelta,spunta,leggiFile,ricevi} from './forma.js?v=524da32c33';
-import {cassetto,vesti,illustra,okI,blobDi} from './volti.js?v=524da32c33';
+import {alfa, esc} from './attrezzi.js?v=91fdcaa5fd';
+import {nome} from './generatore.js?v=91fdcaa5fd';
+import * as MG from './incanti.js?v=91fdcaa5fd';
+import {CSS as FORMA,campo,scelta,spunta,leggiFile,ricevi} from './forma.js?v=91fdcaa5fd';
+import {cassetto,vesti,illustra,okI,blobDi} from './volti.js?v=91fdcaa5fd';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+/]+/g,' ').trim();
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),alto=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const alto=s=>s?s[0].toUpperCase()+s.slice(1):s;
 export const RARITA=[[0,'Comuni','Comune'],[1,'Non comuni','Non comune'],[2,'Rari','Raro'],[3,'Molto rari','Molto raro'],[4,'Leggendari','Leggendario'],[5,'Di Eco','Di Eco'],[-1,'Senza magia','Senza magia']];
 export const TIPI=[['armi','Armi','arma'],['armature','Armature e scudi','armatura'],['pozioni','Pozioni e misture','pozione'],['pergamene','Pergamene','pergamena'],['anelli','Anelli','anello'],['bacchette','Bacchette, bastoni, verghe','bacchetta'],['meraviglie','Oggetti meravigliosi','oggetto meraviglioso'],['reliquie','Reliquie','reliquia'],['piatti','Piatti e bevande','piatto'],['dotazioni','Dotazioni e strumenti','']];
 const POS=Object.fromEntries(RARITA.map((x,i)=>[x[0],i])),RAR=Object.fromEntries(RARITA.map(x=>[x[0],x[2]]));
@@ -26,7 +27,7 @@ export function cerca(q,f){if(!R)return [];f=f||{};const w=norm(q).split(' ').fi
   R.forEach(o=>{if(f.m&&o.i.o!=='mio'||f.r!=null&&o.r!==f.r||f.c&&o.i.c!==f.c)return;if(!w.length){out.push([0,o]);return}const N=' '+o._,A=N+' | '+o._a+' | '+norm(RAR[o.r]),B=' '+norm(o.b)+' '+o._x;
     const p=o._===t?0:N.startsWith(' '+t)?1:w.every(x=>N.includes(' '+x))?2:w.every(x=>A.includes(' '+x))?3:w.every(x=>x.length>2&&A.includes(x))?4:w.every(x=>x.length>3&&B.includes(' '+x))?6:9;if(p<9)out.push([p,o])});
   const nel=out.some(x=>x[0]<6),g=o=>o.r===-1||o.r===5;
-  return out.filter(x=>!w.length||!nel||x[0]<6).sort((a,b)=>a[0]-b[0]||POS[a[1].r]-POS[b[1].r]||(g(a[1])?a[1].k-b[1].k:a[1]._.localeCompare(b[1]._))).map(x=>x[1])}
+  return out.filter(x=>!w.length||!nel||x[0]<6).sort((a,b)=>a[0]-b[0]||POS[a[1].r]-POS[b[1].r]||(g(a[1])?a[1].k-b[1].k:alfa(a[1]._,b[1]._))).map(x=>x[1])}
 const PREZZO={mo:'oro',ma:'argento',mr:'rame'};export const prezzo=i=>i.pz?i.pz.replace(/ (mo|ma|mr)$/,(m,x)=>' '+PREZZO[x]):'';
 const sint=i=>i.s?'sintonia'+(i.s===1?'':' '+i.s):'';
 // il testo: solo la parte che riguarda quella riga, se sotto lo stesso nome ce ne sono tante

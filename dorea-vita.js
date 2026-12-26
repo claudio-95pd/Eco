@@ -1,8 +1,8 @@
 // Dorea che vive: davanti a ogni segnalino le cose giuste per quel posto (l'insegna, i tavoli della locanda, l'incudine del fabbro…),
 // e in giro la gente, i carri, le barche, i gabbiani. Tutto si aggiunge sopra la città di dorea.js senza rifarla.
 // Sono decorazioni inventate dall'app: non dicono niente che il segnalino non dica già.
-import {Malla,FARE,F_ALTO,F_COSA,F_FIN,F_MURO} from './forme3d.js?v=524da32c33';
-import {W,H,alt,davanti,casaA,pezzi} from './dorea.js?v=524da32c33';
+import {Malla,FARE,F_ALTO,F_COSA,F_FIN,F_MURO} from './forme3d.js?v=91fdcaa5fd';
+import {W,H,alt,davanti,casaA,pezzi} from './dorea.js?v=91fdcaa5fd';
 const {PI,sin,cos,abs,min,max,floor,ceil,round,hypot,sqrt,atan2}=Math,TAU=PI*2,{DATI,dentro,lati,verso,allarga,centro,caso,poligono,panno,tutti,riva,sulPonte}=pezzi;
 const F_TINTA=32,LE=[.62,.56,.52],LC=[1,.92,.82],FE=[.5,.5,.54],OR=[1.3,.95,.42],BI=[1.35,1.3,1.18];
 

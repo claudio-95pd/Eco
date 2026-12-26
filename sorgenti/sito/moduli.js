@@ -1,6 +1,7 @@
 // i moduli della preparazione: schede pronte da compilare dentro una sessione (negozio, PNG, luogo, incontro, indizio).
 // Stanno nella preparazione, quindi sotto la parola del master: tavoli/{t}/quaderni/{chiave}/prep/{sessione}.mod
-import {esc,CN,norm,entryHTML,rich,index,paras} from './codex.js';
+import {alfa, esc, rid} from './attrezzi.js';
+import {CN,norm,entryHTML,rich,index,paras} from './codex.js';
 export const TIPI={
   negozio:{n:'Negozio',c:'attivita',f:[['nome','Nome del negozio','i'],['mercante','Mercante','i','Chi lo gestisce'],['merce','Cosa vende','t','Un oggetto per riga, con il prezzo'],['speciali','Oggetti particolari','t','Quello che non si trova altrove'],['attivita','Attività collegate','t','Chi ci lavora, chi ci passa, cosa succede'],['note','Solo per te','t','Segreti, debiti, cosa nasconde']],pub:[['mercante','Mercante'],['merce','Cosa vende'],['speciali','Oggetti particolari'],['attivita','Attività collegate']]},
   png:{n:'PNG',c:'personaggi',f:[['nome','Nome','i'],['aspetto','Aspetto e voce','t','Come si presenta, come parla'],['vuole','Cosa vuole','t'],['sa','Cosa sa','t'],['note','Segreto','t','Solo per te']],pub:[['aspetto','']]},
@@ -11,7 +12,6 @@ export const TIPI={
 const XMAP={png:{aspetto:'f.asp',vuole:'f.vuole',sa:'note',note:'sx'},negozio:{mercante:'f.gest',merce:'f.offre',speciali:'f.rari',attivita:'x',note:'sx'},luogo:{sensi:'f.atm',dentro:'f.punti',pericoli:'f.peric',note:'sx'}};
 // «Spada, 15 mo» · «Spada - 15 mo» · «Spada: 15 mo» diventano righe di listino «Spada | 15 mo»
 const listino=t=>String(t||'').split('\n').map(l=>l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'')).map(l=>/\|/.test(l)?l:l.replace(/^(.+?)\s*(?:[,:–—-]\s*|\s+)(\d+(?:[.,]\d+)?\s*(?:mo|ma|mr|mp|monete?|oro|argento|rame)\b.*)$/i,'$1 | $2')).join('\n');
-const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 export function start({F,db,table,getKey,PREP}){
   const css=document.createElement('style');css.textContent=`
@@ -97,7 +97,7 @@ export function start({F,db,table,getKey,PREP}){
   const flush=()=>{for(const sid in timers)if(timers[sid])save(sid,boxes[sid],true)};addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
   const sidOf=el=>{const a=el.closest('.ss');return a&&a.dataset.id};
   function pick(box,sid){const w=box.querySelector('.mpkw'),q=norm(w.querySelector('input').value),have=new Set(mods(sid).filter(m=>m.ref).map(m=>m.ref));
-    const all=(window.__cxAll?window.__cxAll():[]).filter(e=>!q||norm([e.t,(e.al||[]).join(' '),CN[e.c]||'',e.g||''].join(' ')).indexOf(q)>=0).sort((a,b)=>String(a.t).localeCompare(String(b.t),'it')).slice(0,14);
+    const all=(window.__cxAll?window.__cxAll():[]).filter(e=>!q||norm([e.t,(e.al||[]).join(' '),CN[e.c]||'',e.g||''].join(' ')).indexOf(q)>=0).sort((a,b)=>alfa(String(a.t),String(b.t))).slice(0,14);
     w.querySelector('.mpkr').innerHTML=all.length?all.map(e=>'<button type="button" data-mref="'+esc(e.id)+'"'+(have.has(e.id)?' disabled':'')+'>'+esc(e.t||'Senza titolo')+'<small>'+esc(CN[e.c]||'')+(e.st==='pub'?'':' · bozza')+(have.has(e.id)?' · già qui':'')+'</small></button>').join(''):'<p>Nessuna voce con questo nome.</p>'}
   function addCx(box,sid,id,f){const m={k:rid(),t:'cx',ref:id,f:f||{}};PREP[sid]=Object.assign({},PREP[sid],{mod:mods(sid).concat(m)});fill(box.closest('.ss'),sid);save(sid,box,true);return m}
   // un modulo scritto a mano diventa collegato: i campi finiscono nella voce (o restano qui come note), niente si perde

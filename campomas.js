@@ -1,14 +1,15 @@
 // il campo di battaglia, dalla parte del master: sceglierlo o farlo descrivere allo Scriba, ritoccarlo, mostrarlo, muovere i nemici.
 // Tutto sta nel quaderno (quaderni/{k}/meta/campo: anche porte segrete e nemici nascosti); ai giocatori arriva solo quello che possono vedere.
 // stato/campo, stato/mosse e stato/visto sono pubblici; stato/gesti porta i colpi dei nemici a tablet e telefoni; stato/aree le aree degli incantesimi.
-import {alCoperto,Campo,FONDI,COSE,GRUPPI,ORE,METEO,taglia,inBit,daBit,metri,distanza} from './campo.js?v=524da32c33';
-import {costruisci,daDisegno,LUOGHI,MISURE,DA_SCONTRO,LEGENDA,pianta} from './luoghi.js?v=524da32c33';
-import {posti,tintaDa} from './posti.js?v=524da32c33';
-import {arena,aPezzi} from './arena.js?v=524da32c33';
-import {griglia,ritaglio,daLarghezza,allinea,misura,pareti,eVtt,leggiVtt,paretiVtt,campoDa,ingressi,comprimi,pezzi,anteprima} from './importa.js?v=524da32c33';
-import {gi} from './icone.js?v=524da32c33';
-import {leggiFile,ricevi} from './forma.js?v=524da32c33';
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),{floor,min,max,round,random}=Math;
+import {esc} from './attrezzi.js?v=91fdcaa5fd';
+import {alCoperto,Campo,FONDI,COSE,GRUPPI,ORE,METEO,taglia,inBit,daBit,metri,distanza} from './campo.js?v=91fdcaa5fd';
+import {costruisci,daDisegno,LUOGHI,MISURE,DA_SCONTRO,LEGENDA,pianta} from './luoghi.js?v=91fdcaa5fd';
+import {posti,tintaDa} from './posti.js?v=91fdcaa5fd';
+import {arena,aPezzi} from './arena.js?v=91fdcaa5fd';
+import {griglia,ritaglio,daLarghezza,allinea,misura,pareti,eVtt,leggiVtt,paretiVtt,campoDa,ingressi,comprimi,pezzi,anteprima} from './importa.js?v=91fdcaa5fd';
+import {gi} from './icone.js?v=91fdcaa5fd';
+import {leggiFile,ricevi} from './forma.js?v=91fdcaa5fd';
+const {floor,min,max,round,random}=Math;
 const CSS=`
 #campo{position:relative;margin:0 30px 20px;border:1px solid transparent;border-image:url(arte/dorea-cornice.webp?h=465d5aeb) 114/30px round;height:calc(100vh - var(--testa,80px) - 128px);min-height:360px}#campo[hidden]{display:none}#campo .arena{position:absolute;inset:7px;border-radius:3px}
 #campo .cst{position:absolute;left:18px;top:16px;z-index:3;display:flex;align-items:center;gap:10px;max-width:calc(100% - 100px);pointer-events:none}#campo .cst b{font:700 19px/1.1 "Alegreya SC",Georgia,serif;color:var(--gold-hi);text-shadow:0 1px 5px #000,0 0 12px #000}#campo .cst span{font-size:14px;padding:4px 10px;border-radius:9px;background:rgba(12,10,14,.8);color:var(--muted)}#campo .cst span.vis{color:#a5e0b0}#campo .cst span.nov{color:#f2c58c}
